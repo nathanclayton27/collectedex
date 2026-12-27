@@ -2,6 +2,7 @@
 "84017":{"artist":"Ken Sugimori","flavor":"It has a flotation that is like an inflatable collar. It floats on water with its head out.","hp":60,"types":["Water"],"sub":["Basic"]},
 "85034":{"artist":"Ryo Ueda","sub":["Item"]},
 "85246":{"artist":"Kai Ishikawa","sub":["Item"]},
+"85247":{"artist":"Kai Ishikawa","sub":["Item"]},
 "85443":{"sub":["Basic Energy"]},
 "85512":{"artist":"Masahiko Ishii","flavor":"It floats using its well-developed floation sac. It assists in the rescues of drowning people.","hp":90,"types":["Water"],"sub":["Stage 1"]},
 "85691":{"artist":"Ken Sugimori","hp":60,"types":["Fighting"],"sub":["Basic"]},

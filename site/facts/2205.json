@@ -1,6 +1,9 @@
 {
 "159115":{"artist":"Kagemaru Himeno","hp":50,"types":["Lightning"],"sub":["Basic"]},
 "161747":{"artist":"Atsuko Nishida","flavor":"When several of these Pokémon gather, their electricity can cause lightning storms.","hp":30,"types":["Lightning"],"sub":["Basic"]},
+"161749":{"artist":"Toshinao Aoki","flavor":"By learning how to fly, Pikachu overcame its weakness to Fighting Pokémon.","hp":40,"types":["Lightning"],"sub":["Basic"]},
 "161750":{"artist":"Keiji Kinebuchi","flavor":"When several of these Pokémon gather, their electricity could build and cause lightning storms.","hp":60,"types":["Lightning"],"sub":["Basic"]},
-"161752":{"artist":"Ken Sugimori","flavor":"When several of these Pokémon gather, they attract so much electricity that they can cause lightning to strike.","hp":50,"types":["Lightning"],"sub":["Basic"]}
+"161752":{"artist":"Ken Sugimori","flavor":"When several of these Pokémon gather, they attract so much electricity that they can cause lightning to strike.","hp":50,"types":["Lightning"],"sub":["Basic"]},
+"161753":{"artist":"Gakuji Nomoto","flavor":"It uses its sensitive tail to sense its environment and has been known to react violently if its tail is grabbed.","hp":40,"types":["Lightning"],"sub":["Basic"]},
+"161754":{"artist":"Toshinao Aoki","flavor":"One summer, a group of Pikachus was found riding the waves at the local beach.","hp":50,"types":["Lightning"],"sub":["Basic"]}
 }
