@@ -6,14 +6,14 @@ import { CONDITIONS, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
 import { other } from '../pictures.js';
 import { $, $$, app, calm, clamp, dlg, esc, icon, limit, mix, picture, play, S, signs, spring, store, tell, usd, total, whole, find, LATE, quiet } from './base.js';
-import { binderOf, byId, cardIn, choose, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, search, tagOn, titleOf, titlesReady, worth } from './data.js';
+import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, search, symbolOf, tagOn, titleOf, titlesReady, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
 import { badge, legend, meaning, rarity, rarityOf, spelled, symbolsOf } from './symbols.js';
 
 import { rest } from './base.js';
 import { lean, listen } from './lean.js';
-import { hasDoor } from '../share.js';
+import { hasDoor, keyIn, pathOf, PLACES } from '../share.js';
 let look;
 export const useLook = l => { look = l; };
 export let sync = null; // set by main.js when accounts are on
@@ -92,7 +92,9 @@ async function endTurn(done, v = 0) {
 }
 // The first card of the open pages goes with this entry of the browser's history, so a reload or Forward finds it again.
 let first = null;
-function keepSpread() { if (S.view !== 'binder' || dlg.open) return; first = S.spread ? cardsOn(S.b, S.spread)[0]?.id ?? null : null; if ((history.state?.first ?? null) !== first) history.replaceState({ ...history.state, first }, ''); }
+function keepSpread() { if (S.view !== 'binder' || dlg.open) return; first = S.spread ? cardsOn(S.b, S.spread)[0]?.id ?? null : null; if ((history.state?.first ?? null) !== first) history.replaceState({ ...history.state, first }, ''); keepLast(); }
+// The front page offers to go on from here (look.js). Not from a collection someone else shared.
+function keepLast() { if (S.b?.key && !S.b.ids && !S.b.key.startsWith('n=')) store.set('last', { key: S.b.key, name: titleOf(S.b), filter: { ...S.b.filter }, first, page: S.spread ? S.spread * sides() + (sides() === 2 ? 0 : 1) : 0 }); }
 const spreadOfFirst = id => { const c = id && S.b.cards.find(x => x.id === id); return c ? spreadOf(S.b, c) : 0; };
 function finish(u, done) {
   u.t = done ? 1 : 0; u.fx.end(done); turning = null;
@@ -130,7 +132,7 @@ function drawPlace() {
   const u = turning, all = spreads(b), on = scrub?.s ?? goal ?? (u ? u.waits ? clamp(u.next + queued, 0, all - 1) : mix(S.spread, u.next, clamp(u.t)) : S.spread), at = Math.round(on), k = sides(), n = pageCount(b), first = at * k + (k === 2 ? 0 : 1), nums = k === 2 ? [first, first + 1].filter(x => x >= 1 && x <= n) : [first];
   const text = b.cards.length ? `Page${nums.length > 1 ? 's' : ''} ${nums.join('–')} of ${n}` : b.filter.own === 'no' && b.whole?.length ? 'Nothing is missing' : 'No cards here';
   for (const el of $$('[data-pages]')) if (el.textContent !== text) el.textContent = text;
-  const sum = !u && $('[data-worth]', app); if (sum) { const w = worth(S.b), n = have.any() ? S.b.cards.filter(owned).length : 0; sum.textContent = !b.cards.length ? (b.filter.own === 'no' && b.whole?.length ? `You have all ${b.whole.length.toLocaleString('en-US')} ${w.what}` : '') : `${w.n.toLocaleString('en-US')} ${w.n === 1 ? w.what.slice(0, -1) : w.what} · ${total(w.total)}${n ? ` · you have ${n.toLocaleString('en-US')}` : ''}`; }
+  const sum = !u && $('[data-worth]', app); if (sum) { const w = worth(S.b), n = have.any() ? S.b.cards.filter(owned).length : 0; sum.textContent = !b.cards.length ? (b.filter.own === 'no' && b.whole?.length ? `You have all ${b.whole.length.toLocaleString('en-US')} ${w.what}` : '') : `${w.n.toLocaleString('en-US')} ${w.n === 1 ? w.what.replace(/s$/, '') : w.what} · ${total(w.total)}${n ? ` · you have ${n.toLocaleString('en-US')}` : ''}`; }
   bar.hidden = all < 2; bar.style.setProperty('--n', all); bar.style.setProperty('--at', all > 1 ? (on / (all - 1)).toFixed(4) : 0); bar.classList.toggle('by-hand', !!u && !u.waits && !scrub && goal === null);
   if (bar.now === at && bar.all === all) return; bar.now = at; bar.all = all;
   for (const [a, v] of [['valuemin', 1], ['valuemax', all], ['valuenow', at + 1], ['valuetext', text]]) bar.setAttribute('aria-' + a, v);
@@ -206,8 +208,8 @@ function drawSums(b) {
 }
 
 // ── switches ── Shared by the bar of every binder.
-export const viewSwitch = () => `<div class="views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button></div>
-  <div class="views" role="group" aria-label="Which cards"><button data-prints="1">Every version</button><button data-prints="0">One per card</button></div>`;
+export const viewSwitch = b => `<div class="views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button></div>${b?.dex ? '' : `
+  <div class="views" role="group" aria-label="Which cards"><button data-prints="1">Every version</button><button data-prints="0">One per card</button></div>`}`;
 const PIN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300z"/><path d="M12 14.500V21"/></svg>';
 export const pinIcon = PIN;
 export const pinSwitch = () => `<div class="acts">${markSwitch()}<button class="pin" data-pin aria-pressed="false">${PIN}<span></span></button></div>`;
@@ -236,8 +238,8 @@ const meta = q => document.querySelector(`meta[name=${q}]`), about = meta('descr
 function named(b) {
   const site = meta('site').content, domain = meta('domain')?.content; document.title = b ? `${titleOf(b)} · ${site}` : site;
   if (meta('description')) meta('description').content = b ? `${titleOf(b)}: ${b.now?.count ?? b.count} Pokémon cards in ${b.now?.printings ?? b.printings} versions on binder pages, with today’s prices.` : about;
-  if (domain) { let l = document.querySelector('link[rel=canonical]'); if (!l) { l = document.createElement('link'); l.rel = 'canonical'; document.head.append(l); } l.href = `https://${domain}/${b && !b.ids ? `?${b.key}` : ''}`; }
-  visit(b ? b.ids ? '/collection-as-binder' : `/?${b.key}` : '/');
+  if (domain) { let l = document.querySelector('link[rel=canonical]'); if (!l) { l = document.createElement('link'); l.rel = 'canonical'; document.head.append(l); } l.href = `https://${domain}/${b && !b.ids ? pathOf(b.key) : ''}`; }
+  visit(b ? b.ids ? '/collection-as-binder' : `/${pathOf(b.key)}` : '/');
 }
 // Tells the visit counter which binder was opened, if there is a counter (site/settings.json, build/build.js).
 const visit = path => window.visit?.(path);
@@ -309,13 +311,18 @@ const setMarking = on => { if (S.busy) return; redraw(() => { S.marking = on; st
 const KEYS = ['p', 'set', 'artist', 't', 'c', 'n', 'mine', 'wish', 'cards', 'kind']; // kind last: next to one of the others it's a filter
 function keyFrom(q) { const what = KEYS.find(k => q.has(k)); return what ? `${what}=${q.get(what)}` : null; }
 const filtersFrom = (q, key) => ({ line: q.get('line') === '1', form: q.get('form') ?? '', era: q.get('era') ?? '', kind: key.startsWith('kind=') ? '' : q.get('kind') ?? '', by: q.get('by') ?? '', own: { no: 'no', yes: 'yes' }[q.get('own')] ?? '' });
-// What the address asks for. Shared cards stand behind #, where no server sees them; everything else behind ?.
-const query = () => new URLSearchParams(location.hash.startsWith('#cards=') ? location.hash.slice(1) : location.search);
+// What the address asks for: /set/aquapolis?by=dear. Shared cards stand behind #, where no server sees them.
+const ROOT = new URL('.', document.baseURI).pathname;
+function query() {
+  if (location.hash.startsWith('#cards=')) return new URLSearchParams(location.hash.slice(1));
+  const q = new URLSearchParams(location.search), key = keyIn(location.pathname.slice(ROOT.length)); if (!key) return q;
+  for (const k of KEYS) if (k !== 'kind') q.delete(k); const [what, slug] = key.split('='); q.set(what, slug); return q;
+}
 function addressOf(b) {
-  if (S.view === 'home') return location.pathname;
-  const [what, slug] = b.key.split('='), q = new URLSearchParams({ [what]: slug }), f = b.filter;
+  if (S.view === 'home') return ROOT;
+  const [what, slug] = b.key.split('='), own = Object.hasOwn(PLACES, what), q = new URLSearchParams(own ? {} : { [what]: slug }), f = b.filter;
   if (f.line) q.set('line', '1'); if (f.form) q.set('form', f.form); if (f.era && b.large) q.set('era', f.era); if (f.kind && what !== 'kind') q.set('kind', f.kind); if (f.by) q.set('by', f.by); if (f.own) q.set('own', f.own);
-  return what === 'cards' ? `${location.pathname}#${q}` : `?${q}`;
+  const rest = String(q); return what === 'cards' ? `${ROOT}#${rest}` : `${ROOT}${own ? pathOf(b.key) : ''}${rest && `?${rest}`}`; // no q.size: Safari 16 hasn't got it
 }
 function route(replace) { const to = addressOf(S.b), now = location.pathname + location.search + location.hash; if (new URL(to, location.href).href === location.href) return; history[replace ? 'replaceState' : 'pushState']({ from: now }, '', to); }
 // The cards the address asks for, before anything is drawn.
@@ -323,7 +330,7 @@ export async function getReady() { const q = query(), key = keyFrom(q), b = awai
 export async function fromAddress() {
   const mine = ++opening, q = query(), key = keyFrom(q), b = await findBinder(key); if (mine !== opening) return; // someone went on meanwhile
   if (dlg.open) { dlg.close(); S.card = null; }
-  if (!b) { look.setPlace(history.state?.place); S.view = 'home'; draw(); if (key) { say(/^mine=/.test(key) ? 'No cards here yet. Open a card and choose “Add to my collection”.' : /^wish=/.test(key) ? 'Your wish list is empty. Open a card and choose “Add to wish list”.' : 'There’s no binder at this address.'); history.replaceState(history.state, '', location.pathname); } return; }
+  if (!b) { look.setPlace(history.state?.place); S.view = 'home'; draw(); if (key) { say(/^mine=/.test(key) ? 'No cards here yet. Open a card and choose “Add to my collection”.' : /^wish=/.test(key) ? 'Your wish list is empty. Open a card and choose “Add to wish list”.' : 'There’s no binder at this address.'); history.replaceState(history.state, '', ROOT); } return; }
   Object.assign(b.filter, filtersFrom(q, key));
   try { await load(b); if (mine !== opening) return; } catch (e) { console.error(e); if (mine !== opening) return; S.view = 'home'; draw(); say('The cards didn’t load. Please try again.'); return; }
   S.view = 'binder'; S.b = b; choose(b); S.spread = spreadOfFirst(history.state?.first);
@@ -338,7 +345,7 @@ export function say(text, ms = 5000, above = false) { const host = dlg.open ? dl
 const safely = p => Promise.resolve(p).catch(e => console.error(e));
 // A link to this one card, in its binder (or its set, when it's someone's own list). Phones open their own menu for sending.
 async function sendCard(c) {
-  const set = index.sets.find(s => !s.mixed && s.groups.includes(c.gid)) ?? index.sets.find(s => s.groups.includes(c.gid)), at = S.b.ids && set ? `?set=${set.slug}` : addressOf(S.b).replace(/&own=\w+/, ''), domain = meta('domain')?.content, url = domain && set && hasDoor(c) ? `https://${domain}/c/${set.slug}/${c.id}` : new URL(`${at}&card=${c.id}`, location.href).href, title = `${c.name}${c.no ? ` ${c.no}` : ''}, ${c.set}`;
+  const set = index.sets.find(s => !s.mixed && s.groups.includes(c.gid)) ?? index.sets.find(s => s.groups.includes(c.gid)), at = new URL((S.b.ids || S.b.dex) && set ? pathOf(`set=${set.slug}`) : addressOf(S.b), document.baseURI), domain = meta('domain')?.content, url = domain && set && hasDoor(c) ? `https://${domain}/c/${set.slug}/${c.id}` : (at.searchParams.delete('own'), at.searchParams.set('card', c.id), at.href), title = `${c.name}${c.no ? ` ${c.no}` : ''}, ${c.set}`;
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); say('Link copied.'); } catch {
     const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;opacity:0'; dlg.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); say(ok ? 'Link copied.' : url);
@@ -348,7 +355,7 @@ let opening = 0;
 // card: [set, number] of a card to open right away.
 // Lets go of a binder that's still loading: something newer was asked for.
 let loading = false; const drop = () => { opening++; if (loading) loading = S.busy = false; };
-export async function openBinder(key, tile, filter, card) {
+export async function openBinder(key, tile, filter, card, first) {
   if (S.busy && !loading) return; drop(); S.busy = loading = true; const mine = opening;
   // Where the front page stood goes with its entry in the browser's history.
   if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, '');
@@ -359,10 +366,11 @@ export async function openBinder(key, tile, filter, card) {
   try { await load(b); } catch (e) { console.error(e); if (mine === opening) { S.busy = loading = false; say('The cards didn’t load. Please try again.'); } return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
   if (mine !== opening) return; loading = false;
   const c = card && cardIn(b, ...card);
-  const show = () => { S.view = 'binder'; S.b = b; const at = c && (b.cards.includes(c) ? c : b.cards.find(x => x.grp === c.grp)); S.spread = at ? spreadOf(b, at) : 0; draw(); S.busy = true; route(); return $('.view', app); };
+  const show = () => { S.view = 'binder'; S.b = b; const at = c && (b.cards.includes(c) ? c : b.cards.find(x => x.grp === c.grp)); S.spread = at ? spreadOf(b, at) : first ? spreadOfFirst(first) : 0; draw(); S.busy = true; route(); return $('.view', app); };
   if (!calm.matches) await safely(look.enter({ b, tile, show })); else show();
   S.busy = false; $('.bar h1', app)?.focus({ preventScroll: true }); look.settled?.();
-  if (c && mine === opening && !wish) { keepSpread(); openCard(c.id, home(c.id)); } // not when someone went back or home meanwhile
+  if (mine === opening) keepSpread();
+  if (c && mine === opening && !wish) { openCard(c.id, home(c.id)); } // not when someone went back or home meanwhile
 }
 // popped: the browser went back already, so the address is right.
 export async function goHome(popped) {
@@ -394,7 +402,7 @@ app.addEventListener('input', e => {
   box.hidden = !r; searching(!!r); box.scrollLeft = 0; if (!r) { box.innerHTML = ''; return; }
   const n = r.list.length;
   box.innerHTML = `<p>${foreign ? 'Only English cards are here. ' : ''}${!n ? `${foreign ? '' : 'Nothing found. '}Try a Pokémon, a set, an artist, or a card such as Rare Candy.` : r.close ? 'Did you mean one of these?' : counted(r.list)}</p>`
-    + r.list.slice(0, 60).map(({ b, kind, name, n, card, set }) => card ? `<button type="button" class="one" data-open="${esc(b.key)}" data-in="${esc(set.slug)}" data-no="${esc(card.no)}"><span class="noimg"></span><b>${signs(name)}</b><small>${esc(set.name)}${card.no ? ` <span>· ${esc(card.no)}</span>` : ''}</small></button>` : `<button type="button" data-open="${esc(b.key)}"${kind ? ` data-kind="${esc(kind.slug)}"` : ''}>${b.src ? `<img crossorigin="anonymous" src="${esc(look.thumb(b))}" alt="">` : '<span class="noimg"></span>'}<b>${esc(name ?? b.name)}</b><small>${esc(b.type)} · ${n ? `${n.toLocaleString('en-US')} card${n === 1 ? '' : 's'}` : `${worth({ ...b, now: null }).n.toLocaleString('en-US')} ${worth({ ...b, now: null }).n === 1 ? worth(b).what.slice(0, -1) : worth(b).what}`}</small>${n ? '' : `<em>${total(worth({ ...b, now: null }).total)}</em>`}</button>`).join('');
+    + r.list.slice(0, 60).map(({ b, kind, name, n, card, set }) => card ? `<button type="button" class="one" data-open="${esc(b.key)}" data-in="${esc(set.slug)}" data-no="${esc(card.no)}"><span class="noimg"></span><b>${signs(name)}</b><small>${esc(set.name)}${card.no ? ` <span>· ${esc(card.no)}</span>` : ''}</small></button>` : `<button type="button" data-open="${esc(b.key)}"${kind ? ` data-kind="${esc(kind.slug)}"` : ''}>${b.src ? `<img crossorigin="anonymous" src="${esc(look.thumb(b))}" alt="">` : '<span class="noimg"></span>'}<b>${esc(name ?? b.name)}</b><small>${esc(b.type)} · ${n ? `${n.toLocaleString('en-US')} card${n === 1 ? '' : 's'}` : `${worth({ ...b, now: null }).n.toLocaleString('en-US')} ${worth({ ...b, now: null }).n === 1 ? worth(b).what.replace(/s$/, '') : worth(b).what}`}</small>${n ? '' : `<em>${total(worth({ ...b, now: null }).total)}</em>`}</button>`).join('');
   fillCards(box); tell(() => $('.hits p', app)?.textContent ?? '', 900);
 });
 const counted = list => { const c = list.filter(x => x.card).length, b = list.length - c, s = (n, w) => n ? `${n} ${w}${n > 1 ? 's' : ''}` : ''; return [s(b, 'binder'), s(c, 'card')].filter(Boolean).join(' and '); };
@@ -423,7 +431,7 @@ const versions = c => { const l = (S.b?.every ?? []).filter(x => x.grp === c.grp
 export const part = {
   others: c => { const l = versions(c); return l.length ? `<div class="others" role="group" aria-label="Versions of this card">${l.map(x => `<button data-version="${esc(x.id)}"${x.id === c.id ? ' aria-current="true"' : ''}>${x.variant ? spelled(x.variant) : '<span class="ver">Regular</span>'}<em>${x.price == null ? 'No price' : usd(x.price)}</em></button>`).join('')}</div>` : ''; },
   send: () => `<button class="send-it" data-send><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18"/></svg><span>Share</span></button>`,
-  set: c => `<p class="set">${esc(c.set)}${c.no ? ` <span>${esc(c.nr ?? c.no)}</span>` : ''} <span>${esc(c.date)}</span></p>`,
+  set: c => `<p class="set">${emblem(symbolOf(c))}${esc(c.set)}${c.no ? ` <span>${esc(c.nr ?? c.no)}</span>` : ''} <span>${esc(c.date)}</span></p>`,
   version: c => { const r = rarity(c); return r || c.variant ? `<p class="which">${r}${c.variant ? `<button type="button" data-symbol="${symbolsOf(c.variant)[0]}">${spelled(c.variant)}</button>` : ''}</p>` : ''; },
   // Without what a longer one says as well: "Holo" next to "Holo rare".
   tags: c => `<ul class="tags">${[...new Set([...(c.facts?.sub ?? []), ...c.tags.map(tagOn)])].filter((t, i, all) => { const low = x => x.toLowerCase().replace(/-/g, ' '); return !all.some((u, k) => low(u) === low(t) ? k > i : ` ${low(u)} `.includes(` ${low(t)} `)); }).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`,
@@ -544,6 +552,7 @@ document.addEventListener('click', e => {
   else if (S.marking && (el = at('.list tr.row')) && !at('a')) markOne(byId.get($('[data-tick]', el).dataset.tick), e.shiftKey);
   else if (S.marking && (el = at('.pocket[data-card]'))) { if (!e.detail) markOne(byId.get(el.dataset.card), e.shiftKey); } // a pointer has done it already
   else if (el = at('[data-version]')) { const l = versions(byId.get(S.card)), to = l.find(x => x.id === el.dataset.version); if (to) turnTo(to, l.indexOf(to) > l.findIndex(x => x.id === S.card) ? 1 : -1); }
+  else if (el = at('[data-last]')) { const l = store.get('last', null); if (l?.key && binderOf(l.key)) openBinder(l.key, null, l.filter ?? {}, null, l.first); }
   else if (at('[data-send]')) sendCard(byId.get(S.card));
   else if (at('[data-wish-all]')) wishAll();
   else if (at('[data-print]')) print();
@@ -603,9 +612,9 @@ setInterval(() => {
 }, 300);
 // A picture that isn't there: the pocket shows the card's name instead.
 const blank = name => { const s = document.createElement('span'); s.className = 'noimg'; s.textContent = name; return s; };
-app.addEventListener('error', e => { const t = e.target.closest?.('.tile, .hits button, .list tr'); if (t && e.target.tagName === 'IMG') { e.target.replaceWith(blank($('b', t)?.textContent ?? '')); return; } const p = e.target.closest?.('.pocket'); if (!p) return; if (!p.dataset.card) { e.target.remove(); return; } const c = byId.get(p.dataset.card); c.failed = Date.now(); p.outerHTML = pocket(c); }, true);
+app.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const t = e.target.closest?.('.tile, .hits button, .list tr'); if (t && e.target.tagName === 'IMG') { e.target.replaceWith(blank($('b', t)?.textContent ?? '')); return; } const p = e.target.closest?.('.pocket'); if (!p) return; if (!p.dataset.card) { e.target.remove(); return; } const c = byId.get(p.dataset.card); c.failed = Date.now(); p.outerHTML = pocket(c); }, true);
 app.addEventListener('error', e => { if (e.target.matches?.('.plate .logo')) e.target.remove(); }, true);
-dlg.addEventListener('error', e => { const face = e.target.closest?.('.big .face'), c = byId.get(S.card); if (!face || !c || e.target.tagName !== 'IMG') return; if (e.target.previousElementSibling) { e.target.remove(); return; } face.closest('.big').dataset.foil = 0; e.target.outerHTML = `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>The picture isn’t loading right now.</span>`; }, true);
+dlg.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const face = e.target.closest?.('.big .face'), c = byId.get(S.card); if (!face || !c || e.target.tagName !== 'IMG') return; if (e.target.previousElementSibling) { e.target.remove(); return; } face.closest('.big').dataset.foil = 0; e.target.outerHTML = `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>The picture isn’t loading right now.</span>`; }, true);
 addEventListener('beforeprint', () => $('.list .rows', app)?.whole?.());
 let was;
 function resized() {

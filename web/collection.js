@@ -2,7 +2,8 @@
 import { shortMoney } from './calc.js';
 import { getJson, have, store, wish } from './pages.js';
 import { address } from './pictures.js';
-import { encode } from './share.js';
+import { matchList, readList } from './importer.js';
+import { encode, pathOf } from './share.js';
 import { collect, totalsOf, since } from './tally.js';
 
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], count = n => n.toLocaleString('en-US'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -34,9 +35,10 @@ async function wishes(ids) {
   $('#want').innerHTML = first.map(b => cards.find(c => c.id === b.id)).filter(Boolean).map(c => `<a href="./?wish=all">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(address(c.img))}" alt="">` : '<i class="no"></i>'}<b>${esc((c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? c.name.slice(0, -c.no.split('/')[0].length - 1) : c.name).replace(/ Prism Star$/, ' ◇').replace(/ Star(?= δ$|$)/, ' ★'))}</b><span>${esc(c.set)}${c.no || c.variant ? `<br>${esc([c.pn ?? c.no, (c.variant ?? '').replace('Reverse Holo', 'Reverse holo')].filter(Boolean).join(' · '))}` : ''}<br>${c.price ? usd(c.price) : 'No price'}</span></a>`).join('');
 }
 function tiles() {
-  const list = now[near === 'p' ? 'pokemon' : 'sets'], few = innerWidth < 760 ? 6 : 12, shown = long ? list : list.slice(0, few);
+  const list = now[{ p: 'pokemon', dex: 'dex' }[near] ?? 'sets'], few = innerWidth < 760 ? 6 : 12, shown = long ? list : list.slice(0, few);
   for (const b of $$('[data-near]')) b.setAttribute('aria-pressed', b.dataset.near === near);
-  $('#tiles').innerHTML = shown.map((x, i) => { const p = Math.floor(x.have / x.cards * 100), done = x.have === x.cards; return `<a class="tile${done ? ' done' : ''}" href="./?${x.key}"><span class="ring" style="--p:${Math.max(p, 2)}"><svg viewBox="0 0 78 78" aria-hidden="true"><circle cx="39" cy="39" r="35" pathLength="100"/><circle cx="39" cy="39" r="35" pathLength="100" style="animation-delay:${Math.min(i, 12) * 50}ms"/></svg>${p < 1 ? '<1' : p}%</span><b>${esc(x.name)}</b><small>${done ? `All ${count(x.cards)} cards` : `${count(x.have)} of ${count(x.cards)}${x.missing ? `<br>Missing: ${x.missing < 1000 ? usd(x.missing) : shortMoney(x.missing)}` : ''}`}</small></a>`; }).join('');
+  $('#rule').textContent = near === 'dex' ? 'One card of each Pokémon, whichever you have. “Missing” counts the cheapest card of each one you don’t.' : 'A card counts as soon as you have any version of it.';
+  $('#tiles').innerHTML = shown.map((x, i) => { const p = Math.floor(x.have / x.cards * 100), done = x.have === x.cards; return `<a class="tile${done ? ' done' : ''}" href="${pathOf(x.key)}"><span class="ring" style="--p:${x.have ? Math.max(p, 2) : 0}"><svg viewBox="0 0 78 78" aria-hidden="true"><circle cx="39" cy="39" r="35" pathLength="100"/><circle cx="39" cy="39" r="35" pathLength="100" style="animation-delay:${Math.min(i, 12) * 50}ms"/></svg>${p < 1 && x.have ? '<1' : p}%</span><b>${esc(x.name)}</b><small>${done ? `All ${count(x.cards)} ${near === 'dex' ? 'Pokémon' : 'cards'}` : `${count(x.have)} of ${count(x.cards)}${near === 'dex' ? ' Pokémon' : ''}${x.missing ? `<br>Missing: ${x.missing < 1000 ? usd(x.missing) : shortMoney(x.missing)}` : ''}`}</small></a>`; }).join('');
   const more = $('#all'); more.hidden = list.length <= few; more.textContent = long ? 'Show fewer' : `Show all ${count(list.length)}`;
 }
 function eras() {
@@ -52,7 +54,7 @@ async function fan() {
   if (key !== fanned || !five.length) return;
   // The dearest in the middle, on top.
   const order = [3, 1, 0, 2, 4].map(i => five[i]).filter(Boolean), mid = order.indexOf(five[0]);
-  box.innerHTML = order.map((c, i) => `<a href="./?set=${esc(c.home)}" tabindex="-1" style="--i:${i - mid};--d:${Math.abs(i - mid)};--n:${Math.abs(i - mid)};z-index:${9 - Math.abs(i - mid)}" title="${esc(`${c.name}, ${c.set}`)}"><img crossorigin="anonymous" src="${esc(address(c.img))}" alt=""></a>`).join('');
+  box.innerHTML = order.map((c, i) => `<a href="${esc(pathOf(`set=${c.home}`))}" tabindex="-1" style="--i:${i - mid};--d:${Math.abs(i - mid)};--n:${Math.abs(i - mid)};z-index:${9 - Math.abs(i - mid)}" title="${esc(`${c.name}, ${c.set}`)}"><img crossorigin="anonymous" src="${esc(address(c.img))}" alt=""></a>`).join('');
   for (const img of $$('img', box)) img.onerror = () => img.closest('a').remove();
   const room = $('#room'), i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { room.style.backgroundImage = `url("${i.src}")`; room.classList.add('on'); }; i.src = address(five[0].img);
 }
@@ -111,8 +113,8 @@ $('#sheet').addEventListener('click', async e => {
   b.disabled = false;
 });
 // A question under the buttons, with its answers.
-function ask(text, answers) {
-  const box = $('#ask'); if (box.hidden) ask.back = document.activeElement; box.setAttribute('role', 'group'); box.setAttribute('aria-label', text); box.innerHTML = `<p>${esc(text)}</p>`; for (const [label, run, plain] of answers) { const b = Object.assign(document.createElement('button'), { type: 'button', className: plain ? 'big plain' : 'big', textContent: label }); b.onclick = () => { const from = ask.back; box.hidden = true; run?.(); if (box.hidden) [from, $('#file')].find(x => x?.isConnected && !x.disabled)?.focus(); else ask.back = from; }; box.append(b); }
+function ask(text, answers, box = $('#ask'), field = $('#file')) {
+   if (box.hidden) ask.back = document.activeElement; box.setAttribute('role', 'group'); box.setAttribute('aria-label', text); box.innerHTML = `<p>${esc(text)}</p>`; for (const [label, run, plain] of answers) { const b = Object.assign(document.createElement('button'), { type: 'button', className: plain ? 'big plain' : 'big', textContent: label }); b.onclick = () => { const from = ask.back; box.hidden = true; run?.(); if (box.hidden) [from, field].find(x => x?.isConnected && !x.disabled)?.focus(); else ask.back = from; }; box.append(b); }
   box.hidden = false; box.querySelector('button').focus();
 }
 $('#file').addEventListener('change', async e => {
@@ -124,6 +126,23 @@ $('#file').addEventListener('change', async e => {
   const put = list => { have.replace(list); if (wants.length) wish.replace([...new Set([...wish.list(), ...wants])].filter(id => !list.includes(id))); addPins(); done(`Done. You have ${some(list.length, 'card')} here now${wish.list().length ? ` and ${count(wish.list().length)} on your wish list` : ''}.`); draw(); };
   const fresh = cards.filter(id => !mine.includes(id)).length;
   if (!mine.length) put(cards); else ask(`The file has ${some(cards.length, 'card')}, ${count(fresh)} of them new. You have ${count(mine.length)} here.`, [['Add the new ones', () => put([...new Set([...mine, ...cards])])], ['Use only the file', () => put(cards), true], ['Cancel', null, true]]);
+});
+// ── cards from another app ──
+$('#csv').addEventListener('change', async e => {
+  const f = e.target.files[0], say = t => { $('#brought').textContent = t; }, box = $('#asked'), left = $('#left'); e.target.value = ''; if (!f) return; box.hidden = left.hidden = true; say('Reading the file…');
+  let list = null; try { if (f.size < 2e7) list = readList(await f.text()); } catch {}
+  if (!list) { say('That file isn’t a list of cards. It has to be a CSV file with a column for the product ID, or for the name and the set.'); return; }
+  const other = list.skipped.games + list.skipped.languages, none = list.skipped.empty, also = (other ? ` ${some(other, 'line')} for other games or languages left out.` : '') + (none ? ` ${some(none, 'line')} with a quantity of 0 left out.` : ''); if (!list.rows.length) { say(`There are no English Pokémon cards in that file.${also}`); return; }
+  let r; try { const [all, { sets }, groups] = await Promise.all([file('data/all.json'), file('data/shelves.json'), file('data/groups.json').catch(() => [])]); r = await matchList(list.rows, { all, sets, groups, cardsOf: async s => (await file(`data/sets/${s}.json`)).cards }); } catch (x) { console.error(x); say('The card lists didn’t load. Please try again.'); return; }
+  const mine = have.list(), ids = [...new Set(r.found.map(x => x.id))], fresh = ids.filter(id => !mine.includes(id)), open = new Set(r.found.filter(x => x.open).map(x => x.id)).size;
+  if (r.missing.length) {
+    const WHY = { set: 'unknown set', card: 'no such card in that set', several: 'more than one card fits', number: 'unknown product', empty: 'no name' };
+    left.hidden = false; $('summary', left).textContent = `${some(r.missing.length, 'line')} not recognized`; $('ul', left).innerHTML = r.missing.slice(0, 200).map(({ row, why }) => `<li>${esc([row.name || row.pid, row.no, row.set].filter(Boolean).join(', '))} <small>${WHY[why]}</small></li>`).join('') + (r.missing.length > 200 ? `<li>and ${count(r.missing.length - 200)} more</li>` : '');
+  }
+  if (!ids.length) { say(`None of the ${some(list.rows.length, 'line')} fit a card here.${also}`); return; }
+  say(`Found ${some(ids.length, 'different card')} in ${some(list.rows.length, 'line')}${fresh.length < ids.length ? `, ${count(fresh.length)} of them new here` : ''}.${open ? ` For ${count(open)} the file doesn’t say which version, so the ordinary one is taken.` : ''}${also}`);
+  if (!fresh.length) return;
+  ask(`Add ${some(fresh.length, 'card')} to your collection?`, [['Add them', () => { const wished = wish.list(); have.replace([...new Set([...have.list(), ...fresh])]); wish.replace(wish.list().filter(id => !fresh.includes(id))); draw(); say(have.kept() ? `Added. You have ${some(have.list().length, 'card')} now.` : 'This browser isn’t saving your cards. They’ll be gone when you close this page.'); ask('Added by mistake?', [['Undo', () => { have.replace(have.list().filter(id => !fresh.includes(id))); wish.replace([...new Set([...wish.list(), ...wished])]); draw(); say('Undone.'); }, true], ['Done', null, true]], box, $('#csv')); }], ['Cancel', () => say(''), true]], box, $('#csv'));
 });
 $('#clear').addEventListener('click', () => { const was = have.list(), past = read('past', []); ask(`Remove all ${some(was.length, 'card')} from this browser?`, [['Remove them', () => { have.replace([]); write('past', []); draw(); kept(''); ask('Removed.', [['Undo', () => { have.replace(was); write('past', past); draw(); }], ['Done', null, true]]); }], ['Keep them', null, true]]); });
 

@@ -1,6 +1,7 @@
 // Foil patterns: which cards get which.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ART } from '../web/app/foilart.js';
 import { FOILFX, foilFx, patternOf, PATTERNS } from '../web/app/foilfx.js';
 const card = (set, d, rarity, variant = '', o = {}) => ({ id: '1-' + (/reverse/i.test(variant) ? 'r' : 'h'), pid: '1', set, d, rarity, variant, tags: [], name: 'X', no: '22/107', sp: [1], area: { kind: /reverse/i.test(variant) ? 'reverse' : 'window', box: [.073, .094, .928, .467] }, ...o });
 
@@ -34,4 +35,11 @@ test('stamps and gold names only where they were printed', () => {
   assert.equal(foilFx(card('Team Rocket Returns', 200411, 'Holo Rare', 'Reverse Holo', { name: 'Dark Marowak' })).gild, 2); assert.equal(foilFx(card('Deoxys', 200502, 'Rare', 'Reverse Holo', { name: 'Sableye', tags: ['darkness-type'] })).gild, 3); // white letters
   assert.equal(foilFx(card('Deoxys', 200502, 'Rare', 'Holo')).stamp, null); assert.equal(foilFx(card('Hidden Legends', 200406, 'Rare', 'Reverse Holo')).stamp, null);
 });
-test('the shader has a branch for every number', () => { for (let i = 1; i < PATTERNS.length - 1; i++) assert.ok(FOILFX.includes(`fx < ${i}.5`), PATTERNS[i][0]); });
+test('every pattern has its piece in the shader, and only what the pieces may set', () => {
+  Object.entries(ART).forEach(([key, art], i) => {
+    assert.equal(PATTERNS[i + 1][0], key); assert.ok(FOILFX.includes(`if FX == ${i + 1} // ${key}\n`), key); assert.match(art.name, /\w/, key); assert.match(art.draw, /\bF\b/, key);
+    for (const k in art) assert.ok(['name', 'draw', 'grit', 'tint', 'words', 'over', 'through', 'last'].includes(k), `${key}: ${k}`);
+    const code = (art.draw + (art.last ?? '')).replace(/\/\/.*/g, ''); for (const [a, b] of ['()', '{}', '[]']) assert.equal(code.split(a).length, code.split(b).length, `${key}: ${a}${b}`); // a slip there would only show in a browser
+    assert.doesNotMatch(code, /^\s*#|\bfx\b/m, key);
+  });
+});

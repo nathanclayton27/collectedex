@@ -1,0 +1,97 @@
+// Cards from another app's list (CSV) for "My collection". Everything happens in the browser: the file isn't sent anywhere.
+// TCGplayer's own lists say the product number, which is ours too. The others say set, number and name, in columns with all kinds of names.
+//   readList(text)              → { columns, rows: [{ pid, name, set, no, print, count }], skipped: { empty, games, languages } }, or null when it isn't a list of cards
+//   matchList(rows, { all, sets, cardsOf }) → { found: [{ row, id, open }], missing: [{ row, why }] }     open: the file didn't say which printing. all: data/all.json, sets: [{ slug, name, code }], groups: [[TCGplayer's name of a set, slug]] (data/groups.json), cardsOf: slug → that set's cards
+const plain = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Commas, semicolons or tabs, with quotes around cells that need them.
+export function cellsOf(text) {
+  text = text.replace(/^\ufeff/, ''); const said = /^sep=(.)\r?\n/i.exec(text); if (said) text = text.slice(said[0].length);
+  const top = text.slice(0, 4000).split(/\r?\n/).slice(0, 5).join('\n').replace(/"[^"]*"/g, ''), by = said?.[1] ?? [',', ';', '\t'].map(c => [c, top.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+    else if (c === '"' && !cell.trim()) { quoted = true; cell = ''; } else if (c === by) { row.push(cell.trim()); cell = ''; }
+    else if (c === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; } else if (c !== '\r') cell += c;
+  }
+  if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+  return rows.filter(r => r.some(Boolean));
+}
+
+// What a column holds, by its name. The first that fits wins, in this order: "Product Name" before "Simple Name", "Set" before "Set Code".
+const COLUMNS = {
+  pid: [/^(tcg ?player )?product id$/, /^tcg ?player( product)? id$/, /^tcg ?player$/], name: [/^(product|card) name$/, /^name$/, /^(simple name|title|card|product)$/], set: [/^(set|expansion)( name)?$/, /^(series|console name|group( name)?|edition name)$/], code: [/^(set|expansion) (code|id|abbreviation)$/],
+  no: [/^(card|collector|set)? ?(number|no|num)$/, /^#$/, /^collector s number$/], print: [/^(printing|variance|variant|finish|foil|version|print|treatment)$/, /^(foil|holo) ?(type|status)?$/, /^edition$/], count: [/^(total )?(quantity|qty|count|amount|owned|copies)( owned)?$/, /^(have|total)$/],
+  game: [/^(game|category|product line|tcg)$/], language: [/^lang(uage)?$/], wish: [/^(watchlist|wish ?list)$/],
+};
+const columnsOf = head => { const names = head.map(h => h === '#' ? '#' : plain(h)), out = {}; for (const [k, list] of Object.entries(COLUMNS)) for (const re of list) { const i = names.findIndex((n, j) => re.test(n) && !Object.values(out).includes(j)); if (i >= 0) { out[k] = i; break; } } return out; };
+
+export function readList(text) {
+  const cells = cellsOf(text); let at = -1, columns;
+  for (let i = 0; i < Math.min(6, cells.length); i++) { const c = columnsOf(cells[i]); if (c.pid !== undefined || (c.name !== undefined && (c.set !== undefined || c.code !== undefined))) { at = i; columns = c; break; } }
+  if (at < 0) return null;
+  const skipped = { empty: 0, games: 0, languages: 0 }, rows = [];
+  for (const r of cells.slice(at + 1)) {
+    const of = k => columns[k] === undefined ? '' : r[columns[k]] ?? '', count = parseFloat(/\d+([.,]\d+)?/.exec(of('count'))?.[0].replace(',', '.') ?? 1);
+    if (!(count > 0) || /^(true|yes|1)$/i.test(of('wish')) && columns.count === undefined) { skipped.empty++; continue; }
+    if (of('game') && !/pok/i.test(plain(of('game')))) { skipped.games++; continue; }
+    if (of('language') && !/^(en|eng|english)\b/i.test(of('language')) || /\b(japan(ese)?|chinese|korean)\b/i.test(`${of('game')} ${of('set')}`)) { skipped.languages++; continue; }
+    rows.push({ pid: /product\/(\d+)|^(\d+)(?:\.0)?$/.exec(of('pid'))?.slice(1).find(Boolean) ?? '', name: of('name'), set: of('set'), code: of('code'), no: of('no').replace(/^#\s*/, ''), print: of('print'), count });
+  }
+  return { columns, rows, skipped };
+}
+
+// The end of our ids: n normal, h holo, r reverse holo, 1 and 1h 1st Edition, u and uh Unlimited. '' when the file doesn't say.
+export function printOf(...words) {
+  const s = plain(words.join(' ')); if (/\brev(erse)?\b/.test(s)) return 'r';
+  const holo = !/\bnon ?(holo|foil)/.test(s) && /\b(holo(foil)?|foil|etched)\b/.test(s), first = /\b(1st|first)( edition| ed)?\b/.test(s);
+  return first ? holo ? '1h' : '1' : /\bunlimited\b/.test(s) ? holo ? 'uh' : 'u' : holo ? 'h' : /\b(normal|regular|non ?(holo|foil)|standard|false|no)\b/.test(s) ? 'n' : /^(true|yes)$/.test(s) ? 'h' : '';
+}
+// The pocket that fits best among a card's printings; the second part says that the file didn't settle it.
+const LIKE = { '1h': ['1h', '1'], 1: ['1', '1h'], uh: ['uh', 'h', 'u', 'n'], u: ['u', 'n', 'uh', 'h'], h: ['h', 'uh', '1h'], n: ['n', 'u'], r: ['r'] };
+function among(ids, print) {
+  const end = id => id.split('-')[1] ?? '', hit = (LIKE[print] ?? []).map(p => ids.find(id => end(id) === p)).find(Boolean); if (hit) return [hit, false];
+  return [['n', 'u', 'h', 'uh', '1', '1h', 'r', ''].map(p => ids.find(id => end(id) === p)).find(Boolean) ?? ids[0], ids.length > 1];
+}
+
+// "SV03: Obsidian Flames", "XY - Flashfire", "EX Deoxys" and "Sword & Shield—Evolving Skies" are the sets' names here too, without what's in front.
+const bareSet = s => plain(String(s ?? '').replace(/^[A-Z]{1,5}[\d.]*[a-z]?\s*[:\-–—]\s+/, '').replace(/^(pok[eé]mon|sword & shield|scarlet & violet|sun & moon|black & white|mega evolution|xy|ex|diamond & pearl|heartgold & soulsilver)\s*[:\-–—]\s*/i, '')).replace(/^(pokemon|ex|hs|hgss) /, '').replace(/ (set|expansion)$/, '');
+const bareNo = s => String(s ?? '').split('/')[0].trim().toUpperCase().replace(/^([A-Z]*)0+(?=\d)/, '$1');
+const words = s => new Set(plain(String(s ?? '').replace(/#\s?[A-Z]{0,4}\d+[a-z]?\b/g, ' ').replace(/[([].*?[)\]]/g, ' ').replace(/\s-\s*[A-Z]*\d+[a-z]?\s*(\/\s*[A-Z]*\d+)?/g, ' ')).split(' ').filter(w => w && !/^\d+$/.test(w)));
+
+// Several cards can share a set, a number and a name: league promos, staff cards. What stands in brackets behind the name, or in the printing, tells them apart.
+const EDITIONS = /^(holo|holofoil|foil|reverse|normal|regular|promo|card|version|edition|1st|first|unlimited|full|art|secret|rare|alternate|pokemon|the|and|of)$/;
+const marksOf = s => new Set(plain(s).split(' ').filter(w => w && !/^\d{1,3}$/.test(w) && !EDITIONS.test(w)).map(w => w.replace(/s$/, '')));
+const inBrackets = s => [...String(s ?? '').matchAll(/[([]([^)\]]*)[)\]]/g)].map(m => m[1]).join(' ');
+const staffed = s => /\bstaff\b/i.test(s);
+function closest(hits, r) {
+  const said = `${inBrackets(r.name)} ${inBrackets(r.set)} ${r.print}`, likes = LIKE[printOf(r.print)], mine = marksOf(said), fit = c => { const w = marksOf(`${c.variant ?? ''} ${inBrackets(c.name)}`); let n = 0; for (const x of mine) n += w.has(x) ? 2 : -1; for (const x of w) if (!mine.has(x)) n--; return likes?.includes(c.id.split('-')[1]) ? n + 2 : n; };
+  const list = hits.filter(c => staffed(`${c.variant ?? ''} ${c.name}`) === staffed(said)).map(c => [c, fit(c)]), best = Math.max(...list.map(x => x[1])); return list.filter(x => x[1] === best).map(x => x[0]);
+}
+
+export async function matchList(rows, { all, sets, groups = [], cardsOf }) {
+  const byPid = new Map(), found = [], missing = [];
+  for (const [, row] of all.sets) for (const x of row.split(';')) { const id = x.slice(0, x.indexOf('|')), pid = id.split('-')[0]; if (!byPid.has(pid)) byPid.set(pid, new Set()); byPid.get(pid).add(id); }
+  const names = new Map(); for (const s of sets) for (const n of [plain(s.name), bareSet(s.name)]) if (n && !names.has(n)) names.set(n, s.slug);
+  for (const bare of [plain, bareSet]) for (const [name, slug] of groups) { const n = bare(name); if (n && !names.has(n)) names.set(n, slug); }
+  const take = (list, r) => { const [id, open] = among(list, printOf(r.print) || printOf(r.name.match(/[([].*?[)\]]/g)?.join(' ') ?? '')); found.push({ row: r, id, open }); };
+  const perSet = new Map();
+  for (const r of rows) {
+    if (r.pid && byPid.has(r.pid)) { take([...byPid.get(r.pid)], r); continue; }
+    if (!r.name && !r.no) { missing.push({ row: r, why: r.pid ? 'number' : 'empty' }); continue; }
+    const slug = names.get(plain(r.set)) ?? names.get(bareSet(r.set)) ?? (r.code && sets.find(s => s.code && s.code.toLowerCase() === r.code.toLowerCase() && sets.filter(x => x.code === s.code).length === 1)?.slug);
+    if (!slug) { missing.push({ row: r, why: 'set' }); continue; } if (!perSet.has(slug)) perSet.set(slug, []); perSet.get(slug).push(r);
+  }
+  for (const [slug, list] of perSet) {
+    const cards = await cardsOf(slug);
+    for (const r of list) {
+      const no = bareNo(r.no || /(?:^|[\s(#-])([A-Z]{0,4}\d+[a-z]?)\s*\/\s*[A-Z]*\d+/.exec(r.name)?.[1] || /#\s?([A-Z]{0,4}\d+[a-z]?)\b/.exec(r.name)?.[1]), mine = words(r.name), like = c => { const w = words(c.name); let n = 0; for (const x of mine) if (w.has(x)) n++; return mine.size ? n / Math.max(mine.size, w.size) : 0; };
+      // The number has to fit and the name has to be alike. Without a number the name has to be the same, and only one card may have it.
+      const near = cards.filter(c => no ? bareNo(c.pn ?? c.no) === no || bareNo(c.no) === no : true).map(c => [c, like(c)]).filter(([, l]) => no ? l >= .34 || !mine.size : l === 1), best = Math.max(0, ...near.map(x => x[1])), hits = closest(near.filter(x => x[1] === best).map(x => x[0]), r);
+      if (!hits.length || (!no && new Set(hits.map(c => c.pid)).size > 1)) { missing.push({ row: r, why: no || hits.length < 2 ? 'card' : 'several' }); continue; }
+      take([...new Set(hits.map(c => c.id))], r);
+    }
+  }
+  return { found, missing };
+}

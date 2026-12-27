@@ -1,6 +1,7 @@
 // The comparison page: any binders side by side. It starts with all of them. Every chart shows its ten longest bars; the rest is drawn only when asked for.
 import { shortMoney } from './calc.js';
 import { getJson, store } from './pages.js';
+import { pathOf } from './share.js';
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {} // the scripts fit together (compare.html)
 
 const $ = id => document.getElementById(id), count = n => n.toLocaleString('en-US');
@@ -38,7 +39,7 @@ function chart(box, list, { sort, parts, value, tick, tip, max }) {
     const segs = el('div', { className: 'segs' }); let total = 0;
     for (const [className, v] of parts(r)) { if (!v) continue; const i = el('i', { className }); i.style.width = at(v); segs.append(i); total += v; }
     const plot = el('div', { className: 'plot' }, segs); if (value) { const v = el('span', { className: 'val', textContent: value(r) }); v.style.left = at(total); plot.append(v); }
-    const row = el('a', { className: 'bar', href: `./?${r.key}` }, el('span', { className: 'lab', textContent: r.name }), plot); row.setAttribute('aria-label', `${r.name}: ${tip(r).join('. ')}`);
+    const row = el('a', { className: 'bar', href: pathOf(r.key) }, el('span', { className: 'lab', textContent: r.name }), plot); row.setAttribute('aria-label', `${r.name}: ${tip(r).join('. ')}`);
     row.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') show(row, r, e.clientX - box.getBoundingClientRect().left); }); row.addEventListener('focus', () => { if (row.matches(':focus-visible')) show(row, r, plot.offsetLeft); });
     for (const ev of ['pointerleave', 'blur']) row.addEventListener(ev, () => { note.hidden = true; });
     return row;

@@ -35,13 +35,13 @@
 <main class="wrap">
  <section id="none" hidden>
   <h2>No cards yet</h2>
-  <p>Open a card and choose “Add to my collection”, or press “Mark owned” in a binder to add many at once. This page then shows what you have, what it’s worth and which binders are closest to complete.</p>
+  <p>Open a card and choose “Add to my collection”, or press “Mark owned” in a binder to add many at once. Have a list in another app? <a href="#bring">Add it here</a>. This page then shows what you have, what it’s worth and which binders are closest to complete.</p>
   <p><a class="big" href="./">Find your first binder</a></p>
  </section>
  <section id="near" class="card" hidden>
   <div class="row"><h2>Closest to complete</h2>
-   <div class="seg" role="group" aria-label="Which binders"><button type="button" data-near="set">Sets</button><button type="button" data-near="p">Pokémon</button></div></div>
-  <p class="sub">A card counts as soon as you have any version of it.</p>
+   <div class="seg" role="group" aria-label="Which binders"><button type="button" data-near="set">Sets</button><button type="button" data-near="p">Pokémon</button><button type="button" data-near="dex">Pokédex</button></div></div>
+  <p class="sub" id="rule">A card counts as soon as you have any version of it.</p>
   <div id="tiles"></div>
   <p class="under"><button type="button" class="soft" id="all" hidden>Show all</button></p>
  </section>
@@ -74,6 +74,14 @@
    <button type="button" class="switch" role="switch" data-switch="prints" aria-labelledby="t-prints"><i></i></button></div>
   <div class="set"><div><h3 id="t-3d">3D pages</h3><p>Pages that bend and catch the light. Turn this off if flipping them isn’t smooth.</p></div>
    <button type="button" class="switch" role="switch" data-switch="3d" aria-labelledby="t-3d"><i></i></button></div>
+ </section>
+ <section id="bring" class="card">
+  <h2>Add cards from another app</h2>
+  <p class="sub">Export your list there as a CSV file and open it here. TCGplayer, Collectr and most other card apps can do that. The file stays on your device.</p>
+  <p class="under"><label class="big plain" for="csv">Choose a file<input id="csv" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" class="sr"></label></p>
+  <p id="brought" role="status"></p>
+  <div id="asked" hidden></div>
+  <details id="left" hidden><summary></summary><ul></ul></details>
  </section>
  <section id="safe" class="card">
   <h2>Back up your cards</h2>

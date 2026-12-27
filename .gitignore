@@ -1,6 +1,7 @@
 # Made by the build
 /cache/
 /dist/
+/dist.*/
 
 # The kit this was built from. The site doesn't need it.
 /CLAUDE.md

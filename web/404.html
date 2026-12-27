@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 {{{policy}}}
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>/* A shared card whose own page is gone (build/doors.js): on to its binder. */ var card = location.pathname.match(/^(.*\/)c\/([\w-]+)\/([\w-]+?)(?:\.html)?$/); if (card) location.replace(card[1] + '?set=' + card[2] + '&card=' + card[3]);</script>
+<script>/* A shared card whose own page is gone (build/doors.js): on to its binder. */ var card = location.pathname.match(/^(.*\/)c\/([\w-]+)\/([\w-]+?)(?:\.html)?$/); if (card) location.replace(card[1] + '?set=' + card[2] + '&card=' + card[3]);
+else { /* A binder’s address that has no page, like the old name of a set: the app knows it, or says so. */ var words = {{{places}}}, at = location.pathname.match(/^(.*\/)([a-z]+)\/([\w-]+?)(?:\.html)?\/?$/); if (at && words[at[2]]) location.replace(at[1] + '?' + words[at[2]] + '=' + at[3] + location.search.replace(/^\?/, '&')); }</script>
 <title>Page not found · {{site}}</title>
 <link rel="stylesheet" href="{{base}}web/fonts.css">
 <style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;padding:24px;text-align:center;font:400 18px/1.5 'Hanken Grotesk',system-ui,sans-serif;background:radial-gradient(900px 560px at 50% 40%,#5b3f9a55,#0000 70%),#090b0f;color:#fff}h1{margin:0;font:650 clamp(34px,7vw,64px)/1.05 Anybody,system-ui,sans-serif;font-stretch:112%}p{margin:0}a{color:#fff}</style>

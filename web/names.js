@@ -2,6 +2,9 @@
 export const SHARDS = 128;
 export const shardOf = slug => { let h = 0; for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % SHARDS; };
 
+// Where the Pokémon of each generation come from. Their Pokédex binders are called first-cards-kanto and so on (build/collections.js).
+export const REGION = ['', 'Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea'];
+
 // Binders that are about prize and staff cards. Everywhere else those are left out unless someone wants them.
 export const PRIZES = new Set(['prize', 'staff', 'championship', 'world-championships']);
 

@@ -29,6 +29,8 @@ const shine = '<i class="foil"></i><i class="glare"></i><i class="glit"></i>';
 const down = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6l6 6 6-6"/></svg>';
 // Type, size, years and value. The value follows the "every version / one per card" switch, and says so.
 const nameOf = b => pinned(b) && b.cards ? titleOf(b) : b.name;
+// The binder someone had open last (engine.js keeps it).
+const again = () => { const l = kept.get('last', null); return l?.key && l.name && binderOf(l.key) ? `<button type="button" class="again" data-last>Continue: <b>${esc(l.name)}</b>${l.page > 1 ? `<span>, page ${l.page}</span>` : ''}</button>` : ''; };
 const figures = b => { const mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${only(b) ? `<span class="sort">${esc(only(b))} only · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p><b>${total(w.total)}</b> ${mine && b.filter.own === 'no' ? 'for the missing ones' : w.label}</p>`; };
 const brief = b => { const w = worth(pinned(b) && b.cards ? b : { ...b, now: null }); return `${count(w.n)} ${w.what}, ${total(w.total)}`; }; // for screen readers, which don't get the scene
 const make = (cls, html = '', tag = 'div') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -669,7 +671,7 @@ export const look = {
         <div class="deep"><div class="sway"><div class="fan">${fanOf(b).map((c, j, all) => `<div class="fc" style="--j:${j};z-index:${9 - Math.abs(j - (all.length >> 1))}"><div class="fl" style="--foil-clip:${c.clip}"${j === all.length >> 1 ? ` data-foil="${c.foil}" data-frame="${frameOf(c)}"` : ''}><img crossorigin="anonymous" data-src="${esc(c.img)}" alt="">${j === all.length >> 1 ? shine : ''}<i class="lit"></i><i class="run"></i></div></div>`).join('')}</div></div></div>
         <div class="figs">${figures(b)}</div>
       </div>`).join('')}</div>
-      <header class="top"><div class="sign-on"><h1>${esc(document.querySelector('meta[name=site]').content)}</h1>${have.any() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>'}</div><a class="my" href="collection" aria-label="My collection"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="9" height="12.500" rx="1.600"/><path d="M7.500 2.500h7.400a1.600 1.600 0 0 1 1.600 1.600v9.400M5.900 10.800l1.500 1.600 2.800-3.300"/></svg><span>My collection</span></a>${searchHTML()}</header>
+      <header class="top"><div class="sign-on"><h1>${esc(document.querySelector('meta[name=site]').content)}</h1>${again() || (have.any() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>')}</div><a class="my" href="collection" aria-label="My collection"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="9" height="12.500" rx="1.600"/><path d="M7.500 2.500h7.400a1.600 1.600 0 0 1 1.600 1.600v9.400M5.900 10.800l1.500 1.600 2.800-3.300"/></svg><span>My collection</span></a>${searchHTML()}</header>
       <div class="reel">${list.map(b => `<div class="slide"><button data-open="${esc(b.key)}" aria-label="${esc(`Open ${nameOf(b)}: ${brief(b)}`)}"></button></div>`).join('')}</div>
       <button class="go prev" data-by="-1" aria-label="Previous binder">${arrow(-1)}</button><button class="go next" data-by="1" aria-label="Next binder">${arrow(1)}</button>
       <nav class="index" aria-label="Popular binders" style="--n:${list.length}">${list.map((b, i) => `<button data-go="${i}">${pinned(b) ? `${pinIcon}<span class="sr">Pinned: </span>` : ''}${esc(nameOf(b))}</button>`).join('')}</nav>
@@ -720,7 +722,7 @@ export const look = {
     if (document.activeElement === document.body) (back && S.b && $$('.browse [data-open]', view).find(x => x.dataset.open === S.b.key) || app).focus({ preventScroll: true });
   },
 
-  binder: b => `<header class="bar"><button class="back" data-home aria-label="All binders">${arrow(-1)}<span>All binders</span></button><h1 tabindex="-1">${esc(titleOf(b))}</h1><div class="tools">${pinSwitch()}${viewSwitch()}${sizeSwitch()}</div></header>
+  binder: b => `<header class="bar"><button class="back" data-home aria-label="All binders">${arrow(-1)}<span>All binders</span></button><h1 tabindex="-1">${esc(titleOf(b))}</h1><div class="tools">${pinSwitch()}${viewSwitch(b)}${sizeSwitch()}</div></header>
     ${Object.keys(b.choices ?? {}).length ? `<div class="filters">${filterRow(b)}</div>` : ''}
     <button class="side prev" data-turn="-1" aria-label="Previous page">${arrow(-1)}</button><div class="book"></div><button class="side next" data-turn="1" aria-label="Next page">${arrow(1)}</button>
     <footer class="foot"><span class="at"><span data-pages></span><span data-worth></span></span><div class="thread" role="slider" tabindex="0" aria-label="Page"><i></i></div>${legendRow(b)}</footer>`,
@@ -737,10 +739,10 @@ export const look = {
   },
 
   titlePage(b) {
-    const w = worth(b), x = b.now ?? b, all = b.whole ?? b.cards, what = S.prints ? 'versions' : 'cards';
+    const w = worth(b), x = b.now ?? b, all = b.whole ?? b.cards, what = b.dex ? 'Pokémon' : S.prints ? 'versions' : 'cards';
     if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(only(b))} only</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
     return `<div class="plate">${plateName(b)}${only(b) ? `<p class="about">${esc(only(b))} only</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}
-      <dl><div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div><div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
+      <dl>${b.dex ? `<div><dt>Pokémon</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
       <p>You have <span data-count></span> of the ${count(all.length)} ${what} here.${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price and ${unpriced(b) === 1 ? 'isn’t' : 'aren’t'} counted.` : ''}</p></div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,

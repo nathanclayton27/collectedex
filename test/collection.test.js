@@ -81,3 +81,8 @@ test('shop searches use set names the shops know', () => {
   assert.match(at('Crown Zenith: Galarian Gallery', 'GG30/GG70').eBay, /^Pokemon Pikachu GG30 Crown Zenith -/);
   assert.match(at('FireRed & LeafGreen', '108/112').eBay, /FireRed & LeafGreen/);
 });
+test('the Pokédex: one card of each, and a card with two Pokémon counts for one of them', () => {
+  const all = { sets: [['one', '1-n|1|2|6;2-h|2|9|6.25;2-r|2|8|6.25;3-n|3|1|25;4-n|4|5|152;5-n|5||152']], rest: '' }, of = ids => collect({ all, sets: [{ slug: 'one', name: 'One', era: 'x' }], eras: [], pokemon: [{ id: 6, slug: 'charizard', name: 'Charizard', gen: 1 }, { id: 25, slug: 'pikachu', name: 'Pikachu', gen: 1 }, { id: 152, slug: 'chikorita', name: 'Chikorita', gen: 2 }], ids }).dex;
+  assert.deepEqual(of(['2-h']).map(d => [d.key, d.name, d.have, d.cards, d.missing]), [['c=first-cards', 'Every Pokémon', 1, 3, 6], ['c=first-cards-kanto', 'Kanto Pokédex', 1, 2, 1], ['c=first-cards-johto', 'Johto Pokédex', 0, 1, 5]]);
+  assert.equal(of(['2-h', '2-r'])[0].have, 2); assert.equal(of(['2-h', '1-n'])[0].have, 2); assert.equal(of(['1-n', '3-n', '5-n'])[0].have, 3); assert.equal(of([])[0].have, 0);
+});

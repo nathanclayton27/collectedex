@@ -68,7 +68,7 @@ test('the first card of each Pokémon: from a regular set, its own before a shar
   const promo = card(1418, '1/53', 'Ivysaur', { sp: [2], d: 199901 }), shared = card(604, '3/102', 'Bulbasaur & Ivysaur', { sp: [1, 2], d: 199901 }), ivy = card(604, '30/102', 'Ivysaur', { sp: [2], d: 199901 }), first = { ...ivy, id: 'first', vo: 3 }, bulba = card(635, '44/64', 'Bulbasaur', { sp: [1], d: 199906 }), later = card(635, '45/64', 'Bulbasaur', { sp: [1], d: 199906 });
   const only = card(1418, '7/53', 'Venusaur', { sp: [3], d: 200003 }), all = [promo, shared, ivy, first, bulba, later, only];
   const c = build(all, [set(604, 'Base Set', 'original-series', [shared, ivy, first]), set(635, 'Jungle', 'original-series', [bulba, later]), set(1418, 'Wizards Black Star Promos', 'original-series', [promo, only])]);
-  assert.deepEqual(c.get('first-cards-kanto').cards.map(x => x.id), [bulba.id, ivy.id, 'first', only.id]);
+  assert.deepEqual(c.get('first-cards-kanto').cards.map(x => x.id), [bulba.id, ivy.id, only.id]);
   assert.deepEqual(c.get('first-cards').cards.map(x => x.id), c.get('first-cards-kanto').cards.map(x => x.id));
 });
 test('nicknames: a binder’s address, or a Pokémon or set with a kind of card, and names with commas between', () => {

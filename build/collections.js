@@ -110,10 +110,11 @@ export function buildCollections({ pockets, species, sets, facts = {}, lists = J
     add(l.slug, l.name, l.group, l.words, l.about, pockets.filter(c => grps.has(c.grp)).sort(byDate));
   }
 
-  const first = firstCards(pockets, sets), dex = gen => species.filter(s => !gen || s.gen === gen).sort((a, b) => a.id - b.id).flatMap(s => first.get(s.id) ?? []);
-  add('first-cards', 'First card of every Pokémon', O, 'living dex pokedex national dex one of each complete 1025 first appearance', 'The first card of every Pokémon in a regular set, in Pokédex order.', [...new Set(dex())]);
-  REGIONS.forEach((region, i) => add(`first-cards-${region.toLowerCase()}`, `${region} Pokédex`, O, `living dex gen ${i + 1} generation ${i + 1} first cards one of each${i ? '' : ' original 151'}`, `The first card of every ${region} Pokémon in a regular set, in Pokédex order.`, [...new Set(dex(i + 1))]));
-  for (const { gen, slug, name, of } of newRegions(species)) add(`first-cards-${slug}`, `${name} Pokédex`, O, `living dex gen ${gen} generation ${gen} first cards one of each`, `The first card of every Pokémon from ${of} in a regular set, in Pokédex order.`, [...new Set(dex(gen))]);
+  // One pocket for each Pokémon, so only one version of its first card: the ordinary one of most print runs comes first in the list.
+  const first = firstCards(pockets, sets), plainest = list => list.length ? [list.reduce((a, c) => c.vo < a.vo ? c : a)] : [], dex = gen => species.filter(s => !gen || s.gen === gen).sort((a, b) => a.id - b.id).flatMap(s => plainest(first.get(s.id) ?? []));
+  add('first-cards', 'First card of every Pokémon', O, 'living dex pokedex national dex one of each complete 1025 first appearance', 'The first card of every Pokémon in a regular set, in Pokédex order. If you have another card of one, it takes the place.', [...new Set(dex())]);
+  REGIONS.forEach((region, i) => add(`first-cards-${region.toLowerCase()}`, `${region} Pokédex`, O, `living dex gen ${i + 1} generation ${i + 1} first cards one of each${i ? '' : ' original 151'}`, `The first card of every ${region} Pokémon in a regular set, in Pokédex order. If you have another card of one, it takes the place.`, [...new Set(dex(i + 1))]));
+  for (const { gen, slug, name, of } of newRegions(species)) add(`first-cards-${slug}`, `${name} Pokédex`, O, `living dex gen ${gen} generation ${gen} first cards one of each`, `The first card of every Pokémon from ${of} in a regular set, in Pokédex order. If you have another card of one, it takes the place.`, [...new Set(dex(gen))]);
 
   return out.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group));
 }

@@ -2,6 +2,12 @@
 // Ids are "<TCGplayer product>-<printing>". The products go up, so only the steps between them are written: step × 8 + printing, seven bits at a time.
 const CODES = ['', 'n', 'r', 'h', '1', 'u', '1h', 'uh'];
 
+// Binders with a page of their own (build/doors.js): the word in the address for each kind of key. set=aquapolis is /set/aquapolis.
+// These addresses are out in the world: links, bookmarks, search engines. A word here never changes.
+export const PLACES = { p: 'pokemon', set: 'set', t: 'trainer', artist: 'artist', kind: 'kind', c: 'theme' };
+export const pathOf = key => { const at = key.indexOf('='), what = key.slice(0, at); return Object.hasOwn(PLACES, what) ? `${PLACES[what]}/${key.slice(at + 1)}` : `?${key}`; };
+export const keyIn = path => { const [, word, slug] = path.match(/^([a-z]+)\/([\w-]+?)(?:\.html)?\/?$/) ?? [], what = Object.keys(PLACES).find(k => PLACES[k] === word); return what ? `${what}=${slug}` : null; };
+
 // Cards with a page of their own for messengers (build/doors.js), so a link to them shows the card.
 export const hasDoor = c => !!c.img && (c.price ?? 0) >= 10;
 

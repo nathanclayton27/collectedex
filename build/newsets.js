@@ -76,8 +76,9 @@ export async function fillPictures({ pockets, groups, index, open, codes = {}, s
 }
 
 // Logos and symbols of sets TCGdex has none for. → (set) => [addresses to try]
+const CALLED = { 'XY Base Set': 'xy1', 'XY Promos': 'xyp', 'Scarlet & Violet Promos': 'svp', 'Nintendo Promos': 'np' }; // sets that have another name there
 export const drawings = ({ sets }) => ({ name, d }, what) => {
   // A set of Energies has none; Scrydex shows the game's own logo there.
-  const s = !/Energies$/.test(name) && sets.find(s => plain(s.name) === plain(name) && Math.abs(+s.date.slice(0, 7).replace('-', '') - d) < 100);
+  const s = !/Energies$/.test(name) && sets.find(s => CALLED[name] ? s.id === CALLED[name] : plain(s.name) === plain(name) && Math.abs(+s.date.slice(0, 7).replace('-', '') - d) < 100);
   return s ? [...new Set([`https://images.scrydex.com/pokemon/${s.id}-${what}/${what}`, s[what]])].filter(src => src && ALLOWED.test(src)) : [];
 };

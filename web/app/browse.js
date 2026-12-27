@@ -1,11 +1,12 @@
 // The part below the first screen: every binder there is, sorted by what it's about. Each tile shows the binder's most expensive card.
 import { address } from '../pictures.js';
 import { $, $$, app, count, esc, lead, store, total } from './base.js';
-import { binderOf, index, worth } from './data.js';
+import { binderOf, emblem, index, worth } from './data.js';
+import { REGION } from '../names.js';
+import { pathOf } from '../share.js';
 import { openBinder } from './engine.js';
 
 const TABS = [['p', 'Pokémon'], ['set', 'Sets'], ['t', 'Trainers'], ['artist', 'Artists'], ['kind', 'Kinds of card'], ['c', 'Collections']];
-const REGION = ['', 'Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea'];
 const GROUPS = { rare: 'Rare and special cards', rules: 'Pokémon ex, V, GX and more', print: 'Versions and stamps', type: 'Types', trainer: 'Trainers and Energies', plain: 'Basic rarities' };
 const SMALL = /McDonald|Trainer Kit|POP Series|Burger King|Promo|Energies|Rumble|Sample|Battle Stadium|First Battle|Starter Set/i;
 const PEOPLE = [['character', 'Characters'], ['supporter', 'Supporters'], ['item', 'Items'], ['stadium', 'Stadiums'], ['tool', 'Tools'], ['other', 'Older cards']];
@@ -18,7 +19,9 @@ export const browseHTML = () => `<section class="browse" aria-label="All binders
 
 // Its own figures, also while it's open with a filter.
 const own = b => worth({ ...b, now: null });
-const tile = (b, extra = '') => b ? `<a class="tile" href="?${esc(b.key)}" data-open="${esc(b.key)}">${b.src ? `<img crossorigin="anonymous" src="${esc(address(b.src))}" alt="" loading="lazy" decoding="async">` : `<span class="noimg">${esc(b.name)}</span>`}<b>${esc(b.name)}</b><small>${extra}${count(own(b).n)} ${own(b).n === 1 ? own(b).what.slice(0, -1) : own(b).what}</small><em>${total(own(b).total)}</em></a>` : '';
+// In "Find by symbol" a set is its symbol, large. The very first set has none, which is how to know its cards.
+const sign = b => `<a class="by-sign" href="${esc(pathOf(b.key))}" data-open="${esc(b.key)}">${emblem(b.symbol, ' large') || '<i class="emblem large">none</i>'}<b>${esc(b.name)}</b><small>${b.first}</small></a>`;
+const tile = (b, extra = '') => b ? `<a class="tile" href="${esc(pathOf(b.key))}" data-open="${esc(b.key)}">${b.src ? `<img crossorigin="anonymous" src="${esc(address(b.src))}" alt="" loading="lazy" decoding="async">` : `<span class="noimg">${esc(b.name)}</span>`}<b>${emblem(b.symbol)}${esc(b.name)}</b><small>${extra}${count(own(b).n)} ${own(b).n === 1 ? own(b).what.replace(/s$/, '') : own(b).what}</small><em>${total(own(b).total)}</em></a>` : '';
 const pick = (name, list, now) => `<label class="pick"><span class="sr">${name}</span><select data-pick="${name}">${list.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(now) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
 const ORDER = { value: (a, b) => (own(b).total ?? 0) - (own(a).total ?? 0), size: (a, b) => own(b).n - own(a).n, name: (a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }) };
 const order = (list, own) => { const f = Object.hasOwn(ORDER, state.sort) && ORDER[state.sort]; return f ? [...list].sort(f) : own ? [...list].sort(own) : list; };
@@ -33,7 +36,9 @@ const VIEW = {
   },
   set() {
     const has = s => !state.era || s.era === state.era, list = f => index.sets.filter(s => has(s) && f(s)).reverse().map(s => binderOf(`set=${s.slug}`)), small = s => !s.mixed && SMALL.test(s.name), eras = [...index.eras].reverse().filter(e => index.sets.some(s => s.era === e.slug));
-    return { bar: `${pick('era', [['', 'Every era'], ...eras.map(e => [e.slug, e.name])], state.era)}${sorting('Newest first')}`,
+    const by = `<button type="button" class="versus" data-signs aria-pressed="${!!state.signs}">Find by symbol</button>`;
+    if (state.signs) return { signs: true, bar: `${pick('era', [['', 'Every era'], ...eras.map(e => [e.slug, e.name])], state.era)}${by}`, parts: eras.map(e => [e.name, list(s => s.era === e.slug && !s.mixed && (s.symbol || s.slug === 'base-set'))]) };
+    return { bar: `${pick('era', [['', 'Every era'], ...eras.map(e => [e.slug, e.name])], state.era)}${sorting('Newest first')}${by}`,
       parts: state.sort ? [['', order(list(() => true))]] : [...eras.map(e => [e.name, list(s => s.era === e.slug && !s.mixed && !small(s))]), ['Promos and small sets', list(small)], ['Stamped, prize and deck versions', list(s => s.mixed)]] };
   },
   // Characters with everything that has their name on it; the rest by the card's title, after one binder with all of them.
@@ -48,14 +53,14 @@ const VIEW = {
 let listening = null;
 export function browseReady(view, first) {
   const box = $('.browse', view), bar = $('.narrow', box), tiles = $('.tiles', box);
-  const STEP = Math.max(2, Math.round(app.clientWidth / 190)) * 14; let later = 0, drawn = 0, rest = [], end, held = !!first;
+  const STEP = Math.max(2, Math.round(app.clientWidth / 190)) * 14; let later = 0, drawn = 0, rest = [], end, held = !!first, v = {};
   // A few screens of tiles at a time; the rest follows while scrolling.
   const more = quiet => {
     if (held) return; let n = 0;
     while (rest.length && (!end || quiet && drawn < 120 || end.getBoundingClientRect().top < innerHeight * (quiet ? 6 : 2.5))) { n++;
       const [name, list, at = 0] = rest[0], part = list.slice(at, at + STEP); drawn += part.length;
-      if (!at) { tiles.insertAdjacentHTML('beforeend', `${name ? `<h3>${esc(name)}</h3>` : ''}<div class="grid-tiles"></div>`); }
-      tiles.lastElementChild.insertAdjacentHTML('beforeend', part.map(b => tile(b, b.key.startsWith('set=') && b.first ? `${b.byNumber || b.first === b.last ? b.first : `${b.first}–${b.last}`} · ` : '')).join(''));
+      if (!at) { tiles.insertAdjacentHTML('beforeend', `${name ? `<h3>${esc(name)}</h3>` : ''}<div class="grid-${v.signs ? 'signs' : 'tiles'}"></div>`); }
+      tiles.lastElementChild.insertAdjacentHTML('beforeend', part.map(b => v.signs ? sign(b) : tile(b, b.key.startsWith('set=') && b.first ? `${b.byNumber || b.first === b.last ? b.first : `${b.first}–${b.last}`} · ` : '')).join(''));
       end = tiles.lastElementChild.lastElementChild ?? tiles.lastElementChild;
       if (at + STEP < list.length) rest[0] = [name, list, at + STEP]; else rest.shift();
       if (quiet) break;
@@ -66,7 +71,7 @@ export function browseReady(view, first) {
   box.more = () => { held = false; const had = tiles.childElementCount + (tiles.lastElementChild?.childElementCount ?? 0); more(); return tiles.childElementCount + (tiles.lastElementChild?.childElementCount ?? 0) > had; };
   const draw = () => {
     for (const t of $$('[data-tab]', box)) { const on = t.dataset.tab === state.tab; t.setAttribute('aria-selected', on); } tiles.setAttribute('aria-labelledby', `tab-${state.tab}`);
-    const v = VIEW[state.tab](), of = `compare?of=${state.tab}`, slid = $('.chips', bar)?.scrollLeft ?? 0; bar.innerHTML = `${v.bar}<span class="ends"><button type="button" class="versus" data-random>Surprise me</button><a class="versus" href="${of}">Compare binders</a></span>`;
+    v = VIEW[state.tab](); const of = `compare?of=${state.tab}`, slid = $('.chips', bar)?.scrollLeft ?? 0; bar.innerHTML = `${v.bar}<span class="ends"><button type="button" class="versus" data-random>Surprise me</button><a class="versus" href="${of}">Compare binders</a></span>`;
     // The row is new, so it starts where the old one stood and slides on from there.
     const place = () => { if (!box.isConnected) return; lead($('[aria-selected=true]', box)); const chips = $('.chips', bar); if (chips) { chips.scrollLeft = slid; lead($('[aria-pressed=true]', chips)); } };
     if (held) (window.requestIdleCallback ?? setTimeout)(place, { timeout: 2500 }); else place(); // nobody sees it yet
@@ -74,8 +79,9 @@ export function browseReady(view, first) {
     store.set('browse', state);
   };
   box.addEventListener('click', e => {
-    const tab = e.target.closest('[data-tab]'), gen = e.target.closest('[data-gen]'), who = e.target.closest('[data-people]');
-    if (tab || gen || who) held = false;
+    const tab = e.target.closest('[data-tab]'), gen = e.target.closest('[data-gen]'), who = e.target.closest('[data-people]'), signs = e.target.closest('[data-signs]');
+    if (tab || gen || who || signs) held = false;
+    if (signs) { state.signs = !state.signs; draw(); $('[data-signs]', bar)?.focus({ preventScroll: true }); }
     if (e.target.closest('[data-random]')) { const all = VIEW[state.tab]().parts.flatMap(p => p[1]).filter(b => b?.count > 8); openBinder(all[Math.floor(Math.random() * all.length)].key); }
     if (tab) { state.tab = tab.dataset.tab; state.sort = ''; draw(); }
     if (who) { state.people = who.dataset.people; draw(); $(`[data-people="${state.people}"]`, bar)?.focus({ preventScroll: true }); }

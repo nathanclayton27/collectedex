@@ -67,6 +67,26 @@ All of it is in `site/`. The number in a card's TCGplayer address is its product
 
 If a file isn't valid afterwards, the build fails, you get a mail, and the site stays as it was.
 
+## Foils
+
+Every kind of foil has a name, like `reverse-sv` or `gold`. Three files belong together:
+
+| File | What's in it |
+| --- | --- |
+| `web/app/foilkinds.js` | Which cards have it: one row per kind, from the top, and the first row that fits a card counts. It names the pattern. |
+| `site/foils.json` | What the real foil looks like, where on the card it is, how we know (`photo`, `scan`, `label`, `text` or `none`) and the sources |
+| `web/app/foilart.js` | How each pattern is drawn |
+
+Where on a card the foil is follows from set, rarity and printing (`web/foil.js`). Single cards that differ are in `site/foil.json`, and the outlines of Pokémon that aren't foil in `site/masks.json` (`"726510": ""` takes one away, `"726510": "=86905"` uses another card's).
+
+**When a new set comes out** its cards get the foil of the newest cards before it, which is nearly always right. If they have a rarity nobody has described yet, the site opens an issue. Then:
+
+1. Look at two or three real cards, or photos of them in tilted light. Scans don't show how a foil shines.
+2. If it's like a kind there is: add its rarity to that row in `foilkinds.js`, or leave it if it's right already.
+3. If it's new: a row in `foilkinds.js`, an entry in `foils.json`, and if no pattern fits, one in `foilart.js`.
+4. Add the rarity to `rarities` in `foils.json`. The issue closes with the next build.
+5. `npm test` checks that the files agree and that real cards of every other kind still have the foil they had (`test/foils.sample.json`).
+
 ## Running a build by hand
 
 On GitHub: Actions → site → Run workflow.

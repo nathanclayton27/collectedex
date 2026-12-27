@@ -5,7 +5,7 @@ import { getJson, have, wish } from '../pages.js';
 import { address, large } from '../pictures.js';
 import { foilClip, foilOf } from '../foil.js';
 import { KEY, makeCardSearch, makeSearch } from '../search.js';
-import { S, store } from './base.js';
+import { esc, S, store } from './base.js';
 import { decode } from '../share.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -81,7 +81,7 @@ export function binderOf(key) {
   if (known.has(key)) return known.get(key);
   const [what, slug] = key.split('='), common = x => ({ slug, name: x.name, ...figures(x), figures: x });
   if (what === 'p') { const x = index.pokemon.find(p => p.slug === slug); return x ? make(key, { type: 'Pokémon', ...common(x), ...span(x), src: x.img, gen: x.gen, line: x.line, file: `data/lines/${x.line}.json` }) : null; }
-  if (what === 'set') { const x = index.sets.find(s => s.slug === slug) ?? index.sets.find(s => s.was?.includes(slug)); if (x && x.slug !== slug) return binderOf(`set=${x.slug}`); return x ? make(key, { soon: x.soon, type: x.mixed ? 'Collection' : 'Set', ...common(x), src: x.cover[0], logo: x.logo, soon: x.soon, first: Math.floor(x.d / 100), last: Math.floor((x.mixed ? x.last : x.d) / 100), byNumber: !x.mixed, file: `data/sets/${slug}.json` }) : null; }
+  if (what === 'set') { const x = index.sets.find(s => s.slug === slug) ?? index.sets.find(s => s.was?.includes(slug)); if (x && x.slug !== slug) return binderOf(`set=${x.slug}`); return x ? make(key, { soon: x.soon, type: x.mixed ? 'Collection' : 'Set', ...common(x), src: x.cover[0], logo: x.logo, symbol: x.symbol, soon: x.soon, first: Math.floor(x.d / 100), last: Math.floor((x.mixed ? x.last : x.d) / 100), byNumber: !x.mixed, file: `data/sets/${slug}.json` }) : null; }
   if (what === 'kind') { const x = index.kinds.find(k => k.slug === slug); return x ? make(key, { type: 'Kind of card', ...common(x), ...span(x), src: x.cover[0], eras: x.eras, large: x.big, file: `data/kinds/${slug}.json` }) : null; }
   if (what === 'artist') { const x = index.artists.find(a => a.slug === slug); return x ? make(key, { type: 'Artist', ...common(x), ...span(x), src: x.cover[0], file: `data/artists/${slug}.json` }) : null; }
   if (what === 't') { const x = index.trainers.find(t => t.slug === slug); return x ? make(key, { type: x.kind === 'character' ? 'Character' : 'Trainer card', ...common(x), ...span(x), src: x.cover[0], file: `data/trainers/${slug}.json` }) : null; }
@@ -89,7 +89,7 @@ export function binderOf(key) {
   if (what === 'wish') return make(key, { type: 'Your wish list', slug, name: 'My wish list', ids: () => wish.list() });
   if (what === 'mine') return make(key, { type: 'Your cards', slug, name: 'My collection', ids: () => have.list() });
   if (what === 'cards') { const [code, from, wished] = slug.split('~'), its = wished ? 'wish list' : 'collection', ids = decode(code), who = (from ?? '').replace(/[^\p{L}\p{N} .'’-]/gu, '').slice(0, 24).trim(); return ids.length ? make(key, { type: `Shared ${its}`, slug, name: who ? `${who}${/s$/i.test(who) ? '’' : '’s'} ${its}` : `Shared ${its}`, ids: () => ids }) : null; }
-  if (what === 'c') { const x = index.collections.find(c => c.slug === slug); return x ? make(key, { type: 'Collection', ...common(x), ...span(x), src: x.cover[0], about: x.about, file: `data/collections/${slug}.json` }) : null; }
+  if (what === 'c') { const x = index.collections.find(c => c.slug === slug); return x ? make(key, { type: 'Collection', ...common(x), ...span(x), src: x.cover[0], about: x.about, dex: /^first-cards/.test(slug), file: `data/collections/${slug}.json` }) : null; }
   if (what === 'n') { const x = titlesBySlug.get(slug); return x ? make(key, { type: TITLE_KINDS[x.kind], ...common(x), ...span(x), src: address(x.img) || null, file: `data/titles/${shardOf(slug)}.json`, part: slug }) : null; }
   return null;
 }
@@ -109,6 +109,18 @@ async function fetchIds(ids) {
   await Promise.all(Array.from({ length: 6 }, async () => { while (left.length) for (const c of (await file(`data/sets/${left.shift()}.json`)).cards) if (want.has(c.id) || want.has(String(c.pid))) out.set(c.id, c); }));
   return [...out.values()].sort((x, y) => x.d - y.d);
 }
+// The Pokédex binders have a pocket for each Pokémon, with the first card it got. Someone who has another card of it sees that one there: the dearest, and no card twice.
+// So a card with two Pokémon counts for one of them, here and on "My collection" (tally.js).
+async function withOwn(b) {
+  b.stock ??= b.all; if (!have.any()) return b.stock;
+  const ids = have.list(), now = ids.join(); if (b.filled?.ids === now) return b.filled.cards;
+  let mine; try { mine = await fetchIds(ids); } catch (e) { console.error(e); return b.stock; } // without one's own cards rather than not at all
+  const best = new Map(), taken = new Set(b.stock.map(c => c.id)), single = c => c.sp.length === 1;
+  for (const c of mine) for (const id of c.sp ?? []) best.set(id, [...best.get(id) ?? [], c]);
+  for (const l of best.values()) l.sort((x, y) => single(y) - single(x) || (y.price ?? 0) - (x.price ?? 0));
+  const cards = b.stock.map(c => { const own = owned(c) ? null : best.get(c.sp?.[0])?.find(x => !taken.has(x.id)); if (!own) return c; taken.add(own.id); return toCard(own, b); });
+  b.filled = { ids: now, cards }; return cards;
+}
 async function fetchCards(b, era) {
   if (b.ids) return (await fetchIds(b.ids())).map(c => toCard(c, b));
   if (!b.large) { const f = await file(b.file), { cards, line } = b.part ? { cards: f[b.part] } : f; if (line) b.members = line; return cards.map(c => toCard(c, b)); }
@@ -123,6 +135,7 @@ export async function load(b) {
   if (b.large) { b.eraList = index.eras.filter(e => b.eras[e.slug]); if (!b.eraList.some(e => e.slug === b.filter.era)) b.filter.era = b.eraList.at(-1).slug; const era = b.filter.era; if (b.loadedEra !== era) { const all = await fetchCards(b, era); if (b.filter.era !== era) return load(b); b.all = all; b.loadedEra = era; } }
   else if (b.slug === 'all' && b.ids) b.all = await fetchCards(b); // one's own cards change all the time
   else b.all ??= await fetchCards(b);
+  if (b.dex) b.all = await withOwn(b);
   for (const c of b.all) byId.set(c.id, c); // another binder may have brought its own copy of a card since
   narrow(b);
   return b;
@@ -152,10 +165,10 @@ export function narrow(b) {
   if (b.eraList?.length > 1) b.choices.era = b.eraList.map(e => [e.slug, `${e.name} (${b.eras[e.slug].toLocaleString('en-US')})`]);
   const tally = new Map(); for (const c of list) for (const t of c.tags) tally.set(t, (tally.get(t) ?? 0) + 1);
   const kinds = index.kinds.filter(k => k.slug !== b.slug && tally.get(k.slug) && tally.get(k.slug) < list.length);
-  if (kinds.length > 1) b.choices.kind = [['', 'All kinds of card'], ...kinds.map(k => [k.slug, `${k.name} (${tally.get(k.slug).toLocaleString('en-US')})`])];
+  if (b.dex) f.kind = ''; else if (kinds.length > 1) b.choices.kind = [['', 'All kinds of card'], ...kinds.map(k => [k.slug, `${k.name} (${tally.get(k.slug).toLocaleString('en-US')})`])];
   if (f.kind && !kinds.some(k => k.slug === f.kind)) f.kind = '';
   if (f.kind) list = list.filter(c => c.tags.includes(f.kind));
-  if (list.length > 9) b.choices.by = [['', b.byNumber ? 'By number' : 'Oldest first'], ['new', b.byNumber ? 'Highest number first' : 'Newest first'], ['dear', 'Most expensive first'], ['name', 'A to Z']];
+  if (list.length > 9) b.choices.by = [['', b.dex ? 'Pokédex order' : b.byNumber ? 'By number' : 'Oldest first'], ['new', b.dex ? 'Last ones first' : b.byNumber ? 'Highest number first' : 'Newest first'], ['dear', 'Most expensive first'], ['name', 'A to Z']];
   if (f.by && !Object.hasOwn(BY, f.by)) f.by = '';
   b.every = list; b.one = onePer(list);
   const filtered = Object.entries(f).some(([k, v]) => v && k !== 'era' && k !== 'by') || b.large;
@@ -176,9 +189,13 @@ function inOrder(list, by) {
 }
 export function choose(b) { if (!b?.every) return; if (!S.prints) b.one = onePer(b.every); const l = S.prints ? b.every : b.one, own = have.any() && b.filter.own; b.base ??= b.now; b.now = b.base; b.whole = own ? l : null; b.cards = inOrder(own ? l.filter(c => owned(c) === (own === 'yes')) : l, b.filter.by); if (own) { const sum = b.cards.reduce((a, c) => a + (c.price ?? 0), 0), y = b.cards.map(c => c.year); b.now = { ...b.base, count: new Set(b.cards.map(c => c.grp)).size, printings: b.cards.length, total: sum, totalAll: sum, first: y.length ? Math.min(...y) : 0, last: y.length ? Math.max(...y) : 0, filtered: true }; } }
 export const titleOf = b => b.title ?? b.name;
+// The symbol of a set, as it's printed on its cards, on a white disc: some are black, some white, all can be read on it.
+export const emblem = (url, cls = '') => url ? `<i class="emblem${cls}"><img crossorigin="anonymous" src="${esc(address(url))}" alt="" loading="lazy" decoding="async"></i>` : '';
+export const symbolOf = c => (index.sets.find(s => !s.mixed && s.groups.includes(c.gid)) ?? index.sets.find(s => s.name === c.set))?.symbol;
 // The figures that go with what's on show: all versions, or one of each card.
 export function worth(b) {
   const x = b.now ?? b;
+  if (b.dex) return { n: x.printings, what: 'Pokémon', total: x.totalAll ?? x.total, label: 'for one card of each' };
   return S.prints ? { n: x.printings, what: 'versions', total: x.totalAll ?? x.total, label: 'for all versions' } : { n: x.count, what: 'cards', total: x.total, label: 'for one of each card' };
 }
 export const years = b => { const x = b.now ?? b; return !x.first ? '' : x.first === x.last ? `${x.first}` : `${x.first}–${x.last}`; };

@@ -75,3 +75,5 @@ main>.card>.set{max-width:none}
   .big{border:1px solid ButtonText}
 }
 .ways{display:flex;flex-wrap:wrap;gap:6px 24px;border-top:1px solid var(--line);padding-top:20px;font-size:16px}.ways a{padding-block:6px}
+#asked{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:#ffffff14;& p{flex:1 1 280px}&[hidden]{display:none}}
+#left{margin-top:12px;& summary{cursor:pointer;padding:6px 0}& ul{margin:6px 0 0;padding:0 0 0 18px;max-height:300px;overflow:auto}& li{margin:5px 0;overflow-wrap:anywhere}& small{opacity:.7;font-size:inherit}}

@@ -15,6 +15,7 @@ test('an outline survives its text', () => {
 test('site/masks.json: every text gives an outline that can be right', () => {
   const list = Object.entries(all); assert.ok(list.length > 1000);
   for (const [pid, t] of list) {
+    if (t === '') continue; // none, on purpose: all of it shines
     assert.match(pid, /^\d+$/); if (t[0] === '=') { assert.match(all[t.slice(1)] ?? '', /^[wt]/, pid); continue; }
     assert.match(t, /^[wt][\w+/]+$/, pid); const a = unpack(t), part = a.reduce((x, y) => x + y) / a.length; assert.ok(part > 0.01 && part < 0.97, `${pid}: ${part}`);
   }
