@@ -30,6 +30,12 @@
    </div>
    <div id="fan" aria-hidden="true"></div>
   </div>
+  <!--if cloud--><section id="account" aria-label="Your account">
+   <button type="button" class="google" id="in"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.640 9.205c0-.638-.057-1.252-.164-1.841H9v3.481h4.844a4.140 4.140 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.430 0 4.467-.806 5.956-2.180l-2.908-2.259c-.806.540-1.837.859-3.048.859-2.344 0-4.328-1.583-5.036-3.710H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.710A5.410 5.410 0 0 1 3.682 9c0-.593.102-1.170.282-1.710V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.580c1.321 0 2.508.454 3.440 1.345l2.582-2.580C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.290C4.672 5.163 6.656 3.580 9 3.580z"/></svg>Sign in with Google</button>
+   <p id="me" role="status"></p>
+   <button type="button" class="big plain" id="out" hidden>Sign out</button>
+   <div id="whose" hidden></div>
+  </section><!--end-->
  </div>
 </header>
 <main class="wrap">
@@ -85,14 +91,21 @@
  </section>
  <section id="safe" class="card">
   <h2>Back up your cards</h2>
-  <p class="sub">Your cards are saved only in this browser, on this device. Save a copy to keep them safe or to move them to another device.</p>
+  <p class="sub" id="only">Your cards are saved only in this browser, on this device. Save a copy to keep them safe or to move them to another device.</p>
   <p class="sub" id="safari" hidden>On this device that matters more: Safari deletes what a website has saved once you’ve used Safari for seven days without opening the site.</p>
   <p class="under"><button type="button" class="big" id="save">Save a copy</button><button type="button" class="big plain" id="sheet">Save as a spreadsheet</button><label class="big plain" for="file">Restore a copy<input id="file" type="file" accept=".json,application/json" class="sr"></label></p>
   <div id="ask" hidden></div>
   <p id="kept" role="status"></p>
   <p class="under"><button type="button" class="soft" id="clear">Remove all my cards</button></p>
  </section>
- <p class="ways"><a href="./">All binders</a><a href="compare">Compare binders</a><a href="about">About and privacy</a></p>
+ <!--if cloud--><section id="leave" class="card" hidden>
+  <h2>Your account</h2>
+  <p class="sub">When you sign out, your cards stay in this browser. On a shared computer, remove them afterwards. Deleting your account also deletes the cards, wish list, pins and settings saved in it.</p>
+  <div id="sure" hidden></div>
+  <p id="gone" role="status"></p>
+  <p class="under"><button type="button" class="soft" id="drop">Delete my account</button></p>
+ </section><!--end-->
+ <p class="ways"><a href="./">All binders</a><a href="compare">Compare binders</a><a href="about">About</a><a href="privacy">Privacy</a></p>
 </main>
 <script>
 // Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
@@ -102,7 +115,8 @@ addEventListener('error', function (e) {
   Promise.all(performance.getEntriesByType('resource').filter(function (r) { return /\.js$/.test(r.name); }).map(function (r) { return fetch(r.name, { cache: 'reload' }); })).then(function () { location.reload(); });
 }, true);
 </script>
-<script type="module" src="web/collection.js"></script>
+<!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
+<!--end--><script type="module" src="web/collection.js"></script>
 {{{visits}}}
 </body>
 </html>

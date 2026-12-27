@@ -1,0 +1,33 @@
+// Someone's account and this browser, kept the same. Loaded only where it's needed: for someone who's signed in, who comes back from Google, or who presses the button.
+import { have, store, wish } from './pages.js';
+import { startSync } from './sync.js';
+
+const LIBRARY = new URL('./vendor/supabase-2.121.0.min.js', import.meta.url).href;
+const yes = v => typeof v === 'boolean', SETTINGS = { cond: v => ['nm', 'lp', 'mp', 'any'].includes(v), prizes: yes, prints: yes };
+const WATCHED = new Set(['binder-have', 'binder-wish', 'binder-pins', ...Object.keys(SETTINGS).map(k => 'binder-' + k)]);
+const id = x => /^[0-9a-z-]+$/.test(x), read = k => { try { return JSON.parse(store.get('binder-' + k)); } catch { return null; } }, write = (k, v) => store.set('binder-' + k, JSON.stringify(v));
+const settings = o => Object.fromEntries(Object.entries(SETTINGS).map(([k, fits]) => [k, o[k]]).filter(([k, v]) => SETTINGS[k](v)));
+
+export const local = {
+  kept: () => have.kept() && wish.kept(),
+  get() { const pins = read('pins'); return { cards: have.list().filter(id), wishes: wish.list().filter(id), pins: (Array.isArray(pins) ? pins : []).filter(p => typeof p?.key === 'string').map(p => ({ key: p.key, filter: Object.fromEntries(Object.entries(p.filter ?? {}).filter(([, v]) => yes(v) || typeof v === 'string')) })), settings: settings(Object.fromEntries(Object.keys(SETTINGS).map(k => [k, read(k)]))) }; },
+  set(all, changed) {
+    if (changed.includes('cards')) have.replace(all.cards.filter(id));
+    if (changed.includes('wishes')) wish.replace(all.wishes.filter(id));
+    if (changed.includes('pins')) write('pins', all.pins);
+    if (changed.includes('settings')) for (const [k, v] of Object.entries(settings(all.settings))) write(k, v);
+  },
+};
+
+let library;
+const load = () => library ??= new Promise((ok, no) => {
+  const s = Object.assign(document.createElement('script'), { src: LIBRARY, onload: () => ok(globalThis.supabase), onerror: () => { library = undefined; s.remove(); no(new Error('The sign-in didn’t load.')); } });
+  document.head.append(s);
+});
+
+// cloud: what site/cloud.json says. The rest goes to startSync.
+export async function account(o) {
+  const { createClient } = await load(), sync = await startSync({ createClient, store, local, ...o });
+  addEventListener('kept', e => { if (WATCHED.has(e.detail)) sync.changed(); });
+  return sync;
+}

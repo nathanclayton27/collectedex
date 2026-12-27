@@ -1,75 +1,102 @@
-// Optional: the cards someone has, the same on every device they sign in on. Only used when site/cloud.json names a Supabase project.
-// The browser's own copy always comes first; the account's copy follows it.
-const LIBRARY = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
-const SAVE_AFTER = 700; // ms after the last tick
+// Optional accounts: the same cards, wish list, pins and settings on every device someone signs in on. Only used when site/cloud.json names a Supabase project.
+// The browser's own copy always comes first; the account's copy follows it. Nothing is drawn here: account.js connects it to the pages.
+import { SESSION } from './pages.js';
+
+const SAVE_AFTER = 700; // ms after the last change
 const TRY_AGAIN = 30_000; // ms after a save that failed
 const GIVE_UP = 20_000; // ms for one request
 const KEY = 'binder-sync'; // { user, last }: whose account this browser matched with, and what that account had then
 
-// Both sides' changes since the last time they matched. With nothing to compare to, a card ticked on either side stays ticked.
-export function merge(last, mine, theirs) {
+// Both sides' changes since the last time they matched. With nothing to compare to, a card marked on either side stays marked.
+export function mergeList(last, mine, theirs) {
   const before = new Set(last), here = new Set(mine), out = new Set(theirs);
   for (const id of here) if (!before.has(id)) out.add(id);
   for (const id of before) if (!here.has(id)) out.delete(id);
-  return [...out].sort();
+  return [...out];
 }
 
-const same = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
-
-// The page's address without what a sign-in leaves in it.
-function address() {
-  const url = new URL(location.href);
-  for (const k of ['code', 'error', 'error_code', 'error_description']) url.searchParams.delete(k);
-  url.hash = '';
-  return url.href;
+// The same for things with a value: a setting, or a pinned binder with its filters. What changed here since the last time wins. With nothing to compare to, the account does.
+const tidy = v => Array.isArray(v) ? v.map(tidy) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, tidy(v[k])])) : v;
+const word = v => JSON.stringify(tidy(v)) ?? '';
+export function mergeMap(last, mine, theirs) {
+  if (!last) return { ...mine, ...theirs };
+  const changed = k => word(mine[k]) !== word(last[k]), out = {};
+  for (const k of Object.keys(mine)) if (!(k in theirs) && changed(k)) out[k] = mine[k]; // new here: first, as the newest pin is
+  for (const k of Object.keys(theirs)) { const v = changed(k) ? mine[k] : theirs[k]; if (v !== undefined) out[k] = v; }
+  return out;
 }
 
-export async function startSync({ cloud, store, have, redraw }) {
-  const { createClient } = await import(LIBRARY);
+const byKey = pins => Object.fromEntries((Array.isArray(pins) ? pins : []).filter(p => typeof p?.key === 'string').map(p => [p.key, p.filter ?? {}])), asPins = map => Object.entries(map).map(([key, filter]) => ({ key, filter }));
+const object = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list = v => Array.isArray(v) ? v : [], parsed = t => { try { return JSON.parse(t); } catch { return null; } };
+export function merge(last, mine, theirs) {
+  return {
+    cards: mergeList(last?.cards ?? [], mine.cards, theirs.cards), wishes: mergeList(last?.wishes ?? [], mine.wishes, theirs.wishes),
+    pins: asPins(mergeMap(last && byKey(last.pins), byKey(mine.pins), byKey(theirs.pins))), settings: mergeMap(last && object(last.settings), mine.settings, theirs.settings),
+  };
+}
+// What isn't the same in two of them. The order of cards and pins doesn't count.
+const alike = { cards: v => [...v].sort().join(), wishes: v => [...v].sort().join(), pins: v => word(byKey(v)), settings: word };
+const COLUMN = { pins: JSON.stringify, settings: JSON.stringify }; // written as text
+const PINS = 190_000; // the longest list of pins the database takes, with some room
+export const differs = (a, b) => Object.keys(alike).filter(k => alike[k](a[k]) !== alike[k](b[k]));
+
+// createClient: the library's. local: get() and set(state, changed) for what's in this browser, kept(): whether the browser really stored it. redraw(changed): after something came from the account.
+// ask({ cards, pins }, email): whether what's in this browser and not in the account belongs there. Promise of true, false, or undefined for no answer. Left out where nobody can be asked.
+// tell({ user, state, problem }): for whoever shows it. problem: cancelled or failed, after a sign-in that didn't work. state: out, getting, waiting (for that answer), saving, saved or failed.
+export async function startSync({ createClient, cloud, store, local, redraw, ask, tell = () => {} }) {
   const db = createClient(cloud.url, cloud.key, {
-    auth: { flowType: 'pkce' }, // comes back with a one-time code, never with the keys to the account in the address
+    auth: { flowType: 'pkce', storageKey: SESSION }, // comes back with a one-time code, never with the keys to the account in the address
     global: { fetch: (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(GIVE_UP) }) }, // one that never answers would hold up every later save
   });
   const rows = () => db.from('collections');
-  const node = document.getElementById('sync');
-  let user, timer, matched = {}, problem, queue = Promise.resolve();
+  let user, timer, matched, started = false, problem, putting = false, asking = false, verdict, queue = Promise.resolve();
+  const say = state => tell({ user, state, problem });
 
-  function remember(value) {
-    matched = value; // for browsers that refuse localStorage
-    store.set(KEY, JSON.stringify(value));
-  }
-  function remembered() {
-    try { return JSON.parse(store.get(KEY)) ?? matched; } catch { return matched; }
+  // Kept in memory when the browser refuses to store it, or has no room left: what's stored is older then.
+  function remember(value) { matched = local.kept() === false || store.set(KEY, JSON.stringify(value)) === false ? value : undefined; }
+  function remembered() { if (matched) return matched; try { return JSON.parse(store.get(KEY)) ?? {}; } catch { return {}; } }
+
+  const put = (all, changed) => { putting = true; try { local.set(all, changed); } finally { putting = false; } redraw(changed); };
+  // Signed out: nothing is compared to the account anymore. Otherwise cards removed from this browser meanwhile would be removed from the account at the next sign-in.
+  // What was here before someone signed in and said it isn't theirs comes back.
+  function left() {
+    const { user: whose, last, aside } = remembered();
+    if (aside) { put(aside.mine, Object.keys(alike)); remember({ user: aside.user }); } else if (last) remember({ user: whose });
   }
 
+  // Returns what someone has to be asked about first, if there's anything.
   async function match() {
     const me = user;
     if (!me) return;
-    const { data, error } = await rows().select('cards, updated_at').eq('user_id', me.id).maybeSingle();
+    const { data, error } = await rows().select('cards, wishes, pins, settings, updated_at').eq('user_id', me.id).maybeSingle();
     if (error) throw error;
     if (user !== me) return; // signed out, or in as someone else, while waiting
 
-    const saved = remembered(), mine = have.list(), theirs = data?.cards ?? [], known = new Set(theirs);
-    const extra = saved.user && saved.user !== me.id ? mine.filter(id => !known.has(id)) : [];
-    if (extra.length && document.visibilityState !== 'visible') return; // a tab nobody is looking at can't ask
-    // Someone else's ticks, or the same person's from another account. Only they know.
-    const all = extra.length && !confirm(`This browser has ${extra.length} ticked ${extra.length === 1 ? 'card that isn\'t' : 'cards that aren\'t'} in ${me.email}'s account. Add ${extra.length === 1 ? 'it' : 'them'}?\n\nCancel shows only the cards from the account.`)
-      ? theirs
-      // An account without a row has nothing to compare to, whatever this browser remembers.
-      : merge(data && saved.user === me.id ? saved.last : [], mine, theirs);
-    if (!same(all, mine)) {
-      have.replace(all);
-      redraw();
-    }
-    remember({ user: me.id, last: theirs });
-    if (same(all, theirs)) return;
+    const saved = remembered(), mine = local.get(), theirs = { cards: list(data?.cards), wishes: list(data?.wishes), pins: list(parsed(data?.pins)), settings: object(parsed(data?.settings)) };
+    // This browser belongs to someone else's account, or never belonged to one while this account has something already.
+    const other = saved.user !== me.id && !!(saved.user || data), owned = new Set(theirs.cards), wished = new Set(theirs.wishes), pinned = byKey(theirs.pins);
+    const extra = other ? { cards: [...mine.cards.filter(id => !owned.has(id)), ...mine.wishes.filter(id => !owned.has(id) && !wished.has(id))].length, pins: mine.pins.filter(p => !Object.hasOwn(pinned, p.key)).length } : {};
+    let all, aside = saved.user === me.id ? saved.aside : undefined;
+    if (extra.cards || extra.pins) {
+      // Someone else's, or the same person's from before or from another account. Only they know.
+      if (verdict === undefined) return extra;
+      all = verdict ? merge(null, mine, theirs) : theirs;
+      if (!verdict) aside = { user: saved.user ?? 'nobody', mine };
+    // An account without anything saved has nothing to compare to, whatever this browser remembers.
+    } else all = other ? { ...theirs, settings: { ...mine.settings, ...theirs.settings } } : merge(data && saved.user === me.id ? saved.last : null, mine, theirs);
+
+    // Too many pins for the database stay in this browser, and don't hold up the cards.
+    const here = differs(all, mine), many = JSON.stringify(all.pins).length > PINS, there = differs(all, theirs).filter(k => k !== 'pins' || !many);
+    if (here.length) put(all, here);
+    remember({ user: me.id, last: theirs, aside });
+    if (!there.length) return;
 
     // Only on top of the version just read. No row back means another device saved in between: take that in and try again.
-    const saving = data ? rows().update({ cards: all }).eq('user_id', me.id).eq('updated_at', data.updated_at) : rows().insert({ user_id: me.id, cards: all });
+    const row = Object.fromEntries(there.map(k => [k, COLUMN[k]?.(all[k]) ?? all[k]])), saving = data ? rows().update(row).eq('user_id', me.id).eq('updated_at', data.updated_at) : rows().insert({ user_id: me.id, ...row });
     const { data: done, error: failed } = await saving.select('user_id');
     if (failed && failed.code !== '23505') throw failed;
     if (!done?.length) return match();
-    remember({ user: me.id, last: all });
+    if (user === me) remember({ user: me.id, last: many ? { ...all, pins: theirs.pins } : all, aside });
   }
 
   // One save at a time, also across tabs, so a slow one can't finish after a newer one.
@@ -78,53 +105,50 @@ export async function startSync({ cloud, store, have, redraw }) {
     clearTimeout(timer);
     timer = undefined;
     return queue = queue.then(alone).then(
-      () => { if (user && !timer) say(`Your ticks are saved to ${user.email}.`); },
+      open => { if (user) if (open) question(open); else if (!timer) say('saved'); },
       e => {
         console.warn(e);
         if (!user) return;
-        say("Your account can't be reached right now. Your ticks are still saved in this browser.");
+        say('failed');
         timer ??= setTimeout(run, TRY_AGAIN);
       });
   }
-
-  const say = text => { node.querySelector('span').textContent = text; };
-  function draw() {
-    node.innerHTML = `<span role="status"></span><button type="button">${user ? 'Sign out' : 'Sign in with Google'}</button>${user ? '<button type="button" class="drop">Delete my account</button>' : ''}`;
-    node.hidden = false;
-    say(user ? 'Getting your cards…' : problem ?? 'Sign in to have your ticks on every device.');
-    const button = node.querySelector('button');
-    button.addEventListener('click', async () => {
-      button.disabled = true;
-      if (user) {
-        if (timer) await run();
-        await db.auth.signOut({ scope: 'local' });
-      } else {
-        const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: address() } });
-        if (error) say(`That didn't work: ${error.message}`);
-      }
-      button.disabled = false;
-    });
-    node.querySelector('.drop')?.addEventListener('click', async () => {
-      if (!confirm(`Delete the account of ${user.email} and the cards saved in it? The ticks in this browser stay.`)) return;
-      const { error } = await db.rpc('delete_my_account');
-      if (error) return say(`That didn't work: ${error.message}`);
-      remember({});
-      await db.auth.signOut({ scope: 'local' });
-    });
+  // Nothing is saved until there's an answer, and nothing else waits for it. A page nobody is looking at can't ask.
+  async function question(open) {
+    say('waiting');
+    if (asking || !ask || document.visibilityState !== 'visible') return;
+    asking = true;
+    const me = user, yes = await ask(open, me.email).finally(() => { asking = false; });
+    if (user !== me || yes === undefined) return;
+    verdict = yes;
+    say('saving');
+    run();
   }
 
   function signedIn(session) {
-    if (user?.id === session?.user.id && !node.hidden) return;
+    if (started && user?.id === session?.user.id) return;
+    started = true;
     user = session?.user;
+    verdict = undefined;
     if (user) problem = undefined;
-    draw();
+    else left();
+    say(user ? 'getting' : 'out');
     if (user) run();
+  }
+
+  // The page's address without what a sign-in leaves in it.
+  function address() {
+    const url = new URL(location.href);
+    for (const k of ['code', 'error', 'error_code', 'error_description']) url.searchParams.delete(k);
+    url.hash = '';
+    return url.href;
   }
 
   // Back from Google without an account: say why, and don't leave it in the address.
   const { error } = await db.auth.initialize();
   if (error) {
-    problem = `You're not signed in: ${error.message}`;
+    problem = /denied|cancel/i.test(`${error.message} ${new URL(location.href).searchParams.get('error')}`) ? 'cancelled' : 'failed'; // never the text from the address: anyone can write a link
+    console.warn(error);
     history.replaceState(history.state, '', address());
   }
   // Supabase asks for no calls to it from inside this callback, hence the timeout.
@@ -134,11 +158,22 @@ export async function startSync({ cloud, store, have, redraw }) {
   document.addEventListener('visibilitychange', () => { if (user && (timer || document.visibilityState === 'visible')) run(); });
 
   return {
+    // Something in this browser changed.
     changed() {
-      if (!user) return;
-      say('Saving…');
+      if (!user || putting) return;
+      say('saving');
       clearTimeout(timer);
       timer = setTimeout(run, SAVE_AFTER);
+    },
+    // These three give the reason when they don't work.
+    async signIn() { return (await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: address() } })).error?.message; },
+    async signOut() { if (timer) run(); await Promise.race([queue, new Promise(ok => setTimeout(ok, 5000))]); return (await db.auth.signOut({ scope: 'local' })).error?.message; },
+    async remove() {
+      const { error: failed } = await db.rpc('delete_my_account');
+      if (failed) return failed.message;
+      clearTimeout(timer); timer = undefined;
+      remember({ user: 'nobody', aside: remembered().aside }); // whoever signs in here next is asked whose cards these are
+      await db.auth.signOut({ scope: 'local' });
     },
   };
 }

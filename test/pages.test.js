@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { layout, onePerCard, payUpTo, sortCards, totals } from '../web/calc.js';
-import { merge } from '../web/sync.js';
+import { mergeList as merge } from '../web/sync.js';
 
 const cards = n => Array.from({ length: n }, (_, i) => ({ id: `c${i}`, d: 200001, price: 1 }));
 const sizes = pages => pages.map(p => p.length);
@@ -48,8 +48,8 @@ test('pay up to 15% or $2 over, whichever is more', () => {
 });
 
 test('merging ticks keeps both devices\' changes', () => {
-  assert.deepEqual(merge([], ['a'], ['b']), ['a', 'b']);
-  assert.deepEqual(merge(['a', 'b'], ['b', 'c'], ['a', 'b', 'd']), ['b', 'c', 'd']);
+  assert.deepEqual(merge([], ['a'], ['b']).sort(), ['a', 'b']);
+  assert.deepEqual(merge(['a', 'b'], ['b', 'c'], ['a', 'b', 'd']).sort(), ['b', 'c', 'd']);
   assert.deepEqual(merge(['a'], ['a'], []), []);
 });
 

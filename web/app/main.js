@@ -1,8 +1,8 @@
 // Starts the app: loads the index, then shows what the address asks for.
-import { have, store as raw } from '../pages.js';
+import { SESSION, store as raw } from '../pages.js';
 import { $, app, limit, S, store } from './base.js';
 import { loadIndex, loadPins } from './data.js';
-import { fromAddress, getReady, refresh, useLook, useSync } from './engine.js';
+import { fromAddress, fromAccount, getReady, useLook } from './engine.js';
 import { look } from './look.js';
 
 useLook(look);
@@ -18,9 +18,9 @@ async function start() {
   // The loading screen (index.html) closes to a line of light and opens onto the page.
   await window.curtain?.close();
   try { await fromAddress(); } catch (e) { console.error(e); app.innerHTML = '<p class="failed">Something went wrong. Please reload the page to try again.</p>'; } finally { window.curtain?.open(); }
-  // Accounts are optional: only when site/cloud.json names a project.
+  // Accounts are optional: only when site/cloud.json names a project, and only for someone who has signed in on "My collection".
   const cloud = JSON.parse($('#cloud').textContent || 'null');
-  if (cloud) import('../sync.js').then(m => m.startSync({ cloud, store: raw, have, redraw: refresh })).then(useSync, console.warn);
+  if (cloud && raw.get(SESSION)) import('../account.js').then(m => m.account({ cloud, redraw: fromAccount })).catch(console.warn);
 }
 // Coming back from "My collection" with other settings, or from a copy of this page the browser kept.
 addEventListener('pageshow', e => { if (e.persisted && (S.prizes !== (store.get('prizes', false) === true) || S.cond !== store.get('cond', 'mp') || S.prints !== (store.get('prints', true) !== false))) location.reload(); });

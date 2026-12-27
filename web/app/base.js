@@ -1,4 +1,5 @@
 // Small things every part of the app uses: finding elements, text, money, saved settings, motion, and the shared state.
+import { kept } from '../pages.js';
 import { other } from '../pictures.js';
 
 export const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
@@ -21,7 +22,7 @@ export const wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms))
 // Browsers can refuse localStorage; the page still works, it just forgets.
 export const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('binder-' + k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('binder-' + k, JSON.stringify(v)); } catch {} },
+  set(k, v) { const key = 'binder-' + k, t = JSON.stringify(v); try { if (localStorage.getItem(key) === t) return; localStorage.setItem(key, t); } catch { return; } kept(key); },
 };
 
 // A picture, loaded once: a promise for the image, or for null if it isn't there. One that's late or missing is asked for at its other address too,

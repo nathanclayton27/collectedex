@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · {{site}}</title>
+<meta name="description" content="What {{site}} keeps about you, where, and how to delete it.">
+<meta name="theme-color" content="#090b0f">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#090b0f}.text{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:40px 72px;align-items:start}.text section{display:grid;gap:10px;max-width:66ch}.text p{color:#ffffffe0}.text h2{margin-bottom:2px}</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/compare.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="back" href="./" aria-label="{{site}}, all binders"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6.500L3.500 12l6.500 6.500"/></svg><b>{{site}}</b></a>
+  <h1>Privacy</h1>
+ </div>
+</header>
+<main class="wrap">
+ <div class="text">
+  <section>
+   <h2>Without an account</h2>
+   <p>You can use everything here without one. The cards you mark, your wish list, pins and settings are kept in your browser, and nobody else gets them. If you share a collection, the cards are in the link itself. There are no ads, no tracking and no cookies.</p>
+  </section>
+  <section>
+   <h2>If you sign in with Google</h2>
+   <p>Google gives us your name, your email address, the address of your profile picture and the number of your Google account. We don’t get your password or anything else from your Google account. The email address shows you which account you’re in. The number tells us it’s you again. We don’t use the name or the picture.</p>
+   <p>We keep those four things, the cards you have, your wish list, your pins and settings, when you last saved, and the time, IP address and browser of your sign-ins. All of it is stored in the United States with <a href="https://supabase.com/privacy" rel="noopener">Supabase</a>, the company that runs our database.</p>
+   <p>On the site only you can see your cards. The person who runs it can see them in the database. We don’t sell or share any of this, use it for ads, or send you email.</p>
+  </section>
+  <section>
+   <h2>Deleting it</h2>
+   <p>“Delete my account” at the end of <a href="collection">My collection</a> removes your account and everything saved in it right away. Our database company’s own logs can keep traces of a sign-in for a while longer.<!--if email--> You can also write to <a href="mailto:{{email}}">{{email}}</a>.<!--end--> The cards in your own browser stay, also after you sign out, until you remove them there.</p>
+  </section>
+  <section>
+   <h2>Other companies your browser talks to</h2>
+   <p>The site is hosted by <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub</a>. Card pictures come from <a href="https://tcgdex.dev" rel="noopener">TCGdex</a>, <a href="https://pokemontcg.io" rel="noopener">pokemontcg.io</a> and <a href="https://scrydex.com" rel="noopener">Scrydex</a>. If you sign in, your browser also talks to Google and Supabase. As with any website, they see your IP address when your browser asks them for something.</p>
+   <!--if visits--><p>Visits are counted with <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounter</a>, without cookies and without knowing who you are.</p><!--end-->
+  </section>
+  <section>
+   <h2>Age</h2>
+   <p>Accounts are for people of 13 and older. If you’re younger, use the site without one.</p>
+  </section>
+  <section>
+   <p><!--if email-->Questions: <a href="mailto:{{email}}">{{email}}</a>. <!--end-->Last changed: December 27, 2026.</p>
+  </section>
+ </div>
+</main>
+{{{visits}}}
+</body>
+</html>

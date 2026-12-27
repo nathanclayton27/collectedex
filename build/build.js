@@ -119,11 +119,11 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
     '{{{visits}}}': f => visits ? `<script>window.visit = function (path) { if (!navigator.sendBeacon || /^(localhost$|127\\.|10\\.|192\\.168\\.)/.test(location.hostname)) return; var from = document.referrer; navigator.sendBeacon('https://${visits}.goatcounter.com/count?' + new URLSearchParams({ p: path, t: path === '/collection-as-binder' ? 'A collection as a binder' : document.title, r: from && new URL(from).origin !== location.origin ? from : '', s: screen.width, rnd: Math.random().toString(36).slice(2, 7) })); };${f === 'index.html' || f === ROOM.file ? '' : `visit('/${f.replace('.html', '')}');`}</script>` : '',
   };
   // <!--if x-->…<!--end--> stays only when x is there; the inner ones first.
-  const is = { visits, repo, email, both: repo && email, contact: repo || email, paid: own.tcgplayer || own.ebay }, IF = /<!--if (\w+)-->((?:(?!<!--if |<!--end-->)[\s\S])*)<!--end-->/g;
+  const is = { visits, repo, email, both: repo && email, contact: repo || email, paid: own.tcgplayer || own.ebay, cloud: cloud.url }, IF = /<!--if (\w+)-->((?:(?!<!--if |<!--end-->)[\s\S])*)<!--end-->/g;
   const chosen = html => { for (let was = ''; was !== html;) { was = html; html = html.replace(IF, (_, x, inner) => is[x] ? inner : ''); } return html; };
   const fill = f => Object.entries(slots).reduce((html, [slot, value]) => html.includes(slot) ? html.replaceAll(slot, () => value(f)) : html, chosen(read(`web/${f === ROOM.file ? 'index.html' : f}`)));
   const whole = f => { const html = fill(f); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
-  return Object.fromEntries([...['index.html', 'compare.html', 'collection.html', 'about.html', '404.html'].map(f => [f, whole(f)]), ...binders.map(b => [`${pathOf(b.key)}.html`, room(empty, b, { domain, name })])]);
+  return Object.fromEntries([...['index.html', 'compare.html', 'collection.html', 'about.html', 'privacy.html', '404.html'].map(f => [f, whole(f)]), ...binders.map(b => [`${pathOf(b.key)}.html`, room(empty, b, { domain, name })])]);
 }
 
 // The prices, refreshed if they can be. Otherwise the ones from before: the pages say what day they're from.
@@ -243,7 +243,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     // For search engines: every binder has an address and a page of its own.
     const binders = roomsOf({ pokemon: index.pokemon, ...shelves });
     write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /collection\n${domain ? `Sitemap: https://${domain}/sitemap.xml\n` : ''}`);
-    if (domain) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'compare', 'about', ...binders.map(b => pathOf(b.key))].map(u => `<url><loc>https://${domain}/${escape(u)}</loc></url>`).join('')}</urlset>\n`);
+    if (domain) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'compare', 'about', 'privacy', ...binders.map(b => pathOf(b.key))].map(u => `<url><loc>https://${domain}/${escape(u)}</loc></url>`).join('')}</urlset>\n`);
     const titles = buildTitles({ pockets, species, trainers, sets });
     write('data/titles.json', { rows: titles.rows }); write('data/numbers.json', { sets: sets.map(s => s.slug), cards: titles.cards });
     titles.shards.forEach((s, i) => write(`data/titles/${i}.json`, s));

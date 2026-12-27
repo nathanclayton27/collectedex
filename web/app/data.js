@@ -205,6 +205,7 @@ let pins = [];
 // Read again before every change, so two open tabs don't undo each other's pins.
 const readPins = () => { const l = store.get('pins', pins); pins = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; };
 readPins();
+export const pinsAgain = () => { readPins(); return loadPins(); };
 const savePins = () => store.set('pins', pins);
 export const pinned = b => pins.some(p => p.key === b.key);
 export function pin(b, on) { readPins(); pins = pins.filter(p => p.key !== b.key); if (on) pins.unshift({ key: b.key, filter: { ...b.filter } }); savePins(); }

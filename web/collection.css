@@ -77,3 +77,9 @@ main>.card>.set{max-width:none}
 .ways{display:flex;flex-wrap:wrap;gap:6px 24px;border-top:1px solid var(--line);padding-top:20px;font-size:16px}.ways a{padding-block:6px}
 #asked{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:#ffffff14;& p{flex:1 1 280px}&[hidden]{display:none}}
 #left{margin-top:12px;& summary{cursor:pointer;padding:6px 0}& ul{margin:6px 0 0;padding:0 0 0 18px;max-height:300px;overflow:auto}& li{margin:5px 0;overflow-wrap:anywhere}& small{opacity:.7;font-size:inherit}}
+
+/* the account, under the figures */
+#account{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:28px;font-size:16px;color:#ffffffe0}
+#account p{flex:0 1 auto;max-width:60ch;overflow-wrap:anywhere}#account:has(#in:not([hidden])) #me{flex:1 1 260px}
+#account .big{height:44px}#whose,#sure{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#whose p,#sure p{flex:1 0 100%;max-width:60ch;color:#fff}#whose{flex:1 0 100%;padding:16px 18px;border-radius:16px;background:#ffffff14}
+.google{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 18px 0 14px;border:1px solid #8e918f;border-radius:22px;background:#131314;color:#e3e3e3;font:600 16px/1 var(--text);cursor:pointer}.google:hover{background:#26272b}.google:disabled{opacity:.6;cursor:default}

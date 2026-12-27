@@ -1,6 +1,6 @@
 // "My collection": what someone has, what it's worth and how far each binder is, plus the settings, a copy to keep and a link to share.
 import { shortMoney } from './calc.js';
-import { getJson, have, store, wish } from './pages.js';
+import { getJson, have, SESSION, store, wish } from './pages.js';
 import { address } from './pictures.js';
 import { matchList, readList } from './importer.js';
 import { encode, pathOf } from './share.js';
@@ -13,6 +13,7 @@ const files = new Map(), file = url => { if (!files.has(url)) files.set(url, get
 const show = (id, on) => { document.getElementById(id).hidden = !on; };
 
 // ── the figures ──
+let someone; // who's signed in
 let near = read('near', 'set'), long = false, now = null;
 async function draw() {
   const ids = have.list(), wants = wish.list();
@@ -144,7 +145,7 @@ $('#csv').addEventListener('change', async e => {
   if (!fresh.length) return;
   ask(`Add ${some(fresh.length, 'card')} to your collection?`, [['Add them', () => { const wished = wish.list(); have.replace([...new Set([...have.list(), ...fresh])]); wish.replace(wish.list().filter(id => !fresh.includes(id))); draw(); say(have.kept() ? `Added. You have ${some(have.list().length, 'card')} now.` : 'This browser isn’t saving your cards. They’ll be gone when you close this page.'); ask('Added by mistake?', [['Undo', () => { have.replace(have.list().filter(id => !fresh.includes(id))); wish.replace([...new Set([...wish.list(), ...wished])]); draw(); say('Undone.'); }, true], ['Done', null, true]], box, $('#csv')); }], ['Cancel', () => say(''), true]], box, $('#csv'));
 });
-$('#clear').addEventListener('click', () => { const was = have.list(), past = read('past', []); ask(`Remove all ${some(was.length, 'card')} from this browser?`, [['Remove them', () => { have.replace([]); write('past', []); draw(); kept(''); ask('Removed.', [['Undo', () => { have.replace(was); write('past', past); draw(); }], ['Done', null, true]]); }], ['Keep them', null, true]]); });
+$('#clear').addEventListener('click', () => { const was = have.list(), past = read('past', []); ask(`Remove all ${some(was.length, 'card')} from this browser${someone ? ' and your account' : ''}?`, [['Remove them', () => { have.replace([]); write('past', []); draw(); kept(''); ask('Removed.', [['Undo', () => { have.replace(was); write('past', past); draw(); }], ['Done', null, true]]); }], ['Keep them', null, true]]); });
 
 // ── wiring ──
 document.addEventListener('click', e => {
@@ -158,3 +159,26 @@ document.addEventListener('click', e => {
 });
 have.watch(() => { settings(); draw(); }); wish.watch(draw);
 settings(); which(); draw();
+
+// ── an account ── Only when site/cloud.json names a project. Nothing of it is loaded for someone who never signs in.
+const cloud = JSON.parse($('#cloud')?.textContent || 'null');
+if (cloud) {
+  const me = $('#me'), out = $('#out'), enter = $('#in'); let sync, answer;
+  const only = $('#only').textContent, safari = $('#safari').hidden;
+  const tell = ({ user, state, problem }) => {
+    someone = user?.email; enter.hidden = !!user; out.hidden = !user; show('leave', user); $('#safari').hidden = safari || !!user;
+    $('#only').textContent = user ? 'Your cards are also saved in your account. A copy of your own is still good to have.' : only;
+    if (!user) { $('#whose').hidden = true; answer?.(); }
+    me.textContent = user ? `${user.email}: ${{ getting: 'getting your cards…', waiting: 'one question first.', saving: 'saving…', saved: 'everything is saved to your account.', failed: 'your account can’t be reached right now. Your cards are still saved in this browser.' }[state]}`
+      : problem ? problem === 'cancelled' ? 'You’re not signed in.' : 'Signing in didn’t work. Please try again.' : 'Have the same cards, wish list and pins on all your devices. The site works without an account too.';
+  };
+  // Cards of another account, or of someone else, are in this browser.
+  const whose = ({ cards, pins }, email) => new Promise(ok => { const one = cards + pins === 1; answer = ok; ask(`${[cards && some(cards, 'card'), pins && some(pins, 'pin')].filter(Boolean).join(' and ')} in this browser ${one ? 'isn’t' : 'aren’t'} in the account ${email}. ${one ? 'Is it' : 'Are they'} yours? If not, ${one ? 'it comes' : 'they come'} back when you sign out.`, [['Yes, add to my account', () => ok(true)], ['No, show only my account', () => ok(false), true]], $('#whose'), out); });
+  const start = () => sync ??= import('./account.js').then(m => m.account({ cloud, ask: whose, tell, redraw() { settings(); draw(); } })).catch(e => { console.warn(e); sync = null; tell({ state: 'out', problem: 'failed' }); });
+  const busy = async (b, f) => { b.disabled = true; try { return await f(await start()); } catch (e) { return e.message; } finally { b.disabled = false; } };
+  tell({ state: 'out' });
+  if (store.get(SESSION) || /[?&](code|error)=/.test(location.search)) { enter.hidden = true; me.textContent = 'Opening your account…'; start(); }
+  enter.addEventListener('click', async () => { const why = await busy(enter, s => s?.signIn()); if (why) { console.warn(why); tell({ state: 'out', problem: 'failed' }); } });
+  out.addEventListener('click', () => busy(out, s => s.signOut()));
+  $('#drop').addEventListener('click', e => ask(`Delete the account ${someone} and everything saved in it?`, [['Delete it', async () => { const why = await busy(e.target, s => s.remove()); $('#gone').textContent = why ? `That didn’t work: ${why}` : ''; if (!why) me.textContent = 'Your account is deleted.'; }], ['Keep it', null, true]], $('#sure'), e.target));
+}

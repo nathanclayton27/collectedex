@@ -1,9 +1,13 @@
 // What the app and the comparison page share: saved settings and the cards someone has.
 
+export const SESSION = 'binder-account'; // where the browser keeps that someone is signed in (sync.js)
+// Says that something in this browser changed, for the account if someone has one (account.js).
+export const kept = key => globalThis.dispatchEvent?.(new CustomEvent('kept', { detail: key }));
+
 // Browsers can refuse localStorage; the page still works, it just forgets.
 export const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-  set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } }, // whether it was saved
+  set(key, value) { try { if (localStorage.getItem(key) === value) return true; localStorage.setItem(key, value); } catch { kept(key); return false; } kept(key); return true; }, // whether it was saved
 };
 
 export const getJson = async (url, ms = 30_000) => {

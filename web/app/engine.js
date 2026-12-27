@@ -6,7 +6,7 @@ import { CONDITIONS, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
 import { other } from '../pictures.js';
 import { $, $$, app, calm, clamp, dlg, esc, icon, limit, mix, picture, play, S, signs, spring, store, tell, usd, total, whole, find, LATE, quiet } from './base.js';
-import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, search, symbolOf, tagOn, titleOf, titlesReady, worth } from './data.js';
+import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, pinsAgain, search, setPrizes, symbolOf, tagOn, titleOf, titlesReady, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
 import { badge, legend, meaning, rarity, rarityOf, spelled, symbolsOf } from './symbols.js';
@@ -16,8 +16,6 @@ import { lean, listen } from './lean.js';
 import { frontTitle, hasDoor, keyIn, pathOf, PLACES } from '../share.js';
 let look;
 export const useLook = l => { look = l; };
-export let sync = null; // set by main.js when accounts are on
-export const useSync = s => { sync = s; };
 
 // What's asked for while something moves isn't lost: the latest wish runs as soon as it can.
 let wish = null, watching = 0;
@@ -303,8 +301,8 @@ const full = () => S.b?.cards.length > 4 && !S.b.ids && !S.b.now?.filtered && S.
 function celebrate() { if (dlg.open) say(`Complete: you have all ${S.b.cards.length.toLocaleString('en-US')} ${S.prints ? 'versions' : 'cards'} of ${titleOf(S.b)}!`); else { say(`Complete: you have all ${S.b.cards.length.toLocaleString('en-US')} ${S.prints ? 'versions' : 'cards'} of ${titleOf(S.b)}!`); } look.party?.(); }
 // Said once: a browser that saves nothing would lose the cards without a word.
 let warned = false; const warn = above => { if (warned || have.kept() && wants.kept()) return; warned = true; setTimeout(say, 80, 'This browser isn’t saving your cards. They’ll be gone when you close this page.', 5000, above); };
-function mark(c, on) { const was = full(); have.mark(c, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on && wants.has(c)) { wants.mark(c, false); say('Added to your collection and taken off your wish list.'); } sync?.changed(); refresh(); }
-useMarking({ mark(cards, on) { const was = full(); have.markAll(cards, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on) wants.markAll(cards.filter(wants.has), false); sync?.changed(); }, turn: dir => turn(dir), wished: wants.has, wish: cards => wants.markAll(cards, true), refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
+function mark(c, on) { const was = full(); have.mark(c, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on && wants.has(c)) { wants.mark(c, false); say('Added to your collection and taken off your wish list.'); } refresh(); }
+useMarking({ mark(cards, on) { const was = full(); have.markAll(cards, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on) wants.markAll(cards.filter(wants.has), false); }, turn: dir => turn(dir), wished: wants.has, wish: cards => wants.markAll(cards, true), refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
 const setMarking = on => { if (S.busy) return; redraw(() => { S.marking = on; startMarking(); }).then(() => { if (document.activeElement === document.body) $('[data-marking]', app)?.focus({ preventScroll: true }); }); };
 
 // ── routes ── ?p=charizard&line=1&kind=gold, ?set=delta-reign, ?kind=gold-star, ?t=misty, ?artist=…
@@ -600,7 +598,14 @@ addEventListener('pagehide', () => { if (S.view === 'home') history.replaceState
 have.list(); wants.list();
 wants.watch(() => { wants.list(); refresh(); });
 // With "Missing only" the open pages stay as they are until something is chosen, as they do after a mark in this tab.
-have.watch(() => { have.list(); if (S.b && (S.view === 'home' || !S.b.filter.own)) choose(S.b); refresh(); });
+const cardsAgain = () => { have.list(); if (S.b && (S.view === 'home' || !S.b.filter.own)) choose(S.b); refresh(); };
+have.watch(cardsAgain);
+// Something another device changed came from the account (account.js).
+export function fromAccount(changed) {
+  if (changed.includes('pins')) pinsAgain();
+  if (changed.includes('settings')) { const on = store.get('prints', true) !== false, prizes = store.get('prizes', false) === true; S.cond = store.get('cond', 'mp'); if (prizes !== S.prizes) setPrizes(prizes); if (on !== S.prints) { if (S.view === 'binder') redraw(() => { S.prints = on; S.spread = 0; }); else S.prints = on; } }
+  cardsAgain();
+}
 // The pictures in the page get their second address too: at once when one is missing, and after a moment when it's late.
 document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || i.dataset.again) return; const twin = other(i.src); if (!twin) return; i.dataset.again = '1'; e.stopImmediatePropagation(); i.src = twin; }, true);
 const since = new WeakMap();
