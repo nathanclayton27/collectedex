@@ -61,12 +61,12 @@ const DASH = HEAD + `
 const FLAT = HEAD + `
   uniform sampler2D map; void main(){ vec4 c = texture2D(map, vUv); if (c.a < .01) discard; gl_FragColor = c; }`;
 const SHEET = HEAD + `
-  uniform float back, hole; uniform vec2 size, pitch, cells; uniform vec4 grid;
+  uniform float back, hole, pair; uniform vec2 size, pitch, cells; uniform vec4 grid;
   void main(){
     vec2 p = vec2(vUv.x, 1. - vUv.y) * size; float e = box(p - size * .5, size * .5, 7.); if (e > .5) discard;
     float hx = size.x * .024 + hole * .5; hx = back > .5 ? size.x - hx : hx; // three holes along the spine
     float h = min(min(length(p - vec2(hx, size.y * .14)), length(p - vec2(hx, size.y * .5))), length(p - vec2(hx, size.y * .86))) - hole * .5;
-    vec3 N = normalize(vN), V = normalize(eye - vP); if (dot(N, V) < 0.) N = -N;
+    vec3 N = normalize(vN), V = normalize(eye - vP); if (dot(N, V) < 0.) { if (pair > .5) discard; N = -N; } // the other side of the same page draws it
     vec3 Hv = normalize(normalize(light - vP) + V), Rf = reflect(-V, N); float hit = pow(max(dot(N, Hv), 0.), 34.);
     float g = dot(p / size, vec2(.93, .37)) / 1.3, a = g < .3 ? mix(.17, .06, g / .3) : g < .62 ? mix(.06, .10, (g - .3) / .32) : mix(.10, .04, (g - .62) / .38);
     float line = down(1.5, .2, abs(e + .8)) * .34, lip = 0.;
@@ -142,7 +142,7 @@ function pageOf(el, right) {
   const g = new T.Group(), P = boxOf(el), own = { th0: right ? 0 : Math.PI, kap: 0, W: P.w, gap: sides() === 2 ? 7 : 0, pageH: P.h, back: right ? 0 : 1 }, slots = $$('.pocket', el).map(boxOf), one = slots[0], across = slots.length ? S.cols : 0;
   const cells = { grid: v4(one ? [one.x - P.x, one.y - P.y, one.w, one.h] : [0, 0, 0, 0]), pitch: new T.Vector2(across > 1 ? slots[1].x - one.x : (one?.w ?? 0) + 8, slots[across] ? slots[across].y - one.y : (one?.h ?? 0) + 8), cells: new T.Vector2(across, across ? slots.length / across : 0) };
   const add = (m, order) => { m.frustumCulled = false; m.renderOrder = order; g.add(m); return m; };
-  add(new T.Mesh(quad(40), material(SHEET, { ...own, ...cells, hole: clamp(app.clientWidth * .02, 9, 13), size: new T.Vector2(P.w, P.h), rect: v4([0, 0, P.w, P.h]), lift: .3 })), 0);
+  g.sheet = add(new T.Mesh(quad(40), material(SHEET, { ...own, ...cells, pair: 0, hole: clamp(app.clientWidth * .02, 9, 13), size: new T.Vector2(P.w, P.h), rect: v4([0, 0, P.w, P.h]), lift: .3 })), 0); g.sheet.material.depthWrite = false; // plastic never hides a card
   g.cards = $$('.pocket[data-card],.pocket.gap', el).filter(s => byId.get(s.dataset.card ?? s.dataset.behind)?.img).map(s => {
     const r = fit(boxOf(s)), gap = !s.dataset.card, c = byId.get(s.dataset.card ?? s.dataset.behind), small = texture(c.img), m = add(new T.Mesh(quad(12), material(CARD, { ...own, map: small.map, ready: small.there ? 1 : 0, size: new T.Vector2(r.w, r.h), rect: v4([r.x - P.x, r.y - P.y, r.w, r.h]), lift: 1.8, ...foilOf(c), ghost: gap ? 1 : 0, ...((gap || !made.get(patternOf(c))) && { defines: { FX: 0 } }) })), 1), u = m.material.uniforms; if (!gap && !made.get(patternOf(c))) m.wants = c;
     if (!gap) outline(u, c);
@@ -167,10 +167,12 @@ function sharpen() { for (const g of pages) for (const m of g.cards) if (m.big) 
 const pagesOf = sp => $$(':scope > .page', sp).map((el, i, all) => pageOf(el, all.length === 1 || i === 1));
 const drop = g => { for (const m of g.children) m.material.dispose(); root.remove(g); };
 
+// Pages are only ever measured while the book lies straight. It leans toward the mouse, and a page measured like that comes out up to 3% too wide or too narrow:
+// then the front and the back of a turning page bend differently, and one cuts through the cards on the other.
+const straight = f => { const book = $('.book', view), lean = book.style.transform; book.style.transform = ''; const r = f(book); book.style.transform = lean; return r; };
 function measure() {
-  stale = 2; const a = boxOf(view), book = $('.book', view), old = book.style.transform; book.style.transform = '';
-  const r = boxOf(book); W = a.w; H = a.h; bx = r.x + r.w / 2 - a.x; by = r.y + r.h / 2 - a.y;
-  pages.forEach(drop); pages = pagesOf($('.spread', book)); book.style.transform = old;
+  stale = 2; const a = boxOf(view), r = straight(book => { pages.forEach(drop); pages = pagesOf($('.spread', book)); return boxOf(book); });
+  W = a.w; H = a.h; bx = r.x + r.w / 2 - a.x; by = r.y + r.h / 2 - a.y;
   hinge = sides() === 2 ? 0 : -r.w / 2;
   gl.setPixelRatio(ratio); gl.setSize(W, H, false);
   const n = 300, k = n / DEPTH; // a camera straight over the middle of the book, that sees the whole app
@@ -274,9 +276,9 @@ export const Glass = {
   },
   // The page turn: the leaf leads with its free edge and lands with it last. along(t, over): what else moves with it.
   turn({ to, dir, along, ready }) {
-    const old = pages, next = pagesOf(to), two = sides() === 2, R = a => a.find(g => g.right), L = a => a.find(g => !g.right), box = view;
+    const old = pages, next = straight(() => pagesOf(to)), two = sides() === 2, R = a => a.find(g => g.right), L = a => a.find(g => !g.right), box = view;
     const leaf = (dir > 0 ? [R(old), two ? L(next) : null] : [two ? L(old) : null, R(next)]).filter(Boolean);
-    for (const g of leaf) for (const m of g.children) m.renderOrder += 4;
+    for (const g of leaf) { for (const m of g.children) m.renderOrder += 4; g.sheet.material.uniforms.pair.value = leaf.length > 1 ? 1 : 0; }
     pages = [...old, ...next]; box.classList.add('turning');
     return {
       ready,
@@ -287,7 +289,7 @@ export const Glass = {
       },
       end(done) {
         for (const g of done ? old : next) drop(g); pages = done ? next : old;
-        for (const g of pages) { g.bend(g.right ? 0 : Math.PI, 0); for (const m of g.children) m.renderOrder %= 4; }
+        for (const g of pages) { g.sheet.material.uniforms.pair.value = 0; g.bend(g.right ? 0 : Math.PI, 0); for (const m of g.children) m.renderOrder %= 4; }
         along?.(done ? 1 : 0, true); box.classList.remove('turning'); stale = 3; sharpen();
       },
     };

@@ -38,6 +38,7 @@ test('what a rule can tell', () => {
     card(1372, '146/144', 'Charizard', { sp: [6], d: 200305 }), card(1397, '149/147', 'Lugia', { sp: [249], d: 200301 }), card(1397, '147/147', 'Rainbow Energy', { d: 200301 }), card(1372, '39/144', 'Charizard', { sp: [6], d: 200305 }),
     card(1406, '7/127', 'Dialga G', { sp: [483], d: 200902 }), card(1384, '143/147', 'Charizard G LV.X', { sp: [6], d: 200908 }), card(1434, '3/75', 'Unown C', { sp: [201], d: 200106 }),
     card(2594, 'SV1/SV94', 'Scyther', { sp: [123], d: 201908 }), card(2594, 'SV49/SV94', 'Charizard GX', { sp: [6], d: 201908 }), card(23353, '131/91', 'Pikachu', { sp: [25], d: 202401, type: 'Shiny Rare' }),
+    card(24722, '24/128', 'Pikachu', { sp: [25], d: 202609, type: 'Pikachu Rare' }), card(24722, '23/128', 'Pikachu', { sp: [25], d: 202609, type: 'Pikachu Rare' }), card(24722, '149/128', 'Pikachu ex', { sp: [25], d: 202609, type: 'Special Illustration Rare' }),
     card(1418, '25/53', 'Flying Pikachu', { sp: [25], d: 200102 }), card(2867, '8/25', 'Surfing Pikachu V', { sp: [25], d: 202110 }),
     card(2377, '195/181', 'Erika', { tags: ['supporter', 'trainer', 'full-art'], d: 201902 }), card(2377, '196/181', 'Judge', { tags: ['supporter', 'trainer', 'full-art'], d: 201902 }), card(2377, '133/181', 'Erika', { tags: ['supporter', 'trainer'], d: 201902 }),
     card(2374, '1/9', 'Eevee', { variant: 'GameStop exclusive' }), card(2374, '2/9', 'Eevee', { variant: 'Cosmos holo · EB Games exclusive' }), card(2374, '3/9', 'Eevee', { variant: 'Best Buy exclusive' }),
@@ -46,6 +47,7 @@ test('what a rule can tell', () => {
   assert.deepEqual(names(c.get('pokemon-sp')), ['Dialga G 7', 'Charizard G LV.X 143']);
   assert.deepEqual(names(c.get('baby-shinies')), ['Scyther SV1', 'Pikachu 131']);
   assert.deepEqual(names(c.get('hidden-fates-shiny-vault')), ['Scyther SV1', 'Charizard GX SV49']);
+  assert.deepEqual(names(c.get('30th-celebration-pikachu')), ['Pikachu 23', 'Pikachu 24']);
   assert.deepEqual(names(c.get('surfing-and-flying-pikachu')), ['Flying Pikachu 25', 'Surfing Pikachu V 8']);
   assert.deepEqual(names(c.get('full-art-supporters')), ['Erika 195', 'Judge 196']);
   assert.deepEqual(names(c.get('gamestop-and-eb-games')), ['Eevee 1', 'Eevee 2']);

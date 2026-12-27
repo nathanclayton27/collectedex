@@ -19,7 +19,7 @@ const E = 'Eras and series', S = 'Subsets', K = 'Sought-after cards', P = 'Promo
 export const GROUPS = [E, S, K, 'Groups of Pokémon', 'Legendary Pokémon', O, T, P];
 
 // TCGplayer's numbers for its sets
-const EXPEDITION = 1375, AQUAPOLIS = 1397, SKYRIDGE = 1372, COSMIC_ECLIPSE = 2534, CHARACTERS = new Set([3020, 3068, 3172, 17674]);
+const CELEBRATION_30 = 24722, EXPEDITION = 1375, AQUAPOLIS = 1397, SKYRIDGE = 1372, COSMIC_ECLIPSE = 2534, CHARACTERS = new Set([3020, 3068, 3172, 17674]);
 // From Team Rocket Returns to Power Keepers, every reverse holo has the set's logo in the picture.
 const LOGO = new Set([1428, 1404, 1410, 1398, 1429, 1378, 1379, 1395, 1411, 1383]);
 
@@ -28,6 +28,7 @@ const RULES = [
   ['radiant-collection', 'Radiant Collection', S, 'rc generations legendary treasures', 'The two small sets of bright, playful pictures inside Legendary Treasures and Generations.', c => c.gid === 1465 || c.gid === 1729],
   ['hidden-fates-shiny-vault', 'Hidden Fates Shiny Vault', S, 'sv shiny vault hif sma', 'The 94 Shiny Vault cards of Hidden Fates, numbered SV1 to SV94.', c => c.gid === 2594],
   ['shining-fates-shiny-vault', 'Shining Fates Shiny Vault', S, 'sv shiny vault shf', 'The 122 Shiny Vault cards of Shining Fates, numbered SV001 to SV122.', c => c.gid === 2781],
+  ['30th-celebration-pikachu', '30th Celebration Pikachu', S, '30 pikachu thirty pikachus 30th anniversary one in every pack pikachu rare 2026', 'Thirty Pikachu by thirty artists, numbered 23 to 52. Every 30th Celebration pack has one of them.', c => c.gid === CELEBRATION_30 && c.type === 'Pikachu Rare'],
   ['baby-shinies', 'Baby shinies', S, 'baby shiny shiny vault rare paldean fates', 'Shiny Pokémon without V, GX or ex, from Hidden Fates, Shining Fates, Paldean Fates and later.', c => c.sp.length > 0 && c.d >= 201908 && (/^Shiny (Holo )?Rare$/.test(c.type) || c.gid === 2594 || c.gid === 2781) && !/ (GX|V|VMAX|ex)$/.test(titleOf(c))],
 
   ['crystal-pokemon', 'Crystal Pokémon', K, 'crystal type crystals secret rare aquapolis skyridge colorless', 'The nine secret rares of Aquapolis and Skyridge, from Lugia to Charizard.', c => (c.gid === AQUAPOLIS || c.gid === SKYRIDGE) && c.sp.length > 0 && +c.no.split('/')[0] > +c.no.split('/')[1]],
