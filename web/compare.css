@@ -15,6 +15,7 @@ a{color:#fff}
 header{padding-block:0 30px}
 header p{max-width:66ch;color:var(--dim)}
 .back{display:inline-flex;align-items:center;gap:12px;height:66px;text-decoration:none}
+.back b{font:680 16px/1 var(--face);font-stretch:118%}
 .back svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.3)}.back:hover svg{transform:translateX(-5px)}
 header .asof{font-size:15px;margin-top:14px}
 .choose{display:flex;flex-wrap:wrap;align-items:end;gap:14px 18px;position:relative;z-index:5}

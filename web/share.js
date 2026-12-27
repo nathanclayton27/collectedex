@@ -2,6 +2,9 @@
 // Ids are "<TCGplayer product>-<printing>". The products go up, so only the steps between them are written: step × 8 + printing, seven bits at a time.
 const CODES = ['', 'n', 'r', 'h', '1', 'u', '1h', 'uh'];
 
+// The front page's title, in the tab and in search results: the name alone says nothing about what's here.
+export const frontTitle = site => `${site}: every Pokémon card in binders`;
+
 // Binders with a page of their own (build/doors.js): the word in the address for each kind of key. set=aquapolis is /set/aquapolis.
 // These addresses are out in the world: links, bookmarks, search engines. A word here never changes.
 export const PLACES = { p: 'pokemon', set: 'set', t: 'trainer', artist: 'artist', kind: 'kind', c: 'theme' };

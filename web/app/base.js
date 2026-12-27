@@ -2,6 +2,8 @@
 import { other } from '../pictures.js';
 
 export const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+// The site's name, already escaped (settings.json, through the page's meta tag).
+export const siteName = () => esc(document.querySelector('meta[name=site]').content);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // The star of Gold Stars and the diamond of Prism Stars, drawn: not every device has a letter for them.
 export const signs = s => esc(s).replace(/★/g, '<svg class="sign" viewBox="0 0 20 20" role="img" aria-label="Star"><path fill="currentColor" d="M10 .8l2.8 6.2 6.7.7-5 4.5 1.4 6.6L10 15.4l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7z"/></svg>').replace(/◇/g, '<svg class="sign" viewBox="0 0 20 20" role="img" aria-label="Prism star"><path fill="none" stroke="currentColor" stroke-width="2" d="M10 1.5L17 10l-7 8.5L3 10z"/></svg>');

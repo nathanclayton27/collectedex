@@ -524,7 +524,7 @@
  "deck-holos": [
   {"id":"97956-h","name":"Dark Dragonite 15","no":"15/109","set":"Team Rocket Returns","d":200411,"type":"Rare","variant":"Holo (deck exclusive)","sp":[149],"tags":["dark","holo","darkness-type","rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/ex/ex7/15","where":"window plain"},
   {"id":"123629-h","name":"Regigigas 37","no":"37/146","set":"Legends Awakened","d":200808,"type":"Rare","variant":"Holo (deck exclusive)","sp":[486],"tags":["holo","colorless-type","rare"],"img":"https://assets.tcgdex.net/en/dp/dp6/37","where":"window plain"},
-  {"id":"127167-h","name":"Water Energy","no":"","set":"Deck Exclusives","d":201300,"type":"Common","variant":"Deck exclusive · 2013 · Holo","sp":[],"tags":["holo","basic-energy","common"],"img":"https://assets.tcgdex.net/en/xy/xy1/134","where":"full"}
+  {"id":"127167-h","name":"Water Energy","no":"","set":"Deck Exclusives","d":201300,"type":"Common","variant":"Deck exclusive · 2013 · Holo","sp":[],"tags":["holo","basic-energy","common"],"img":"https://assets.tcgdex.net/en/xy/xy1/134","where":"full plain"}
  ],
  "black-white-flare": [
   {"id":"668956-h","name":"Victini 12","no":"12/86","set":"Black Bolt","d":202507,"type":"Rare","variant":"Black Bolt stamp","sp":[494],"tags":["holo","stamped","fire-type","rare"],"img":"https://assets.tcgdex.net/en/sv/sv10.5b/012","where":"frame plain"},

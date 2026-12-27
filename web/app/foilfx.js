@@ -21,7 +21,7 @@ export const patternName = key => PATTERNS[NUMBER.get(key)]?.[1] ?? '';
 export const patternOf = c => kindOf(c)?.[1] ?? 'none';
 
 // The sheet of signs, eight in a row.
-const SIGNS = ['grass', 'fire', 'water', 'lightning', 'psychic', 'fighting', 'darkness', 'metal', 'colorless', 'dragon', 'fairy', 'ball', 'master', 'R', 'burst', 'love', 'quick', 'friend', 'dusk', 'bigball', 'bigmaster'];
+const SIGNS = ['grass', 'fire', 'water', 'lightning', 'psychic', 'fighting', 'darkness', 'metal', 'colorless', 'dragon', 'fairy', 'ball', 'master', 'R', 'burst', 'love', 'quick', 'friend', 'dusk', 'bigball', 'bigmaster', 'emblem'];
 const typeOf = c => { const t = c.tags?.find(t => /-type$/.test(t))?.slice(0, -5); return SIGNS.includes(t) ? SIGNS.indexOf(t) : -1; };
 
 // Where the logo is stamped on a Pokémon card, as parts of the card; measured on scans of real ones. On other cards it keeps its distance to the picture's corner.
@@ -46,7 +46,7 @@ function stampOf(c) {
 export function foilFx(c) {
   const key = patternOf(c), a = [typeOf(c), 0, 1, hash(c.pid ?? c.id)], out = { key, n: NUMBER.get(key), a, stamp: null, mark: null, gild: 0 }, set = (c.set ?? '').replace(/^EX /, ''), rare = /^(Rare|Holo Rare)$/.test(c.rarity), rev = isReverse(c), v = c.variant ?? '';
   if (key === 'none') return out;
-  if (key === 'energies') { a[1] = set === 'Hidden Legends' ? 1 : 0; if (rev && rare && c.sp?.length) { if (set === 'Hidden Legends' && a[0] >= 0) out.mark = [.55, .965, .36, a[0]]; if (/^FireRed/.test(set)) out.mark = [.55, .89, .55, 19]; } }
+  if (key === 'energies') { a[1] = set === 'Hidden Legends' ? 1 : 0; if (rev && rare && c.sp?.length) { if (set === 'Hidden Legends' && a[0] >= 0) out.mark = [.55, .965, .36, a[0]]; if (/^FireRed/.test(set)) out.mark = [.595, .995, .574, 21]; } }
   if (key === 'glitter') { a[0] = c.area?.round ? 1 : 0; a[1] = c.area?.kind === 'full' ? /LEGEND/.test(c.name) ? 3 : /&/.test(c.name) ? 2 : 1 : 0; } // the e-Reader frame; full art, with a flat yellow frame
   if (key === 'confetti') a[1] = set === 'Trading Card Game Classic' ? 1 : 0;
   if (key === 'sheen' && c.area?.kind === 'full') a[1] = /\bEX\b/.test(c.name) ? 1 : /\bV\b/.test(c.name) || (c.d >= 202001 && c.d < 202303) ? (/\bV(MAX|STAR)?\b/.test(c.name) ? 2 : 3) : 0;
@@ -124,6 +124,7 @@ export function signSheet() {
     ball() { ball(); }, master() { ball('M9.600 7V3.900l2.400 2 2.400-2V7'); fill(disc(6.300, 7, 1.700)); fill(disc(17.700, 7, 1.700)); },
     R() { disc12('M2.4 3.8H15C19 3.8 21.4 6.5 21.4 10C21.4 13 20.3 15 18.5 16L21.3 22.2H15.8L12.7 17H8.1V22.2H2.4zM8.1 8.9V11.9H13.6A1.5 1.5 0 0 0 13.6 8.9z'); },
     burst() { for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832 + .17 * (i % 3), r = [10.5, 7, 8.8][i % 3], s = 2.200; line(`M${12 + Math.sin(a) * s} ${12 - Math.cos(a) * s}L${12 + Math.sin(a) * r} ${12 - Math.cos(a) * r}`, .8); } fill(disc(12, 12, 1.4)); },
+    emblem() { fill('M1.68 8.2A11 11 0 0 1 22.32 8.2H18.34A7.39 7.39 0 0 0 5.66 8.2z'); fill('M1.68 15.8A11 11 0 0 0 22.32 15.8H18.34A7.39 7.39 0 0 1 5.66 15.8z'); fill('M1.06 10.85H22.94V13.15H1.06z'); fill(disc(12, 12, 4.18)); },
     bigball() { disc12(BALL); }, bigmaster() { disc12(BALL, 'M2.4 7.4C2.2 5.5 4.5 3.2 7.5 2.9C7.8 5 5 7.9 2.4 7.4zM21.6 7.4C21.8 5.5 19.5 3.2 16.5 2.9C16.2 5 19 7.9 21.6 7.4zM10 6L11.1 3.2L12 4.7L12.9 3.2L14 6H12.9L12.6 5L12 5.9L11.4 5L11.1 6z'); }, friend() { disc12(BALL, 'M11 4.1a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM9.4 7.2C7.6 6.8 6.6 5.3 7.2 4.6C8.2 4 9.3 5.2 9.4 7.2zM14.6 7.2C14.7 5 15.8 4 16.8 4.5C17.6 5.5 16.4 7 14.6 7.2zM6.9 9.2C5 9.5 3.5 8.6 3.8 7.7C4.3 7 6 7.5 6.9 9.2zM17 9.2C18 7.5 19.6 7 20.2 7.7C20.5 8.7 19 9.5 17 9.2z'); }, love() { disc12(BALL, 'M8.2 10.3C6.2 8.7 5.5 6.5 6.3 4.7C7.4 2.7 10.4 2.9 12 3.8C13.6 2.9 16.6 2.7 17.7 4.7C18.5 6.5 17.8 8.7 15.8 10.3L15 9.4C16.7 8 17.3 6.5 16.7 5.2C15.9 3.9 13.6 4.1 12 4.9C10.4 4.1 8.1 3.9 7.3 5.2C6.7 6.5 7.3 8 9 9.4zM11.4 6.6a.6 .95 0 1 0 1.2 0a.6 .95 0 1 0-1.2 0z'); },
     quick() { disc12(BARS, 'M7.8 3.8L9.6 6.2L12 4.5L14.3 6.2L16.2 3.8L19.8 6.6L17.6 8.6L18.8 9.6H17.02A5.9 5.9 0 0 0 6.98 9.6L4.2 6.6zM5.2 15.8L6.4 16.8L4.2 18.8L7.8 21.6L9.6 19.3L12 21L14.3 19.3L16.2 21.6L19.8 18.8L17.6 16.8L18.8 15.8H17.02A5.9 5.9 0 0 1 6.98 15.8z'); }, dusk() { disc12(BARS + 'M10.75 12.7a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0z', 'M6.6 9.8A5.47 5.47 0 0 1 17.4 9.8H17A5.9 5.9 0 0 0 7 9.8zM6.6 15.6A5.47 5.47 0 0 0 17.4 15.6H17A5.9 5.9 0 0 1 7 15.6zM8.7 3.5Q12 2.2 15.3 3.5Q12 4.9 8.7 3.5zM8.7 22Q12 20.5 15.3 22Q12 23.3 8.7 22zM2.7 9.8H4.7L3.6 7.4zM19.3 9.8H21.3L20.4 7.4zM2.7 15.8H4.7L3.8 18.1zM19.3 15.8H21.2L20.2 18z'); },
   };

@@ -103,14 +103,18 @@ const share = list => list.map(x => +(x / 100).toFixed(4));
 
 // Is the Pokémon foil, or what's around it? Seen on scans and photos of real cards, and told by collectors (elitefourum.com: threads 16005 and 58382 for the reverse holos
 // of 2004 to 2007, 39762 for δ, 48038 for δ Gold Stars; bleedingcool.com's Holographic History for the others). Kinds nobody has shown stay as they are: all of it shines.
-const BALL = [.2, .3, .8, .76]; // around the ball on basic Energy since Scarlet & Violet, the same on all of them
+const BALL = [.2, .3, .8, .76], LOW = [.15, .4, .85, .9]; // around the ball on basic Energy: since Sun & Moon in the middle, before that further down
+// Until 2011 there was a Special Darkness and Metal Energy too, with a text.
+const SPECIAL_DM = ({ name, d, type }) => d < 201104 && /Darkness|Metal/.test(name) && /Uncommon|Rare/.test(type);
 function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], tera, pid }, how, kind, own) {
   const full = tags.includes('full-art') || tags.includes('alt-art'), reprint = set === '30th Celebration Classic Collection'; // plain, as photos of Charizard, Pikachu & Zekrom GX and Lugia show
   if (kind === 'none' || kind === 'reverse') return;
   if (type === 'Shiny Rare') return; // Paldean Fates: Pikachu 131 shines like what's around it (photo)
   if (+pid === 610383) tera = false; // Pikachu ex 28 of Prismatic Evolutions isn't a Tera card, though the lists say so (photo)
   if (d >= 202303 && !tera && sp?.length && (/^(Illustration|Special Illustration|Ultra) Rare$/.test(type) || (type === 'Promo' && full))) return { subject: 'plain', at: ALL }; // photos of Absol 214, Mega Absol 180 and Pikachu 88: only what's around them is foil. Most have no outline yet
-  if (BASIC_ENERGY.test(name)) return how === 'h' && /^Scarlet & Violet Energies$/.test(set) ? { subject: 'plain', at: BALL } : undefined; // the ball with the symbol
+  // Energy: the ball with its symbol is printed flat, only what's around it is foil. Photos: the League's of 2009, Unseen Forces, 151; scans: Emerald; the others by analogy. On those of 2009 to 2011 and of
+  // the EX series the pattern itself leaves it out (foilfx.js). Gold and textured ones are foil all over.
+  if (BASIC_ENERGY.test(name) && !SPECIAL_DM({ name, d, type })) return how === 'h' && (d < 200900 || d >= 201200) && /^(Common|Promo|Classic Collection)$/.test(type) ? { subject: 'plain', at: d >= 201612 && set !== 'Trading Card Game Classic' ? BALL : LOW } : undefined;
   if (type === 'Radiant Rare' || (/^Radiant /.test(name) && d >= 202205 && d < 202303)) return { subject: 'foil' }; // and the text around the picture is foil too
   if (d >= 201710 && /^Shining /.test(name) && /^(Shining Legends|SM )/.test(set)) return { subject: 'foil' };
   if (/^Neo Destiny$/.test(set) && type === 'Secret Rare') return { subject: 'foil' }; // not yet in Neo Revelation
@@ -118,7 +122,7 @@ function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], 
   // Delta Species: the Pokémon on holos and Gold Stars, and on every reverse holo, except in Holon Phantoms: there only if the card is a holo too. (In Delta Species also on rares and uncommons: photo of Mightyena 24, topic 58382, and scan of Shelgon 53, topic 50653.)
   if (/δ/.test(name) && /^(EX )?(Delta Species|Holon Phantoms|Crystal Guardians|Dragon Frontiers)$/.test(set)) return /^((Holo|Ultra) Rare|Gold Star)$/.test(type) || (how === 'r' && /Crystal|Dragon|Delta Species/.test(set)) ? { subject: 'foil' } : how === 'r' ? { subject: 'plain' } : undefined;
   if (sp?.length === 0 && d >= 202001 && d < 202303 && kind === 'window' && !ENERGY.test(name)) return { subject: 'plain' }; // photos of Professor's Research and Boss's Orders from Brilliant Stars
-  if (sp?.length === 0 && d >= 201001 && !reprint) return; // Trainers of later times: no photo
+  if (sp?.length === 0 && d >= 201001 && !reprint && !(how === 'h' && /^(window|frame)$/.test(kind) && ENERGY.test(name))) return; // Trainers of later times: no photo
   if (/^Jirachi XY67A/i.test(name) || (set === 'Cosmic Eclipse' && type === 'Secret Rare' && !whole({ name, d }))) return { subject: 'plain', at: ALL }; // scans of both: the figures are flat, also Pikachu's and Red's
   if (/\bBREAK\b/.test(name)) return { subject: 'plain', at: ALL };
   if ((/^XY Promos$/.test(set) && own === 'inner' && !/\bXY(39|46|60)\b/.test(name) && !whole({ name, d })) || (/^Double Crisis$/.test(set) && /\bEX\b/.test(name))) return { subject: 'plain', at: ALL }; // the picture fills the card, and so does the Pokémon (scans of Mew XY110 and Dialga XY77)
@@ -143,8 +147,7 @@ const foilBorder = d => (d >= 200205 && d < 200209) || (d >= 200306 && d < 20040
 function shapeOf(card, how, key) {
   const { name, set, d, type } = card;
   if (/^Victory Cup\b/.test(name)) return 'reverse'; // foil everywhere but in the picture (photo of a graded BW30)
-  // Until 2011 there was a Special Darkness and Metal Energy too, with a text.
-  if (BASIC_ENERGY.test(name) && !(d < 201104 && /Darkness|Metal/.test(name) && /Uncommon|Rare/.test(type))) return key === 'sv' || (how === 'r' && foilBorder(d)) ? 'full' : 'inner';
+  if (BASIC_ENERGY.test(name) && !SPECIAL_DM(card)) return key === 'sv' || (how === 'r' && foilBorder(d)) ? 'full' : 'inner';
   if (how === 'r') {
     if (d < 200406 || d >= 200705) return 'reverse';
     return type === 'Holo Rare' && /δ/.test(name) ? 'frame' : 'window'; // from Hidden Legends to Power Keepers the foil is in the picture

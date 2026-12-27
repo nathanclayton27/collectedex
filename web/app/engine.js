@@ -13,7 +13,7 @@ import { badge, legend, meaning, rarity, rarityOf, spelled, symbolsOf } from './
 
 import { rest } from './base.js';
 import { lean, listen } from './lean.js';
-import { hasDoor, keyIn, pathOf, PLACES } from '../share.js';
+import { frontTitle, hasDoor, keyIn, pathOf, PLACES } from '../share.js';
 let look;
 export const useLook = l => { look = l; };
 export let sync = null; // set by main.js when accounts are on
@@ -236,7 +236,7 @@ function drawLegend() {
 // The tab's title, and for search engines the binder's own address and what's in it.
 const meta = q => document.querySelector(`meta[name=${q}]`), about = meta('description')?.content;
 function named(b) {
-  const site = meta('site').content, domain = meta('domain')?.content; document.title = b ? `${titleOf(b)} · ${site}` : site;
+  const site = meta('site').content, domain = meta('domain')?.content; document.title = b ? `${titleOf(b)} · ${site}` : frontTitle(site);
   if (meta('description')) meta('description').content = b ? `${titleOf(b)}: ${b.now?.count ?? b.count} Pokémon cards in ${b.now?.printings ?? b.printings} versions on binder pages, with today’s prices.` : about;
   if (domain) { let l = document.querySelector('link[rel=canonical]'); if (!l) { l = document.createElement('link'); l.rel = 'canonical'; document.head.append(l); } l.href = `https://${domain}/${b && !b.ids ? pathOf(b.key) : ''}`; }
   visit(b ? b.ids ? '/collection-as-binder' : `/${pathOf(b.key)}` : '/');

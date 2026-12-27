@@ -1,4 +1,4 @@
-# Pokémon card binders
+# CollecteDex
 
 Every English Pokémon card on binder pages you can flip through: one binder for each Pokémon and its family, set, trainer, artist, kind of card and collection, with TCGplayer prices from [tcgcsv.com](https://tcgcsv.com). A static site without a server: GitHub Actions rebuilds it once a day and publishes it on GitHub Pages.
 
@@ -21,7 +21,7 @@ Needs Node 22 or newer and nothing else. No packages, no bundler.
 
 ## Addresses
 
-`?p=charizard`, `?p=charizard&line=1&kind=gold`, `?set=delta-reign`, `?t=misty`, `?artist=mitsuhiro-arita`, `?kind=gold-star`, `?c=e-reader-series`, and `?n=bill` for every print of one card title. `?mine=all` is someone's own collection, `#cards=…` a shared one (behind `#`, so no server sees the cards).
+`/pokemon/charizard`, `/pokemon/charizard?line=1&kind=gold`, `/set/delta-reign`, `/trainer/misty`, `/artist/mitsuhiro-arita`, `/kind/gold-star`, `/theme/e-reader-series`, and `/?n=bill` for every print of one card title. The older form (`?p=charizard`, `?set=…`) still works. `?mine=all` is someone's own collection, `#cards=…` a shared one (behind `#`, so no server sees the cards).
 
 ## What's stored about visitors
 

@@ -160,7 +160,7 @@
    {
     "title": "Energy given away in leagues, Special Energy with cosmos, and reverse holo basic Energy after 2004",
     "look": "Assumed to be old cosmos.",
-    "where": "assumed: all inside the border on basic Energy",
+    "where": "all inside the border; the ball with the symbol is flat (assumed)",
     "sure": "none"
    },
    {
@@ -1658,7 +1658,7 @@
    {
     "title": "Reverse holos of Unseen Forces",
     "look": "Round Poké Balls with shading, turned every way, .06 to .13 wide, in another color than the foil around them; tiny plus signs between them.",
-    "where": "picture; the Pokémon is flat",
+    "where": "picture; the Pokémon is flat; on Energy the ball is flat",
     "sure": "photo",
     "sources": [
      {
@@ -1697,8 +1697,8 @@
    },
    {
     "title": "Reverse holos of FireRed & LeafGreen",
-    "look": "Energy symbols of many sizes (.025 to .07) over the specks of cosmos, dark between them. Rares have a Poké Ball of bare foil under the text, .42 wide.",
-    "where": "picture, and the ball under the text of rares; the Pokémon is flat",
+    "look": "Energy symbols of many sizes (.025 to .07) over the specks of cosmos, dark between them. Rares have the set’s emblem of bare foil under the text, two arcs, a disc and a bar, .53 wide.",
+    "where": "picture, and the emblem under the text of rares; the Pokémon is flat",
     "sure": "photo",
     "sources": [
      {
@@ -2728,7 +2728,7 @@
    {
     "title": "Basic Energy from decks of 2013",
     "look": "unknown",
-    "where": "unknown",
+    "where": "all inside the border; the ball with the symbol is flat (assumed)",
     "sure": "none"
    }
   ],
@@ -3374,7 +3374,7 @@
    {
     "title": "Energy given away in leagues, Special Energy with cosmos, and reverse holo basic Energy after 2004",
     "look": "Assumed to be old cosmos.",
-    "where": "assumed: all inside the border on basic Energy",
+    "where": "all inside the border; the ball with the symbol is flat (assumed)",
     "sure": "none"
    },
    {

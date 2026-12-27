@@ -17,7 +17,7 @@ import { doors, room, ROOM, roomsOf } from './doors.js';
 import { maskFiles } from './masks.js';
 import { findOutlines } from './outlines.js';
 import { address } from '../web/pictures.js';
-import { pathOf, PLACES } from '../web/share.js';
+import { frontTitle, pathOf, PLACES } from '../web/share.js';
 import { Prices } from './prices.js';
 import { BIG, buildArtists, buildKinds, buildSets, buildTitles, buildTrainers, compareRows, everyCard, open, popularLists, shelfIndex, size, tagCounts } from './shelves.js';
 import { loadPictures, loadProducts, pictureCheck } from './sources.js';
@@ -102,7 +102,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
   const { name, address: domain, repo, email, visits, tcgplayer, ebay } = json('site/settings.json');
   const own = { repo: repo || undefined, email: email || undefined, ...(tcgplayer.impact && tcgplayer.ad && { tcgplayer }), ...(ebay.campaign && { ebay }) }, script = data => JSON.stringify(data).replace(/</g, '\\u003c');
   const slots = {
-    '{{title}}': f => f === ROOM.file ? ROOM.title : escape(name), '{{about}}': f => f === ROOM.file ? ROOM.about : 'Every English Pokémon card on binder pages: by Pokémon, set, artist or kind of card. Mark the ones you have and see what the rest cost today.',
+    '{{title}}': f => f === ROOM.file ? ROOM.title : escape(frontTitle(name)), '{{about}}': f => f === ROOM.file ? ROOM.about : 'Every English Pokémon card on binder pages: by Pokémon, set, artist or kind of card. Mark the ones you have and see what the rest cost today.',
     // Everything on the page is addressed from the folder of the site. So the front page's own address has to end in a slash, and a binder's page says that the folder is one up.
     '{{{folder}}}': f => f === ROOM.file ? '<base href="../">' : `<script>if (!/\\/$|\\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>\n<base href="./">`,
     '{{{places}}}': () => JSON.stringify(Object.fromEntries(Object.entries(PLACES).map(([key, word]) => [word, key]))),
@@ -111,7 +111,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
     '{{{address}}}': f => f === ROOM.file ? ROOM.address : domain && f !== 'index.html' ? `<link rel="canonical" href="https://${domain}/${f.replace('.html', '')}">` : '',
     '{{{icons}}}': () => '<link rel="icon" href="web/icons/icon.svg" type="image/svg+xml">\n<link rel="icon" href="web/icons/icon-192.png" sizes="192x192">\n<link rel="apple-touch-icon" href="web/icons/apple.png">\n<link rel="manifest" href="site.webmanifest">',
     // What a link to the site looks like in a chat. The picture needs a full address.
-    '{{{preview}}}': f => f === ROOM.file ? ROOM.preview : `<meta property="og:type" content="website">\n<meta property="og:title" content="${escape(name)}">\n<meta property="og:description" content="Every English Pokémon card in binders you can flip through, with today’s prices.">${domain ? `\n<meta property="og:url" content="https://${domain}/">\n<meta property="og:image" content="https://${domain}/web/icons/preview.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="domain" content="${domain}">` : ''}`,
+    '{{{preview}}}': f => f === ROOM.file ? ROOM.preview : `<meta property="og:type" content="website">\n<meta property="og:title" content="${escape(frontTitle(name))}">\n<meta property="og:description" content="Every English Pokémon card in binders you can flip through, with today’s prices.">${domain ? `\n<meta property="og:url" content="https://${domain}/">\n<meta property="og:image" content="https://${domain}/web/icons/preview.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="domain" content="${domain}">` : ''}`,
     '{{repo}}': () => escape(repo), '{{email}}': () => escape(email),
     // Counts visits without cookies and without knowing who. Only with an account of its own in the settings.
     // The front page counts by itself, since its binders open without loading a page (engine.js).
