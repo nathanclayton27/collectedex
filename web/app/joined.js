@@ -19,7 +19,7 @@ function place(el, at, U, ox, oy, over) {
   img.style.cssText = `width:${W.toFixed(1)}px;height:${H.toFixed(1)}px;transform:translate(${(-l * W).toFixed(1)}px,${(-t * H).toFixed(1)}px)`;
 }
 function arrange() {
-  if (!open) return; const { g, box, frames } = open, view = $('.canvas', box), how = frames ? whole : part, { W, H } = how(g, g.places[0]), w = view.clientWidth, h = view.clientHeight, gap = frames ? .035 : 0;
+  if (!open) return; const { g, box, frames } = open, view = $('.canvas', box), how = frames ? whole : part, { W, H } = how(g, g.places[0]), w = view.clientWidth, h = view.clientHeight, gap = frames ? / LEGEND$/.test(g.name) ? .055 : .035 : 0;
   const U = Math.min(w / (W + gap * (g.cols - 1)), h / (H + gap * (g.rows - 1)), 520), ox = (w - W * U) / 2, oy = (h - H * U) / 2;
   $$('.piece', box).forEach((el, i) => { const p = g.places[i], at = how(g, p); if (frames) { at.x += (p.x - (g.cols - 1) / 2) * gap; at.y += (p.y - (g.rows - 1) / 2) * gap; } place(el, at, U, ox, oy, frames ? 0 : 1); });
   box.classList.toggle('bare', !frames); $$('[data-frames]', box).forEach(b => b.setAttribute('aria-pressed', (b.dataset.frames === '1') === frames));

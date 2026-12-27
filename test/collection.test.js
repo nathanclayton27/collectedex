@@ -66,3 +66,18 @@ test('the change since last week counts only cards that were there then', async 
 test('a period or bracket behind a shared link does no harm', async () => {
   const { decode, encode } = await import('../web/share.js'), ids = ['42387-n', '88625-r', '246813']; for (const end of ['.', ').', '!', '”']) assert.deepEqual(decode(encode(ids) + end), decode(encode(ids)));
 });
+
+test('shop searches use set names the shops know', () => {
+  const at = (set, no, name = 'Pikachu') => Object.fromEntries(shops({ id: '1-h', name, no, set, url: 'https://www.tcgplayer.com/product/1', price: 1 }).map(s => [s.name, decodeURIComponent(new URL(s.url).searchParams.get(s.name === 'eBay' ? '_nkw' : 'q') ?? '')])), charts = (...a) => at(...a).PriceCharting;
+  assert.equal(charts('Crown Zenith: Galarian Gallery', 'GG30/GG70'), 'Pikachu GG30 Crown Zenith');
+  assert.equal(charts('Astral Radiance Trainer Gallery', 'TG13/TG30', 'Starmie V'), 'Starmie V TG13 Astral Radiance');
+  assert.equal(charts('SM Promos', 'SM151', 'Giratina'), 'Giratina SM151 Promo');
+  assert.equal(charts("McDonald's Promos 2014", '5/12'), 'Pikachu 5 McDonalds 2014');
+  assert.equal(charts('EX Trainer Kit 1: Latias & Latios', '4/10', 'Latias'), 'Latias 4 EX Latias & Latios');
+  assert.equal(charts('XY Trainer Kit: Pikachu Libre & Suicune', '14/30', 'Pikachu Libre'), 'Pikachu Libre 14 Pikachu Libre & Suicune');
+  assert.equal(charts('Scarlet & Violet Base Set', '154/198', 'Lechonk'), 'Lechonk 154 Scarlet & Violet');
+  assert.equal(charts('FireRed & LeafGreen', '108/112', 'Gengar ex'), 'Gengar ex 108 Fire Red & Leaf Green');
+  for (const plain of ['Base Set', 'Base Set 2', 'Evolving Skies', 'Legendary Collection', 'Black & White']) assert.equal(charts(plain, '4/102'), `Pikachu 4 ${plain}`);
+  assert.match(at('Crown Zenith: Galarian Gallery', 'GG30/GG70').eBay, /^Pokemon Pikachu GG30 Crown Zenith -/);
+  assert.match(at('FireRed & LeafGreen', '108/112').eBay, /FireRed & LeafGreen/);
+});

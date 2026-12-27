@@ -6,7 +6,13 @@ const CARDMARKET = { nm: 2, lp: 3, mp: 4 }; // their steps: Mint, Near Mint, Exc
 const EBAY = { nm: ' (nm,"near mint") -damaged -"heavily played" -"moderately played"', lp: ' -damaged -"heavily played" -"moderately played"', mp: ' -damaged -"heavily played"' };
 
 const plus = s => encodeURIComponent(s).replace(/%20/g, '+');
-export const query = c => [c.name.replace(/[★δ◇]/g, '').replace(/\(.*?\)/g, '').trim(), (c.nr ?? c.no).split('/')[0], c.set].filter(Boolean).join(' ');
+// A search only finds what has every word of it, so the set is called what sellers call it. Subsets go by the set they came in.
+const SELLERS = [[/: (Galarian Gallery|Shiny Vault|Radiant Collection|Classic Collection)$| Trainer Gallery$| Classic Collection$/, ''], [/^SM Base Set$/, 'Sun & Moon'], [/^(XY|Sword & Shield|Scarlet & Violet) Base Set$/, '$1'], [/ Energies$/, ''], [/^McDonald's 25th Anniversary Promos$/, "McDonald's 2021"], [/^McDonald's Promos /, "McDonald's "],
+  [/^(Deck Exclusives|League & Championship Cards|Miscellaneous Cards & Products|Prize Pack Series Cards|Southeast Asia Exclusives|Player Placement Trainer Promos)$/, ''], [/^.*Promos$/, 'Promo'], [/^Team Magma vs Team Aqua$/, 'Team Magma Team Aqua'], [/^Pokémon GO$/, 'Go'], [/^Trading Card Game Classic$/, 'TCG Classic']];
+// PriceCharting's own names, as in its addresses: pokemon-mcdonalds-2014, pokemon-ex-latias-&-latios, pokemon-fire-red-&-leaf-green.
+const CHARTS = [...SELLERS, [/^McDonald's /, 'McDonalds '], [/^EX Trainer Kit \d: /, 'EX '], [/^.* Trainer Kit: /, ''], [/^FireRed & LeafGreen$/, 'Fire Red & Leaf Green']];
+const called = (set, names) => names.reduce((s, [from, to]) => s.replace(from, to), set ?? '');
+export const query = (c, names = SELLERS) => [c.name.replace(/[★δ◇]/g, '').replace(/\(.*?\)/g, '').trim(), (c.nr ?? c.no).split('/')[0], called(c.set, names)].filter(Boolean).join(' ');
 
 // ids: the partner numbers in site/settings.json, if there are any. usd: how a price is written.
 export function shops(c, { cond = 'mp', ids = {}, usd = String } = {}) {
@@ -18,6 +24,6 @@ export function shops(c, { cond = 'mp', ids = {}, usd = String } = {}) {
     // Cardmarket wants its prices shown elsewhere only with written consent.
     { name: 'Cardmarket', price: '', note: 'European sellers', url: c.facts?.cm?.id ? `https://www.cardmarket.com/en/Pokemon/Products?idProduct=${c.facts.cm.id}&language=1${any ? '' : `&minCondition=${CARDMARKET[cond]}`}${/^1/.test(c.id.split('-')[1] ?? '') ? '&isFirstEd=Y' : ''}${print === 'Reverse Holofoil' ? '&isReverseHolo=Y' : ''}` : `https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=${encodeURIComponent(query(c))}` },
     { name: 'eBay', price: '', note: 'search listings', url: ids.ebay ? `${ebay}&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=${ids.ebay.campaign}&toolid=10001` : ebay, paid: !!ids.ebay },
-    { name: 'PriceCharting', price: c.kept ? usd(c.price) : '', note: 'price history', url: `https://www.pricecharting.com/search-products?type=prices&q=${encodeURIComponent(query(c) + version)}` },
+    { name: 'PriceCharting', price: c.kept ? usd(c.price) : '', note: 'price history', url: `https://www.pricecharting.com/search-products?type=prices&q=${encodeURIComponent(query(c, CHARTS) + version)}` },
   ];
 }

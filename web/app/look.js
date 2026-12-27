@@ -483,54 +483,31 @@ function float(view, book) {
   view.addEventListener('pointerleave', () => { aim(0, 0); for (const h of held.values()) h.to = 0; });
 }
 
-// ── the split-flap page turn ──
-// Every pocket becomes a flap with the old card in front and the new one behind; pages without pockets are cut into the same tiles.
-function flaps({ book, from, to, dir, next, binder }) {
-  letGo(); book.style.transform = ''; // measured flat, leaned again below
-  const n = S.cols, base = book.getBoundingClientRect(), board = make('board'), list = [], columns = from.children.length * n;
-  board.inert = true;
-  [...from.children].forEach((A, side) => {
-    const B = to.children[side], ref = $('.grid', A) ? A : B, pg = ref.getBoundingClientRect(), cells = $$('.grid > *', ref).map(c => c.getBoundingClientRect());
-    if (!cells.length) return;
-    const gx = n > 1 ? (cells[1].left - cells[0].right) / 2 : 4, gy = cells[n] ? (cells[n].top - cells[0].bottom) / 2 : 4;
-    cells.forEach((r, i) => {
-      const x = r.left - gx, y = r.top - gy, w = r.width + gx * 2, h = r.height + gy * 2, flap = make('flap');
-      Object.assign(flap.style, { left: x - base.left + 'px', top: y - base.top + 'px', width: w + 'px', height: h + 'px' });
-      const glints = [A, B].map((page, k) => {
-        const f = make('leaf-side' + (k ? ' rear' : '')), pocket = $$('.grid > *', page)[i], inner = (pocket ?? page).cloneNode(true);
-        Object.assign(inner.style, { position: 'absolute' }, pocket ? { inset: `${gy}px ${gx}px` } : { left: pg.left - x + 'px', top: pg.top - y + 'px', width: pg.width + 'px', height: pg.height + 'px' });
-        if (!pocket) inner.classList.add('slice');
-        f.append(make('foilback', '', 'i'), inner, make('glint', '', 'i')); flap.append(f);
-        return [f.firstChild, f.lastChild, pocket ? 1 : .4, f];
-      });
-      const col = side * n + i % n;
-      list.push({ flap, glints, order: (dir > 0 ? columns - 1 - col : col) + Math.floor(i / n) * .3 }); board.append(flap);
-    });
-  });
-  const last = Math.max(...list.map(f => f.order)), part = .46, band = make('band', '', 'i');
-  board.append(band); book.append(board);
-  from.classList.add('bare'); to.style.visibility = 'hidden';
-  const a = lightOf(binder, S.spread), b = lightOf(binder, next);
-  pose();
+// ── the page turn without 3D ──
+// The same movement as in 3D (glass.js), with the page as one stiff sheet: it turns around the rings, one page on its front and one on its back.
+function sheet({ book, from, to, dir, ready, along }) {
+  book.style.transform = ''; // measured flat
+  const two = from.children.length === 2, right = dir > 0 ? from.lastElementChild : to.lastElementChild, left = !two ? null : dir > 0 ? to.firstElementChild : from.firstElementChild;
+  const base = book.getBoundingClientRect(), r = right.getBoundingClientRect(), hinge = two ? (from.firstElementChild.getBoundingClientRect().right + r.left) / 2 : r.left;
+  const board = make('board'), leaf = make('leaf'), moving = [right, left].filter(Boolean); board.inert = true;
+  Object.assign(leaf.style, { left: r.left - base.left + 'px', top: r.top - base.top + 'px', width: r.width + 'px', height: r.height + 'px', transformOrigin: `${hinge - r.left}px 50%` });
+  // A page looks different on the left and on the right (app.css), so its copy keeps an empty neighbor.
+  const side = (page, rear) => {
+    const f = make(rear ? 'leaf-side rear' : 'leaf-side'), copy = page.cloneNode(true), gap = make('', '', 'i');
+    f.append(...(rear ? [copy, gap] : [gap, copy]), make('sheen')); return f;
+  };
+  leaf.append(side(right, false), left ? side(left, true) : make('leaf-side rear blank'));
+  board.append(leaf); book.append(board); for (const p of moving) p.style.visibility = 'hidden';
+  const sheens = $$('.sheen', leaf);
   return {
+    ready,
     set(t) {
-      const over = t > 1 ? (t - 1) * 3 : t < 0 ? t * 3 : 0;
-      for (const f of list) {
-        const u = clamp((t - f.order / last * (1 - part)) / part), g = Math.sin(u * Math.PI), flash = g ** 4, edge = clamp(g * 1.6), now = u < .5 ? 0 : 1;
-        f.flap.style.transform = `perspective(760px) translateZ(${(g * 92).toFixed(1)}px) rotateY(${(-dir * 180 * (u * u * (3 - 2 * u) + over)).toFixed(2)}deg)`;
-        // The foil behind the card and the glint over it belong to the side in view.
-        f.glints.forEach(([rim, gleam, most, face], i) => { face.style.visibility = i === now ? '' : 'hidden'; rim.style.opacity = i === now ? edge * most : 0; gleam.style.opacity = i === now ? flash : 0; });
-      }
-      const x = clamp((t - part / 2) / (1 - part), -.3, 1.3);
-      band.style.transform = `translate3d(${((dir > 0 ? 1 - x : x) * 100).toFixed(2)}%,0,0)`;
-      band.style.opacity = clamp(Math.min(t, 1 - t) * 6);
-      bd.mix(a, b, clamp(t));
-      if (P) { P.sway = -dir * Math.sin(clamp(t) * Math.PI) * .5; P.sweep = mix(mix(lampX(S.spread), lampX(next), clamp(t)), dir > 0 ? 1 - x : x, Math.abs(P.sway) * 2); pose(); }
+      const x = clamp(t), u = dir > 0 ? x : 1 - x;
+      leaf.style.transform = `perspective(1700px) rotateY(${(-180 * u).toFixed(2)}deg)`;
+      for (const s of sheens) s.style.opacity = (Math.sin(u * Math.PI) * .5).toFixed(3);
+      along(x, false);
     },
-    end() {
-      if (P) { P.sway = 0; P.sweep = null; pose(); }
-      board.remove(); from.classList.remove('bare'); to.style.visibility = '';
-    },
+    end(done) { board.remove(); for (const p of moving) p.style.visibility = ''; along(done ? 1 : 0, true); },
   };
 }
 
@@ -768,15 +745,14 @@ export const look = {
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,
 
-  // In 3D the pages bend; without it every pocket flips on its own.
+  // In 3D the pages bend. Without it, or while it isn’t there yet, they turn the same way as stiff sheets.
   turn(o) {
     for (const x of $$('.deal', app)) x.remove(); for (const x of $$('.due', app)) x.classList.remove('due'); // cards still on their way
     const next = cardsOn(o.binder, o.next).filter(c => c.img).map(c => picture(c.img)), ready = Promise.all(Glass.on ? next : next.map(p => p.then(i => i?.decode()).catch(() => {})));
-    if (!Glass.on) return Object.assign(flaps(o), { ready });
     letGo(); const a = lightOf(o.binder, S.spread), b = lightOf(o.binder, o.next);
-    return Glass.turn({ ...o, ready, along(t, over) { bd.mix(a, b, t); if (P) { P.sway = over ? 0 : -o.dir * Math.sin(t * Math.PI) * .32; P.sweep = over ? null : mix(lampX(S.spread), lampX(o.next), t); pose(); } } });
+    return (Glass.on ? Glass.turn : sheet)({ ...o, ready, along(t, over) { bd.mix(a, b, t); if (P) { P.sway = over ? 0 : -o.dir * Math.sin(t * Math.PI) * .32; P.sweep = over ? null : mix(lampX(S.spread), lampX(o.next), t); pose(); } } });
   },
-  get turnSpring() { return Glass.on ? { k: 58, d: 13.8 } : { k: 46, d: 12.4, eps: .012 }; },
+  turnSpring: { k: 58, d: 13.8 },
   // After a binder has opened or a card has been put back.
   leaned: () => follow?.(),
   settled() { if (covered || !dlg.open) { covered = false; settle(); } if (S.view === 'binder') Glass.show(); },
