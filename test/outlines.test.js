@@ -36,3 +36,8 @@ test('without the model or the pictures the build goes on', async () => {
   assert.deepEqual(await findOutlines({ ...o, model: async () => { throw new Error('HTTP 404'); } }), {}); assert.deepEqual(await findOutlines({ ...o, model: async () => model, picture: async () => { throw new Error('HTTP 503'); } }), {});
   assert.match(said.join(), /HTTP 404.*HTTP 503/s); assert.ok(!fs.existsSync(path.join(dir, 'outlines.json')), 'it tries again the next day'); fs.rmSync(dir, { recursive: true });
 });
+
+test('an empty entry in masks.json keeps an outline away for good', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'outlines-')); fs.writeFileSync(path.join(dir, 'outlines.json'), JSON.stringify({ 7: ['a.webp', 'wAB'], 8: ['b.webp', 'wCD'] }));
+  assert.deepEqual(await findOutlines({ pockets: [], masks: { 7: '' }, dir, log: () => {} }), { 8: 'wCD' }); fs.rmSync(dir, { recursive: true });
+});

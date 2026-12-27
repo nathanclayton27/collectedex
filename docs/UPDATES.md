@@ -59,7 +59,7 @@ All of it is in `site/`. The number in a card's TCGplayer address is its product
 | Gold, rainbow, full art, shiny, metal | `finish.json` | Add the product number to the list |
 | Rarity, kind or type | `finish.json`, under `rarities`, `kinds`, `types` | Add the product number to the right word |
 | Where a card is foil | `foil.json` | `"85739": "full"`, or `window`, `frame`, `reverse`, `inner`, `h` (holo), `n` (no foil). The top of `web/foil.js` explains the rest. |
-| The foil spares the wrong part of a picture | `masks.json` | Delete the card's line. The picture shines all over then. |
+| The foil spares the wrong part of a picture | `masks.json` | `"726510": ""` instead of what's there. The picture shines all over then. |
 | A card's name or number | `build/catalog.js` | `NAMES`, `TITLES` and `NUMBERS` at the top |
 | Artist, texts, HP | `facts/<set>.json` | One line per card |
 | A scan whose copy at Scrydex shows something else | `twins.json`, under `not` | The folder and number from TCGdex's address: `"en/me/me06":"012"` |
@@ -84,5 +84,5 @@ On a computer with Node 22 or newer, in the project's folder:
 1. Settings → Pages → Source: **GitHub Actions**. Without it the first job fails.
 2. Settings → General → Features: **Issues** has to be on, since that's how the site calls for help.
 3. A domain: put it into `site/settings.json` under `address` *before* people use the site. The cards someone marks are stored per address, so a later move starts everyone with an empty collection.
-4. Settings → Pages → Custom domain, then **Enforce HTTPS** once GitHub offers it.
+4. The domain, in GitHub's order: your profile picture → Settings → Pages → *Add a domain* (a TXT record proves it's yours), then the project's Settings → Pages → *Custom domain*, and only then the A, AAAA and CNAME records at the domain shop. **Enforce HTTPS** as soon as GitHub offers it, which can take up to 24 hours. Share the site after that: what people mark on http is gone on https.
 5. The first good run also makes a commit named "Learned this month". If `main` is protected, allow GitHub Actions to push to it.

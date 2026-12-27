@@ -72,3 +72,10 @@ test('a turning page never cuts a card: all of it passes upright at the same mom
   for (let u = 0; u <= 1; u += .001) { if (Math.abs(u - .5) < .0005) continue; const [a, z] = bendAt(u); assert.ok(a < up === z < up, `at ${u.toFixed(3)} one part lies on each side: ${a.toFixed(2)} and ${z.toFixed(2)}`); }
   assert.ok(Math.abs(bendAt(.25)[1] - bendAt(.25)[0]) > .5, 'and it still bends');
 });
+
+test('tilting a phone moves the light from how it was held', async () => {
+  const { lean, leaning } = await import('../web/app/lean.js'), run = (angle, list) => { for (const [b, g] of list) leaning(angle, b, g, 1000); return [lean.x, lean.y].map(v => +v.toFixed(2)); };
+  assert.deepEqual(run(0, [[40, 0], [40, 0]]), [.5, .4], 'the start is the middle'); const [x, y] = run(0, [[40, 11], [54, 11]]); assert.ok(x > .7 && x < .76 && y > .6 && y < .66, `${x} ${y}`);
+  run(0, [[178, 80], [-178, 80]]); assert.ok(Math.abs(lean.y - .4) < .2, 'past 180 degrees isn’t a jump'); run(0, [[10, -80]]); assert.deepEqual(run(0, [[10, -80]]), [.5, .4], 'a real jump starts again');
+  run(90, [[0, 0], [0, 0]]); assert.ok(run(90, [[11, 0]])[0] > .7, 'held sideways the axes change places');
+});

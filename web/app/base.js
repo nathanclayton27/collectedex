@@ -75,6 +75,7 @@ export function spring(a, b, set, { k = 170, d = 26, v = 0, eps = .0015 } = {}) 
 export const rest = { on: false, all: [], with(f) { this.all.push(f); } };
 let touched = performance.now();
 const doze = on => { if (rest.on !== on) { rest.on = on; for (const f of rest.all) f(on); } };
+rest.wake = () => { touched = performance.now(); if (rest.on) doze(false); }; // moved without a touch (lean.js)
 if (globalThis.addEventListener) { // the tests load this without a page
   // No ring around what has the focus until a key is used; a click or tap takes it away again.
   const root = document.documentElement; root.dataset.hand = ''; addEventListener('pointerdown', () => { root.dataset.hand = ''; }, { passive: true, capture: true }); addEventListener('keydown', () => { delete root.dataset.hand; }, { capture: true });

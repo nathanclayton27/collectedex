@@ -283,8 +283,8 @@ img{display:block;max-width:100%}
   .room .bd .veil{background:linear-gradient(90deg,rgb(var(--night)/0) 24%,rgb(var(--night)/.34) 58%,rgb(var(--night)/.42)),linear-gradient(0deg,rgb(var(--night)/.34),#0000 45%)}
   .layout{position:relative;min-height:100%;display:grid;grid-template-columns:auto minmax(0,480px);justify-content:center;align-items:center;gap:clamp(40px,6.4vw,104px);padding:32px 92px;pointer-events:none;
     & > *{pointer-events:auto}}
-  .big{width:min(33vw,(100vh - 110px)*.716);-webkit-user-select:none;user-select:none}
-  &#card .big{perspective:900px}
+  .big{width:min(33vw,(100vh - 110px)*.716,58vh);-webkit-user-select:none;user-select:none}
+  &#card .big{perspective:max(900px,2.1*min(33vw,58vh))}
   &#card .big .face{transform:rotateX(calc(var(--ry,0)*1.5deg)) rotateY(calc(var(--rx,0)*1.5deg))}
   &#card .big.spin{transform-style:preserve-3d;& .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}}
   .spin .foilback{transform:rotateY(180deg)}
@@ -733,3 +733,4 @@ body:has(.marker) #say{bottom:84px}
 /* messages on the front page: above the cards, not on top of the two rows at the bottom */
 body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 #app .sign{display:inline-block;width:.8em;height:.8em;vertical-align:-.04em}
+@container app (max-width:350px){#app[data-look=art] .top .what{font-size:13px}#app[data-look=art] .more{font-size:14px}}

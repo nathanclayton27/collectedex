@@ -51,7 +51,7 @@ export function learned({ root, dir = path.join(root, 'cache'), dist = path.join
   const twins = twinsFile({ root, dir });
   if (twins) { write('twins.json', twins); said.push('second addresses of new scans'); }
 
-  const known = site('masks.json') ?? {}, found = Object.entries(load(path.join(dir, 'outlines.json')) ?? {}).filter(([pid, [, text]]) => text && !known[pid]);
+  const known = site('masks.json') ?? {}, found = Object.entries(load(path.join(dir, 'outlines.json')) ?? {}).filter(([pid, [, text]]) => text && !(pid in known));
   if (found.length) { write('masks.json', lines({ ...known, ...Object.fromEntries(found.map(([pid, [, text]]) => [pid, text])) })); said.push(`outlines of ${found.length} new cards`); }
 
   const { about, months } = site('history.json') ?? { about: 'What one of each card of a set cost together, in dollars, on one day of each month, by TCGplayer’s number for the set. Written by build/keep.js.', months: {} };

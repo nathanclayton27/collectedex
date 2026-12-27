@@ -12,6 +12,7 @@ import { drawMarker, markBar, markMany, markOne, markSwitch, startMarking, useMa
 import { badge, legend, meaning, rarity, rarityOf, spelled } from './symbols.js';
 
 import { rest } from './base.js';
+import { lean, listen } from './lean.js';
 let look;
 export const useLook = l => { look = l; };
 export let sync = null; // set by main.js when accounts are on
@@ -461,6 +462,7 @@ async function closeCard(popped) {
   dlg.close(); S.card = null; p?.classList.remove('away'); S.busy = false; p?.focus({ preventScroll: true }); refresh(); keepSpread(); look.settled?.();
 }
 // The browser closed the dialog by itself (Escape twice in Chrome).
+dlg.addEventListener('close', () => listen(false));
 dlg.addEventListener('close', () => { if (!S.card || dlg.open) return; S.card = null; S.busy = false; for (const p of $$('.away')) p.classList.remove('away'); if (history.state?.card) { ignore = true; history.back(); } refresh(); look.settled?.(); });
 function stepCard(dir) {
   const list = S.mode === 'list' ? sorted(S.b) : S.b.cards, at = list.findIndex(x => x.id === S.card);
@@ -487,6 +489,7 @@ async function turnTo(next, dir) {
 // The card leans towards the pointer or finger, and --mx/--my move the shine. Without one it sways slowly.
 let sway = null; rest.with(on => { if (!on) sway?.(); });
 function tilt(el) {
+  listen(true);
   let tx = .5, ty = .4, x = .5, y = .4, hot = false, was = 0;
   el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); tx = clamp((e.clientX - r.left) / r.width); ty = clamp((e.clientY - r.top) / r.height); hot = true; });
   el.addEventListener('pointerleave', () => { hot = false; });
@@ -495,7 +498,7 @@ function tilt(el) {
   const tick = t => {
     if (!el.isConnected || calm.matches || !dlg.open || rest.on) return; // the next touch wakes it
     next();
-    if (!hot) { tx = .5 + Math.sin(t / 1700) * .28; ty = .45 + Math.cos(t / 2300) * .22; }
+    if (!hot && lean.live()) { tx = lean.x; ty = lean.y; } else if (!hot) { tx = .5 + Math.sin(t / 1700) * .28; ty = .45 + Math.cos(t / 2300) * .22; }
     const k = 1 - .88 ** (Math.min(100, t - was) / 16.7); was = t; if (!S.busy && Math.abs(tx - x) + Math.abs(ty - y) < .0008) return;
     x = mix(x, tx, k); y = mix(y, ty, k);
     el.style.setProperty('--mx', x.toFixed(3)); el.style.setProperty('--my', y.toFixed(3));

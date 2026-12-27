@@ -83,10 +83,10 @@ export function outline(run, pic, box) { const shape = box[3] - box[1] > .9 ? 't
 // → { product number: text } of what's been found so far. masks: the ones of site/masks.json. At most `most` pictures and `minutes` a day, the dearest cards first; the rest is for the next day.
 export async function findOutlines({ pockets, masks, dir, now = new Date(), most = 40, minutes = 5, log = console.log, model = async () => net(await modelFile(dir, log)), picture = bytes, pause = 300 }) {
   const file = path.join(dir, 'outlines.json'), seen = load(file) ?? {}, end = Date.now() + minutes * 60_000, from = new Date(now); from.setUTCMonth(from.getUTCMonth() - 5); const since = from.getUTCFullYear() * 100 + from.getUTCMonth() + 1, todo = new Map();
-  for (const p of pockets) { const { subject, at } = foilOf(p); if (!subject || !p.img || p.d < since || masks[p.pid] || seen[p.pid]?.[0] === p.img) continue; if (!todo.has(p.pid)) todo.set(p.pid, { ...p, at }); }
+  for (const p of pockets) { const { subject, at } = foilOf(p); if (!subject || !p.img || p.d < since || p.pid in masks || seen[p.pid]?.[0] === p.img) continue; if (!todo.has(p.pid)) todo.set(p.pid, { ...p, at }); }
   const list = [...todo.values()].sort((a, b) => (b.price ?? 0) - (a.price ?? 0)).slice(0, most); let run, n = 0, good = 0;
   try { for (const p of list) { if (Date.now() > end) break; run ??= await model(); let pic; try { pic = png(await picture(large(p.img).replace(/\.webp$/, '.png'))); } catch (e) { log(`outlines: no picture for ${p.name}: ${e.message}`); continue; }
     const { text } = outline(run, pic, p.at); seen[p.pid] = [p.img, text]; n++; good += !!text; save(file, seen); await new Promise(r => setTimeout(r, pause)); } } catch (e) { log(`outlines: ${e.message}`); }
   if (list.length) log(`outlines: ${good} of ${n} new ones good, ${todo.size - n} to do`);
-  return Object.fromEntries(Object.entries(seen).filter(([pid, [, t]]) => t && !masks[pid]).map(([pid, [, t]]) => [pid, t]));
+  return Object.fromEntries(Object.entries(seen).filter(([pid, [, t]]) => t && !(pid in masks)).map(([pid, [, t]]) => [pid, t]));
 }
