@@ -66,7 +66,7 @@ export function browseReady(view, first) {
   box.more = () => { held = false; const had = tiles.childElementCount + (tiles.lastElementChild?.childElementCount ?? 0); more(); return tiles.childElementCount + (tiles.lastElementChild?.childElementCount ?? 0) > had; };
   const draw = () => {
     for (const t of $$('[data-tab]', box)) { const on = t.dataset.tab === state.tab; t.setAttribute('aria-selected', on); } tiles.setAttribute('aria-labelledby', `tab-${state.tab}`);
-    const v = VIEW[state.tab](), of = `compare?of=${state.tab}`, slid = $('.chips', bar)?.scrollLeft ?? 0; bar.innerHTML = `${v.bar}<span class="ends"><button type="button" class="versus" data-random>Surprise me</button><a class="versus" href="${of}">Compare</a></span>`;
+    const v = VIEW[state.tab](), of = `compare?of=${state.tab}`, slid = $('.chips', bar)?.scrollLeft ?? 0; bar.innerHTML = `${v.bar}<span class="ends"><button type="button" class="versus" data-random>Surprise me</button><a class="versus" href="${of}">Compare binders</a></span>`;
     // The row is new, so it starts where the old one stood and slides on from there.
     const place = () => { if (!box.isConnected) return; lead($('[aria-selected=true]', box)); const chips = $('.chips', bar); if (chips) { chips.scrollLeft = slid; lead($('[aria-pressed=true]', chips)); } };
     if (held) (window.requestIdleCallback ?? setTimeout)(place, { timeout: 2500 }); else place(); // nobody sees it yet

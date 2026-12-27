@@ -9,7 +9,7 @@ import { $, $$, app, calm, clamp, dlg, esc, icon, limit, mix, picture, play, S, 
 import { binderOf, byId, cardIn, choose, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, search, tagOn, titleOf, titlesReady, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
-import { badge, legend, meaning, rarity, rarityOf, spelled } from './symbols.js';
+import { badge, legend, meaning, rarity, rarityOf, spelled, symbolsOf } from './symbols.js';
 
 import { rest } from './base.js';
 import { lean, listen } from './lean.js';
@@ -181,8 +181,8 @@ const ROWS = 150; // drawn at a time
 function rowHTML(c) {
   const on = owned(c);
   return `<tr class="row${on ? ' got' : ''}"><td class="tk"><button data-tick="${esc(c.id)}" role="checkbox" aria-checked="${on}" aria-label="${esc(['I have', c.name, c.no, c.variant].filter(Boolean).join(' '))}"></button></td>
-    <td class="cd"><button data-card="${esc(c.id)}">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="" loading="lazy">` : '<span class="noimg"></span>'}<span><b>${signs(c.name)}</b> ${spelled(c.variant)}<small>${c.set === S.b.name ? '' : esc(c.set)}${c.no ? `<span${S.b.byNumber ? ' class="no"' : ''}>${c.set === S.b.name ? '' : ' · '}${esc(c.no)}</span>` : ''}</small></span></button></td>
-    <td class="dt">${esc(S.b.byNumber ? c.no : c.date)}</td><td class="ty">${rarity(c) || esc(c.rarity)}</td><td class="pr">${c.price == null ? '–' : usd(c.price)}${c.odd ? `<abbr title="${esc(oddly(c))}">!</abbr>` : ''}</td><td class="by"><a href="${esc(c.url)}" target="_blank" rel="noopener" aria-label="${esc(`Buy ${c.name} at TCGplayer`)}">Buy</a></td></tr>`;
+    <td class="cd"><button data-card="${esc(c.id)}">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="" loading="lazy">` : '<span class="noimg"></span>'}<span><b>${signs(c.name)}</b> ${spelled(c.variant)}<small>${c.set === S.b.name ? '' : esc(c.set)}${c.no ? `<span${S.b.byNumber ? ' class="no"' : ''}>${c.set === S.b.name ? '' : ' · '}${esc(c.nr ?? c.no)}</span>` : ''}</small></span></button></td>
+    <td class="dt">${esc(S.b.byNumber ? c.nr ?? c.no : c.date)}</td><td class="ty">${rarity(c) || esc(c.rarity)}</td><td class="pr">${c.price == null ? '–' : usd(c.price)}${c.odd ? `<abbr title="${esc(oddly(c))}">!</abbr>` : ''}</td><td class="by"><a href="${esc(c.url)}" target="_blank" rel="noopener" aria-label="${esc(`Buy ${c.name} at TCGplayer`)}">Buy</a></td></tr>`;
 }
 function sorted(b) { const by = SORT[S.sort.by]; return by ? [...b.cards].sort((x, y) => by(x, y) * S.sort.dir) : S.sort.dir < 0 ? [...b.cards].reverse() : b.cards; }
 function listHTML(b) {
@@ -200,9 +200,9 @@ function fillList(el, b) {
 }
 function drawSums(b) {
   const el = $('.list .sums', app); if (!el) return;
-  const left = b.cards.filter(c => !owned(c)), buy = left.reduce((a, c) => a + (c.price ?? 0), 0), worthy = b.cards.reduce((a, c) => a + (c.price ?? 0), 0);
+  const every = b.whole ?? b.cards, left = every.filter(c => !owned(c)), buy = left.reduce((a, c) => a + (c.price ?? 0), 0), worthy = every.reduce((a, c) => a + (c.price ?? 0), 0);
   const cash = n => n < .005 ? '$0' : total(n);
-  el.innerHTML = [[`${b.cards.length - left.length} of ${b.cards.length}`, 'in your collection'], [cash(worthy - buy), 'value of your cards'], [cash(buy), 'value of missing cards']].map(([n, t]) => `<p><b>${n}</b> <span>${t}</span></p>`).join('');
+  el.innerHTML = [[`${every.length - left.length} of ${every.length}`, 'in your collection'], [cash(worthy - buy), 'value of your cards'], [cash(buy), 'value of missing cards']].map(([n, t]) => `<p><b>${n}</b> <span>${t}</span></p>`).join('') + '<button type="button" data-print>Print</button>';
 }
 
 // ── switches ── Shared by the bar of every binder.
@@ -302,7 +302,7 @@ function celebrate() { if (dlg.open) say(`Complete: you have all ${S.b.cards.len
 // Said once: a browser that saves nothing would lose the cards without a word.
 let warned = false; const warn = above => { if (warned || have.kept() && wants.kept()) return; warned = true; setTimeout(say, 80, 'This browser isn’t saving your cards. They’ll be gone when you close this page.', 5000, above); };
 function mark(c, on) { const was = full(); have.mark(c, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on && wants.has(c)) { wants.mark(c, false); say('Added to your collection and taken off your wish list.'); } sync?.changed(); refresh(); }
-useMarking({ mark(cards, on) { const was = full(); have.markAll(cards, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on) wants.markAll(cards.filter(wants.has), false); sync?.changed(); }, wished: wants.has, wish: cards => wants.markAll(cards, true), refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
+useMarking({ mark(cards, on) { const was = full(); have.markAll(cards, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on) wants.markAll(cards.filter(wants.has), false); sync?.changed(); }, turn: dir => turn(dir), wished: wants.has, wish: cards => wants.markAll(cards, true), refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
 const setMarking = on => { if (S.busy) return; redraw(() => { S.marking = on; startMarking(); }).then(() => { if (document.activeElement === document.body) $('[data-marking]', app)?.focus({ preventScroll: true }); }); };
 
 // ── routes ── ?p=charizard&line=1&kind=gold, ?set=delta-reign, ?kind=gold-star, ?t=misty, ?artist=…
@@ -359,7 +359,7 @@ export async function openBinder(key, tile, filter, card) {
   try { await load(b); } catch (e) { console.error(e); if (mine === opening) { S.busy = loading = false; say('The cards didn’t load. Please try again.'); } return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
   if (mine !== opening) return; loading = false;
   const c = card && cardIn(b, ...card);
-  const show = () => { S.view = 'binder'; S.b = b; S.spread = c && b.cards.includes(c) ? spreadOf(b, c) : 0; draw(); S.busy = true; route(); return $('.view', app); };
+  const show = () => { S.view = 'binder'; S.b = b; const at = c && (b.cards.includes(c) ? c : b.cards.find(x => x.grp === c.grp)); S.spread = at ? spreadOf(b, at) : 0; draw(); S.busy = true; route(); return $('.view', app); };
   if (!calm.matches) await safely(look.enter({ b, tile, show })); else show();
   S.busy = false; $('.bar h1', app)?.focus({ preventScroll: true }); look.settled?.();
   if (c && mine === opening && !wish) { keepSpread(); openCard(c.id, home(c.id)); } // not when someone went back or home meanwhile
@@ -394,7 +394,7 @@ function fillCards(box) {
   clearTimeout(fillCards.t); const all = $$('.one', box); if (!all.length) return;
   fillCards.t = setTimeout(() => all.forEach(async el => {
     const b = binderOf(el.dataset.open); try { await load(b); } catch { return; }
-    const c = cardIn(b, el.dataset.in, el.dataset.no); if (!c || !el.isConnected) return;
+    const c = cardIn(b, el.dataset.in, el.dataset.no, $('#q', app)?.value); if (!c || !el.isConnected) return; const s = c.nr && $('small span', el); if (s) s.textContent = `· ${c.nr}`; if (c.variant) $('small', el)?.insertAdjacentHTML('beforeend', ` <span>· ${esc(c.variant)}</span>`);
     if (c.img) { const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => $('.noimg', el)?.replaceWith(i); i.src = c.img; }
     if (c.price != null) el.insertAdjacentHTML('beforeend', `<em>${usd(c.price)}</em>`);
   }), 220);
@@ -405,7 +405,7 @@ function fillCards(box) {
 const own = JSON.parse(document.getElementById('settings')?.textContent || '{}');
 export const shops = c => shopsOf(c, { cond: S.cond, ids: own, usd: v => v == null ? '' : usd(v) });
 // Under the shop links: which copies they look for, that some of them pay the site, and where to report a mistake.
-const report = c => { const about = `${c.name}${c.no ? ` ${c.no}` : ''}, ${c.set}${c.variant ? `, ${c.variant}` : ''}`; return own.repo ? `https://github.com/${own.repo}/issues/new?template=card.yml&title=${encodeURIComponent(about)}&card=${encodeURIComponent(`${about} (${c.id})`)}` : own.email ? `mailto:${own.email}?subject=${encodeURIComponent(about)}` : ''; };
+const report = c => { const about = `${c.name}${c.no ? ` ${c.nr ?? c.no}` : ''}, ${c.set}${c.variant ? `, ${c.variant}` : ''}`; return own.repo ? `https://github.com/${own.repo}/issues/new?template=card.yml&title=${encodeURIComponent(about)}&card=${encodeURIComponent(`${about} (${c.id})`)}` : own.email ? `mailto:${own.email}?subject=${encodeURIComponent(about)}` : ''; };
 export const underShops = c => `<p class="cond">${shops(c).some(s => s.paid) ? 'Paid links: we earn a commission if you buy through them. ' : ''}${S.cond === 'any' ? 'Shop links show copies in any condition.' : `Shop links show copies that are ${CONDITIONS[S.cond]}.`} <a href="collection#settings">Change</a>${report(c) ? ` <a class="wrong" href="${esc(report(c))}" target="_blank" rel="noopener">Report a mistake</a>` : ''}</p>`;
 // What's strange about a price.
 const oddly = c => c.odd === 'low' ? c.alone ? 'The only copy for sale costs far more than recent sales.' : 'Copies for sale cost much more than this. It rarely sells, so this price may be out of date.' : 'Copies for sale cost much less than this. It rarely sells, so this price may be too high.';
@@ -414,13 +414,13 @@ const versions = c => { const l = (S.b?.every ?? []).filter(x => x.grp === c.grp
 export const part = {
   others: c => { const l = versions(c); return l.length ? `<div class="others" role="group" aria-label="Versions of this card">${l.map(x => `<button data-version="${esc(x.id)}"${x.id === c.id ? ' aria-current="true"' : ''}>${x.variant ? spelled(x.variant) : '<span class="ver">Regular</span>'}<em>${x.price == null ? 'No price' : usd(x.price)}</em></button>`).join('')}</div>` : ''; },
   send: () => `<button class="send-it" data-send><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18"/></svg><span>Share</span></button>`,
-  set: c => `<p class="set">${esc(c.set)}${c.no ? ` <span>${esc(c.no)}</span>` : ''} <span>${esc(c.date)}</span></p>`,
-  version: c => { const r = rarity(c); return r || c.variant ? `<p class="which">${r}${spelled(c.variant)}</p>` : ''; },
+  set: c => `<p class="set">${esc(c.set)}${c.no ? ` <span>${esc(c.nr ?? c.no)}</span>` : ''} <span>${esc(c.date)}</span></p>`,
+  version: c => { const r = rarity(c); return r || c.variant ? `<p class="which">${r}${c.variant ? `<button type="button" data-symbol="${symbolsOf(c.variant)[0]}">${spelled(c.variant)}</button>` : ''}</p>` : ''; },
   // Without what a longer one says as well: "Holo" next to "Holo rare".
   tags: c => `<ul class="tags">${[...new Set([...(c.facts?.sub ?? []), ...c.tags.map(tagOn)])].filter((t, i, all) => { const low = x => x.toLowerCase().replace(/-/g, ' '); return !all.some((u, k) => low(u) === low(t) ? k > i : ` ${low(u)} `.includes(` ${low(t)} `)); }).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`,
   flavor: c => c.facts?.flavor ? `<blockquote class="flavor">${esc(c.facts.flavor)}</blockquote>` : '',
   like: c => c.like ? `<p class="like">${esc(c.like)}</p>` : '',
-  artist: c => c.facts?.artist ? `<p class="artist">Art by ${esc(c.facts.artist)}</p>` : '',
+  artist: c => { const name = c.facts?.artist, a = name && index.artists.find(x => x.name === name); return name ? `<p class="artist">Art by ${a ? `<button type="button" class="to" data-open="artist=${esc(a.slug)}">${esc(name)}</button>` : esc(name)}</p>` : ''; },
   have: () => '<button class="have-it" data-have aria-pressed="false"><i aria-hidden="true"></i><span></span></button>',
   wish: () => '<button class="wish-it" data-wish aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z"/></svg><span></span></button>',
   odd: c => c.odd ? `<p class="odd">${oddly(c)}</p>` : '',
@@ -448,15 +448,18 @@ async function openCard(id, src) {
   S.busy = true;
   const c = byId.get(id), pic = src?.querySelector('img,.nopic'), rect = pic?.getBoundingClientRect();
   await Promise.race([factsOf(c), limit(120)]);
-  fillCard(c); dlg.showModal(); history.pushState({ card: true }, ''); /* so that going back closes it */ $('.close', dlg).focus({ preventScroll: true }); dlg.scrollTop = 0;
+  fillCard(c); dlg.showModal(); enter({ card: true }); /* so that going back closes it */ $('.close', dlg).focus({ preventScroll: true }); dlg.scrollTop = 0;
   src?.classList.add('away');
   if (!calm.matches && rect) await safely(look.open({ c, big: $('.big', dlg), pane: $('.pane', dlg), rect }));
   S.busy = false;
 }
-let ignore = false;
+// ignore: how many steps back are on their way that the page asked for itself. The opened card has an entry in the history, the whole picture over it another one.
+// ours: how many of these two are in the history now. Counted here, since history.state lags behind while a step back is on its way.
+let ignore = 0, ours = 0; const goBack = steps => { if (!steps) return; ours -= steps; ignore++; history.go(-steps); }, enter = state => { ours = state.joined ? 2 : 1; history.pushState(state, ''); };
+const unjoin = () => { if (joinedOpen()) { closeJoined(); goBack(ours - 1); } };
 async function closeCard(popped) {
   if (!dlg.open) return; closeJoined(); if (S.busy) return new Promise(done => soon(() => closeCard(popped).then(done))); S.busy = true;
-  if (!popped && history.state?.card) { ignore = true; history.back(); }
+  if (!popped) goBack(ours);
   const c = byId.get(S.card); if (!c) { dlg.close(); S.card = null; S.busy = false; return; }
   const p = home(c.id), rect = p?.querySelector('img,.nopic')?.getBoundingClientRect();
   for (const q of $$('.away')) if (q !== p) q.classList.remove('away');
@@ -466,7 +469,7 @@ async function closeCard(popped) {
 }
 // The browser closed the dialog by itself (Escape twice in Chrome).
 dlg.addEventListener('close', () => listen(false));
-dlg.addEventListener('close', () => { if (!S.card || dlg.open) return; S.card = null; S.busy = false; for (const p of $$('.away')) p.classList.remove('away'); if (history.state?.card) { ignore = true; history.back(); } refresh(); look.settled?.(); });
+dlg.addEventListener('close', () => { if (!S.card || dlg.open) return; S.card = null; S.busy = false; for (const p of $$('.away')) p.classList.remove('away'); goBack(ours); refresh(); look.settled?.(); });
 function stepCard(dir) {
   const list = S.mode === 'list' ? sorted(S.b) : S.b.cards, at = list.findIndex(x => x.id === S.card);
   // Another version of a card may not be in the binder itself: go on from where its card is.
@@ -491,8 +494,12 @@ async function turnTo(next, dir) {
 }
 // The card leans towards the pointer or finger, and --mx/--my move the shine. Without one it sways slowly.
 let sway = null; rest.with(on => { if (!on) sway?.(); });
+dlg.addEventListener('scroll', () => dlg.classList.toggle('down', dlg.scrollTop > 30), { passive: true });
 function tilt(el) {
   listen(true);
+  // A quick flick with the finger brings the next card. A slow finger moves the light.
+  let from = null; el.addEventListener('pointerdown', e => { from = e.pointerType === 'touch' && e.isPrimary ? [e.clientX, e.clientY, e.timeStamp] : null; }); // a second finger ends it
+  el.addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1], ms = e.timeStamp - from[2]; from = null; if (ms < 320 && Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 2.2) stepCard(dx < 0 ? 1 : -1); });
   let tx = .5, ty = .4, x = .5, y = .4, hot = false, was = 0;
   el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); tx = clamp((e.clientX - r.left) / r.width); ty = clamp((e.clientY - r.top) / r.height); hot = true; });
   el.addEventListener('pointerleave', () => { hot = false; });
@@ -515,11 +522,12 @@ function tilt(el) {
 document.addEventListener('click', e => {
   const at = q => e.target.closest?.(q); let el;
   if ((e.ctrlKey || e.metaKey || e.shiftKey) && at('a[data-open]')) return; // a new tab or window
-  if (at('[data-unjoin]')) closeJoined();
-  else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el);
+  if (at('[data-unjoin]')) unjoin();
+  else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el, () => enter({ card: true, joined: true }));
   else if (el = at('[data-frames]')) showFrames(el.dataset.frames === '1');
   // From the picture to one of its cards: the open card closes first.
-  else if (el = at('.joined [data-open]')) { const { open: key, in: set, no } = el.dataset, here = S.b.cards.find(c => c.no === no && index.sets.find(s => s.slug === set)?.groups.includes(c.gid)); if (here) { closeJoined(); turnTo(here, S.b.cards.indexOf(here) > S.b.cards.findIndex(c => c.id === S.card) ? 1 : -1); } else closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' }, [set, no])); }
+  else if (el = at('.joined [data-open]')) { const { open: key, in: set, no } = el.dataset, here = S.b.cards.find(c => c.no === no && index.sets.find(s => s.slug === set)?.groups.includes(c.gid)); if (here) { unjoin(); turnTo(here, S.b.cards.indexOf(here) > S.b.cards.findIndex(c => c.id === S.card) ? 1 : -1); } else closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' }, [set, no])); }
+  else if (el = at('.pane [data-open]')) { const key = el.dataset.open; closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' })); }
   else if (at('[data-close]')) closeCard();
   else if (el = at('[data-step]')) stepCard(+el.dataset.step);
   else if (at('[data-marking]')) setMarking(!S.marking);
@@ -529,6 +537,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-version]')) { const l = versions(byId.get(S.card)), to = l.find(x => x.id === el.dataset.version); if (to) turnTo(to, l.indexOf(to) > l.findIndex(x => x.id === S.card) ? 1 : -1); }
   else if (at('[data-send]')) sendCard(byId.get(S.card));
   else if (at('[data-wish-all]')) wishAll();
+  else if (at('[data-print]')) print();
   else if (el = at('[data-symbol]')) say(meaning(el.dataset.symbol), 7000, true);
   else if (el = at('[data-wish]')) { const c = byId.get(S.card), on = !wants.has(c); wants.mark(c, on); warn(); refresh(); if (on && !calm.matches) $('svg', el).animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.35)', offset: .45 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
   else if (at('[data-have]')) { const c = byId.get(S.card), on = !owned(c); mark(c, on); look.got(dlg, on); }
@@ -540,7 +549,7 @@ document.addEventListener('click', e => {
   // On a page that's still turning: it lands, and the card that is there then opens.
   else if (turning && at('.book')) { if (landNow()) { const p = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pocket[data-card]'); if (p) openCard(p.dataset.card, p); } }
   else if (el = at('[data-card]')) openCard(el.dataset.card, el);
-  else if (el = at('[data-open]')) { e.preventDefault(); openBinder(el.dataset.open, el, el.dataset.kind ? { kind: el.dataset.kind, line: false, form: '' } : undefined, el.dataset.in && [el.dataset.in, el.dataset.no]); }
+  else if (el = at('[data-open]')) { e.preventDefault(); openBinder(el.dataset.open, el, el.dataset.kind ? { kind: el.dataset.kind, line: false, form: '' } : undefined, el.dataset.in && [el.dataset.in, el.dataset.no, $('#q', app)?.value]); }
   else if (at('[data-pin]')) { const on = !pinned(S.b); pin(S.b, on); refresh(); say(on ? 'Pinned to the front page.' : 'Unpinned.'); }
   else if (at('[data-home]')) goHome();
   else if (el = at('[data-turn]')) turn(+el.dataset.turn);
@@ -557,7 +566,7 @@ document.addEventListener('keydown', e => {
   if (S.view === 'binder') { if (arrow) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else goHome(); } }
   else look.key(e);
 });
-dlg.addEventListener('cancel', e => { e.preventDefault(); if (joinedOpen()) closeJoined(); else closeCard(); });
+dlg.addEventListener('cancel', e => { e.preventDefault(); if (joinedOpen()) unjoin(); else closeCard(); });
 function agree() {
   if (S.busy) { soon(agree); return; }
   if (dlg.open) { if (!history.state?.card) closeCard(true).then(agree); return; }
@@ -565,9 +574,9 @@ function agree() {
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
-addEventListener('popstate', () => { if (ignore) { ignore = false; return; } drop(); agree(); });
+addEventListener('popstate', () => { if (ignore) { ignore--; return; } ours = history.state?.joined ? 2 : history.state?.card ? 1 : 0; if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } drop(); agree(); });
 // Reloaded with a card open: its entry leads nowhere now.
-if (history.state?.card) { ignore = true; history.back(); }
+if (history.state?.card) goBack(ours = history.state.joined ? 2 : 1);
 // A reload keeps the place too.
 addEventListener('pagehide', () => { if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, ''); });
 have.list(); wants.list();

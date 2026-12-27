@@ -29,9 +29,9 @@ async function draw() {
 // The dearest wishes, in a row to push along.
 async function wishes(ids) {
   const [all, shelves] = await Promise.all(['data/all.json', 'data/shelves.json'].map(file)), w = collect({ all, sets: shelves.sets, eras: shelves.eras, pokemon: [], ids, prizes: true }), first = w.best.slice(0, 12);
-  $('#wishes').textContent = `${some(ids.length, 'card')}, ${usd(w.value)} at today’s market prices.`;
+  const bare = totalsOf(w).unpriced; $('#wishes').textContent = `${some(ids.length, 'card')}, ${usd(w.value)} at today’s market prices.${bare ? ` ${count(bare)} ${bare > 1 ? 'have no price and aren’t' : 'has no price and isn’t'} counted.` : ''}`;
   const cards = (await Promise.all([...new Set(first.map(b => b.set))].filter(Boolean).map(async set => (await file(`data/sets/${set}.json`)).cards.map(c => ({ ...c, home: set }))))).flat();
-  $('#want').innerHTML = first.map(b => cards.find(c => c.id === b.id)).filter(Boolean).map(c => `<a href="./?wish=all">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(address(c.img))}" alt="">` : '<i class="no"></i>'}<b>${esc((c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? c.name.slice(0, -c.no.split('/')[0].length - 1) : c.name).replace(/ Prism Star$/, ' ◇').replace(/ Star(?= δ$|$)/, ' ★'))}</b><span>${esc(c.set)}${c.no || c.variant ? `<br>${esc([c.no, (c.variant ?? '').replace('Reverse Holo', 'Reverse holo')].filter(Boolean).join(' · '))}` : ''}${c.price ? `<br>${usd(c.price)}` : ''}</span></a>`).join('');
+  $('#want').innerHTML = first.map(b => cards.find(c => c.id === b.id)).filter(Boolean).map(c => `<a href="./?wish=all">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(address(c.img))}" alt="">` : '<i class="no"></i>'}<b>${esc((c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? c.name.slice(0, -c.no.split('/')[0].length - 1) : c.name).replace(/ Prism Star$/, ' ◇').replace(/ Star(?= δ$|$)/, ' ★'))}</b><span>${esc(c.set)}${c.no || c.variant ? `<br>${esc([c.pn ?? c.no, (c.variant ?? '').replace('Reverse Holo', 'Reverse holo')].filter(Boolean).join(' · '))}` : ''}<br>${c.price ? usd(c.price) : 'No price'}</span></a>`).join('');
 }
 function tiles() {
   const list = now[near === 'p' ? 'pokemon' : 'sets'], few = innerWidth < 760 ? 6 : 12, shown = long ? list : list.slice(0, few);
@@ -79,14 +79,14 @@ $('#copy').addEventListener('click', async () => {
   $('#said').textContent = ok ? 'Copied.' : 'Copying didn’t work here. Select the link and copy it by hand.';
 });
 
-if (navigator.share) { const b = $('#send'); b.hidden = false; b.addEventListener('click', () => navigator.share({ title: document.title, url: $('#url').value }).catch(() => {})); }
+if (navigator.share) { const b = $('#send'); b.hidden = false; b.addEventListener('click', () => navigator.share({ title: sharing === 'wish' ? 'My Pokémon card wish list' : 'My Pokémon cards', url: $('#url').value }).catch(() => {})); }
 // The wish list in plain words, for a message to someone.
 async function copyText(text) { try { await navigator.clipboard.writeText(text); return true; } catch { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok; } }
 $('#text').addEventListener('click', async e => {
   const b = e.currentTarget, want = new Set(wish.list()); b.disabled = true;
   try {
     const { sets } = await file('data/all.json'), has = id => want.has(id) || want.has(id.split('-')[0]), inside = sets.filter(([, row]) => row.split(';').some(x => has(x.slice(0, x.indexOf('|'))))).map(s => s[0]), seen = new Set(), lines = [];
-    for (const set of inside) for (const c of (await file(`data/sets/${set}.json`)).cards) if ((want.has(c.id) || want.has(String(c.pid))) && !seen.has(c.id) && seen.add(c.id)) lines.push([c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? `${c.name.slice(0, -c.no.split('/')[0].length - 1)} ${c.no}` : c.name, c.set, c.variant].filter(Boolean).join(', '));
+    for (const set of inside) for (const c of (await file(`data/sets/${set}.json`)).cards) if ((want.has(c.id) || want.has(String(c.pid))) && !seen.has(c.id) && seen.add(c.id)) lines.push([c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? `${c.name.slice(0, -c.no.split('/')[0].length - 1)} ${c.pn ?? c.no}` : c.name, c.set, c.variant].filter(Boolean).join(', '));
     b.textContent = await copyText(lines.join('\n')) ? `Copied ${some(lines.length, 'card')}` : 'Copying didn’t work';
   } catch { b.textContent = 'That didn’t work'; }
   b.disabled = false; setTimeout(() => { b.textContent = 'Copy as text'; }, 3000);
@@ -99,13 +99,13 @@ const kept = text => { $('#kept').textContent = text; }, done = text => kept(hav
 // Safari, on iPhones, iPads and Macs. Added to the home screen the site isn't part of Safari anymore.
 { const ua = navigator.userAgent; $('#safari').hidden = !/Safari/.test(ua) || !/iPhone|iPad|Macintosh/.test(ua) || /Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\//.test(ua) || navigator.standalone === true; }
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
-$('#save').addEventListener('click', () => { const cards = have.list(); download(`my-binders-${today()}.json`, JSON.stringify({ kind: 'binder-collection', version: 1, saved: new Date().toISOString(), cards, wishes: wish.list(), pins: read('pins', []) }), 'application/json'); kept(`Saved ${some(cards.length + wish.list().length, 'card')} to your downloads.`); });
+$('#save').addEventListener('click', () => { const cards = have.list(); download(`my-binders-${today()}.json`, JSON.stringify({ kind: 'binder-collection', version: 1, saved: new Date().toISOString(), cards, wishes: wish.list(), pins: read('pins', []) }), 'application/json'); kept(`Saved ${some(cards.length, 'card')}${wish.list().length ? ` and a wish list of ${count(wish.list().length)}` : ''} to your downloads.`); });
 $('#sheet').addEventListener('click', async e => {
   const b = e.currentTarget; b.disabled = true; kept('Making the spreadsheet…');
   try {
     // A cell that starts with = or the like would be run as a formula by some programs.
     const cell = v => { const s = String(v ?? ''), safe = /^[=+\-@]/.test(s) ? `'${s}` : s; return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; };
-    const want = new Set(have.list()), rows = [], seen = new Set(); for (const set of now.in) for (const c of (await file(`data/sets/${set}.json`)).cards) if ((want.has(c.id) || want.has(String(c.pid))) && !seen.has(c.id) && seen.add(c.id)) rows.push([c.name, c.no, c.set, c.variant || '', c.type, c.price ?? '', `https://www.tcgplayer.com/product/${c.pid}`]);
+    const want = new Set(have.list()), rows = [], seen = new Set(); for (const set of now.in) for (const c of (await file(`data/sets/${set}.json`)).cards) if ((want.has(c.id) || want.has(String(c.pid))) && !seen.has(c.id) && seen.add(c.id)) rows.push([c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? c.name.slice(0, -c.no.split('/')[0].length - 1) : c.name, c.pn ?? c.no, c.set, c.variant || '', c.type, c.price ?? '', `https://www.tcgplayer.com/product/${c.pid}`]);
     download(`my-cards-${today()}.csv`, '\ufeff' + [['Name', 'Number', 'Set', 'Version', 'Rarity', 'Market price (USD)', 'TCGplayer'], ...rows].map(r => r.map(cell).join(',')).join('\r\n'), 'text/csv'); kept(`Saved ${some(rows.length, 'card')} to your downloads.`);
   } catch { kept('That didn’t work. Please try again.'); }
   b.disabled = false;
@@ -121,7 +121,7 @@ $('#file').addEventListener('change', async e => {
   const addPins = () => { if (!Array.isArray(data?.pins)) return; const l = read('pins', []), here = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; write('pins', [...here, ...data.pins.filter(p => typeof p?.key === 'string' && !here.some(x => x.key === p.key)).map(p => ({ key: p.key, filter: p.filter && typeof p.filter === 'object' ? p.filter : {} }))]); };
   if (!cards.length && wants.length) { wish.replace([...new Set([...wish.list(), ...wants])]); addPins(); done(`Done. ${some(wants.length, 'card')} from the file added to your wish list.`); draw(); return; }
   if (!cards.length) { kept('There are no cards in that file.'); return; }
-  const put = list => { have.replace(list); if (wants.length) wish.replace([...new Set([...wish.list(), ...wants])].filter(id => !list.includes(id))); addPins(); done(`Done. You have ${some(list.length, 'card')} here now.`); draw(); };
+  const put = list => { have.replace(list); if (wants.length) wish.replace([...new Set([...wish.list(), ...wants])].filter(id => !list.includes(id))); addPins(); done(`Done. You have ${some(list.length, 'card')} here now${wish.list().length ? ` and ${count(wish.list().length)} on your wish list` : ''}.`); draw(); };
   const fresh = cards.filter(id => !mine.includes(id)).length;
   if (!mine.length) put(cards); else ask(`The file has ${some(cards.length, 'card')}, ${count(fresh)} of them new. You have ${count(mine.length)} here.`, [['Add the new ones', () => put([...new Set([...mine, ...cards])])], ['Use only the file', () => put(cards), true], ['Cancel', null, true]]);
 });

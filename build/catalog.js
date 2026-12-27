@@ -70,6 +70,8 @@ export const plain = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase
 export const plainNumber = s => (s ?? '').toUpperCase().replace(/\s/g, '').replace(/(^|[^0-9])0+(?=\d)/g, '$1');
 
 // Splits "Deoxys (Normal Forme) - 16/107 (Movie Promo)" into its name, its number and its tags.
+// As it's printed, where that differs: with the zeros behind the letters. TCGplayer has one BW004, which is BW04 on the card.
+export const printedNumber = s => /^[A-Z]+ ?0\d/i.test(s ?? '') ? s.toUpperCase().replace(/\s/g, '').replace(/^BW00/, 'BW0') : undefined;
 export function readName(name) {
   const tags = [...name.matchAll(/\(([^()]*(?:\[[^\]]*\])?[^()]*)\)|\[([^\]]*)\]/g)].map(m => (m[1] ?? m[2]).trim()).filter(Boolean);
   const bare = name.replace(/\s*[([].*?[)\]](?=\s|$|[([-])/g, ' ').replace(/[()[\]]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -209,7 +211,7 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
       const pokemon = POKEMON_TYPE.test(type) || (!type && (+p.ext.HP > 0 || (p.ext.Number && !/ (Spirit Link|Doll|Fossil)/.test(p.name)))) || (+p.ext.HP > 0 && !OTHER_TYPE.test(type));
       const ids = pokemon ? find(base) : [];
       if (!ids.length && (!(p.ext.Number || p.ext.Rarity) || p.ext.Rarity === 'Code Card')) continue;
-      mine.push({ pid: p.id, title: p.name, base, tags, number: NUMBERS[p.id] ?? (deck ? `${deck} ` : '') + withSize(plainNumber(p.ext.Number || number), group.id), titled: plainNumber(number), ids, group, type, rarity: rarities.get(p.id) ?? p.ext.Rarity ?? '', hp: p.ext.HP });
+      mine.push({ pid: p.id, title: p.name, base, tags, number: NUMBERS[p.id] ?? (deck ? `${deck} ` : '') + withSize(plainNumber(p.ext.Number || number), group.id), printed: printedNumber(p.ext.Number), titled: plainNumber(number), ids, group, type, rarity: rarities.get(p.id) ?? p.ext.Rarity ?? '', hp: p.ext.HP });
     }
     const sized = mine.some(c => c.ids.length) ? mine.filter(c => c.ids.length) : mine;
     const size = mostCommon(sized.map(c => total(c.number)));
@@ -339,7 +341,7 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
         const ref = refs.find(m => pickType(prices.get(c.pid) ?? {}, m.subTypes, m.ref) === subType), market = absurd(p) ? null : p.market, odd = market ? contradicted(p) : null;
         const saved = ref?.pin ? 'pinned' : odd && ref && independent(ref) ? 'doubtful' : null;
         pockets.push({
-          id: `${c.pid}${subType ? '-' + (CODE[subType] ?? plain(subType).replace(/ /g, '')) : ''}`, sp: main.ids, gid: c.group.id, grp, vo, name, no: main.number, set: IN[main.pid] ?? setName(main.group.name), d: when.d, ...(when.about && { about: 1 }),
+          id: `${c.pid}${subType ? '-' + (CODE[subType] ?? plain(subType).replace(/ /g, '')) : ''}`, sp: main.ids, gid: c.group.id, grp, vo, name, no: main.number, ...(main.printed && { pn: main.printed }), set: IN[main.pid] ?? setName(main.group.name), d: when.d, ...(when.about && { about: 1 }),
           type: main.rarity, variant, forms, pid: c.pid, img: mine, tags: tagsOf({ ...card, version: { pid: c.pid, rarity: c.rarity, group: c.group.name }, printing: subType ?? '', variant }), ...(!own && { stamp: 1 }), ...(/LEGEND/i.test(title) && /top/i.test(main.tags.join()) && { pairStart: true }),
           price: saved ? ref.ref : market ?? null, ...(saved ? { saved } : odd && { odd, ...(odd === 'low' && lonely(p) && { alone: 1 }), near: odd === 'low' ? p.low : p.mid }),
         });

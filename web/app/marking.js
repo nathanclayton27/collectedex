@@ -18,7 +18,7 @@ export const markBar = () => '<div class="marker" role="group" aria-label="Mark 
 export function drawMarker() {
   const bar = $('.marker', app); if (!bar) return;
   const here = S.mode === 'list' ? [] : api.open(), all = S.b.cards, some = l => l.length && l.every(owned), n = all.filter(owned).length, pages = $('[data-mark=pages]', bar), whole = $('[data-mark=all]', bar);
-  $('p', bar).innerHTML = `<b>${count(n)} of ${count(all.length)}</b> <span>${S.mode === 'list' ? 'Click the cards you own' : `${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'} or drag across the cards you own`}</span>`;
+  $('p', bar).innerHTML = `<b>${count(n)} of ${count(all.length)}</b> <span>${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'}${S.mode === 'list' ? '' : ' or drag across'} the cards you own</span>`;
   pages.hidden = !here.length; const one = app.clientWidth < 860; pages.textContent = some(here) ? (one ? 'Clear this page' : 'Clear these pages') : one ? 'This page' : 'These pages'; whole.textContent = some(all) ? 'Clear all' : `All ${count(all.length)}`;
   $('[data-mark=undo]', bar).setAttribute('aria-disabled', !steps.length); // not disabled, so it keeps the focus
 }
@@ -32,15 +32,19 @@ export function markOne(c, shift) {
   const l = api.list(), at = c => l.findIndex(x => x.id === c.id), a = last && at(last), b = at(c); change(shift && a > -1 && b > -1 ? l.slice(Math.min(a, b), Math.max(a, b) + 1) : [c], shift && last ? owned(last) : !owned(c)); last = c; api.refresh();
 }
 
-// ── drawing across the pockets ── The first card decides whether the stroke marks or clears.
+// ── drawing across the pockets ── The first card decides whether the stroke marks or clears. With a finger, a stroke from a card that's marked already turns the page instead: that's a swipe, and it must not clear anything.
 const under = (x, y) => byId.get(document.elementFromPoint(x, y)?.closest?.('.book .pocket[data-card]')?.dataset.card);
 function touch(c) { if (!c || stroke.seen.has(c)) return; stroke.seen.add(c); if (change([c], stroke.on, stroke.done)) { navigator.vibrate?.(6); api.refresh(); } }
 app.addEventListener('pointerdown', e => {
   if (!S.marking || e.button || S.busy || S.mode === 'list') return; const c = under(e.clientX, e.clientY); if (!c) return;
-  e.preventDefault(); stroke = { id: e.pointerId, on: !owned(c), seen: new Set(), done: [], x: e.clientX, y: e.clientY }; last = c; touch(c);
+  if (stroke?.done.length) steps.push(stroke.done); // a second finger: what the first one marked can still be undone
+  e.preventDefault(); stroke = { id: e.pointerId, on: !owned(c), seen: new Set(), done: [], x: e.clientX, y: e.clientY }; last = c;
+  if (e.pointerType === 'touch' && owned(c)) stroke.swipe = { c, x: e.clientX, y: e.clientY }; else touch(c);
 });
 app.addEventListener('pointermove', e => {
-  if (stroke?.id !== e.pointerId) return; const dx = e.clientX - stroke.x, dy = e.clientY - stroke.y, n = Math.ceil(Math.hypot(dx, dy) / 10); // no card is skipped when it's fast
+  if (stroke?.id !== e.pointerId) return;
+  if (stroke.swipe) { const far = e.clientX - stroke.swipe.x; if (Math.abs(far) > 40) { stroke = null; api.turn(far < 0 ? 1 : -1); } return; }
+  const dx = e.clientX - stroke.x, dy = e.clientY - stroke.y, n = Math.ceil(Math.hypot(dx, dy) / 10); // no card is skipped when it's fast
   for (let i = 1; i <= n; i++) touch(under(stroke.x + dx * i / n, stroke.y + dy * i / n)); stroke.x = e.clientX; stroke.y = e.clientY;
 });
-for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (stroke?.id !== e.pointerId) return; if (stroke.done.length) steps.push(stroke.done); stroke = null; drawMarker(); });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (stroke?.id !== e.pointerId) return; if (stroke.swipe && ev === 'pointerup' && Math.hypot(e.clientX - stroke.swipe.x, e.clientY - stroke.swipe.y) < 14) touch(stroke.swipe.c); if (stroke.done.length) steps.push(stroke.done); stroke = null; drawMarker(); });

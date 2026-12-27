@@ -26,7 +26,7 @@ function arrange() {
 }
 const nap = ms => new Promise(r => setTimeout(r, ms));
 
-export async function openJoined(c, button) {
+export async function openJoined(c, button, opened) {
   if (open) return; button?.classList.add('waiting');
   let g; try { g = (await load())[c.join]; } catch { button?.classList.remove('waiting'); return; }
   if (!g || !dlg.open) return;
@@ -39,7 +39,7 @@ export async function openJoined(c, button) {
     <div class="under-art"><h2>${esc(g.name)}</h2><div class="views" role="group" aria-label="How to show it"><button data-frames="0">Picture</button><button data-frames="1">Cards</button></div>
     <p>${g.places.map(p => p.now.in ? `<button data-open="set=${esc(p.now.in)}" data-in="${esc(p.now.in)}" data-no="${esc(p.now.no)}">${esc(p.now.name)} <span>${esc([p.now.set, p.now.no].filter(Boolean).join(' '))}</span></button>` : `<span>${esc(p.now.name)}, ${esc(p.now.set)}</span>`).join('')}</p></div>
     <button class="close shut" aria-label="Back to the card" data-unjoin><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
-  open = { g, box, frames: true, back: button }; dlg.append(box); dlg.classList.add('with-joined'); dlg.scrollTop = 0;
+  open = { g, box, frames: true, back: button }; opened?.(); dlg.append(box); dlg.classList.add('with-joined'); dlg.scrollTop = 0;
   const pieces = $$('.piece', box); pieces.forEach(p => p.classList.add('still')); arrange();
   $('.shut', box).focus({ preventScroll: true });
   if (calm.matches) { open.frames = false; arrange(); return; }

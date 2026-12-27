@@ -31,7 +31,16 @@ export function makeCardSearch({ titles, cards, sets }) {
   const list = titles.map((t, i) => ({ ...t, words: new Set(words(t.name)), i })), starts = (set, w) => { if (/^\d+$/.test(w)) return set.has(w); for (const x of set) if (x.startsWith(w)) return true; return false; };
   return (text, most = 16) => {
     // The versions of a card are one click away once it's found, so the words for them don't count here.
-    const wanted = split(said(text)).filter(w => !IGNORE.has(w) && !VERSION.has(w)).map(single), out = [], number = text.trim().match(/^([a-z]{0,4}\d{1,3})\/([a-z]{0,4}\d{1,3})$/i);
+    const wanted = split(said(text)).filter(w => !IGNORE.has(w) && !VERSION.has(w)).map(single), out = [], number = text.trim().match(/^([a-z]{0,4}\d{1,3})\/([a-z]{0,4}\d{1,3})$/i), code = text.trim().match(/^([a-z]{1,5})[ -]?0*(\d{1,3}[a-z]?)$/i);
+    // "SWSH061", "TG05" or "SVP 85" alone, the way promos and gallery cards are numbered.
+    if (code) {
+      const letters = code[1].toUpperCase(), digits = code[2].toUpperCase();
+      for (const t of list) for (const c of cards[t.i].split(',')) {
+        const dot = c.indexOf('.'), set = sets[+c.slice(0, dot)], no = c.slice(dot + 1).split('/')[0].toUpperCase().replace(/^([A-Z]*)0+(?=\d)/, '$1');
+        if (dot && (no === letters + digits || no === digits && / Promos$/.test(set?.name) && (set.code ?? '').split(' ').includes(letters))) out.push({ key: t.key, name: t.name, set: +c.slice(0, dot), no: c.slice(dot + 1), order: 0 });
+      }
+      if (out.length) return out.slice(0, most);
+    }
     // "58/102" alone: every card with that number.
     if (number) { const no = `${number[1].replace(/^([a-z]*)0+(?=\d)/i, '$1')}/${number[2]}`.toUpperCase(); for (const t of list) for (const c of cards[t.i].split(',')) { const dot = c.indexOf('.'); if (c.slice(dot + 1).toUpperCase() === no && dot) out.push({ key: t.key, name: t.name, set: +c.slice(0, dot), no: c.slice(dot + 1), order: 0 }); } return out.slice(0, most); }
     if (wanted.length < 2) return out;

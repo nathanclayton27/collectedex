@@ -24,7 +24,7 @@ function toCard(p, binder) {
   const old = byId.get(p.id), hand = p.date !== undefined, f = foilOf(p), name = hand ? p.name.replace(/\s+[A-Z]{0,5}\d+[a-z]?(\/[A-Z]{0,3}\d+)?(?=$| \()/, '') : p.no && p.name.endsWith(` ${p.no.split('/')[0]}`) ? p.name.slice(0, -p.no.split('/')[0].length - 1) : p.no ? p.name.replace(/ [A-Z-]{0,5}\d*[A-Za-z]?$/, m => /\d/.test(m) ? '' : m) : p.name;
   const c = {
     id: p.id, mark: p.mark ?? p.id, pid: p.pid && String(p.pid), gid: p.gid, grp: p.grp ?? p.id, vo: p.vo ?? 0, sp: p.sp, forms: p.forms, name: name.replace(/ Prism Star$/, ' ◇').replace(/ Star$/, ' ★').replace(/ Star δ$/, ' ★ δ'),
-    no: (hand ? p.name.match(/[A-Z]{0,5}\d+[a-z]?(\/[A-Z]{0,3}\d+)?(?=$| \()/)?.[0] : p.no) ?? '', set: p.set, d: p.d, date: hand ? p.date : `${p.about ? 'about ' : ''}${when(p.d)}`, year: Math.floor(p.d / 100), lang: p.lang ?? 'EN',
+    no: (hand ? p.name.match(/[A-Z]{0,5}\d+[a-z]?(\/[A-Z]{0,3}\d+)?(?=$| \()/)?.[0] : p.no) ?? '', nr: p.pn, set: p.set, d: p.d, date: hand ? p.date : `${p.about ? 'about ' : ''}${when(p.d)}`, year: Math.floor(p.d / 100), lang: p.lang ?? 'EN',
     rarity: p.type || '', variant: (p.variant || '').replace('Reverse Holo', 'Reverse holo'), price: p.price ?? null, odd: p.odd ?? p.review, alone: p.alone, kept: /^(pinned|doubtful)$/.test(p.saved ?? p.status), said: /^(pinned|doubtful)$/.test(p.saved ?? p.status) ? `PriceCharting, ${REF}` : priceLabel({ status: p.status }), like: p.like, stage: p.stage, tera: p.tera, paradox: p.paradox, join: p.join, tags: p.tags ?? [], note: p.note, pairStart: p.pairStart,
     url: p.url || `https://www.tcgplayer.com/product/${p.pid}`, img: address(p.img) || null, big: large(p.img) || null, area: f, clip: foilClip(f), foil: f.kind === 'none' ? 0 : 2,
     grade: f.kind === 'full' || FULL.test(p.type) ? 2 : f.kind === 'none' ? 0 : 1, facts: old?.facts, binder,
@@ -52,7 +52,7 @@ let tags;
 const loadTags = () => tags ??= getJson('data/tags.json').then(t => { for (const p of index.pokemon) p.tags = t.p[p.slug] ?? {}; for (const s of index.sets) s.tags = t.set[s.slug] ?? {}; for (const c of index.collections) c.tags = t.c?.[c.slug] ?? {}; searchIn.nicknames = t.nicknames; }).catch(e => { tags = null; throw e; });
 let cardSets = []; // the sets' addresses, in the order the card index counts them
 // The pocket a search result stands for: the first of its versions on show.
-export const cardIn = (b, slug, no) => { const groups = new Set(index.sets.find(s => s.slug === slug)?.groups), fits = c => groups.has(c.gid) && c.no === no; return b.cards.find(fits) ?? b.every.find(fits) ?? b.all.find(fits); };
+export const cardIn = (b, slug, no, typed = '') => { const groups = new Set(index.sets.find(s => s.slug === slug)?.groups), fits = c => groups.has(c.gid) && c.no === no, low = s => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `, said = low(typed).replace(/\bfirst ed/, '1st ed'), asked = said.trim() ? b.all.filter(c => fits(c) && c.variant && said.includes(low(c.variant))).sort((x, y) => y.variant.length - x.variant.length)[0] : undefined; return asked ?? b.cards.find(fits) ?? b.every.find(fits) ?? b.all.find(fits); };
 export const slugOfSet = i => cardSets[i];
 // Every card title has a binder too, for the search only. Their index is fetched when someone starts to search, or when an address asks for one.
 const TITLE_KINDS = ['Pokémon card', 'Trainer card', 'Energy card'];
@@ -211,9 +211,11 @@ export async function factsOf(c) {
 // ── search ── Binders of every sort, best first; pairs such as "gold charizard" open with the filter set.
 export function search(text) {
   if (!find && searchIn) find = makeSearch(searchIn);
-  const r = find?.(text); if (!r) return null;
+  let r = find?.(text); if (!r) return null;
+  // "sm 5" and "swsh 7" are sets too, written apart.
+  const joint = /^[a-z]{2,5}[ -]\d{1,3}$/i.test(text.trim()) && text.trim().replace(/[ -]/, ''), other = joint && find(joint); if (other && !other.close && other.sets.length) { r = other; text = joint; }
   // Single cards lead when a number was typed or nothing else fits, else they follow the binders.
-  const cards = (findCards?.(text) ?? []).map(x => ({ b: binderOf(x.key), card: x, name: x.name.replace(/ Star$/, ' ★'), set: index.sets.find(s => s.slug === cardSets[x.set]) })).filter(x => x.b && x.set), first = cards.length && (r.close || /\d/.test(text));
+  const cards = (findCards?.(text) ?? []).map(x => ({ b: binderOf(x.key), card: x, name: x.name.replace(/ Star$/, ' ★'), set: index.sets.find(s => s.slug === cardSets[x.set]) })).filter(x => x.b && x.set), first = cards.length && (r.close || /\d/.test(text) && !/^[a-z]+\d+$/i.test(text.trim())), alone = first && r.close && /^[a-z]{0,5}[ -]?\d{1,3}[a-z]?(\/\w+)?$/i.test(text.trim());
   const list = r.top.map(({ what, item, pair: p }) => { if (!p) return { b: binderOf(`${KEY[what]}=${item.slug}`) }; const base = binderOf(p.pokemon ? `p=${p.pokemon.slug}` : p.collection ? `c=${p.collection.slug}` : `set=${p.set.slug}`); return { b: base, kind: p.kind, name: `${base.name}: ${p.kind.name}`, n: p.cards }; }).filter(x => x.b);
-  return { close: r.close && !cards.length, list: [...(first ? cards : []), ...list, ...(first ? [] : cards)] };
+  return { close: r.close && !cards.length, list: [...(first ? cards : []), ...(alone ? [] : list), ...(first ? [] : cards)] };
 }

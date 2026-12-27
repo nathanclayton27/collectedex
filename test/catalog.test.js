@@ -187,3 +187,7 @@ test('a league or promo version with the regular card’s picture says so', asyn
   assert.equal(noteShared(l), 2); assert.deepEqual(l.map(x => x.like?.slice(0, 40)), [undefined, 'The picture shows the regular version.', undefined, undefined, 'The picture shows another version. This ', 'The picture shows the regular version.']);
   assert.equal(noteShared([c('7', 'Champion'), c('8', 'Finalist')]), 0, 'nothing to compare with');
 });
+
+test('the number as it’s printed, where it has zeros behind letters', async () => {
+  const { printedNumber } = await import('../build/catalog.js'); assert.deepEqual(['SWSH061', 'TG05/TG30', 'BW004', 'BW04', 'H01/H32', '006/203', 'XY12', '', undefined].map(printedNumber), ['SWSH061', 'TG05/TG30', 'BW04', 'BW04', 'H01/H32', undefined, undefined, undefined, undefined]);
+});
