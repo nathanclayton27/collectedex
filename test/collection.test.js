@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { everyCard } from '../build/shelves.js';
 import { decode, encode } from '../web/share.js';
-import { shops } from '../web/shops.js';
+import { rel, shops } from '../web/shops.js';
 import { collect } from '../web/tally.js';
 
 test('a shared collection comes back as it was, in order of product', () => {
@@ -50,7 +50,7 @@ test('shop links look for the wanted condition and printing', () => {
 });
 test('partner links only with a partner number', () => {
   assert.ok(shops(c).every(s => !s.paid)); const [tcg, , ebay] = shops(c, { ids: { tcgplayer: { impact: '1', ad: '2' }, ebay: { campaign: '3' } } });
-  assert.match(tcg.url, /^https:\/\/partner\.tcgplayer\.com\/c\/1\/2\/21018\?u=https%3A%2F%2Fwww\.tcgplayer\.com%2Fproduct%2F88625/); assert.match(ebay.url, /campid=3/); assert.ok(tcg.paid && ebay.paid);
+  assert.match(tcg.url, /^https:\/\/partner\.tcgplayer\.com\/c\/1\/2\/21018\?u=https%3A%2F%2Fwww\.tcgplayer\.com%2Fproduct%2F88625/); assert.match(ebay.url, /campid=3/); assert.ok(tcg.paid && ebay.paid); assert.equal(rel(tcg), 'sponsored noopener'); assert.equal(rel(shops(c)[0]), 'noopener');
 });
 
 test('the change since last week counts only cards that were there then', async () => {

@@ -74,7 +74,7 @@ img{display:block;max-width:100%}
 .list [aria-checked=true]::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.8 3.8 7.4-8.2'/%3E%3C/svg%3E") #fff;box-shadow:none;transform:scale(1.08)}
 .sums [data-print]{align-self:center;min-height:44px;padding:0 20px;border-radius:22px;background:rgb(255 255 255/.12);color:#fff;font-size:15px;font-weight:600}
 .sums{flex:none;display:grid;grid-template-columns:repeat(3,1fr) auto;gap:10px;padding:13px 20px 14px;background:#15161a;border-top:1px solid #ffffff26}
-.sums p{margin:0;font-size:14px;color:#ffffffcf}.sums b{display:block;font-size:22px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
+.sums p{margin:0;font-size:14px;color:#ffffffcf}.sums .paid{grid-column:1/-1;order:9}.sums b{display:block;font-size:22px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
 @container app (max-width:700px){
   .list{width:calc(100% - 20px);height:calc(100cqh - 190px)} .list .dt,.list .ty,.list .by{display:none} .list td{padding:4px 4px} .list .tk{width:48px} .list td.cd button{gap:10px} .list .pr{padding-right:14px} .list th.pr{width:92px} .list .cd b{font-size:15px}
   .sums{grid-template-columns:repeat(3,1fr);gap:6px 12px;padding:10px 16px} .sums b{font-size:18px}
@@ -571,7 +571,7 @@ body:has(#card[open]) #fx{visibility:hidden}
   .bar .views{justify-self:start} .bar .views+.views{justify-self:end;grid-column:2/-1;max-width:100%;overflow-x:auto;scrollbar-width:none;& button{flex:none}} .views button{padding:0 10px;font-size:14px}
   .marking{--more:66px} .marker{gap:7px;& p{flex:0 0 100%;margin:0;text-align:center;font-size:15px}& button{padding:0 12px;height:38px}} &[data-mode=list] .marking .list{max-height:calc(100cqh - 280px)}
   .legend{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;max-width:100%;scrollbar-width:none;white-space:nowrap}
-  .grid-tiles{gap:20px 14px} .narrow{gap:10px;& .chips{flex:0 0 calc(100% + 14px)}& .pick{flex:0 1 auto}} .filters{flex-wrap:nowrap;justify-content:flex-start;padding-inline:14px;overflow-x:auto;scrollbar-width:none;& > *{flex:none} & select{max-width:60cqw}}
+  .grid-tiles{gap:20px 14px} .narrow{gap:10px;& .chips{flex:0 0 calc(100% + 14px);padding-left:14px;scroll-padding-left:14px}& .pick{flex:0 1 auto}} .filters{flex-wrap:nowrap;justify-content:flex-start;padding-inline:14px;overflow-x:auto;scrollbar-width:none;& > *{flex:none} & select{max-width:60cqw}}
   .book{--chrome:236px} .binder:has(.filters) .book{--chrome:290px}
 }}
 

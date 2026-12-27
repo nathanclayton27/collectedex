@@ -2,6 +2,7 @@
 import { address } from '../pictures.js';
 import { have } from '../pages.js';
 import { $, $$, app, calm, clamp, count, dlg, esc, lead, limit, mix, picture, play, S, signs, siteName, spring, usd, wait, total } from './base.js';
+import { rel } from '../shops.js';
 import { browseHTML, browseReady } from './browse.js';
 import { binderOf, fillPins, front, index, load, owned, pinned, titleOf, worth, years } from './data.js';
 import { joinedButton } from './joined.js';
@@ -804,7 +805,7 @@ export const look = {
     <div class="does">${part.have()}${part.wish()}${part.send()}${joinedButton(c)}</div>
     ${part.others(c)}
     ${part.flavor(c)}
-    <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${s.name}</b><span>${s.note}</span><em>${s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a></li>`).join('')}</ul>${underShops(c)}
+    <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a></li>`).join('')}</ul>${underShops(c)}
     ${part.tags(c)}
     ${part.artist(c)}`,
 

@@ -14,6 +14,8 @@ const CHARTS = [...SELLERS, [/^McDonald's /, 'McDonalds '], [/^EX Trainer Kit \d
 const called = (set, names) => names.reduce((s, [from, to]) => s.replace(from, to), set ?? '');
 export const query = (c, names = SELLERS) => [c.name.replace(/[★δ◇]/g, '').replace(/\(.*?\)/g, '').trim(), (c.nr ?? c.no).split('/')[0], called(c.set, names)].filter(Boolean).join(' ');
 
+// A paid link says so to search engines.
+export const rel = s => s.paid ? 'sponsored noopener' : 'noopener';
 // ids: the partner numbers in site/settings.json, if there are any. usd: how a price is written.
 export function shops(c, { cond = 'mp', ids = {}, usd = String } = {}) {
   const any = cond === 'any', print = PRINTINGS[c.id.split('-')[1]], version = /^(Shadowless|1st Edition|Reverse holo)$/i.test(c.variant ?? '') ? ` ${c.variant}` : '';

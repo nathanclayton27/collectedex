@@ -2,7 +2,7 @@
 // look.js brings the scenes and motion, glass.js the 3D pages. They only put data-attributes in their markup; the clicks are handled here.
 import { layout } from '../calc.js';
 import { have, wish as wants } from '../pages.js';
-import { CONDITIONS, shops as shopsOf } from '../shops.js';
+import { CONDITIONS, rel, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
 import { other } from '../pictures.js';
 import { $, $$, app, calm, clamp, dlg, esc, icon, limit, mix, picture, play, S, signs, spring, store, tell, usd, total, whole, find, LATE, quiet } from './base.js';
@@ -182,7 +182,7 @@ function rowHTML(c) {
   const on = owned(c);
   return `<tr class="row${on ? ' got' : ''}"><td class="tk"><button data-tick="${esc(c.id)}" role="checkbox" aria-checked="${on}" aria-label="${esc(['I have', c.name, c.no, c.variant].filter(Boolean).join(' '))}"></button></td>
     <td class="cd"><button data-card="${esc(c.id)}">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="" loading="lazy">` : '<span class="noimg"></span>'}<span><b>${signs(c.name)}</b> ${spelled(c.variant)}<small>${c.set === S.b.name ? '' : esc(c.set)}${c.no ? `<span${S.b.byNumber ? ' class="no"' : ''}>${c.set === S.b.name ? '' : ' · '}${esc(c.nr ?? c.no)}</span>` : ''}</small></span></button></td>
-    <td class="dt">${esc(S.b.byNumber ? c.nr ?? c.no : c.date)}</td><td class="ty">${rarity(c) || esc(c.rarity)}</td><td class="pr">${c.price == null ? '–' : usd(c.price)}${c.odd ? `<abbr title="${esc(oddly(c))}">!</abbr>` : ''}</td><td class="by"><a href="${esc(c.url)}" target="_blank" rel="noopener" aria-label="${esc(`Buy ${c.name} at TCGplayer`)}">Buy</a></td></tr>`;
+    <td class="dt">${esc(S.b.byNumber ? c.nr ?? c.no : c.date)}</td><td class="ty">${rarity(c) || esc(c.rarity)}</td><td class="pr">${c.price == null ? '–' : usd(c.price)}${c.odd ? `<abbr title="${esc(oddly(c))}">!</abbr>` : ''}</td><td class="by"><a href="${esc(shops(c)[0].url)}" target="_blank" rel="${rel(shops(c)[0])}" aria-label="${esc(`Buy ${c.name} at TCGplayer`)}">Buy</a></td></tr>`;
 }
 function sorted(b) { const by = SORT[S.sort.by]; return by ? [...b.cards].sort((x, y) => by(x, y) * S.sort.dir) : S.sort.dir < 0 ? [...b.cards].reverse() : b.cards; }
 function listHTML(b) {
@@ -202,7 +202,7 @@ function drawSums(b) {
   const el = $('.list .sums', app); if (!el) return;
   const every = b.whole ?? b.cards, left = every.filter(c => !owned(c)), buy = left.reduce((a, c) => a + (c.price ?? 0), 0), worthy = every.reduce((a, c) => a + (c.price ?? 0), 0);
   const cash = n => n < .005 ? '$0' : total(n);
-  el.innerHTML = [[`${every.length - left.length} of ${every.length}`, 'in your collection'], [cash(worthy - buy), 'value of your cards'], [cash(buy), 'value of missing cards']].map(([n, t]) => `<p><b>${n}</b> <span>${t}</span></p>`).join('') + '<button type="button" data-print>Print</button>';
+  el.innerHTML = [[`${every.length - left.length} of ${every.length}`, 'in your collection'], [cash(worthy - buy), 'value of your cards'], [cash(buy), 'value of missing cards']].map(([n, t]) => `<p><b>${n}</b> <span>${t}</span></p>`).join('') + (own.tcgplayer ? '<p class="paid">Paid links: we earn a commission if you buy through them.</p>' : '') + '<button type="button" data-print>Print</button>';
 }
 
 // ── switches ── Shared by the bar of every binder.
