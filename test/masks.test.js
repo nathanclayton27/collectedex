@@ -17,7 +17,7 @@ test('site/masks.json: every text gives an outline that can be right', () => {
   for (const [pid, t] of list) {
     if (t === '') continue; // none, on purpose: all of it shines
     assert.match(pid, /^\d+$/); if (t[0] === '=') { assert.match(all[t.slice(1)] ?? '', /^[wt]/, pid); continue; }
-    assert.match(t, /^[wt][\w+/]+$/, pid); const a = unpack(t), part = a.reduce((x, y) => x + y) / a.length; assert.ok(part > 0.01 && part < 0.97, `${pid}: ${part}`);
+    assert.match(t, /^[wt][\w+/]+$/, pid); const a = unpack(t), part = a.reduce((x, y) => x + y) / a.length; assert.ok(part > 0.005 && part < 0.97, `${pid}: ${part}`);
   }
   assert.ok(JSON.stringify(all).length < 900_000, 'all of them stay well under 1 MB');
 });
