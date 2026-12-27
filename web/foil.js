@@ -97,7 +97,7 @@ const share = list => list.map(x => +(x / 100).toFixed(4));
 // Is the Pokémon foil, or what's around it? Seen on scans and photos of real cards, and told by collectors (elitefourum.com: threads 16005 and 58382 for the reverse holos
 // of 2004 to 2007, 39762 for δ, 48038 for δ Gold Stars; bleedingcool.com's Holographic History for the others). Kinds nobody has shown stay as they are: all of it shines.
 function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], tera }, how, kind, own) {
-  const full = tags.includes('full-art') || tags.includes('alt-art');
+  const full = tags.includes('full-art') || tags.includes('alt-art'), reprint = set === '30th Celebration Classic Collection'; // plain, as photos of Charizard, Pikachu & Zekrom GX and Lugia show
   if (kind === 'none' || kind === 'reverse') return;
   if (BASIC_ENERGY.test(name)) return how === 'h' && /^(Scarlet & Violet Energies|(EX )?(Emerald|Holon Phantoms|Power Keepers))$/.test(set) ? { subject: 'plain' } : undefined; // the ball with the symbol
   if (type === 'Radiant Rare') return { subject: 'foil' }; // and the text around the picture is foil too
@@ -105,12 +105,13 @@ function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], 
   if (/^Neo Destiny$/.test(set) && type === 'Secret Rare') return { subject: 'foil' }; // not yet in Neo Revelation
   // Delta Species: the Pokémon on holos and Gold Stars, on reverse holos of Delta Species and Holon Phantoms only if the card is a holo too, and on every one from Crystal Guardians on.
   if (/δ/.test(name) && /^(EX )?(Delta Species|Holon Phantoms|Crystal Guardians|Dragon Frontiers)$/.test(set)) return /^(Holo|Ultra) Rare$/.test(type) || (how === 'r' && /Crystal|Dragon/.test(set)) ? { subject: 'foil' } : how === 'r' ? { subject: 'plain' } : undefined;
-  if (sp?.length === 0 && d >= 201001) return; // Trainers of later times: no photo
+  if (sp?.length === 0 && d >= 201001 && !reprint) return; // Trainers of later times: no photo
   if (/\bBREAK\b/.test(name)) return { subject: 'plain', at: ALL };
   if (own === 'inner' && how === 'h' && d >= 201502 && d < 201509 && /^(Holo Rare|Rare|Promo)$/.test(type)) return { subject: 'plain', at: [.03, .1, .97, .56] }; // Ancient Traits: the picture goes on behind the text
   if (kind === 'full' && !/\bRC\d/.test(name) && !(type === 'Secret Rare' && d < 200306)) {
     // The usual ones of Pokémon-EX, GX, V, VSTAR and ex. Full art is textured foil all over, and so are VMAX and Tera cards.
-    if (full || tera || tags.includes('gold') || !whole({ name, d }) || !/^(Ultra Rare|Double Rare|Promo|EX|GX|V|VSTAR)$/.test(type) || /\b(VMAX|V-UNION|legend)\b/i.test(name)) return;
+    if (reprint && sp?.length === 0) return { subject: 'plain', at: [0, .04, 1, .97] };
+    if (reprint ? /\bLEGEND\b/i.test(name) : full || tera || tags.includes('gold') || !whole({ name, d }) || !/^(Ultra Rare|Double Rare|Promo|EX|GX|V|VSTAR)$/.test(type) || /\b(VMAX|V-UNION|legend)\b/i.test(name)) return;
     // On EX and ex the text has a field of its own, which is foil. On GX and V the picture goes on behind it, and the outline ends softly there.
     return { subject: 'plain', at: /\bEX\b/.test(name) ? [0, .06, 1, .53] : /\bex\b/.test(name) ? [0, .06, 1, .495] : [0, .07, 1, .57] };
   }
