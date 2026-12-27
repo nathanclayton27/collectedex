@@ -1,0 +1,19 @@
+{
+"84031":{"artist":"Midori Harada","hp":40,"types":["Grass"],"sub":["Basic"]},
+"84072":{"artist":"Ken Sugimori","hp":40,"types":["Grass"],"sub":["Basic"]},
+"84151":{"artist":"Ryo Ueda","hp":80,"types":["Psychic"],"sub":["Basic","ex"]},
+"85271":{"artist":"Kouki Saitou","hp":70,"types":["Fire"],"sub":["Basic"]},
+"86298":{"artist":"Ken Sugimori","hp":80,"types":["Grass"],"sub":["Stage 1"]},
+"86934":{"artist":"Atsuko Nishida","hp":60,"types":["Water"],"sub":["Basic"]},
+"87586":{"artist":"Ken Sugimori","sub":["Supporter"]},
+"87636":{"artist":"\"Big Mama\" Tagawa","sub":["Technical Machine"]},
+"88000":{"artist":"Tomokazu Komiya","hp":50,"types":["Fighting"],"sub":["Basic"]},
+"88032":{"artist":"Ken Sugimori","hp":80,"types":["Colorless"],"sub":["Stage 2"]},
+"88081":{"artist":"Yuka Morii","hp":40,"types":["Lightning"],"sub":["Basic"]},
+"88231":{"artist":"Kazuo Yazawa","sub":["Stadium"]},
+"88533":{"artist":"Kouki Saitou","hp":70,"types":["Lightning"],"sub":["Basic"]},
+"89602":{"artist":"Kouki Saitou","hp":70,"types":["Water"],"sub":["Basic"]},
+"89762":{"artist":"Kouki Saitou","hp":70,"types":["Colorless"],"sub":["Basic"]},
+"90084":{"artist":"Ken Sugimori","sub":["Supporter"]},
+"90317":{"artist":"Mitsuhiro Arita","hp":120,"types":["Grass"],"sub":["Stage 2"]}
+}

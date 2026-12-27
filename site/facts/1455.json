@@ -1,0 +1,11 @@
+{
+"84616":{"artist":"Shin-ichi Yoshida","hp":50,"types":["Grass"],"sub":["Stage 1"]},
+"84666":{"artist":"Shin-ichi Yoshida","hp":70,"types":["Grass"],"sub":["Stage 2"]},
+"85106":{"artist":"Ken Sugimori","flavor":"Normally found near power plants, it can wander away and cause major blackouts in cities.","hp":70,"types":["Lightning"],"sub":["Basic"]},
+"86098":{"artist":"Ken Sugimori","flavor":"While seeming to do nothing, it fires punches in lightning-fast volleys that are impossible to see.","hp":60,"types":["Fighting"],"sub":["Basic"]},
+"88387":{"artist":"Ken Sugimori","sub":["Trainer"]},
+"88786":{"artist":"K Hoshiba","hp":60,"types":["Metal"],"sub":["Basic"]},
+"88793":{"artist":"Katsura Tabata","hp":60,"types":["Darkness"],"sub":["Basic"]},
+"167079":{"artist":"Ken Sugimori","hp":60,"types":["Fighting"],"sub":["Basic"]},
+"167080":{"artist":"Shin-ichi Yoshida","hp":70,"types":["Psychic"],"sub":["Basic"]}
+}

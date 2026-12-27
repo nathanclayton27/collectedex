@@ -1,0 +1,256 @@
+// Builds the whole site into dist/: the app, the comparison page, card lists and today's prices, all plain files.
+// Run: node build/build.js            (LIVE_PRICES=off writes only the hand-checked binders, with the reference prices. The regression check reads that; the app needs all lists.)
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { priceState, sortCards, summarize, withPrices } from '../web/calc.js';
+import { foilOf } from '../web/foil.js';
+import { buildCatalog, CODE } from './catalog.js';
+import { buildCollections } from './collections.js';
+import { keepAddresses, keepPrintings, renamer } from './addresses.js';
+import { addEras } from './eras.js';
+import { factFiles, loadFacts } from './facts.js';
+import { judge, lastGood, measure, remarks } from './health.js';
+import { drawings, fillPictures, loadOpenList } from './newsets.js';
+import { joinPictures } from './joined.js';
+import { maskFiles } from './masks.js';
+import { findOutlines } from './outlines.js';
+import { address } from '../web/pictures.js';
+import { Prices } from './prices.js';
+import { BIG, buildArtists, buildKinds, buildSets, buildTitles, buildTrainers, compareRows, everyCard, open, popularLists, shelfIndex, size, tagCounts } from './shelves.js';
+import { loadPictures, loadProducts, pictureCheck } from './sources.js';
+import { loadSpecies } from './species.js';
+import { addRarities, ERAS } from './tags.js';
+import { addTwins, codesOf, readTwins, secondJs } from './twins.js';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const DAY = 24 * 3_600_000;
+const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const json = p => JSON.parse(read(p));
+const escape = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+// Oldest first. Cards of one set go from the first stage of the line to the last, then by number.
+function sortLine(cards, members) {
+  const stage = new Map(members.map((s, i) => [s.id, i])), of = c => Math.min(...c.sp.map(id => stage.get(id) ?? Infinity));
+  return sortCards(cards).sort((a, b) => a.d - b.d || parseInt(a.grp) - parseInt(b.grp) || of(a) - of(b));
+}
+
+// Pictures from the dearest card down. A price far over what the copies on sale cost doesn't count.
+const dearestFirst = cards => cards.filter(c => c.img && c.odd !== 'high').sort((a, b) => (b.price ?? 0) - (a.price ?? 0)).map(c => c.img);
+
+// For the page's head: the app's files, the index, and the pictures of the first list on the front page, so nothing waits for a script to ask for it.
+// Those pictures only if the front page is what's opened, and no binder of someone's own stands first.
+export function ahead(popular) {
+  const app = fs.readdirSync(path.join(ROOT, 'web/app')).filter(f => f.endsWith('.js') && f !== 'main.js').map(f => `web/app/${f}`);
+  const shared = [...new Set(app.concat('web/app/main.js', 'web/pictures.js').flatMap(f => [...read(f).matchAll(/ from '\.\.?\/([\w-]+\.js)'/g)].map(m => `web/${m[1]}`)))].filter(f => fs.existsSync(path.join(ROOT, f)));
+  const pictures = popular?.[0]?.fan.map(c => address(c.img)) ?? [];
+  return [...[...shared, ...app].map(f => `<link rel="modulepreload" href="${f}">`), ...[...(read('web/app/data.js').match(/function loadIndex\(\)[\s\S]*?\]\.map/)?.[0] ?? '').matchAll(/'((?:data|api)\/[\w-]+\.json)'/g)].map(m => m[1]).map(f => `<link rel="preload" as="fetch" crossorigin href="${f}">`),
+    `<script>try{if(!location.search&&!location.hash&&(localStorage.getItem('binder-pins')||'[]')==='[]')for(const u of ${JSON.stringify(pictures).replace(/</g, '\\u003c')}){const l=document.createElement('link');l.rel='preload';l.as='image';l.crossOrigin='anonymous';l.fetchPriority='high';l.href=u;document.head.append(l)}}catch{}</script>`].join('\n');
+}
+
+async function firstThatLoads(list, loads) {
+  for (const src of list) if (await loads(src)) return src;
+  return null;
+}
+
+// What the page draws over the picture itself (web/app/foilfx.js), so there's nothing to say about it: foils, and the logo and golden name of the EX series.
+const DRAWN = /^(no foil|foil (with|that looks|like) [^,]*(, like stars and planets)?|energy symbols in the foil[^,]*(, and a [^,]* behind the text)?|the [^,]* logo at the lower right of the artwork(, and the name and HP in gold)?)$/;
+
+// One card list per evolution line, and the index the landing page searches.
+async function allPokemon({ pockets, species: everyone, asOf, loads }) {
+  const mine = new Map(everyone.map(s => [s.id, []]));
+  for (const c of pockets) for (const id of c.sp) mine.get(id)?.push(c);
+  // New Pokémon are known all at once, but get their cards one by one. Until then they aren't shown.
+  const species = everyone.filter(s => mine.get(s.id).length);
+  const kin = Map.groupBy(species, s => s.line), byId = new Map(everyone.map(s => [s.id, s]));
+  const depth = s => s.from ? 1 + depth(byId.get(s.from)) : 0;
+  const lines = new Map([...kin].map(([line, members]) => [line, members.sort((a, b) => depth(a) - depth(b) || a.id - b.id)]));
+
+  const files = {};
+  for (const [line, members] of lines) {
+    const cards = sortLine([...new Set(members.flatMap(s => mine.get(s.id)))], members);
+    files[line] = { asOf, line: members.map(({ id, slug, name }) => ({ id, slug, name })), cards };
+  }
+
+  await loads.all(species.flatMap(s => dearestFirst(open(mine.get(s.id))).slice(0, 1)));
+  const index = [];
+  for (const s of species) {
+    const cards = sortCards(mine.get(s.id));
+    index.push({
+      id: s.id, slug: s.slug, name: s.name, gen: s.gen, line: s.line, forms: [...new Set(cards.map(c => c.forms[c.sp.indexOf(s.id)]).filter(Boolean))],
+      ...size(cards), ...(cards.length && { first: Math.min(...cards.map(c => c.d)), last: Math.max(...cards.map(c => c.d)) }), tags: tagCounts(cards),
+      img: await firstThatLoads(dearestFirst(open(cards)), loads),
+    });
+  }
+  return { files, index: { asOf, pokemon: index } };
+}
+
+// What a page may load and run: its own files and inline scripts (by their fingerprint), pictures from the three hosts, and nothing else.
+const HOSTS = 'https://assets.tcgdex.net https://images.pokemontcg.io https://images.scrydex.com';
+function policy(html, { visits, cloud }) {
+  const own = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' '), count = visits ? ` https://${visits}.goatcounter.com` : '';
+  return `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' ${own}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${HOSTS}${count}; connect-src 'self'${count}${cloud.url ? ` ${cloud.url}` : ''}; object-src 'none'; base-uri 'none'; form-action 'self'">`;
+}
+// The HTML pages, with what site/settings.json says. Nothing shows for a setting that's empty.
+export function pages({ cloud = json('site/cloud.json'), base = '/', popular } = {}) {
+  const { name, address: domain, repo, email, visits, tcgplayer, ebay } = json('site/settings.json');
+  const own = { repo: repo || undefined, email: email || undefined, ...(tcgplayer.impact && tcgplayer.ad && { tcgplayer }), ...(ebay.campaign && { ebay }) }, script = data => JSON.stringify(data).replace(/</g, '\\u003c');
+  const slots = {
+    '{{site}}': () => escape(name), '{{base}}': () => base, '{{{settings}}}': () => script(own), '{{{cloud}}}': () => script(cloud.url ? cloud : null), '{{{ahead}}}': () => ahead(popular),
+    // The front page sets its own for each binder (engine.js).
+    '{{{address}}}': f => domain && f !== 'index.html' ? `<link rel="canonical" href="https://${domain}/${f.replace('.html', '')}">` : '',
+    '{{{icons}}}': () => '<link rel="icon" href="web/icons/icon.svg" type="image/svg+xml">\n<link rel="icon" href="web/icons/icon-192.png" sizes="192x192">\n<link rel="apple-touch-icon" href="web/icons/apple.png">\n<link rel="manifest" href="site.webmanifest">',
+    // What a link to the site looks like in a chat. The picture needs a full address.
+    '{{{preview}}}': () => `<meta property="og:type" content="website">\n<meta property="og:title" content="${escape(name)}">\n<meta property="og:description" content="Every English Pokémon card in binders you can flip through, with today’s prices.">${domain ? `\n<meta property="og:url" content="https://${domain}/">\n<meta property="og:image" content="https://${domain}/web/icons/preview.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="domain" content="${domain}">` : ''}`,
+    '{{repo}}': () => escape(repo), '{{email}}': () => escape(email),
+    // Counts visits without cookies and without knowing who. Only with an account of its own in the settings.
+    // The front page counts by itself, since its binders open without loading a page (engine.js).
+    // Not with GoatCounter's own script: it sends the whole address along, and with it the cards of a shared collection and the name on it.
+    '{{{visits}}}': f => visits ? `<script>window.visit = function (path) { if (!navigator.sendBeacon || /^(localhost$|127\\.|10\\.|192\\.168\\.)/.test(location.hostname)) return; var from = document.referrer; navigator.sendBeacon('https://${visits}.goatcounter.com/count?' + new URLSearchParams({ p: path, t: path === '/collection-as-binder' ? 'A collection as a binder' : document.title, r: from && new URL(from).origin !== location.origin ? from : '', s: screen.width, rnd: Math.random().toString(36).slice(2, 7) })); };${f === 'index.html' ? '' : `visit('/${f.replace('.html', '')}');`}</script>` : '',
+  };
+  // <!--if x-->…<!--end--> stays only when x is there; the inner ones first.
+  const is = { visits, repo, email, both: repo && email, contact: repo || email, paid: own.tcgplayer || own.ebay }, IF = /<!--if (\w+)-->((?:(?!<!--if |<!--end-->)[\s\S])*)<!--end-->/g;
+  const chosen = html => { for (let was = ''; was !== html;) { was = html; html = html.replace(IF, (_, x, inner) => is[x] ? inner : ''); } return html; };
+  const fill = f => Object.entries(slots).reduce((html, [slot, value]) => html.includes(slot) ? html.replaceAll(slot, () => value(f)) : html, chosen(read(`web/${f}`)));
+  return Object.fromEntries(['index.html', 'compare.html', 'collection.html', 'about.html', '404.html'].map(f => { const html = fill(f); return [f, html.replace('{{{policy}}}', () => policy(html, { visits, cloud }))]; }));
+}
+
+// The prices, refreshed if they can be. Otherwise the ones from before: the pages say what day they're from.
+async function refreshed(prices, log) {
+  try { await prices.refresh(); } catch (e) {
+    if (!prices.cache.updated) throw e;
+    log(`price refresh failed, using the prices from ${prices.cache.updated}: ${e.message}`);
+  }
+}
+
+// The 16 lists picked by hand, which the whole project grew from. They aren't part of the site; the regression check compares prices and totals with them.
+function checkedLists({ write, prices }) {
+  const all = prices.all(), priced = [], binders = json('data/binders.json'), own = json('site/binders.json'), marks = json('site/marks.json');
+  for (const b of binders) {
+    const { cards } = json(`data/binders/${b.key}.json`);
+    for (const c of cards) { c.img = null; if (marks[c.id]) c.mark = marks[c.id]; }
+    write(`data/binders/${b.key}.json`, { cards, skip: own[b.key].skip }); write(`api/prices/${b.key}.json`, prices.all(b.key)); priced.push(withPrices(cards, all));
+  }
+  write('api/summary.json', { state: priceState(priced.flat()), binders: binders.map((b, i) => summarize(b, priced[i])) });
+}
+
+export async function build({ out, live = true, cloud = json('site/cloud.json'), dir = path.join(ROOT, 'cache'), base = '/', online = null, accept = false, log = console.log }) {
+  const map = json('data/price_map.json');
+  const prices = new Prices({ map, dir, live, log });
+  const before = live ? await lastGood({ dir, live: online, log }) : null;
+  if (live) await refreshed(prices, log);
+
+  fs.rmSync(out, { recursive: true, force: true });
+  const write = (file, data) => {
+    const to = path.join(out, file);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, typeof data === 'string' ? data : JSON.stringify(data));
+  };
+
+  // The pages, once more when the first list on the front page is known.
+  const front = popular => { for (const [f, html] of Object.entries(pages({ cloud, base, popular }))) write(f, html); };
+  front();
+  const { address: domain, name } = json('site/settings.json'); if (domain) write('CNAME', domain);
+  // So phones can put the site on their home screen like an app.
+  write('site.webmanifest', { name, short_name: name.length > 14 ? 'Binders' : name, description: 'Every English Pokémon card on binder pages.', start_url: './', scope: './', display: 'standalone', background_color: '#090b0f', theme_color: '#090b0f',
+    icons: [['icon-192', 192], ['icon-512', 512], ['icon-512-full', 512, 'maskable']].map(([f, n, purpose]) => ({ src: `web/icons/${f}.png`, sizes: `${n}x${n}`, type: 'image/png', ...(purpose && { purpose }) })) });
+  for (const d of ['fonts', 'vendor', 'icons']) fs.cpSync(path.join(ROOT, 'web', d), path.join(out, 'web', d), { recursive: true });
+  for (const f of fs.readdirSync(path.join(ROOT, 'web/app'))) write(`web/app/${f}`, read(`web/app/${f}`));
+  for (const f of fs.readdirSync(path.join(ROOT, 'web'))) if (/\.(js|css)$/.test(f)) write(`web/${f}`, read(`web/${f}`));
+
+  // Every English card. foils: the cards whose foil area doesn't follow from set, rarity and printing (see web/foil.js).
+  // printings: pockets with a picture of just that printing. likeness: what a picture shows when it isn't quite the card.
+  const shots = json('site/pictures.json'), foils = json('site/foil.json'), printings = json('site/printings.json'), likeness = json('site/likeness.json'), differs = json('site/differences.json').pockets;
+  let pockets, groups, pictures, species, loads, open, seriesOf;
+  if (live) {
+    const products = await loadProducts({ feed: prices, dir, log });
+    pictures = (await loadPictures({ dir, log })).map(c => c.image || !shots.cards[c.id] ? c : { ...c, image: shots.cards[c.id] });
+    const fixed = {
+      dates: json('site/dates.json'), forms: json('site/forms.json'), pictures: shots.products, finish: json('site/finish.json'), known: keepPrintings({ dir, ids: before?.ids, products: prices.products, known: json('site/known-printings.json') }),
+      refs: Map.groupBy(Object.values(map).filter(m => m.pid), m => +m.pid),
+    };
+    species = await loadSpecies({ species: json('site/species.json'), groups: products, dir, log });
+    seriesOf = addEras(products, ERAS);
+    addRarities(products);
+    groups = products;
+    pockets = buildCatalog({ groups: products, prices: prices.products, species, pictures, fixed });
+    for (const c of pockets) {
+      if (printings[c.id]) c.img = printings[c.id]; else if (likeness[c.pid]) c.like = `${likeness[c.pid].replace(/^Picture: /, 'The picture shows ')}.`; else if (c.img && differs[c.id] && !DRAWN.test(differs[c.id])) c.like = `The picture shows another version. This one has ${differs[c.id]}.`;
+      if (foils[c.id] ?? foils[c.pid]) c.foil = foils[c.id] ?? foils[c.pid];
+    }
+    loads = pictureCheck({ dir, log });
+    // The picture sites that have been away for days. site/spare.json: the same picture somewhere else.
+    const away = await loads.watch(pockets.map(p => p.img)), spare = away.size ? json('site/spare.json') : {}, gone = src => !!src && away.has(new URL(src).host);
+    for (const p of pockets) if (gone(p.img) && spare[p.img] && !gone(spare[p.img])) p.img = spare[p.img];
+    open = await loadOpenList({ groups, dir, log });
+    await fillPictures({ pockets, groups, index: pictures, open, codes: codesOf(readTwins({ root: ROOT, dir })), settled: json('site/facts/sets.json'), loads, dir, log });
+    // Where visitors find the same scan when TCGdex is slow. Instead of the one in web/, which is for working on the pages.
+    write('web/second.js', secondJs(await addTwins({ pockets, cards: open.cards, loads, root: ROOT, dir, log }), pockets.map(p => p.img)));
+  }
+
+  write('api/status.json', prices.status());
+  if (!live) checkedLists({ write, prices, map });
+
+  if (live) {
+    const { files, index } = await allPokemon({ pockets, species, asOf: prices.cache.updated, loads });
+    const asOf = prices.cache.updated, sets = keepAddresses({ sets: buildSets(pockets, groups, seriesOf), dir, online: before?.addresses }), kinds = buildKinds(pockets);
+    // Our own lists name sets by their address, which changes when TCGplayer renames one.
+    const renamed = renamer(sets);
+    write('data/joined.json', joinPictures({ groups: json('site/joined.json'), pockets, sets }));
+    // Artist, flavor text and the like, one small file per set, read when a card is opened. Cardmarket is a link only: showing their prices needs their written consent.
+    const facts = factFiles({ pockets, products: groups, ...await loadFacts({ pockets, index: pictures, products: groups, open: open.cards, dir, root: path.join(ROOT, 'site/facts'), log }) });
+    // Evolved Pokémon with the little picture of what they evolve from: no foil there.
+    for (const p of pockets) { const stage = facts[p.gid]?.[p.pid]?.sub?.find(x => /^(Stage [12]|Restored)$/.test(x)); if (stage && foilOf({ ...p, stage }).badge) p.stage = stage; const sub = facts[p.gid]?.[p.pid]?.sub ?? []; if (sub.includes('Tera')) p.tera = 1; if (sub.includes('Ancient') || sub.includes('Future')) p.paradox = 1; }
+    // The outlines of Pokémon that aren't foil on a foil background (site/masks.json), one small file per set.
+    const outlines = json('site/masks.json'), found = online ? await findOutlines({ pockets, masks: outlines, dir, log }) : {};
+    for (const [gid, all] of Object.entries(maskFiles({ pockets, masks: { ...found, ...outlines } }))) write(`data/masks/${gid}.json`, all);
+    // With today's lowest and typical listing for every printing: lm = { n: [low, mid], r: … }, keyed like the end of a pocket's id.
+    for (const p of pockets) {
+      const list = prices.products.get(p.pid), code = p.id.split('-')[1] ?? '', x = facts[p.gid]?.[p.pid];
+      const row = list && x && Object.entries(list).find(([sub]) => (CODE[sub] ?? '') === code)?.[1];
+      if (row?.low || row?.mid) (x.lm ??= {})[code] = [row.low ?? null, row.mid ?? null];
+    }
+    for (const [gid, cards] of Object.entries(facts)) write(`data/facts/${gid}.json`, cards);
+    const artists = buildArtists(pockets, facts), trainers = buildTrainers(pockets), collections = buildCollections({ pockets, species, sets, facts });
+    const joined = pockets.filter(p => p.join !== undefined).sort((a, b) => a.join - b.join || a.d - b.d || String(a.no).localeCompare(String(b.no), 'en', { numeric: true }) || a.vo - b.vo);
+    if (joined.length) collections.push({ slug: 'connecting-art', name: 'Connecting art', group: 'In the picture', words: 'connecting connected connect joined join art puzzle panorama combined illustration stitched', about: 'Cards whose artwork continues onto the next card. Open one to see the whole picture.', cards: joined });
+    const shelves = { ...await shelfIndex({ sets, kinds, artists, trainers, collections, asOf, loads, drawings: drawings(open) }), nicknames: Object.fromEntries(Object.entries(json('site/words.json')).map(([key, names]) => [renamed(key), names])) };
+    // How many cards of each kind every Pokémon and set has is for the search and the largest kinds only, so it has a file of its own.
+    const bare = list => list.map(({ tags, ...x }) => x), tagsOf = list => Object.fromEntries(list.map(x => [x.slug, x.tags]));
+    write('data/tags.json', { p: tagsOf(index.pokemon), set: tagsOf(shelves.sets), c: Object.fromEntries(collections.map(c => [c.slug, tagCounts(c.cards)])), nicknames: shelves.nicknames });
+    write('data/shelves.json', { ...shelves, nicknames: undefined, sets: bare(shelves.sets) });
+    // Stops here if it's clearly worse than what's online.
+    const now = measure({ pockets, shelves, index, facts });
+    write('api/health.json', judge({ now, dir, before, accept, notes: remarks({ prices, dir, now }), asOf, log }));
+    write('data/compare.json', { asOf, ...compareRows({ pokemon: index.pokemon, pockets, sets, kinds, artists, trainers, collections }) });
+    write('data/all.json', { asOf, ...everyCard(sets, pockets) });
+    // For search engines: every binder has an address of its own.
+    write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /collection\n${domain ? `Sitemap: https://${domain}/sitemap.xml\n` : ''}`);
+    if (domain) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'compare', 'about', ...[['p', index.pokemon.filter(p => p.pockets)], ['set', sets], ['t', trainers], ['artist', artists], ['kind', kinds], ['c', collections]].flatMap(([k, l]) => l.map(x => `?${k}=${x.slug}`))].map(u => `<url><loc>https://${domain}/${escape(u)}</loc></url>`).join('')}</urlset>\n`);
+    const titles = buildTitles({ pockets, species, trainers, sets });
+    write('data/titles.json', { rows: titles.rows }); write('data/numbers.json', { sets: sets.map(s => s.slug), cards: titles.cards });
+    titles.shards.forEach((s, i) => write(`data/titles/${i}.json`, s));
+    const popular = await popularLists({ wanted: json('site/popular.json').lists.map(renamed), pockets, sets, kinds, artists, trainers, collections, species, loads });
+    write('data/home.json', { asOf, popular }); front(popular);
+    for (const { slug, name, cards } of artists) write(`data/artists/${slug}.json`, { asOf, name, cards });
+    for (const { slug, name, cards } of trainers) write(`data/trainers/${slug}.json`, { asOf, name, cards });
+    for (const { slug, name, about, cards } of collections) write(`data/collections/${slug}.json`, { asOf, name, about, cards });
+    for (const { slug, name, cards } of sets) write(`data/sets/${slug}.json`, { asOf, name, cards });
+    for (const { slug, name, cards } of kinds) if (cards.length <= BIG) write(`data/kinds/${slug}.json`, { asOf, name, cards });
+    loads.save();
+    for (const [line, data] of Object.entries(files)) write(`data/lines/${line}.json`, data);
+    write('data/pokemon.json', { ...index, pokemon: bare(index.pokemon) });
+    log(`all cards: ${pockets.length} pockets in ${Object.keys(files).length} lines, ${sets.length} sets, ${kinds.length} kinds, ${artists.length} artists and ${trainers.length} trainers`);
+  }
+
+  return prices.status();
+}
+
+if (process.argv[1] === import.meta.filename) {
+  // Built next to the old one and swapped in at the end, so a failed or running build never shows.
+  const out = path.join(ROOT, 'dist'), fresh = `${out}.new`;
+  const status = await build({ out: fresh, live: !/^(off|0|false|no)$/i.test(process.env.LIVE_PRICES || 'on'), base: `${process.env.BASE_PATH ?? ''}/`, online: process.env.SITE_URL?.replace(/\/*$/, '/') || null, accept: process.env.ACCEPT === 'true' });
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.renameSync(fresh, out);
+  console.log(`built ${out}`, JSON.stringify(status));
+}

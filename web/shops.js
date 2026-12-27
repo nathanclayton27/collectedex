@@ -1,0 +1,23 @@
+// Where a card can be found, in the condition someone wants. Links only: what a shop asks for its copies is up to the shop.
+export const CONDITIONS = { nm: 'Near Mint', lp: 'Lightly Played or better', mp: 'Moderately Played or better', any: 'Any condition' };
+const PRINTINGS = { n: 'Normal', h: 'Holofoil', r: 'Reverse Holofoil', 1: '1st Edition', u: 'Unlimited', '1h': '1st Edition Holofoil', uh: 'Unlimited Holofoil' };
+const TCG = { nm: ['Near Mint'], lp: ['Near Mint', 'Lightly Played'], mp: ['Near Mint', 'Lightly Played', 'Moderately Played'] };
+const CARDMARKET = { nm: 2, lp: 3, mp: 4 }; // their steps: Mint, Near Mint, Excellent, Good
+const EBAY = { nm: ' (nm,"near mint") -damaged -"heavily played" -"moderately played"', lp: ' -damaged -"heavily played" -"moderately played"', mp: ' -damaged -"heavily played"' };
+
+const plus = s => encodeURIComponent(s).replace(/%20/g, '+');
+export const query = c => [c.name.replace(/[★δ◇]/g, '').replace(/\(.*?\)/g, '').trim(), c.no.split('/')[0], c.set].filter(Boolean).join(' ');
+
+// ids: the partner numbers in site/settings.json, if there are any. usd: how a price is written.
+export function shops(c, { cond = 'mp', ids = {}, usd = String } = {}) {
+  const any = cond === 'any', print = PRINTINGS[c.id.split('-')[1]];
+  const tcg = c.url + (c.url.includes('/product/') && !c.url.includes('?') ? `?Language=English${any ? '' : `&Condition=${TCG[cond].map(plus).join('|')}`}${print ? `&Printing=${plus(print)}` : ''}` : '');
+  const ebay = `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent('Pokemon ' + query(c) + ' -proxy -japanese' + (EBAY[cond] ?? ''))}&_sacat=183454`;
+  return [
+    { name: 'TCGplayer', price: any && c.low ? usd(c.low) : c.kept ? '' : usd(c.price), note: any && c.low ? 'cheapest copy, may be damaged' : c.price == null || c.kept ? 'copies for sale' : 'mostly Near Mint', url: ids.tcgplayer ? `https://partner.tcgplayer.com/c/${ids.tcgplayer.impact}/${ids.tcgplayer.ad}/21018?u=${encodeURIComponent(tcg)}` : tcg, paid: !!ids.tcgplayer },
+    // Cardmarket wants its prices shown elsewhere only with written consent.
+    { name: 'Cardmarket', price: '', note: 'European sellers', url: c.facts?.cm?.id ? `https://www.cardmarket.com/en/Pokemon/Products?idProduct=${c.facts.cm.id}&language=1${any ? '' : `&minCondition=${CARDMARKET[cond]}`}${/^1/.test(c.id.split('-')[1] ?? '') ? '&isFirstEd=Y' : ''}${print === 'Reverse Holofoil' ? '&isReverseHolo=Y' : ''}` : `https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=${encodeURIComponent(query(c))}` },
+    { name: 'eBay', price: '', note: 'search listings', url: ids.ebay ? `${ebay}&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=${ids.ebay.campaign}&toolid=10001` : ebay, paid: !!ids.ebay },
+    { name: 'PriceCharting', price: c.kept ? usd(c.price) : '', note: 'price history', url: `https://www.pricecharting.com/search-products?type=prices&q=${encodeURIComponent(query(c))}` },
+  ];
+}

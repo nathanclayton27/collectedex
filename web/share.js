@@ -1,0 +1,20 @@
+// A collection as a short text, for a link: which cards someone has, without anything about them.
+// Ids are "<TCGplayer product>-<printing>". The products go up, so only the steps between them are written: step × 8 + printing, seven bits at a time.
+const CODES = ['', 'n', 'r', 'h', '1', 'u', '1h', 'uh'];
+
+export function encode(ids) {
+  const list = ids.map(id => id.match(/^(\d+)(?:-(\w+))?$/)).filter(m => m && CODES.includes(m[2] ?? '')).map(m => +m[1] * 8 + CODES.indexOf(m[2] ?? '')).sort((a, b) => a - b), bytes = [];
+  let last = 0;
+  for (const n of new Set(list)) { let step = n - last; last = n; while (step > 127) { bytes.push(step % 128 + 128); step = Math.floor(step / 128); } bytes.push(step); }
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function decode(text) {
+  let raw; try { raw = atob(text.replace(/-/g, '+').replace(/_/g, '/')); } catch { return []; }
+  const ids = []; let at = 0, step = 0, by = 1;
+  for (const ch of raw) {
+    const b = ch.charCodeAt(0); step += (b % 128) * by; by *= 128;
+    if (b < 128) { at += step; ids.push(`${Math.floor(at / 8)}${CODES[at % 8] ? `-${CODES[at % 8]}` : ''}`); step = 0; by = 1; } else if (by > 2 ** 42) return [];
+  }
+  return ids;
+}

@@ -1,0 +1,32 @@
+name: Something wrong with a card
+description: Wrong picture, price, name or version, or a card that's missing
+labels: [card]
+body:
+  - type: input
+    id: card
+    attributes:
+      label: Which card?
+      description: Name, set and number. If you came here from a card on the site, it's filled in already.
+      placeholder: Rayquaza 22/107, Deoxys, Reverse Holo
+    validations:
+      required: true
+  - type: dropdown
+    id: what
+    attributes:
+      label: What's wrong?
+      multiple: true
+      options:
+        - The picture shows another card or version
+        - There's no picture
+        - The price can't be right
+        - Name, set, number or date
+        - The foil is in the wrong place or looks different
+        - The card is missing
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: What should it be?
+      description: A link or a photo helps a lot. You can drop pictures in here.

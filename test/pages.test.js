@@ -1,0 +1,83 @@
+// Pages, totals and merging ticks.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { layout, onePerCard, payUpTo, sortCards, totals } from '../web/calc.js';
+import { merge } from '../web/sync.js';
+
+const cards = n => Array.from({ length: n }, (_, i) => ({ id: `c${i}`, d: 200001, price: 1 }));
+const sizes = pages => pages.map(p => p.length);
+
+test('2×2 and 3×3 pages', () => {
+  assert.deepEqual(sizes(layout(cards(9))), [4, 4, 1]);
+  assert.deepEqual(sizes(layout(cards(10), 3)), [9, 1]);
+});
+
+test('the two halves of a LEGEND pair stay side by side', () => {
+  for (const [across, at] of [[2, 1], [2, 3], [3, 2], [3, 8]]) {
+    const list = cards(12);
+    list[at].pairStart = true;
+    const pockets = layout(list, across).flat(), i = pockets.indexOf(list[at]);
+    assert.equal(pockets[i - 1], null);
+    assert.equal(i % across, 0);
+    assert.equal(pockets[i + 1], list[at + 1]);
+  }
+  const list = cards(6);
+  list[2].pairStart = true;
+  assert.ok(!layout(list, 2).flat().includes(null), 'no gap where none is needed');
+});
+
+test('sorts by card date, then card, then printing', () => {
+  const list = [{ id: 'd', d: 201001 }, { id: 'c', grp: 'x10', d: 200001 }, { id: 'b', grp: 'x2', vo: 4, d: 200001 }, { id: 'a', grp: 'x2', vo: 0, d: 202001, gd: 200001 }];
+  assert.equal(sortCards(list).map(c => c.id).join(''), 'abcd');
+});
+
+test('one per card keeps the owned printing, otherwise the first', () => {
+  const list = [{ id: 'a', grp: 1, vo: 4 }, { id: 'b', grp: 1, vo: 0 }, { id: 'c', grp: 2, vo: 0 }, { id: 'd', grp: 2, vo: 4, owned: true }];
+  assert.equal(onePerCard(list).map(c => c.id).join(''), 'bd');
+});
+
+test('totals: 9.75% tax, $0.65 shipping a card, cards they have left out', () => {
+  const t = totals([{ id: 'a', price: 10 }, { id: 'b', price: 30 }, { id: 'c', price: 100, owned: true }, { id: 'e', price: null }]);
+  assert.equal(t.sub, 40);
+  assert.ok(Math.abs(t.all - (40 * 1.0975 + 2 * 0.65)) < 1e-9);
+});
+
+test('pay up to 15% or $2 over, whichever is more', () => {
+  assert.deepEqual([1.5, 10, 100].map(payUpTo), [4, 12, 115]);
+});
+
+test('merging ticks keeps both devices\' changes', () => {
+  assert.deepEqual(merge([], ['a'], ['b']), ['a', 'b']);
+  assert.deepEqual(merge(['a', 'b'], ['b', 'c'], ['a', 'b', 'd']), ['b', 'c', 'd']);
+  assert.deepEqual(merge(['a'], ['a'], []), []);
+});
+
+// The lists picked by hand aren't in the public project.
+const lists = { skip: !fs.existsSync(new URL('../data/binders.json', import.meta.url)) };
+test('a tick on a hand-checked binder marks one pocket there', lists, () => {
+  const read = name => JSON.parse(fs.readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'));
+  const marks = read('site/marks.json'), pockets = new Set();
+  for (const b of read('data/binders.json')) {
+    const { cards } = read(`data/binders/${b.key}.json`), ids = cards.map(c => marks[c.id] ?? c.id);
+    assert.equal(new Set(ids).size, cards.length, b.key);
+    for (const c of cards) pockets.add(c.id);
+  }
+  assert.deepEqual(Object.keys(marks).filter(id => !pockets.has(id)), []);
+});
+
+test('the pages only import what the other files export', () => {
+  const web = new URL('../web/', import.meta.url), text = at => fs.readFileSync(at, 'utf8');
+  for (const file of fs.readdirSync(web, { recursive: true }).filter(f => /\.js$/.test(f))) {
+    const at = new URL(file, web);
+    for (const [, names, from] of text(at).matchAll(/import \{([^}]*)\} from '(\.[^']+)'/g)) {
+      const code = text(new URL(from, at));
+      for (const name of names.split(',').map(s => s.trim().split(' as ')[0]).filter(Boolean)) assert.match(code, new RegExp(`export (async )?(const|function\\*?|let) ([^;\\n]*, )?${name.replace(/[$]/g, '\\$&')}(?![\\w$])`), `${file} imports ${name} from ${from}`);
+    }
+  }
+});
+
+test('pages have no slot left open', () => {
+  const web = new URL('../web/', import.meta.url), built = fs.readFileSync(new URL('../build/build.js', import.meta.url), 'utf8');
+  for (const file of ['index.html', 'compare.html', '404.html']) for (const [slot] of fs.readFileSync(new URL(file, web), 'utf8').matchAll(/\{\{\{?\w+\}\}\}?/g)) assert.ok(built.includes(slot), `${file}: ${slot}`);
+});

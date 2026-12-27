@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My collection · {{site}}</title>
+<meta name="description" content="The Pokémon cards you’ve marked as yours: how many, what they’re worth today, and which binders are closest to complete.">
+<meta name="theme-color" content="#090b0f">
+{{{address}}}
+{{{icons}}}
+<meta name="robots" content="noindex">
+<style>html{background:#090b0f}</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/compare.css">
+<link rel="stylesheet" href="web/collection.css">
+</head>
+<body>
+<div id="room" aria-hidden="true"></div>
+<header>
+ <div class="wrap">
+  <a class="back" href="./"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6.5L3.500 12l6.500 6.500"/></svg>All binders</a>
+  <div class="hero">
+   <div>
+    <h1>My collection</h1>
+    <p id="sum" role="status">Loading your cards…</p>
+    <p id="acts" hidden><a class="big" href="./?mine=all">View as a binder</a><button type="button" class="big plain" data-to="share">Share</button></p>
+   </div>
+   <div id="fan" aria-hidden="true"></div>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <section id="none" hidden>
+  <h2>No cards yet</h2>
+  <p>Open a card and choose “Add to my collection”, or press “Mark owned” in a binder to add many at once. This page then shows what you have, what it’s worth and which binders are closest to complete.</p>
+  <p><a class="big" href="./">Find your first binder</a></p>
+ </section>
+ <section id="near" class="card" hidden>
+  <div class="row"><h2>Closest to complete</h2>
+   <div class="seg" role="group" aria-label="Which binders"><button type="button" data-near="set">Sets</button><button type="button" data-near="p">Pokémon</button></div></div>
+  <p class="sub">A card counts as soon as you have any version of it.</p>
+  <div id="tiles"></div>
+  <p class="under"><button type="button" class="soft" id="all" hidden>Show all</button></p>
+ </section>
+ <section id="wished" class="card" hidden>
+  <h2>Wish list</h2>
+  <p class="sub" id="wishes"></p>
+  <div id="want"></div>
+  <p class="under"><a class="big" href="./?wish=all">View as a binder</a><button type="button" class="big plain" data-to="share" data-list="wish">Share</button><button type="button" class="big plain" id="text">Copy as text</button></p>
+ </section>
+ <section id="series" class="card" hidden>
+  <h2>By era</h2>
+  <p class="sub">What your cards from each era are worth.</p>
+  <div id="eras"></div>
+ </section>
+ <section id="share" class="card" hidden>
+  <h2>Share your cards</h2>
+  <p class="sub">Make a link that opens these cards as a binder. It holds only the cards and your name, if you add one. Cards you add later won’t show up in it.</p>
+  <div class="seg" id="which" role="group" aria-label="What to share"><button type="button" data-list="have">My cards</button><button type="button" data-list="wish">My wish list</button></div>
+  <form id="link"><label for="who">Your name (optional)</label><input id="who" maxlength="24" autocomplete="off"><button class="big">Make a link</button></form>
+  <p id="made" hidden><input id="url" readonly aria-label="The link"><button type="button" class="big" id="copy">Copy</button><button type="button" class="big plain" id="send" hidden>Send</button></p>
+  <p id="said" role="status"></p>
+ </section>
+ <section id="settings" class="card">
+  <h2>Settings</h2>
+  <div class="set"><div><h3 id="t-cond">Condition</h3><p>The condition shop links look for. Market prices stay the same: they’re mostly for Near Mint copies.</p></div>
+   <div class="seg" role="group" aria-labelledby="t-cond"><button type="button" data-cond="nm">Near Mint</button><button type="button" data-cond="lp">Lightly Played or better</button><button type="button" data-cond="mp">Moderately Played or better</button><button type="button" data-cond="any">Any</button></div></div>
+  <div class="set"><div><h3 id="t-prize">Prize and staff cards</h3><p>Prizes for tournament winners and cards for event staff. Most are nearly impossible to get, so binders and totals leave them out. Ones you own always show.</p></div>
+   <button type="button" class="switch" role="switch" data-switch="prizes" aria-labelledby="t-prize"><i></i></button></div>
+  <div class="set"><div><h3 id="t-prints">Every version</h3><p>Reverse holos, 1st Editions and stamped cards each get their own pocket. When this is off, every card gets just one.</p></div>
+   <button type="button" class="switch" role="switch" data-switch="prints" aria-labelledby="t-prints"><i></i></button></div>
+  <div class="set"><div><h3 id="t-3d">3D pages</h3><p>Pages that bend and catch the light. Turn this off if flipping them isn’t smooth.</p></div>
+   <button type="button" class="switch" role="switch" data-switch="3d" aria-labelledby="t-3d"><i></i></button></div>
+ </section>
+ <section id="safe" class="card">
+  <h2>Back up your cards</h2>
+  <p class="sub">Your cards are saved only in this browser, on this device. Save a copy to keep them safe or to move them to another device.</p>
+  <p class="sub" id="safari" hidden>On this device that matters more: Safari deletes what a website has saved once you’ve used Safari for seven days without opening the site.</p>
+  <p class="under"><button type="button" class="big" id="save">Save a copy</button><button type="button" class="big plain" id="sheet">Save as a spreadsheet</button><label class="big plain" for="file">Restore a copy<input id="file" type="file" accept=".json,application/json" class="sr"></label></p>
+  <div id="ask" hidden></div>
+  <p id="kept" role="status"></p>
+  <p class="under"><button type="button" class="soft" id="clear">Remove all my cards</button></p>
+ </section>
+ <p class="ways"><a href="./">All binders</a><a href="compare">Compare binders</a><a href="about">About and privacy</a></p>
+</main>
+<script>
+// Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
+addEventListener('error', function (e) {
+  if (!(e.error instanceof SyntaxError)) return;
+  try { if (sessionStorage.getItem('binder-again')) return; sessionStorage.setItem('binder-again', 1); } catch (x) { return; }
+  Promise.all(performance.getEntriesByType('resource').filter(function (r) { return /\.js$/.test(r.name); }).map(function (r) { return fetch(r.name, { cache: 'reload' }); })).then(function () { location.reload(); });
+}, true);
+</script>
+<script type="module" src="web/collection.js"></script>
+{{{visits}}}
+</body>
+</html>

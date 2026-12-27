@@ -1,0 +1,20 @@
+{
+ "about": "The lists a new visitor starts with, most wanted first. \"newest\" is the latest big set. A guess until there are visitor numbers.",
+ "lists": [
+  "p=charizard",
+  "set=newest",
+  "p=pikachu",
+  "p=umbreon",
+  "kind=gold-star",
+  "set=151",
+  "p=eevee",
+  "p=gengar",
+  "t=lillie",
+  "kind=special-illustration-rare",
+  "set=evolving-skies",
+  "p=mewtwo",
+  "p=rayquaza",
+  "artist=mitsuhiro-arita",
+  "p=lugia"
+ ]
+}

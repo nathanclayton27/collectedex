@@ -1,0 +1,28 @@
+// Starts the app: loads the index, then shows what the address asks for.
+import { have, store as raw } from '../pages.js';
+import { $, app, limit, S, store } from './base.js';
+import { loadIndex, loadPins } from './data.js';
+import { fromAddress, getReady, refresh, useLook, useSync } from './engine.js';
+import { look } from './look.js';
+
+useLook(look);
+async function start() {
+  try { await loadIndex(); } catch (e) {
+    console.error(e); $('#load')?.remove(); app.innerHTML = '<p class="failed">The cards didn’t load. Please reload the page to try again.</p>';
+    return;
+  }
+  // Someone's own binders come first, so the front page waits for them a little.
+  const mine = loadPins(), b = await getReady().catch(e => { console.error(e); return false; }); if (!b) await Promise.race([mine, limit(4000)]);
+  // It opens complete: the loading screen stays until the first cards have their pictures, but not for long.
+  await Promise.race([(async () => look.firstPictures(b))().catch(() => {}), limit(3500)]);
+  // The loading screen (index.html) closes to a line of light and opens onto the page.
+  await window.curtain?.close();
+  try { await fromAddress(); } catch (e) { console.error(e); app.innerHTML = '<p class="failed">Something went wrong. Please reload the page to try again.</p>'; } finally { window.curtain?.open(); }
+  // Accounts are optional: only when site/cloud.json names a project.
+  const cloud = JSON.parse($('#cloud').textContent || 'null');
+  if (cloud) import('../sync.js').then(m => m.startSync({ cloud, store: raw, have, redraw: refresh })).then(useSync, console.warn);
+}
+// Coming back from "My collection" with other settings, or from a copy of this page the browser kept.
+addEventListener('pageshow', e => { if (e.persisted && (S.prizes !== (store.get('prizes', false) === true) || S.cond !== store.get('cond', 'mp') || S.prints !== (store.get('prints', true) !== false))) location.reload(); });
+try { sessionStorage.removeItem('binder-again'); } catch {} // the scripts fit together (index.html)
+start();

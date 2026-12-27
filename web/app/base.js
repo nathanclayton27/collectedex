@@ -1,0 +1,103 @@
+// Small things every part of the app uses: finding elements, text, money, saved settings, motion, and the shared state.
+import { other } from '../pictures.js';
+
+export const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// The star of Gold Stars and the diamond of Prism Stars, drawn: not every device has a letter for them.
+export const signs = s => esc(s).replace(/★/g, '<svg class="sign" viewBox="0 0 20 20" role="img" aria-label="Star"><path fill="currentColor" d="M10 .8l2.8 6.2 6.7.7-5 4.5 1.4 6.6L10 15.4l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7z"/></svg>').replace(/◇/g, '<svg class="sign" viewBox="0 0 20 20" role="img" aria-label="Prism star"><path fill="none" stroke="currentColor" stroke-width="2" d="M10 1.5L17 10l-7 8.5L3 10z"/></svg>');
+export const usd = n => n == null ? '' : '$' + n.toLocaleString('en-US', n >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const whole = n => '$' + Math.round(+(n ?? 0).toFixed(2)).toLocaleString('en-US');
+// What a binder's cards cost together. Some small promo sets have no price at all.
+export const total = n => !n ? 'No price' : n < 100 ? usd(n) : whole(n);
+export const count = n => (n ?? 0).toLocaleString('en-US');
+export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
+export const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// A limit for waiting on something, which holds with reduced motion too (wait() is for pauses in an animation).
+export const limit = ms => new Promise(r => setTimeout(r, ms));
+export const wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms));
+
+// Browsers can refuse localStorage; the page still works, it just forgets.
+export const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('binder-' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('binder-' + k, JSON.stringify(v)); } catch {} },
+};
+
+// A picture, loaded once: a promise for the image, or for null if it isn't there. One that's late or missing is asked for at its other address too,
+// and whichever comes first is taken. Late means: nothing at all came from its host for a while, so a slow connection doesn't load things twice.
+// A host that was late or away three times in a row comes second for the rest of the visit.
+export const LATE = 900;
+const heard = new Map(); // host → when its last picture came
+export const quiet = url => performance.now() - (heard.get(host(url)) ?? 0) > LATE;
+const host = url => new URL(url).host, slips = new Map(), tired = url => (slips.get(host(url)) ?? 0) >= 3;
+export const find = src => new Promise(done => {
+  const twin = other(src), swap = twin && tired(src) && !tired(twin), [a, b] = swap ? [twin, src] : [src, twin];
+  let open = b ? 2 : 1, late;
+  const next = failed => { if (!late) return; clearTimeout(late); if (!failed && !quiet(a)) { late = setTimeout(next, LATE / 2); return; } late = 0; slips.set(host(a), (slips.get(host(a)) ?? 0) + 1); ask(b); };
+  const ask = url => {
+    const i = new Image(); i.crossOrigin = 'anonymous';
+    i.onload = () => { heard.set(host(url), performance.now()); if (url === a && late) { clearTimeout(late); late = 0; if (!swap) slips.delete(host(a)); } done(i); };
+    i.onerror = () => { if (!--open) done(null); else next(true); };
+    i.src = url;
+  };
+  if (b) late = setTimeout(next, LATE);
+  ask(a);
+});
+const loaded = new Map();
+// The last few hundred are kept; older ones are in the browser's own cache.
+export const picture = src => {
+  let p = loaded.get(src); if (p) loaded.delete(src); else p = find(src).then(i => { if (!i && loaded.get(src) === p) loaded.delete(src); return i; });
+  loaded.set(src, p); if (loaded.size > 400) loaded.delete(loaded.keys().next().value); return p;
+};
+
+export const app = $('#app'), dlg = $('#card');
+// view: home or binder. b: the open binder. spread: which pages of it. cols, rows: pockets on a page. prints: every version of a card, or one per card.
+export const S = { view: 'home', b: null, spread: 0, cols: 3, rows: 3, prints: store.get('prints', true) !== false, prizes: store.get('prizes', false) === true, cond: ['nm', 'lp', 'any'].find(c => c === store.get('cond', 'mp')) ?? 'mp', mode: store.get('mode', 'pages') === 'list' ? 'list' : 'pages', sort: { by: 'date', dir: 1 }, card: null, busy: false };
+
+// A spring from a to b. set(x) runs each frame; the promise resolves when it has settled. stop() ends it early.
+export function spring(a, b, set, { k = 170, d = 26, v = 0, eps = .0015 } = {}) {
+  let x = a, id, done;
+  const p = new Promise(r => { done = r; });
+  if (calm.matches) { set(b); done(); p.stop = () => {}; return p; }
+  let last = performance.now();
+  const step = now => {
+    // Few frames a second must not mean slow motion: take the real time, in small steps.
+    const dt = Math.min(.12, (now - last) / 1000), n = Math.max(1, Math.ceil(dt / .006)); last = now;
+    for (let i = 0; i < n; i++) { v += (-k * (x - b) - d * v) * dt / n; x += v * dt / n; }
+    const size = Math.max(1, Math.abs(b - a));
+    if (Math.abs(x - b) < eps * size && Math.abs(v) < eps * 20 * size) { set(b); done(); return; }
+    set(x); id = requestAnimationFrame(step);
+  };
+  id = requestAnimationFrame(step);
+  p.stop = () => { cancelAnimationFrame(id); done(); };
+  return p;
+}
+// Nobody has touched the page for a while: what only moves to look alive stops, until the next movement, touch or key. rest.with(f): f(true) then, f(false) after.
+export const rest = { on: false, all: [], with(f) { this.all.push(f); } };
+let touched = performance.now();
+const doze = on => { if (rest.on !== on) { rest.on = on; for (const f of rest.all) f(on); } };
+if (globalThis.addEventListener) { // the tests load this without a page
+  // No ring around what has the focus until a key is used; a click or tap takes it away again.
+  const root = document.documentElement; root.dataset.hand = ''; addEventListener('pointerdown', () => { root.dataset.hand = ''; }, { passive: true, capture: true }); addEventListener('keydown', () => { delete root.dataset.hand; }, { capture: true });
+  for (const ev of ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown', 'click', 'focusin']) addEventListener(ev, () => { touched = performance.now(); if (rest.on) doze(false); }, { passive: true, capture: true });
+  setInterval(() => { if (performance.now() - touched > 45000) doze(true); }, 9000);
+}
+export const play = (el, frames, o) => el.animate(frames, { fill: 'both', easing: 'cubic-bezier(.2,.8,.2,1)', ...o, duration: calm.matches ? 0 : o.duration, delay: calm.matches ? 0 : o.delay ?? 0 });
+
+// Brings what's chosen in a row that slides to its left edge, as far as the row goes. On wide screens it goes to the middle.
+export function lead(el, smooth = true) {
+  const row = el?.parentNode; if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+  const at = el.offsetLeft - row.firstElementChild.offsetLeft; row.scrollTo({ left: app.clientWidth < 860 ? at : at - (row.clientWidth - el.offsetWidth) / 2, behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
+}
+
+// For screen readers: what has changed while the focus stays where it is. The region is there before its text, and inside the open card while that covers everything else.
+let telling;
+export function tell(text, ms = 300) {
+  clearTimeout(telling); telling = setTimeout(() => {
+    const host = dlg.open ? dlg : document.body; let el = $(':scope > .tell', host);
+    if (!el) { el = document.createElement('p'); el.className = 'sr tell'; el.setAttribute('role', 'status'); host.append(el); }
+    setTimeout(() => { el.textContent = typeof text === 'function' ? text() : text; }, 80);
+  }, ms);
+}
+
+const line = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+export const icon = { close: line('M5 5l14 14M19 5L5 19'), prev: line('M20 12H4m6-6.5L3.5 12l6.5 6.5'), next: line('M4 12h16m-6-6.5l6.5 6.5-6.5 6.5') };

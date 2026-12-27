@@ -1,0 +1,19 @@
+{
+"84100":{"artist":"Kouki Saitou","flavor":"It attracts prey with its sweet-smelling saliva, then chomps down. It takes a whole day to eat prey.","hp":70,"types":["Grass"],"sub":["Basic"]},
+"84253":{"artist":"Atsuko Nishida","flavor":"It blooms during times of strong sunlight. It tries to make up for everything it endured as a bud.","hp":80,"types":["Grass"],"sub":["Stage 1"]},
+"84287":{"artist":"Kagemaru Himeno","flavor":"It agilely scales sheer cliffs to live atop craggy mountains. Its fire is put out when it sleeps.","hp":50,"types":["Fire"],"sub":["Basic"]},
+"84475":{"artist":"Kouki Saitou","flavor":"Its cheeks hold poison sacs. It tries to catch foes off guard to jab them with toxic fingers.","hp":60,"types":["Psychic"],"sub":["Basic"]},
+"86007":{"artist":"Yuka Morii","flavor":"It loves round white things. It carries an egg-shaped rock in imitation of CHANSEY.","hp":60,"types":["Colorless"],"sub":["Basic"]},
+"86049":{"artist":"Ken Sugimori","flavor":"It dwells in volcanic caves. It digs in with its cross-shaped feet to crawl on ceilings and walls.","hp":100,"types":["Fire"],"sub":["Basic"]},
+"86877":{"artist":"Kent Kanetsuna","flavor":"By catching the aura emanating from others, it can read their thoughts and movements.","hp":90,"types":["Fighting"],"sub":["Stage 1"]},
+"86941":{"artist":"Kagemaru Himeno","flavor":"Its claws loose electricity with enough amperage to cause fainting. They live in small groups.","hp":80,"types":["Lightning"],"sub":["Stage 1"]},
+"86948":{"artist":"Ken Sugimori","flavor":"When its eyes gleam gold, it can spot hiding prey–even those taking shelter behind a wall.","hp":120,"types":["Lightning"],"sub":["Stage 2"]},
+"87752":{"artist":"Ryo Ueda","sub":["Item"]},
+"88148":{"artist":"Atsuko Nishida","flavor":"Because it is very proud, it hates accepting food from people. Its thick down guards it from cold.","hp":60,"types":["Water"],"sub":["Basic"]},
+"88376":{"artist":"Ken Sugimori","flavor":"It exudes strong magnetism from all over. It controls three small units called Mini-Noses.","hp":90,"types":["Metal"],"sub":["Stage 1"]},
+"88594":{"artist":"Ryo Ueda","sub":["Item"]},
+"88755":{"artist":"Masakazu Fukuda","flavor":"Its body is lithe yet powerful. It can crest three mountains and cross two canyons in one night.","hp":50,"types":["Fighting"],"sub":["Basic"]},
+"88816":{"artist":"Kanako Eo","sub":["Supporter"]},
+"90076":{"artist":"Masakazu Fukuda","flavor":"Made from soil, the shell on its back hardens when it drinks water. It lives along lakes.","hp":60,"types":["Grass"],"sub":["Basic"]},
+"90691":{"artist":"Ken Sugimori","flavor":"By churning its wings, it creates shock waves that inflict critical internal injuries to foes.","hp":90,"types":["Grass"],"sub":["Stage 1"]}
+}

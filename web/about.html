@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · {{site}}</title>
+<meta name="description" content="What {{site}} is, where its prices and pictures come from, and what it knows about you: nothing.">
+<meta name="theme-color" content="#090b0f">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#090b0f}.text{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:40px 72px;align-items:start}.text section{display:grid;gap:10px;max-width:66ch}.text p{color:#ffffffe0}.text h2{margin-bottom:2px}</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/compare.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="back" href="./"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6.500L3.500 12l6.500 6.500"/></svg>All binders</a>
+  <h1>About</h1>
+ </div>
+</header>
+<main class="wrap">
+ <div class="text">
+  <section>
+   <h2>What this is</h2>
+   <p>Every English Pokémon card, sorted into binders you can flip through: one for each Pokémon, set, trainer, artist and kind of card. Mark the ones you have, see what’s missing and find shops that sell them. It’s free and made by a fan.</p>
+  </section>
+  <section>
+   <h2>Prices</h2>
+   <p>Prices are TCGplayer’s market prices: what copies have sold for lately, mostly in Near Mint condition. They’re updated daily through <a href="https://tcgcsv.com" rel="noopener">tcgcsv.com</a>. For a few cards TCGplayer has no usable price. Those have one from PriceCharting, with its date next to it. Shops set their own prices.</p>
+  </section>
+  <section>
+   <h2>Pictures and card texts</h2>
+   <p>The pictures load straight from <a href="https://tcgdex.dev" rel="noopener">TCGdex</a>, <a href="https://pokemontcg.io" rel="noopener">pokemontcg.io</a> and <a href="https://scrydex.com" rel="noopener">Scrydex</a>. Artists and card texts come from TCGdex, pokemontcg.io and TCGplayer. If there’s no picture of a special version, you’ll see the regular card with a note on what’s different.</p>
+  </section>
+  <section id="privacy">
+   <h2>Your privacy</h2>
+   <p>No accounts and no cookies. The cards you mark, your pins and your settings are saved in your own browser. They only leave it if you share a link or save a copy.</p>
+   <p>The site is hosted on GitHub Pages, and the pictures come from the three sites above. Like any website, they see your IP address and may keep it in their logs for a while.</p>
+   <!--if visits--><p>Visits are counted with <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounter</a>: which page was opened, from which link and country, and with what kind of browser, system, language and screen. It sets no cookie, gets your IP address like any website but doesn’t keep it, and doesn’t know who you are. A collection someone shares or looks at is counted without the cards in it.</p><!--end-->
+  </section>
+  <!--if paid--><section>
+   <h2>Links to shops</h2>
+   <p>Some links to shops are partner links. If you buy something through one, the site gets a small commission and you pay the same price. It never affects the prices or the order of shops here.</p>
+  </section><!--end-->
+  <!--if contact--><section>
+   <h2>Something wrong?</h2>
+   <p>A wrong picture or price, a missing card, something that doesn’t work, or an idea:<!--if repo--> <a href="https://github.com/{{repo}}/issues/new/choose" rel="noopener">tell us on GitHub</a><!--end--><!--if both--> or<!--end--><!--if email--> write to <a href="mailto:{{email}}">{{email}}</a><!--end-->.</p>
+  </section><!--end-->
+  <section>
+   <p>Pokémon, its characters and the card pictures belong to Nintendo, Creatures and GAME FREAK. This site isn’t affiliated with them, with The Pokémon Company or with TCGplayer.</p>
+  </section>
+ </div>
+</main>
+{{{visits}}}
+</body>
+</html>

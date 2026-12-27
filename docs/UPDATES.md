@@ -1,0 +1,88 @@
+# How the site keeps itself up to date
+
+Short version: you don't have to do anything. If the site ever needs you, GitHub mails you an issue. No mail means all is well.
+
+## What happens by itself
+
+Every day at 21:23 UTC, about an hour and a half after the prices are updated, GitHub builds the site and publishes it. If that doesn't work, it tries again at 01:41 and at 08:17. If the first two failed, the last one starts from nothing, in case the saved data is what's broken. Days like that show as green runs that published nothing; only a push or a run by hand turns red.
+
+**A new set** goes through this:
+
+1. TCGplayer lists its first cards, often weeks before it comes out. That day it has a page with its name, code, series, date, cards and prices. While only boxes and packs are listed, it isn't shown.
+2. Each card gets the first scan that exists: from TCGdex, from the open Pokémon TCG list on GitHub, or from Scrydex. Cards without one show as text and are looked for again every day. TCGdex's own scan takes over once it's there.
+3. The logo comes from the same places. Artist and card texts follow from TCGdex, up to 300 cards a day.
+4. On most holos the Pokémon isn't foil, only what's around it. The build finds its outline in the scan, up to 40 cards a day, and leaves out what looks wrong. Those cards shine all over.
+5. When the set is out and most of its cards have a picture, it becomes the newest set on the front page.
+
+The same goes for a new series of sets, new promos, sets sold inside another set, collections of stamped cards, new Pokémon (from PokéAPI, with the starters and the Pokédex of a new region), new regional forms, and a new rarity, which gets a page of its own.
+
+When TCGdex is slow, a visitor's browser takes the same scan from Scrydex. For a new set the build checks up to 40 cards a day until every card is covered (`site/twins.json`).
+
+**When a source fails**, the site uses what it had:
+
+| What | If it's away or sends nonsense |
+| --- | --- |
+| tcgcsv.com (cards and prices) | Older prices and card lists stay. The pages say what day the prices are from. Issue after 3 days. |
+| TCGdex (scans, texts) | The older list stays; new cards wait. Issue after 7 days. |
+| A picture site | After 3 days its pictures are replaced where another site has the same one (`site/spare.json`). It's used again once it's back. Issue. |
+| Open card list, PokéAPI | Nothing happens; new cards wait a little longer. |
+
+Before publishing, the build counts cards, sets, pictures and prices. If there are clearly fewer than on the last good day, it publishes nothing and yesterday's site stays up.
+
+**The issue** opens when the site has stood still for a day and a half, or a source has been silent for days. It says what's wrong and closes itself.
+
+**Once a month** the build saves what it has learned to the project (a commit named "Learned this month"). GitHub switches off the timer of a public project in which nothing happens for 60 days, and this keeps the project going.
+
+## What needs a person
+
+Rare, and nothing breaks if you wait:
+
+- **"Not published, because it would be worse…"** and the numbers are right, because TCGplayer really removed something: after a week it's published by itself. To have it at once: Actions → site → Run workflow → tick *Publish even if there is less than yesterday*.
+- **The issue stays open for more than a week**: a source has probably changed its format. The error in the issue names the source. Prices and card lists are read in `build/prices.js` and `build/sources.js`, card texts in `build/facts.js`, new sets in `build/newsets.js`.
+- **tcgcsv.com is gone for good**: it's the only source of prices. The site stays up with the last ones. The replacements to look at are TCGdex, which has TCGplayer prices per card, and a paid service such as JustTCG.
+- **A run shows a warning that an action is out of date**: raise its number in `.github/workflows/site.yml`. It keeps working for months after the first warning.
+- **The timer was switched off anyway**: Actions → site → Enable workflow.
+- What no source says and only a look at the card tells: which cards are gold, where an unusual card is foil, pictures that show another printing, which pictures connect (`joined.json`), and the smaller themes in `collections.json`, such as cats or new trios of legendary Pokémon.
+
+## Adding or correcting something
+
+All of it is in `site/`. The number in a card's TCGplayer address is its product number: `tcgplayer.com/product/726510` → `726510`. Change the file on GitHub (the pencil), commit, and the site is rebuilt within minutes.
+
+| To change | File | How |
+| --- | --- | --- |
+| A picture | `pictures.json`, under `products` | `"726510": "https://images.scrydex.com/pokemon/me6-3/small"`. Only from assets.tcgdex.net, images.pokemontcg.io or images.scrydex.com. Open the address first: Scrydex shows a card back for what it doesn't have. `""` means no picture on purpose. |
+| The picture of one printing | `printings.json` | The same, with the printing behind the number: `"726510-r"` (n normal, h holo, r reverse holo, 1 and 1h 1st Edition, u and uh Unlimited) |
+| A note under a picture | `likeness.json` | `"84682": "Picture: the XY printing"` |
+| A card's date | `dates.json`, under `cards` | `"127434": 201611` |
+| A set's date | `dates.json`, under `sets` | TCGplayer's number for the set: `"1441": 200008` |
+| Promo dates of a series | `dates.json`, under `promos` | `[number, month]` of promos you're sure of; the ones in between are worked out |
+| Gold, rainbow, full art, shiny, metal | `finish.json` | Add the product number to the list |
+| Rarity, kind or type | `finish.json`, under `rarities`, `kinds`, `types` | Add the product number to the right word |
+| Where a card is foil | `foil.json` | `"85739": "full"`, or `window`, `frame`, `reverse`, `inner`, `h` (holo), `n` (no foil). The top of `web/foil.js` explains the rest. |
+| The foil spares the wrong part of a picture | `masks.json` | Delete the card's line. The picture shines all over then. |
+| A card's name or number | `build/catalog.js` | `NAMES`, `TITLES` and `NUMBERS` at the top |
+| Artist, texts, HP | `facts/<set>.json` | One line per card |
+| A scan whose copy at Scrydex shows something else | `twins.json`, under `not` | The folder and number from TCGdex's address: `"en/me/me06":"012"` |
+| The first lists on the front page | `popular.json` | `set=newest` is always the newest set |
+
+If a file isn't valid afterwards, the build fails, you get a mail, and the site stays as it was.
+
+## Running a build by hand
+
+On GitHub: Actions → site → Run workflow.
+
+On a computer with Node 22 or newer, in the project's folder:
+
+    npm test            # must pass
+    npm run build       # writes dist/; about 10 minutes the first time, two after that
+    npm run preview     # http://localhost:8090
+
+`cache/` holds what has been fetched. It can be deleted at any time; the next build fetches everything again (about 450 requests to tcgcsv.com and 2,700 quick looks at pictures).
+
+## Setting it up once
+
+1. Settings → Pages → Source: **GitHub Actions**. Without it the first job fails.
+2. Settings → General → Features: **Issues** has to be on, since that's how the site calls for help.
+3. A domain: put it into `site/settings.json` under `address` *before* people use the site. The cards someone marks are stored per address, so a later move starts everyone with an empty collection.
+4. Settings → Pages → Custom domain, then **Enforce HTTPS** once GitHub offers it.
+5. The first good run also makes a commit named "Learned this month". If `main` is protected, allow GitHub Actions to push to it.

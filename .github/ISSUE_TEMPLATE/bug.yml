@@ -1,0 +1,18 @@
+name: Something doesn't work
+description: A button, a page, the search, slow or broken pages
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: The address of the page and a screenshot help a lot.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Which device and browser?
+      placeholder: Android phone, Firefox
+    validations:
+      required: true

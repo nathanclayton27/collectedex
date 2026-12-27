@@ -1,0 +1,295 @@
+// The binder's pages in 3D: clear sheets that bend as they turn, and foil on every card that answers to one light.
+// It draws only the open pages, on a canvas between the backdrop and the page's own elements, which stay on top as click targets.
+// One unit is one pixel, and the camera looks the way CSS perspective does, so both line up exactly.
+import { $, $$, app, calm, clamp, dlg, limit, mix, picture, S, store } from './base.js';
+import { bendAt } from './bend.js';
+import { byId } from './data.js';
+import { badgePicture, symbolsOf } from './symbols.js';
+import { cardsOn, sides, turning } from './engine.js';
+import { AREA, FOILFX, foilUniforms, GLOSS, maskedAs, maskOf, signSheet } from './foilfx.js';
+
+import { rest } from './base.js';
+const THREE_URL = new URL('../vendor/three-r128.min.js', import.meta.url).href, DEPTH = 1700;
+let T, gl, cam, scene, pivot, root, W = 0, H = 0, bx = 0, by = 0, hinge = 0, ratio = 1, loading, failed = false, off = store.get('3d', true) === false;
+let pages = [], jobs = [], on = false, call = 0, view = null, last = 0, slow = 0, slowFor = 0, ticket = 0, stale = 2, drawn = 0, drew = false; // stale: how many frames have to be drawn, whatever happens
+const near = { x: 0, y: 0, tx: 0, ty: 0, t: -1e9 }, share = { light: { value: null }, eye: { value: null } };
+
+// ── shaders ──
+const HEAD = `
+  precision highp float;
+  uniform vec3 light, eye; varying vec2 vUv; varying vec3 vP, vN, vT;
+  float down(float a, float b, float x){ return 1. - smoothstep(b, a, x); }
+  float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  vec3 hue(float h, float s, float l){ vec3 k = clamp(abs(mod(h * 6. + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.); return l + s * (k - .5) * (1. - abs(2. * l - 1.)); }
+  float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`;
+// A page is a strip fixed at the spine: th0 is its angle there, kap how much it bends on the way out, gap the distance from the spine.
+const BEND = `
+  uniform float th0, kap, W, gap, pageH, back, lift; uniform vec4 rect; varying vec2 vUv; varying vec3 vP, vN, vT;
+  void main(){
+    vUv = uv; float side = back > .5 ? -1. : 1., xv = rect.x + uv.x * rect.z, s = (back > .5 ? W - xv : xv) + gap, th = th0 + kap * s / (W + gap);
+    vec3 p = abs(kap) < .002 ? vec3(s * cos(th0), 0., s * sin(th0)) : vec3((W + gap) / kap * (sin(th) - sin(th0)), 0., (W + gap) / kap * (cos(th0) - cos(th)));
+    p.y = pageH * .5 - rect.y - (1. - uv.y) * rect.w;
+    vec3 n = vec3(-sin(th), 0., cos(th)) * side, t = vec3(cos(th), 0., sin(th)) * side;
+    vec4 w = modelMatrix * vec4(p + n * lift, 1.); vP = w.xyz; vN = mat3(modelMatrix) * n; vT = mat3(modelMatrix) * t;
+    gl_Position = projectionMatrix * viewMatrix * w;
+  }`;
+// A card: its picture, its foil (foilfx.js) and a gloss, all lit from where the light stands over the card.
+const CARD = HEAD + FOILFX + AREA + GLOSS + `
+  uniform sampler2D map; uniform float ready, ghost; uniform vec2 size;
+  void main(){
+    vec2 s = vec2(vUv.x, 1. - vUv.y), p = s * size; float r = size.x * .046, d = box(p - size * .5, size * .5, r), px = fwidth(d) + .001, a = 1. - smoothstep(-px, px * .2, d); fxK = clamp(1. / fwidth(p.x), .3, 3.);
+    if (a < .02) discard;
+    vec3 N = normalize(vN), Tn = normalize(vT), V = normalize(eye - vP); bool front = dot(N, V) > 0.; if (!front) { N = -N; Tn = -Tn; }
+    vec3 B = cross(N, Tn), to = light - vP, c; vec2 at = p + vec2(dot(to, Tn), -dot(to, B));
+    if (front) c = foiled(mix(vec3(.10), texture2D(map, vUv, ghost * 3.1).rgb, ready), p, size, at, foilAt(s));
+    else c = mix(hue(dot(p + 2.88 * clamp(at / size, -.6, 1.6) * size, vec2(.927, .375)) / size.x * .37, .75, .80), vec3(1.), .25) * .80;
+    c = gloss(c, p, size, at);
+    // A clear coat that glints when the page bends.
+    vec3 Hv = normalize(normalize(to) + V); c += pow(max(dot(N, Hv), 0.), 220.) * .16 + down(1.4, 0., abs(d + 1.)) * .10;
+    a *= ready;
+    if (ghost > .5) { c = mix(c * .82, vec3(1.), .2); a *= .6; } // the card behind an empty slot
+    gl_FragColor = vec4(c, a);
+  }`;
+// A dashed line just outside a card someone doesn't have. Part of the scene, so it bends and leans with the card.
+const DASH = HEAD + `
+  uniform vec2 size; uniform float room;
+  void main(){
+    vec2 p = vUv * size, c = p - size * .5, b = size * .5 - room; float d = box(c, b, (size.x - room * 2.) * .046), px = fwidth(d) + .001, on = 1. - smoothstep(.55, .55 + px * 1.3, abs(d - 2.2));
+    vec2 q = abs(c) - b; float along = q.x > q.y ? c.y : c.x, w = fwidth(along) / 7.5, f = abs(fract(along / 7.5) - .5); on *= 1. - smoothstep(.29 - w, .29 + w, f);
+    if (on < .02) discard; gl_FragColor = vec4(1., 1., 1., on * .86);
+  }`;
+const FLAT = HEAD + `
+  uniform sampler2D map; void main(){ vec4 c = texture2D(map, vUv); if (c.a < .01) discard; gl_FragColor = c; }`;
+const SHEET = HEAD + `
+  uniform float back, hole; uniform vec2 size, pitch, cells; uniform vec4 grid;
+  void main(){
+    vec2 p = vec2(vUv.x, 1. - vUv.y) * size; float e = box(p - size * .5, size * .5, 7.); if (e > .5) discard;
+    float hx = size.x * .024 + hole * .5; hx = back > .5 ? size.x - hx : hx; // three holes along the spine
+    float h = min(min(length(p - vec2(hx, size.y * .14)), length(p - vec2(hx, size.y * .5))), length(p - vec2(hx, size.y * .86))) - hole * .5;
+    vec3 N = normalize(vN), V = normalize(eye - vP); if (dot(N, V) < 0.) N = -N;
+    vec3 Hv = normalize(normalize(light - vP) + V), Rf = reflect(-V, N); float hit = pow(max(dot(N, Hv), 0.), 34.);
+    float g = dot(p / size, vec2(.93, .37)) / 1.3, a = g < .3 ? mix(.17, .06, g / .3) : g < .62 ? mix(.06, .10, (g - .3) / .32) : mix(.10, .04, (g - .62) / .38);
+    float line = down(1.5, .2, abs(e + .8)) * .34, lip = 0.;
+    // The pockets: cells of one grid, so only the nearest one matters.
+    if (cells.x > .5) { vec2 o = grid.xy + clamp(floor((p - grid.xy + (pitch - grid.zw) * .5) / pitch), vec2(0.), cells - 1.) * pitch; float d = box(p - o - grid.zw * .5, grid.zw * .5, 5.); line = max(line, down(1.3, .2, abs(d)) * .22); if (p.x > o.x + 3. && p.x < o.x + grid.z - 3.) lip = max(lip, down(1.6, .4, abs(p.y - o.y))); }
+    line = max(line, lip * .6); line = max(line, down(1.6, .3, abs(h)) * .8);
+    // Light on the plastic: two soft bands that slide as the sheet leans or bends, and a rainbow on the seams near the light.
+    float u = Rf.x * .9 + Rf.y * .45, shine = down(.10, .02, abs(u - .16)) * .13 + down(.05, .01, abs(u + .22)) * .10 + hit * .07;
+    vec3 c = mix(vec3(1.), hue(dot(p, vec2(.0011, .0016)) + dot(Hv.xy, vec2(1.6, .9)), .9, .72), clamp(hit * 1.3, 0., .8) * step(.05, line));
+    a = h < 0. ? 0. : a * .9 + shine; gl_FragColor = vec4(c, clamp(max(a, line * (.8 + 1.4 * hit)), 0., 1.));
+  }`;
+
+// ── pages ──
+const quads = {}, tex = new Map(), quad = n => quads[n] ??= new T.PlaneGeometry(1, 1, n, 1), v4 = x => new T.Vector4(...x);
+function material(frag, { defines, ...own }) {
+  const uniforms = { ...share }; for (const k in own) uniforms[k] = { value: own[k] };
+  return new T.ShaderMaterial({ ...(defines && { defines }), uniforms, vertexShader: BEND, fragmentShader: frag, transparent: true, side: T.DoubleSide, extensions: { derivatives: true } });
+}
+// Pictures go to the graphics chip one per frame, or a few while nothing moves. Nine at once, as a page has, would hold up a turn.
+const parcels = []; let sending = 0;
+function send(f) { parcels.push(f); sending ||= requestAnimationFrame(post); }
+function post() { sending = 0; const t0 = performance.now(); do parcels.shift()(); while (parcels.length && !turning && performance.now() - t0 < 5); if (parcels.length) sending = requestAnimationFrame(post); }
+function texture(url) {
+  let t = tex.get(url);
+  if (!t) {
+    // Pictures that aren't on the open pages go when they take too much of the graphics memory, the oldest first.
+    const most = Math.min(screen.width, screen.height) < 700 ? 90e6 : 200e6; let sum = 0; for (const x of tex.values()) sum += x.bytes ?? 0;
+    if (sum > most) for (const [k, old] of [...tex]) { if (sum < most * .7) break; if (pages.some(g => g.cards.some(m => m.material.uniforms.map.value === old.map))) continue; old.map.dispose(); tex.delete(k); sum -= old.bytes ?? 0; }
+    t = { map: new T.Texture() }; tex.set(url, t);
+    t.ready = picture(url).then(i => i && new Promise(done => send(() => {
+      if (tex.get(url) !== t) return done(null);
+      Object.assign(t.map, { image: i, minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 8, needsUpdate: true }); t.bytes = i.naturalWidth * i.naturalHeight * 5.33; gl.initTexture(t.map); done(i);
+    }))).then(i => { if (!i && tex.get(url) === t) tex.delete(url); stale = 2; return t.there = !!i; });
+  }
+  return t;
+}
+// Symbols and ticks: few different ones, each drawn once.
+const marks = new Map();
+function mark(keys) {
+  const id = keys.join(); if (!marks.has(id)) { const t = new T.Texture(); marks.set(id, t); picture(badgePicture(keys)).then(i => { stale = 2; if (i) Object.assign(t, { image: i, minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); }); }
+  return marks.get(id);
+}
+// Where a card is foil and what its foil looks like. The logos stamped on some are few, so each is loaded once.
+let signs; const logos = new Map();
+function logo(url) { if (!url) return null; if (!logos.has(url)) { const t = new T.Texture(); logos.set(url, t); picture(url).then(i => { stale = 2; if (i) Object.assign(t, { image: i, minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true }); }); } return logos.get(url); }
+function foilOf(c) {
+  signs ??= Object.assign(new T.CanvasTexture(signSheet()), { minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true });
+  const { stampUrl, defines, ...u } = foilUniforms(c); for (const k in u) if (Array.isArray(u[k])) u[k] = v4(u[k]); return { ...u, signs, stamp: logo(stampUrl), mask: null, defines };
+}
+// The Pokémon that isn't foil though all around it is, or the other way round: its outline, as a small texture.
+const cutouts = new WeakMap();
+function outline(u, c) { maskOf(c).then(m => { if (!m) return; if (!cutouts.has(m)) cutouts.set(m, Object.assign(new T.DataTexture(m.data, m.w, m.h, T.LuminanceFormat), { minFilter: T.LinearFilter, magFilter: T.LinearFilter, needsUpdate: true })); u.mask.value = cutouts.get(m); u.masked.value = maskedAs(c); stale = 2; }); }
+// Each pattern is a small program of its own. Those of the pages around the open ones are made ahead, so no turn waits for one.
+const made = new Map();
+function ahead(c) {
+  maskOf(c); const { defines } = foilUniforms(c), id = JSON.stringify(defines); if (made.has(id)) return; made.set(id, null);
+  jobs.push(() => made.get(id) || make(id, c)); }
+function make(id, c) { const m = new T.Mesh(quad(12), material(CARD, { th0: 0, kap: 0, W: 1, gap: 0, pageH: 1, back: 0, lift: 0, rect: v4([0, 0, 0, 0]), size: new T.Vector2(1, 1), map: null, ready: 0, ghost: 0, ...foilOf(c) })), s = new T.Scene(); s.add(m); gl.compile(s, cam); made.set(id, m); }
+const patternOf = c => JSON.stringify(foilUniforms(c).defines);
+function complete() {
+  const all = pages.flatMap(g => g.cards), first = all.find(m => m.wants); if (!first) return false; const id = patternOf(first.wants); if (!made.get(id)) make(id, first.wants);
+  for (const m of all) if (m.wants && patternOf(m.wants) === id) { const own = m.material.uniforms; m.material.dispose(); m.material = material(CARD, { defines: foilUniforms(m.wants).defines }); m.material.uniforms = own; m.wants = null; }
+  stale = 2; return true;
+}
+// The programs for sheets, dashes and symbols, kept the same way.
+function keep() { for (const [name, frag] of Object.entries({ SHEET, DASH, FLAT })) if (!made.has(name)) { const m = new T.Mesh(quad(4), material(frag, {})), s = new T.Scene(); made.set(name, m); s.add(m); gl.compile(s, cam); }
+  if (!made.has('plain')) { const m = new T.Mesh(quad(12), material(CARD, { defines: { FX: 0 } })), s = new T.Scene(); made.set('plain', m); s.add(m); gl.compile(s, cam); } }
+const boxOf = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+// Where a card sits in its pocket; not measured from the picture, which has no size until it's loaded.
+const fit = p => { const w = Math.min(p.w * .94, p.h * .96 * 63 / 88), h = w * 88 / 63; return { x: p.x + (p.w - w) / 2, y: p.y + (p.h - h) / 2, w, h }; };
+
+function pageOf(el, right) {
+  const g = new T.Group(), P = boxOf(el), own = { th0: right ? 0 : Math.PI, kap: 0, W: P.w, gap: sides() === 2 ? 7 : 0, pageH: P.h, back: right ? 0 : 1 }, slots = $$('.pocket', el).map(boxOf), one = slots[0], across = slots.length ? S.cols : 0;
+  const cells = { grid: v4(one ? [one.x - P.x, one.y - P.y, one.w, one.h] : [0, 0, 0, 0]), pitch: new T.Vector2(across > 1 ? slots[1].x - one.x : (one?.w ?? 0) + 8, slots[across] ? slots[across].y - one.y : (one?.h ?? 0) + 8), cells: new T.Vector2(across, across ? slots.length / across : 0) };
+  const add = (m, order) => { m.frustumCulled = false; m.renderOrder = order; g.add(m); return m; };
+  add(new T.Mesh(quad(40), material(SHEET, { ...own, ...cells, hole: clamp(app.clientWidth * .02, 9, 13), size: new T.Vector2(P.w, P.h), rect: v4([0, 0, P.w, P.h]), lift: .3 })), 0);
+  g.cards = $$('.pocket[data-card],.pocket.gap', el).filter(s => byId.get(s.dataset.card ?? s.dataset.behind)?.img).map(s => {
+    const r = fit(boxOf(s)), gap = !s.dataset.card, c = byId.get(s.dataset.card ?? s.dataset.behind), small = texture(c.img), m = add(new T.Mesh(quad(12), material(CARD, { ...own, map: small.map, ready: small.there ? 1 : 0, size: new T.Vector2(r.w, r.h), rect: v4([r.x - P.x, r.y - P.y, r.w, r.h]), lift: 1.8, ...foilOf(c), ghost: gap ? 1 : 0, ...((gap || !made.get(patternOf(c))) && { defines: { FX: 0 } }) })), 1), u = m.material.uniforms; if (!gap && !made.get(patternOf(c))) m.wants = c;
+    if (!gap) outline(u, c);
+    if (!gap) { const k = 6; m.dash = add(new T.Mesh(quad(14), material(DASH, { ...own, room: k, size: new T.Vector2(r.w + k * 2, r.h + k * 2), rect: v4([r.x - P.x - k, r.y - P.y - k, r.w + k * 2, r.h + k * 2]), lift: 2 })), 2); m.dash.visible = false; }
+    if (!gap) {
+      const box = boxOf(s), icon = parseFloat(getComputedStyle(s).getPropertyValue('--icon')) || 20, unit = icon / 26, top = box.y + box.h * .97 - icon - 3 * unit - P.y;
+      const flat = (keys, x) => { const f = add(new T.Mesh(quad(4), material(FLAT, { ...own, map: mark(keys), rect: v4([x - P.x, top, (keys.length * 29 + 3) * unit, 32 * unit]), lift: 2.6 })), 3); f.visible = false; return f; };
+      const keys = S.prints ? symbolsOf(c.variant) : []; if (keys.length) m.sym = flat(keys, box.x + box.w * .04 - 3 * unit);
+      m.tick = flat(['tick'], box.x + box.w * .96 - icon - 3 * unit);
+    }
+    m.pocket = s; m.got = small.there; m.ready = small.ready.then(ok => { m.got = ok; });
+    if (r.w * ratio > 270 && !gap) m.big = c.big;
+    return m;
+  });
+  g.right = right; g.bend = (a, k) => { for (const m of g.children) { m.material.uniforms.th0.value = a; m.material.uniforms.kap.value = k; } };
+  root.add(g); return g;
+}
+// Work for the graphics memory, one piece a frame and never during a turn, so nothing stutters.
+const load = (url, then) => { const t = texture(url); t.ready.then(ok => ok && jobs.push(() => { if (tex.get(url) !== t) return; gl.initTexture(t.map); then?.(t.map); })); };
+// Big pockets on a sharp screen get the large picture once the page lies still.
+function sharpen() { for (const g of pages) for (const m of g.cards) if (m.big) { const url = m.big; m.big = null; load(url, map => { m.material.uniforms.map.value = map; m.got = true; }); } }
+const pagesOf = sp => $$(':scope > .page', sp).map((el, i, all) => pageOf(el, all.length === 1 || i === 1));
+const drop = g => { for (const m of g.children) m.material.dispose(); root.remove(g); };
+
+function measure() {
+  stale = 2; const a = boxOf(view), book = $('.book', view), old = book.style.transform; book.style.transform = '';
+  const r = boxOf(book); W = a.w; H = a.h; bx = r.x + r.w / 2 - a.x; by = r.y + r.h / 2 - a.y;
+  pages.forEach(drop); pages = pagesOf($('.spread', book)); book.style.transform = old;
+  hinge = sides() === 2 ? 0 : -r.w / 2;
+  gl.setPixelRatio(ratio); gl.setSize(W, H, false);
+  const n = 300, k = n / DEPTH; // a camera straight over the middle of the book, that sees the whole app
+  cam.position.set(0, 0, DEPTH); cam.projectionMatrix.makePerspective(-bx * k, (W - bx) * k, by * k, (by - H) * k, n, DEPTH + 1600); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  share.eye.value.set(0, 0, DEPTH);
+}
+function frame(now) {
+  ticket = 0; if (!on) return;
+  if (rest.on && !turning && !stale && !jobs.length) return; // the next touch goes on from here
+  ticket = requestAnimationFrame(frame);
+  const dt = Math.min(.1, (now - last) / 1000); last = now; if (drew) watch(dt, now); if (!on) return;
+  const t = now / 1000, idle = now - near.t > 2600 && !calm.matches && !turning;
+  if (idle) { near.tx = bx + Math.sin(t * .55) * W * .33; near.ty = by + Math.cos(t * .41) * H * .3; }
+  const e = calm.matches ? 1 : 1 - Math.exp(-dt * (idle ? 1.3 : 10)); near.x += (near.tx - near.x) * e; near.y += (near.ty - near.y) * e;
+  share.light.value.set(near.x - bx, by - near.y, 260);
+  // The same lean as the elements on top (pose() in look.js).
+  const p = Glass.lean?.(), give = p?.give ?? 0, x = p?.x ?? 0, y = p?.y ?? 0, sway = p?.sway ?? 0;
+  pivot.position.set(give, 0, -Math.abs(sway) * 70); pivot.rotation.set(y * 7 * Math.PI / 180, (x * 9 + sway * 13) * Math.PI / 180, 0); root.position.x = hinge;
+  let seen = `${near.x.toFixed(1)} ${near.y.toFixed(1)} ${give} ${x} ${y} ${sway} `;
+  for (const g of pages) for (const m of g.cards) { const f = m.material.uniforms.ready; if (m.got && f.value < 1 || !m.got && f.value) stale = Math.max(stale, 1); f.value = m.got ? Math.min(1, f.value + dt * 5) : 0; m.visible = !m.pocket.matches('.lifted,.due'); seen += m.visible ? m.pocket.className.length : '-'; if (m.dash) { const on = m.visible, k = m.pocket.classList; m.dash.visible = on && k.contains('lack'); m.tick.visible = on && k.contains('have'); if (m.sym) m.sym.visible = on; } }
+  // Drawn only when something is different. The light that wanders by itself is slow: 30 pictures a second are enough for it.
+  drew = !!turning || stale > 0 || (seen !== shown && !(idle && now - drawn < 28));
+  if (drew) { gl.render(scene, cam); shown = seen; drawn = now; if (stale) stale--; }
+  if (!turning && !complete() && jobs.length) { jobs.shift()(); stale = 2; }
+}
+let shown = '';
+rest.with(resting => { if (!resting && on && !ticket) { last = performance.now(); drew = false; ticket = requestAnimationFrame(frame); } });
+
+// ── when it's slow, or not there ── Fewer pixels first; if that isn't enough, the switch at the bottom of the page comes up.
+function watch(dt, now) {
+  slow = mix(slow, dt, .05);
+  if (slow > (ratio > 1.5 ? .026 : .030) && ratio > 1 && now > 4000) { ratio = Math.max(1, ratio - .5); slow = .016; stale = 2; gl.setPixelRatio(ratio); gl.setSize(W, H, false); return; }
+  slowFor = slow > .036 && ratio <= 1 && now > 5000 ? slowFor + dt : Math.max(0, slowFor - dt);
+  if (slowFor > 2.5 && !store.get('slow', false)) { store.set('slow', true); bar(); }
+}
+function bar() {
+  let el = $('#fx');
+  if (failed || !(off || store.get('slow', false))) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'fx'; el.innerHTML = '<span></span><button type="button" role="switch">3D pages <i aria-hidden="true"></i></button>'; app.after(el);
+    el.querySelector('button').addEventListener('click', () => { off = !off; store.set('3d', !off); slow = .016; slowFor = 0; if (off) Glass.hide(); else Glass.show(); bar(); });
+  }
+  el.querySelector('span').textContent = off ? '' : 'Running slowly?'; el.querySelector('button').setAttribute('aria-checked', !off);
+}
+function setup() {
+  T = window.THREE; const cv = document.createElement('canvas'); cv.className = 'glass-pages'; cv.setAttribute('aria-hidden', 'true');
+  ratio = Math.min(devicePixelRatio || 1, 2);
+  gl = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); gl.outputEncoding = T.LinearEncoding; gl.setClearColor(0, 0);
+  cam = new T.PerspectiveCamera(); scene = new T.Scene(); pivot = new T.Group(); root = new T.Group(); scene.add(pivot); pivot.add(root);
+  share.light.value = new T.Vector3(); share.eye.value = new T.Vector3();
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; Glass.hide(); bar(); });
+  cv.addEventListener('webglcontextrestored', () => { failed = false; tex.clear(); marks.clear(); logos.clear(); made.clear(); signs = null; Glass.show(); });
+  addEventListener('pointermove', e => { const a = (view ?? app).getBoundingClientRect(); near.tx = e.clientX - a.left; near.ty = e.clientY - a.top; near.t = performance.now(); }, { passive: true });
+  // Also when only the app gets smaller, as when the bar at the bottom comes up.
+  let later; new ResizeObserver(() => { if (!on || (view.clientWidth === Math.round(W) && view.clientHeight === Math.round(H))) return; Glass.hide(); clearTimeout(later); later = setTimeout(() => Glass.show(), 160); }).observe(app);
+}
+async function ready() {
+  if (failed || off) return false;
+  try {
+    loading ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = THREE_URL; s.onload = ok; s.onerror = no; document.head.append(s); });
+    await loading; if (!gl) { setup(); await limit(60); } if (!made.has('plain')) keep();
+  } catch (e) { failed = true; console.warn('Pages without 3D:', e?.message ?? e); }
+  return !failed;
+}
+
+export const Glass = {
+  // Loads three.js and sets up the graphics before a binder is opened.
+  prepare() { if (!gl) ready(); },
+  lean: null, // look.js: how far the book leans
+  get on() { return on; },
+  get none() { return failed || off; },
+  // Takes over from the plain pages once everything is there, so nothing blinks.
+  async show() {
+    const me = ++call; bar();
+    if (on) { pages.forEach(drop); pages = []; on = false; }
+    if (!await ready() || me !== call) return;
+    const fine = () => me === call && S.view === 'binder' && S.mode === 'pages' && !dlg.open && !turning && !!$('.book .spread', app);
+    if (!fine()) return;
+    view = $('.view', app); measure();
+    await Promise.race([Promise.all(pages.flatMap(g => g.cards.map(m => m.ready))), limit(900)]);
+    while (fine() && complete()) await new Promise(r => requestAnimationFrame(r)); // one a frame, behind the plain pages
+    if (!fine()) return;
+    if (view.clientWidth !== Math.round(W) || view.clientHeight !== Math.round(H)) measure();
+    view.prepend(gl.domElement); on = true; last = performance.now(); stale = 3; drew = false;
+    if (near.t < 0) { near.x = near.tx = bx; near.y = near.ty = by; }
+    cancelAnimationFrame(ticket); // of the view before, or it would go on next to this one
+    ticket = requestAnimationFrame(t => { frame(t); if (on) view.classList.add('glass'); });
+    sharpen(); if (pages.every(g => g.cards.every(m => m.material.uniforms.ready.value))) Glass.warm();
+  },
+  // Away from the binders only the last pictures stay in the graphics memory.
+  trim(most = 20e6) { let sum = 0; for (const [k, t] of [...tex].reverse()) { sum += t.bytes ?? 0; if (sum > most && t.there) { t.map.dispose(); tex.delete(k); } } },
+  // The pictures of the pages around the open ones, ready before anyone turns to them.
+  warm() {
+    if (!on || turning) return;
+    for (const c of cardsOn(S.b, S.spread)) if (c.img) ahead(c); // keeps their programs too
+    for (const s of [1, -1, 2]) for (const c of cardsOn(S.b, S.spread + s)) if (c.img) { ahead(c); if (!tex.get(c.img)?.asked) { load(c.img); tex.get(c.img).asked = true; } }
+  },
+  hide() {
+    call++; on = false; if (!view) return;
+    view.classList.remove('glass', 'turning'); gl?.domElement.remove(); pages.forEach(drop); pages = []; jobs = []; for (const [k, m] of made) if (!m) made.delete(k); view = null;
+  },
+  // The page turn: the leaf leads with its free edge and lands with it last. along(t, over): what else moves with it.
+  turn({ to, dir, along, ready }) {
+    const old = pages, next = pagesOf(to), two = sides() === 2, R = a => a.find(g => g.right), L = a => a.find(g => !g.right), box = view;
+    const leaf = (dir > 0 ? [R(old), two ? L(next) : null] : [two ? L(old) : null, R(next)]).filter(Boolean);
+    for (const g of leaf) for (const m of g.children) m.renderOrder += 4;
+    pages = [...old, ...next]; box.classList.add('turning');
+    return {
+      ready,
+      set(t) {
+        const [a, z] = bendAt(dir > 0 ? t : 1 - t);
+        for (const g of leaf) g.bend(a, z - a);
+        along?.(clamp(t), false);
+      },
+      end(done) {
+        for (const g of done ? old : next) drop(g); pages = done ? next : old;
+        for (const g of pages) { g.bend(g.right ? 0 : Math.PI, 0); for (const m of g.children) m.renderOrder %= 4; }
+        along?.(done ? 1 : 0, true); box.classList.remove('turning'); stale = 3; sharpen();
+      },
+    };
+  },
+};

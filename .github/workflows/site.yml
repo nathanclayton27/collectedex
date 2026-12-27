@@ -1,0 +1,158 @@
+name: site
+# Builds the site with today's prices, new sets and new scans, and publishes it to GitHub Pages.
+# If anything fails, nothing is published and the site of the last good day stays up. docs/UPDATES.md has the whole story.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 21 * * *' # tcgcsv.com updates around 20:00 UTC
+    # The next two are for days when that didn't work. If the site is up to date, they stop after a few seconds.
+    - cron: '41 1 * * *'
+    - cron: '17 8 * * *' # this one starts from nothing, in case it's the cache that is broken
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: Publish even if there is less than yesterday
+        type: boolean
+        default: false
+
+# Every job asks for what it needs.
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      go: ${{ steps.due.outputs.go }}
+      nothing: ${{ steps.due.outputs.nothing }}
+      url: ${{ steps.pages.outputs.base_url }}
+      path: ${{ steps.pages.outputs.base_path }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        uses: actions/configure-pages@v6
+      - id: due
+        run: node build/due.js
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          LAST_TRY: ${{ github.event.schedule == '17 8 * * *' }} # as in the timer above
+
+  build:
+    needs: due
+    if: needs.due.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      FROM_NOTHING: ${{ needs.due.outputs.nothing == 'true' }}
+    permissions:
+      contents: read
+    outputs:
+      built: ${{ steps.build.outputs.built }}
+      keep: ${{ steps.build.outputs.keep }}
+    steps:
+      - uses: actions/checkout@v7
+      # The machine has a Node of its own, which will do if this doesn't work some day.
+      - uses: actions/setup-node@v7
+        continue-on-error: true
+        with:
+          node-version: 24
+      # What the builds before have fetched: only what's new is asked for, and it stands in when a source is down.
+      - uses: actions/cache/restore@v6
+        if: env.FROM_NOTHING == 'false'
+        with:
+          path: cache
+          key: feed-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: feed-
+      - run: npm test
+      - run: npm run regression
+      - id: build
+        run: node build/daily.js
+        timeout-minutes: 30
+        env:
+          SITE_URL: ${{ needs.due.outputs.url }}
+          BASE_PATH: ${{ needs.due.outputs.path }}
+          ACCEPT: ${{ inputs.accept || false }}
+      # Also after a failure: what did arrive doesn't have to be fetched again. But not half a cache from a build that started without one.
+      - uses: actions/cache/save@v6
+        if: always() && (steps.build.outputs.built == 'true' || env.FROM_NOTHING == 'false')
+        with:
+          path: cache
+          key: feed-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.build.outputs.built == 'true'
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.built == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  # Once a month: what the builds have learned goes into the project.
+  keep:
+    needs: [build, deploy]
+    if: needs.build.outputs.keep == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: cache
+          key: feed-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: feed-
+      - id: keep
+        run: node build/keep.js
+      # It has to pass the tests like any other change. If it doesn't, only the month's prices go in: without a commit now and then GitHub switches the timer off.
+      - run: npm test || { git checkout -- site/facts site/species.json site/twins.json && git clean -fdq site/facts && npm test; }
+      - name: Commit
+        env:
+          SAID: ${{ steps.keep.outputs.said }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site
+          git diff --cached --quiet || git commit -m "Learned this month: $SAID"
+          git pull --rebase && git push
+
+  # An issue when the site has stood still for a day and a half, or a source has been silent for days. Closed by itself.
+  report:
+    needs: [due, build, deploy, keep]
+    if: always() && needs.due.outputs.go != 'false' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: cache
+          key: feed-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: feed-
+      - run: node build/report.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SITE_URL: ${{ needs.due.outputs.url }}
+          WENT: ${{ toJSON(needs) }}

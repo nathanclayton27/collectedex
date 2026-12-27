@@ -1,0 +1,74 @@
+// The app's data and symbols, without a browser: the few things they ask of one are stood in for.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { familyName } from '../web/names.js';
+
+const kept = {};
+Object.assign(globalThis, {
+  document: { querySelector: () => null, querySelectorAll: () => [] }, matchMedia: () => ({ matches: true }),
+  localStorage: { getItem: k => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } },
+});
+const { S } = await import('../web/app/base.js'), { badge, legend, rarityOf, symbolsOf } = await import('../web/app/symbols.js'), data = await import('../web/app/data.js');
+
+const card = (id, sp, o = {}) => ({ id, pid: parseInt(id), gid: 1, grp: id.split('-')[0], sp: [sp], forms: [''], name: 'Card', no: '1/10', set: 'Base', d: 199901, type: 'Rare', variant: '', price: 10, tags: [], img: `https://assets.tcgdex.net/en/base/base1/${parseInt(id)}`, ...o });
+const mon = (slug, id, total) => ({ slug, id, name: slug[0].toUpperCase() + slug.slice(1), gen: 1, line: 'charmander', cards: 2, pockets: 3, total, all: total * 2, img: null, first: 199901, last: 200001, forms: [] });
+const files = {
+  'data/home.json': { asOf: '2026-12-26T20:05:26.000Z', popular: [{ key: 'p=charizard', fan: [] }, { key: 'p=gone', fan: [] }] },
+  'data/pokemon.json': { pokemon: [mon('charmander', 4, 100), mon('charizard', 6, 9000)] },
+  'data/shelves.json': { eras: [{ slug: 'old', name: 'Old', from: 0 }], sets: [], artists: [], kinds: [{ slug: 'gold', name: 'Gold cards', words: 'golden', cards: 1, pockets: 1, cover: [] }, { slug: 'first-edition', name: '1st Editions', words: '', cards: 1, pockets: 1, cover: [] }] },
+  'data/lines/charmander.json': {
+    line: [{ id: 4, slug: 'charmander', name: 'Charmander' }, { id: 6, slug: 'charizard', name: 'Charizard' }],
+    cards: [card('1', 4), card('2', 6, { price: 100 }), card('2-1', 6, { vo: 1, variant: '1st Edition', price: 900, tags: ['first-edition'] }), card('3', 6, { tags: ['gold'], price: 50, d: 202101 })],
+  },
+};
+globalThis.fetch = async url => files[url] ? { ok: true, json: async () => structuredClone(files[url]) } : { ok: false, status: 404 };
+
+test('a family is named after its most valuable member', () => {
+  const line = ['gible', 'gabite', 'garchomp'].map(slug => ({ slug, name: slug[0].toUpperCase() + slug.slice(1) }));
+  assert.equal(familyName(line, new Map([['gible', 5], ['garchomp', 90]])), 'Garchomp family');
+  assert.equal(familyName([{ slug: 'cleffa', name: 'Cleffa' }, { slug: 'clefairy', name: 'Clefairy' }, { slug: 'clefable', name: 'Clefable' }], new Map([['cleffa', 900], ['clefairy', 500], ['clefable', 300]])), 'Clefairy family', 'never after a baby');
+  assert.equal(familyName([{ slug: 'pichu', name: 'Pichu' }, { slug: 'pikachu', name: 'Pikachu' }, { slug: 'raichu', name: 'Raichu' }], new Map([['pikachu', 9000], ['raichu', 800]])), 'Pikachu family');
+  assert.equal(familyName([{ slug: 'eevee', name: 'Eevee' }, { slug: 'umbreon', name: 'Umbreon' }], new Map([['umbreon', 9]])), 'Eeveelutions');
+});
+
+test('a binder: just the Pokémon or its family, every version or one per card, and figures that follow', async () => {
+  await data.loadIndex();
+  assert.deepEqual(data.index.popular.map(b => b.key), ['p=charizard'], 'a list that is gone is skipped');
+  const b = await data.load(data.binderOf('p=charizard')), ids = () => b.cards.map(c => c.id);
+  S.prints = true; data.choose(b);
+  assert.deepEqual(ids(), ['2', '2-1', '3']); assert.equal(data.titleOf(b), 'Charizard');
+  assert.deepEqual(data.worth(b), { n: 3, what: 'versions', total: 1050, label: 'for all versions' });
+  S.prints = false; data.choose(b);
+  assert.deepEqual(ids(), ['2', '3']); assert.deepEqual(data.worth(b), { n: 2, what: 'cards', total: 150, label: 'for one of each card' });
+  Object.assign(b.filter, { line: true }); data.narrow(b);
+  assert.deepEqual(ids(), ['1', '2', '3']); assert.equal(data.titleOf(b), 'Charizard family');
+  assert.deepEqual(b.choices.line, [['', 'Just Charizard'], ['1', 'Whole family']]);
+  Object.assign(b.filter, { line: false, kind: 'gold' }); data.narrow(b);
+  assert.deepEqual(ids(), ['3']); assert.equal(data.years(b), '2021');
+  b.filter.kind = 'no-such-kind'; data.narrow(b);
+  assert.equal(b.filter.kind, '', 'an unknown filter is dropped'); S.prints = true;
+});
+
+test('a tag on one card is in the singular', () => {
+  assert.deepEqual(['gold', 'first-edition'].map(data.tagOn), ['Gold card', '1st Edition']);
+});
+
+test('every version has a symbol, at most two, and the legend only explains those in use', () => {
+  assert.deepEqual(['', '1st Edition', 'Reverse Holofoil', '1st Edition · Shadowless', 'Prerelease stamp', 'Something new'].map(v => symbolsOf(v).join('+')), ['', 'first', 'reverse', 'first+shadowless', 'stamp', 'special']);
+  assert.equal(badge({ variant: '' }), '');
+  assert.doesNotMatch(badge({ variant: '1st Edition', rarity: 'Rare', tags: [] }, false), /s-first/, 'one per card: no version');
+  assert.equal(legend([{ variant: '' }, { variant: '' }]), '');
+  assert.deepEqual([...legend([{ variant: 'Reverse Holofoil' }, { variant: '1st Edition' }, { variant: '1st Edition' }]).matchAll(/<\/i>([^<]+)/g)].map(m => m[1]), ['1st Edition', 'Reverse holo']);
+});
+
+test('every rarity has a symbol, and the special look counts before the printed rarity', () => {
+  const of = (rarity, ...tags) => rarityOf({ rarity, tags })?.[0];
+  assert.deepEqual([of('Common'), of('Uncommon'), of('Rare'), of('Holo Rare'), of('Double Rare'), of('Ultra Rare'), of('Secret Rare'), of('Promo'), of('Hyper Rare')], ['common', 'uncommon', 'rare', 'holorare', 'double', 'ultra', 'secret', 'promo', 'gold']);
+  assert.deepEqual([of('Secret Rare', 'full-art', 'rainbow'), of('Ultra Rare', 'full-art', 'alt-art'), of('Secret Rare', 'gold', 'gallery'), of('Ultra Rare', 'full-art'), of('Shiny Holo Rare', 'shiny'), of('')], ['rainbow', 'alt', 'gold', 'full', 'shiny', undefined]);
+});
+
+test('a turning page never cuts a card: all of it passes upright at the same moment', async () => {
+  const { bendAt } = await import('../web/app/bend.js'), up = Math.PI / 2;
+  for (let u = 0; u <= 1; u += .001) { if (Math.abs(u - .5) < .0005) continue; const [a, z] = bendAt(u); assert.ok(a < up === z < up, `at ${u.toFixed(3)} one part lies on each side: ${a.toFixed(2)} and ${z.toFixed(2)}`); }
+  assert.ok(Math.abs(bendAt(.25)[1] - bendAt(.25)[0]) > .5, 'and it still bends');
+});

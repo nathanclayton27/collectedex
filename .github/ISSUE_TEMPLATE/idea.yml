@@ -1,0 +1,10 @@
+name: An idea
+description: A binder that's missing, or something the site could do
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true

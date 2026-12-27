@@ -1,0 +1,18 @@
+# Made by the build
+/cache/
+/dist/
+
+# The kit this was built from. The site doesn't need it.
+/CLAUDE.md
+/README.md
+/reference/
+/scripts/
+/data/raw/
+/data/compare/
+/img/
+/data/binders/
+/data/binders.json
+/site/binders.json
+
+# Plans for accounts, with notes about other projects. They get a clean version when accounts come.
+/supabase/

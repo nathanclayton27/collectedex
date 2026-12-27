@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<script>/* Everything here is addressed from the folder of the site, so its address has to end in a slash. */ if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+<style>
+html{background:#090b0f}
+.failed{margin:0;padding:40vh 24px 0!important;text-align:center;color:#fff;font:400 18px/1.5 system-ui,sans-serif}
+#load{position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none;background:#05060a;color:#fff;font:500 15px/1.4 'Hanken Grotesk',system-ui,sans-serif}
+#load canvas{position:absolute;inset:0;width:100%;height:100%}
+#load p{position:absolute;inset:auto 0 11vh;margin:0;text-align:center;letter-spacing:.02em;opacity:0;animation:load-in 1s 2.5s forwards}
+#load b{position:absolute;left:50%;top:50%;width:2px;height:100%;margin:0 -1px;background:#fff;box-shadow:0 0 18px 3px #bfe3ff,0 0 60px 10px #a88bff99;transform:translateY(-50%) scaleY(var(--y,.3));opacity:0}
+#load.plain b{animation:load-pulse 1.6s ease-in-out infinite alternate}
+#load.open{background:none}#load.open canvas,#load.open p,#load.open b{display:none}
+#load i{position:absolute;top:0;bottom:0;width:50.1%;background:#05060a;visibility:hidden}#load i:first-of-type{left:0;box-shadow:2px 0 0 #fff,5px 0 26px 2px #9fd8ff,12px 0 70px 6px #b48bff80}#load i:last-of-type{right:0;box-shadow:-2px 0 0 #fff,-5px 0 26px 2px #ffd9a0,-12px 0 70px 6px #ff8fc880}#load.open i{visibility:visible}
+@media(prefers-reduced-motion:reduce){#load.plain b{animation:none;opacity:.7}}
+@keyframes load-in{to{opacity:.75}}@keyframes load-pulse{from{opacity:.25}to{opacity:1}}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{site}}</title>
+<meta name="site" content="{{site}}">
+<meta name="description" content="Every English Pokémon card on binder pages: by Pokémon, set, artist or kind of card. Mark the ones you have and see what the rest cost today.">
+<meta name="theme-color" content="#090b0f">
+{{{icons}}}
+{{{address}}}
+{{{preview}}}
+<link rel="preconnect" href="https://assets.tcgdex.net" crossorigin>
+<link rel="preconnect" href="https://images.scrydex.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/app/app.css">
+{{{ahead}}}
+</head>
+<body>
+<main id="app" data-look="art" tabindex="-1"></main>
+<div id="load" role="status"><canvas aria-hidden="true"></canvas><b></b><i></i><i></i><p>Loading cards</p></div>
+<script>
+// Drawn by the graphics card, so it moves from the first moment and doesn't wait for anything. Without one: a line of light.
+(function () {
+  var box = document.getElementById('load'), cv = box.firstChild, line = box.querySelector('b'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, t0 = performance.now(), leave = 0, on = true, gl, done;
+  var FS = 'precision highp float;uniform vec2 R;uniform float T,E;' +
+    'float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}' +
+    'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}' +
+    'vec3 spec(float w){return pow(.5+.5*cos(6.2832*(w+vec3(0.,.36,.68))),vec3(1.5));}' +
+    'void main(){vec2 p=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);float px=1./min(R.x,R.y),tall=min(1.,R.x/R.y*1.25);p.y-=.015;' +
+    // how the card turns: from its edge to its face, then a slow sway; at the end back to its edge
+    'float in1=1.-exp(-3.4*T),a=1.5*exp(-3.1*T)*cos(1.9*T)+.5*sin(T*1.05+.3)*in1,x=.12*sin(T*.8)*in1;a=mix(a,1.5708,E*E*(3.-2.*E));x*=1.-E;' +
+    'vec3 u=vec3(cos(a),0.,sin(a)),v=vec3(sin(a)*sin(x),cos(x),-cos(a)*sin(x)),n=cross(v,u);' +
+    'vec3 ro=vec3(0.,0.,-2.4),rd=normalize(vec3(p,2.4));float dn=dot(rd,n),t=dot(-ro,n)/(abs(dn)<1e-4?1e-4:dn);vec3 h=ro+rd*t;vec2 q=vec2(dot(h,u),dot(h,v)),b=vec2(.2,.2794)*mix(.86,1.,tall);' +
+    'vec3 col=vec3(.030,.036,.062)*exp(-3.2*dot(p,p))+vec3(.02,.03,.055)*exp(-9.*abs(p.y));' +
+    'col+=vec3(.55,.72,1.)*exp(-abs(p.y+.012)*420.)*exp(-abs(p.x)*3.2)*.30*in1;' +
+    // dust in the light
+    'for(float k=0.;k<2.;k++){vec2 g=p*(9.+k*7.)+vec2(T*.05,-T*(.09+k*.05)),id=floor(g);float s=hash(id+k*17.);vec2 o=fract(g)-.5-(vec2(hash(id+3.1),hash(id+7.7))-.5)*.7;col+=vec3(.7,.85,1.)*smoothstep(.05,0.,length(o))*step(.80,s)*(.25+.25*sin(T*2.+s*40.))*exp(-2.5*length(p));}' +
+    'float d=box(q,b,.0135),w=fwidth(d)+1e-5,m=smoothstep(w,-w,d)*step(0.,t);' +
+    'if(m>0.){vec3 L=normalize(vec3(1.1*sin(T*.9+.6),.75,-1.35)-h),V=-rd,H=normalize(L+V),N=dot(n,V)<0.?-n:n;' +
+    // two rosettes engraved over each other; every line is a tiny grating, so its direction decides the color
+    'vec2 c=q-vec2(0.,.02);float r=length(c)+1e-4,th=atan(c.y,c.x);vec2 rh=c/r,tr=vec2(-rh.y,rh.x);float A=1.05*smoothstep(.0,.16,r);vec3 sum=vec3(0.);' +
+    'for(float k=-1.;k<2.;k+=2.){float f=r*150.+k*A*sin(9.*th),l=abs(fract(f)-.5),fw=fwidth(r*150.)*1.1+.02;vec2 g=normalize(150.*rh+k*A*9.*cos(9.*th)/r*tr);float s=dot(H,u*g.x+v*g.y),z=abs(s);vec3 co=mix(vec3(1.),spec(z*3.1+.05*k)*1.25,smoothstep(.02,.13,z))*exp(-z*z*30.)*1.1+vec3(.05,.058,.08)*exp(-z*z*3.);sum+=co*(smoothstep(.5-.24-fw,.5-.10,l)*.92+.05);}' +
+    'vec3 k0=vec3(.012,.014,.021)+.022*(q.y+.28);k0+=sum*mix(.35,1.,smoothstep(.02,.16,r))*(1.-.45*smoothstep(.17,.30,r));' +
+    // nine pockets, the mark of the site, and two fine frames
+    'vec2 cell=vec2(.034,.0465),e=c,id2=clamp(floor(e/cell+.5),-1.,1.);float gd=box(e-id2*cell,cell*.42,.003),plate=box(c,cell*1.62,.008);k0=mix(k0,vec3(.010,.011,.017),smoothstep(w,-w,plate)*.93);' +
+    'float gl1=smoothstep(w*1.5,0.,abs(gd)-.0007);float glow=.35+.65*pow(max(0.,sin(T*2.4-(id2.x-id2.y)*.75)),3.);vec3 pris=spec(c.x*2.2+c.y*1.6+a*.7);k0+=mix(vec3(.9,.95,1.),pris,.5)*gl1*glow*.95;k0+=mix(vec3(.6,.7,1.),pris,.6)*smoothstep(w,-w,gd)*.07*glow;' +
+    'k0+=vec3(.7,.78,1.)*smoothstep(w*1.2,0.,abs(plate)-.0002)*.2;float fr=.16+.9*pow(max(0.,dot(normalize(vec3(q/b,-.9)),H)),6.);k0+=mix(vec3(.8,.86,1.),pris,.45)*(smoothstep(w*1.1,0.,abs(d+.0125)-.0002)+.5*smoothstep(w*1.1,0.,abs(d+.0162)-.0001))*fr;' +
+    // the clear coat: a soft window of light passing over, and a bright bevel
+    'float sp=dot(N,H);k0+=vec3(.85,.93,1.)*(pow(max(sp,0.),90.)*.55+pow(max(sp,0.),14.)*.05);k0+=vec3(.8,.9,1.)*smoothstep(-.0042,-.0004,d)*(.22+.9*pow(max(0.,dot(normalize(vec3(q/b,-.6)),L)),2.));' +
+    'col=mix(col,k0,m);}' +
+    // seen from its edge the card is a line of light
+    'float ed=smoothstep(.20,0.,abs(cos(a)));vec3 lc=mix(vec3(.75,.88,1.),vec3(1.),.5);col+=lc*ed*(exp(-abs(p.x)*520.)*1.3+exp(-abs(p.x)*60.)*.22)*smoothstep(b.y+.03,b.y-.09,abs(p.y));' +
+    'col*=min(1.,T*5.);col=1.-exp(-col*1.55);col=pow(col,vec3(.86));col+=(hash(gl_FragCoord.xy+T)-.5)/200.;gl_FragColor=vec4(col,1.);}';
+  function start() {
+    gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl || !gl.getExtension('OES_standard_derivatives')) return false;
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 q;void main(){gl_Position=vec4(q,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, '#extension GL_OES_standard_derivatives:enable\n' + FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'q'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'q'), 2, gl.FLOAT, false, 0, 0);
+    var uR = gl.getUniformLocation(pr, 'R'), uT = gl.getUniformLocation(pr, 'T'), uE = gl.getUniformLocation(pr, 'E'), k = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 2 : 1.5), slow = 0, last = 0;
+    (function draw(now) {
+      if (!on) return; requestAnimationFrame(draw); now = now || performance.now(); if (last && now - last > 40 && ++slow === 6 && k > .6) { k *= .6; slow = 0; } last = now;
+      var W = Math.round(innerWidth * k), H = Math.round(innerHeight * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } gl.viewport(0, 0, W, H);
+      var e = leave ? Math.min(1, (now - leave) / 240) : 0; gl.uniform2f(uR, W, H); gl.uniform1f(uT, calm ? 1.7 : (now - t0) / 1000); gl.uniform1f(uE, calm ? 0 : e); gl.drawArrays(gl.TRIANGLES, 0, 3); if (e === 1 && done) { done(); done = null; }
+    })();
+    return true;
+  }
+  try { if (!start()) throw 0; } catch (e) { cv.style.display = 'none'; box.className = 'plain'; gl = null; }
+  window.curtain = {
+    // The card turns to its edge, and the edge grows into a line from top to bottom.
+    close: function () { if (calm) return Promise.resolve(); return new Promise(function (r) { if (gl) { done = r; leave = performance.now(); setTimeout(r, 420); } else r(); }).then(function () { box.className = ''; line.style.opacity = 1; return line.animate([{ transform: 'translateY(-50%) scaleY(.34)' }, { transform: 'translateY(-50%) scaleY(1)' }], { duration: 130, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished; }); },
+    // It splits, and both halves of the dark slide aside.
+    open: function () { on = false; if (calm) { box.remove(); return; } box.className = 'open'; var h = box.querySelectorAll('i'), o = { duration: 620, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'forwards' }; h[0].animate([{ transform: 'none' }, { transform: 'translateX(-104%)' }], o); h[1].animate([{ transform: 'none' }, { transform: 'translateX(104%)' }], o).finished.then(function () { box.remove(); if (gl) { var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }); }
+  };
+})();
+</script>
+<dialog id="card" data-look="art" aria-labelledby="card-name"></dialog>
+<noscript><p class="failed">This site needs JavaScript to show the binders.</p></noscript>
+<script type="application/json" id="settings">{{{settings}}}</script>
+{{{visits}}}
+<script type="application/json" id="cloud">{{{cloud}}}</script>
+<script>
+(function () {
+  function say(text) { var l = document.getElementById('load'), p = document.createElement('p'); if (l) l.remove(); p.className = 'failed'; p.textContent = text; document.getElementById('app').replaceChildren(p); }
+  var sorry = function () { say('The site didn’t load completely. Please reload the page.'); };
+  addEventListener('error', function (e) {
+    if (e.target && e.target.tagName === 'SCRIPT') return sorry();
+    // Just after an update one of the files can still be the old one from the browser's cache: then all of them are fetched again, once.
+    if (!(e.error instanceof SyntaxError) || document.querySelector('.view')) return;
+    var again = 1; try { again = sessionStorage.getItem('binder-again'); sessionStorage.setItem('binder-again', 1); } catch (x) {} if (again) return sorry();
+    Promise.all([].map.call(document.querySelectorAll('link[rel=modulepreload]'), function (l) { return fetch(l.href, { cache: 'reload' }); })).then(function () { location.reload(); }, sorry);
+  }, true);
+  if (!window.CSS || !CSS.supports('selector(&)') || !('groupBy' in Object || 'findLast' in Array.prototype)) { say('This browser is too old for this site. Please update it or try a different one.'); window.stop(); }
+})();
+</script>
+<script type="module" src="web/app/main.js"></script>
+</body>
+</html>
