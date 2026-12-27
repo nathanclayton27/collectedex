@@ -81,3 +81,8 @@ test('pages have no slot left open', () => {
   const web = new URL('../web/', import.meta.url), built = fs.readFileSync(new URL('../build/build.js', import.meta.url), 'utf8');
   for (const file of ['index.html', 'compare.html', '404.html']) for (const [slot] of fs.readFileSync(new URL(file, web), 'utf8').matchAll(/\{\{\{?\w+\}\}\}?/g)) assert.ok(built.includes(slot), `${file}: ${slot}`);
 });
+
+import { light } from '../build/build.js';
+test('scripts go out without their comment lines, and are the same otherwise', () => {
+  assert.equal(light('a.js', '// one\nconst a = 1; // two\n  // three\nconst u = `https://x`;\n'), 'const a = 1; // two\nconst u = `https://x`;\n'); assert.equal(light('a.css', '// x\n'), '// x\n');
+});

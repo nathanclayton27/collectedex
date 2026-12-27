@@ -1,0 +1,3535 @@
+{
+ "about": "What the foil of each kind of card looks like and how we know. The names are those of web/app/foilkinds.js. sure: photo, scan, label (a grading company or the seller names it), text (collectors describe it) or none (assumed from similar cards). How to add one: docs/UPDATES.md, \"Foils\".",
+ "rarities": [
+  "ACE SPEC Rare",
+  "Amazing Rare",
+  "Black White Rare",
+  "Classic Collection",
+  "Common",
+  "Double Rare",
+  "Futuristic Rare",
+  "Holo Rare",
+  "Hyper Rare",
+  "Illustration Rare",
+  "Mega Attack Rare",
+  "Mega Hyper Rare",
+  "Pikachu Rare",
+  "Prism Rare",
+  "Promo",
+  "RGB Rare",
+  "Radiant Rare",
+  "Rainbow Rare",
+  "Rare",
+  "Rare Ace",
+  "Rare BREAK",
+  "Secret Rare",
+  "Shiny Holo Rare",
+  "Shiny Rare",
+  "Shiny Ultra Rare",
+  "Special Illustration Rare",
+  "Ultra Rare",
+  "Uncommon"
+ ],
+ "kinds": {
+  "label-symbols": [
+   {
+    "title": "Poké Ball and Master Ball pattern, Black Bolt and White Flare",
+    "look": "Rows of balls in two sizes, pressed on top of the ink over the whole card, also over picture, name and border; under them rainbow mirror. A few balls at a time flash in clear rainbow colors where the light is.",
+    "where": "mirror: all but the picture and the border. The balls: whole card, weaker over the picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/4/4/b/44b4e44063c503fb64f9951d833641c0bd072ad8.jpeg",
+      "shows": "Caterpie of the Korean 151, the same foil: balls light up over name, picture and border"
+     },
+     {
+      "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
+      "shows": "text: the patterns of English cards since 1999, written from close-up videos"
+     }
+    ]
+   },
+   {
+    "title": "Poké Ball and Master Ball pattern, Prismatic Evolutions",
+    "look": "One large ball in the text box, printed in opaque ink over the foil; around it facets like cut glass, textured. No close photo of an English one found.",
+    "where": "all but the picture, the silver bar and the border",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
+      "shows": "text: the patterns of English cards since 1999, written from close-up videos"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/55785/97",
+      "shows": "text: Terastal Festival / Prismatic Evolutions \"textured Pokéball mirror foil\", 151 and Black Bolt \"glossy\""
+     }
+    ]
+   },
+   {
+    "title": "Energy symbol and ball patterns, Ascended Heroes",
+    "look": "Dark mirror in the color of the card; on it a disc of .44 card widths in opaque ink, with the type’s symbol or the ball’s parts left open. Away from the light ground and symbol are olive dark and the disc looks light; in the light ground and symbol shine and the disc looks dull.",
+    "where": "all but the picture, the silver bar and the border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/3/8/a/38a6ecb2c770b6dc23e019130da1ecde6de8b420.jpeg",
+      "shows": "Pikachu 55 with Energy Symbol and Friend Ball pattern (bottom row)"
+     }
+    ]
+   }
+  ],
+  "label-ice": [
+   {
+    "title": "Cracked ice holos of theme decks",
+    "look": "By name cracked ice; no photo of these",
+    "where": "picture",
+    "sure": "label",
+    "sources": [
+     {
+      "shows": "the name of the version, or a grading company’s label"
+     }
+    ]
+   },
+   {
+    "title": "Basic Energy, Cracked Ice",
+    "look": "Not seen; named Cracked Ice in the lists.",
+    "where": "whole card, the ball with the symbol is flat",
+    "sure": "label",
+    "sources": [
+     {
+      "shows": "the name of the version, or a grading company’s label"
+     }
+    ]
+   },
+   {
+    "title": "Rotom RT1 to RT6, and reverse holos with cracked ice",
+    "look": "Splinters with sharp corners, .03 to .16 card widths, each brushed its own way. About a fourth of them flash white, yellow, green or blue, the others are darker than the print.",
+    "where": "all but the picture; frame, bars and border flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/4/e/4e0d4fa3ded3ce5aec81e6f6693b6fc6f96aa481.jpeg",
+      "shows": "Frost Rotom RT2 in the hand (elitefourum.com 48394): splinters of .03 to .16 card widths everywhere but in the picture, bars and border"
+     }
+    ]
+   },
+   {
+    "title": "Holos with cracked ice, from theme decks and blisters",
+    "look": "The same splinters; on light parts of the picture they show their own color, deep blue, yellow, green, and it's dim where none shines.",
+    "where": "picture; the Pokémon mostly flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/2/e/e/2eeeb0aac841d2dd6ecb68a5f4eb92562f893607.jpeg",
+      "shows": "HeartGold SoulSilver Ninetales 7, cracked ice (elitefourum.com 65203): splinters in the picture, in blue, yellow and green, dim between them; Ninetales mostly flat"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/4/d4be3c3e838dfb488b499f15244d23800fd8dd15.jpeg",
+      "shows": "a Japanese Cobalion with the same foil (elitefourum.com 51707): shape and light of the splinters"
+     }
+    ]
+   },
+   {
+    "title": "Theme deck holos",
+    "look": "Cracked ice: large splinters.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/6de542019b8875f2f2dfd66f9803f92892426b14",
+      "shows": "evo pikachu35 prints"
+     }
+    ]
+   }
+  ],
+  "label-cosmos": [
+   {
+    "title": "Reverse holos in cosmos",
+    "look": "By their name cosmos; no photo",
+    "where": "all but the picture",
+    "sure": "label",
+    "sources": [
+     {
+      "shows": "the name of the version, or a grading company’s label"
+     }
+    ]
+   },
+   {
+    "title": "Energy given away in leagues, Special Energy with cosmos, and reverse holo basic Energy after 2004",
+    "look": "Assumed to be old cosmos.",
+    "where": "assumed: all inside the border on basic Energy",
+    "sure": "none"
+   },
+   {
+    "title": "Basic Energy, Cosmos",
+    "look": "Two different foils on the same cards. \"HD\": perfectly round smooth discs in many sizes up to .07 card widths, fine even dust, hardly ever a spiral, no stars. \"Pixel\": coarser grains, small stars and blocky discs, many spirals. Those of 151 exist with both.",
+    "where": "whole card, the ball with the symbol is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/c/8c39caf34b78d657c91a19edaff101434f044e12.jpeg",
+      "shows": "Grass Energy of 151 with HD cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/b/4/b432a55cacce568e40f8192dad65da776d32131b.jpeg",
+      "shows": "the same card with pixel cosmos"
+     }
+    ]
+   },
+   {
+    "title": "Reverse Cosmos holos (Costco, Pokémon Day, Prize Packs)",
+    "look": "No tiles; cosmos specks in the text box and around the picture.",
+    "where": "all but the picture and the border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/7/0/87027519faad7b0b9a063c3c7bb79e2042ae4402.jpeg",
+      "shows": "Pikachu 25 of 151, Costco (bottom right): gray border flat"
+     }
+    ]
+   },
+   {
+    "title": "Holos and promos with Cosmos",
+    "look": "Discs, dust and spirals in silver, blue, green and pink on dark. Two versions: \"pixel\" (coarse, with stars and many spirals: most Prize Packs and promos since Paradox Rift) and \"HD\" (smooth round discs: many of 2023). Several cards exist with both.",
+    "where": "picture and gray border; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/5/2/52cb0e4410a472b149fdb5d30ab64e31223888b9.jpeg",
+      "shows": "promo 24, pixel"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/4/1/41681cfe87e7fac6f51632fc817c51ec17ec1382.jpeg",
+      "shows": "promo 24, HD"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/e/1/e13d326f7401b495cb6c7654ecdfcbb4d019d1d7.jpeg",
+      "shows": "promo 43, HD"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/2/d/2dd267c8bee0711a124f78f338fcf2806325fade.jpeg",
+      "shows": "promo 64, pixel"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/8/8/988d5fb118638c70e61bba243c1cd92c520e139b.jpeg",
+      "shows": "Pikachu 51 with Pokémon Day stamp (top left)"
+     }
+    ]
+   },
+   {
+    "title": "Set cards with cosmos, stamped gifts, Toys R Us from Evolutions on, tins",
+    "look": "Cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     }
+    ]
+   }
+  ],
+  "label-web": [
+   {
+    "title": "Energy with wave holo, 2017",
+    "look": "Not seen.",
+    "where": "whole card up to the border",
+    "sure": "label",
+    "sources": [
+     {
+      "shows": "the name of the version, or a grading company’s label"
+     }
+    ]
+   }
+  ],
+  "label-line": [
+   {
+    "title": "Holos with upright lines from blister packs",
+    "look": "Fine upright lines, as on Sword & Shield.",
+    "where": "picture and border; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/3/3/33a6b542ea906ce69a44c4014fad51838432330b.jpeg",
+      "shows": "Dondozo 61"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/e/2/e2e506554e131dd9a87835f1d998a7aa0ac193b0.jpeg",
+      "shows": "Arboliva in its blister"
+     }
+    ]
+   }
+  ],
+  "label-mirage": [
+   {
+    "title": "Versions whose name says which foil they have",
+    "look": "As the pattern of that name on other cards",
+    "where": "As on other cards of their set",
+    "sure": "label",
+    "sources": [
+     {
+      "url": "https://www.tcgplayer.com",
+      "shows": "the name of the version"
+     }
+    ]
+   }
+  ],
+  "label-tinsel": [
+   {
+    "title": "Versions whose name says which foil they have",
+    "look": "As the pattern of that name on other cards",
+    "where": "As on other cards of their set",
+    "sure": "label",
+    "sources": [
+     {
+      "url": "https://www.tcgplayer.com",
+      "shows": "the name of the version"
+     }
+    ]
+   }
+  ],
+  "label-sheen": [
+   {
+    "title": "Versions whose name says which foil they have",
+    "look": "As the pattern of that name on other cards",
+    "where": "As on other cards of their set",
+    "sure": "label",
+    "sources": [
+     {
+      "url": "https://www.tcgplayer.com",
+      "shows": "the name of the version"
+     }
+    ]
+   }
+  ],
+  "label-mirror": [
+   {
+    "title": "Versions whose name says which foil they have",
+    "look": "As the pattern of that name on other cards",
+    "where": "As on other cards of their set",
+    "sure": "label",
+    "sources": [
+     {
+      "url": "https://www.tcgplayer.com",
+      "shows": "the name of the version"
+     }
+    ]
+   }
+  ],
+  "collector-chest-stars": [
+   {
+    "title": "Holos with the star foil of ex cards (Fall 2023 Collector Chest)",
+    "look": "The stars of the ex cards close together all over the foil, silver to blue, with dots between them.",
+    "where": "picture and border; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/e/1ef4b8e18445cb8f67f9a636aa07815320e0b9ff.jpeg",
+      "shows": "all three, scanned"
+     }
+    ]
+   }
+  ],
+  "label-sequin": [
+   {
+    "title": "General Mills promos and McDonald’s 2021 and 2022",
+    "look": "Angular flakes in all colors, .015 to .025 wide, close together. Shown on the McDonald’s card of 2018; the article says it’s been the same for years. No photo of 2021, 2022 or the cereal promos",
+    "where": "picture; flat: the Pokémon, and the 25 stamp on those of 2021",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-mcdonalds-sparkles/",
+      "shows": "McDonald’s Pikachu of 2018; the article says the pattern has been in use for many years"
+     }
+    ]
+   },
+   {
+    "title": "General Mills, 2017 to 2019",
+    "look": "Little rings with eight corners (.025), leaves and bars, white, green, blue and red.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/ae34a236772afbcead788e40200233e430dd5ab8",
+      "shows": "sm86 sequin"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Holofoil",
+      "shows": "description in words"
+     }
+    ]
+   }
+  ],
+  "label-confetti": [
+   {
+    "title": "Versions whose name says which foil they have",
+    "look": "As the pattern of that name on other cards",
+    "where": "As on other cards of their set",
+    "sure": "label",
+    "sources": [
+     {
+      "url": "https://www.tcgplayer.com",
+      "shows": "the name of the version"
+     }
+    ]
+   }
+  ],
+  "swsh-promos-cosmos": [
+   {
+    "title": "Cosmos holos: blisters, theme decks, Prize Pack 3, promos",
+    "look": "Specks, dots and a few large discs, like the promos below",
+    "where": "picture; flat: the Pokémon",
+    "sure": "label",
+    "sources": [
+     {
+      "shows": "the name of the version, or a grading company’s label"
+     }
+    ]
+   },
+   {
+    "title": "Celebrations promos in old layouts",
+    "look": "Cosmos: tiny specks, dots and a few discs up to .05 wide",
+    "where": "137, 138: picture, Pokémon flat. 136: Mimikyu itself and the golden border. 132, 135: picture and border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/10/IMG_4876.jpeg",
+      "shows": "Light Toxtricity SWSH137: cosmos"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/10/IMG_4874.jpeg",
+      "shows": "Mimikyu δ SWSH136: cosmos on Mimikyu and on the golden border"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/10/IMG_4877.jpeg",
+      "shows": "Hydreigon C SWSH138: cosmos around it"
+     }
+    ]
+   }
+  ],
+  "sv-promos-cosmos": [
+   {
+    "title": "Holos and promos with Cosmos",
+    "look": "Discs, dust and spirals in silver, blue, green and pink on dark. Two versions: \"pixel\" (coarse, with stars and many spirals: most Prize Packs and promos since Paradox Rift) and \"HD\" (smooth round discs: many of 2023). Several cards exist with both.",
+    "where": "picture and gray border; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/5/2/52cb0e4410a472b149fdb5d30ab64e31223888b9.jpeg",
+      "shows": "promo 24, pixel"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/4/1/41681cfe87e7fac6f51632fc817c51ec17ec1382.jpeg",
+      "shows": "promo 24, HD"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/e/1/e13d326f7401b495cb6c7654ecdfcbb4d019d1d7.jpeg",
+      "shows": "promo 43, HD"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/2/d/2dd267c8bee0711a124f78f338fcf2806325fade.jpeg",
+      "shows": "promo 64, pixel"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/8/8/988d5fb118638c70e61bba243c1cd92c520e139b.jpeg",
+      "shows": "Pikachu 51 with Pokémon Day stamp (top left)"
+     }
+    ]
+   }
+  ],
+  "me-promos-cosmos": [
+   {
+    "title": "Holos and promos with Cosmos",
+    "look": "Discs, dust and spirals in silver, blue, green and pink on dark. Two versions: \"pixel\" (coarse, with stars and many spirals: most Prize Packs and promos since Paradox Rift) and \"HD\" (smooth round discs: many of 2023). Several cards exist with both.",
+    "where": "picture and gray border; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/5/2/52cb0e4410a472b149fdb5d30ab64e31223888b9.jpeg",
+      "shows": "promo 24, pixel"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/4/1/41681cfe87e7fac6f51632fc817c51ec17ec1382.jpeg",
+      "shows": "promo 24, HD"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/e/1/e13d326f7401b495cb6c7654ecdfcbb4d019d1d7.jpeg",
+      "shows": "promo 43, HD"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/2/d/2dd267c8bee0711a124f78f338fcf2806325fade.jpeg",
+      "shows": "promo 64, pixel"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/8/8/988d5fb118638c70e61bba243c1cd92c520e139b.jpeg",
+      "shows": "Pikachu 51 with Pokémon Day stamp (top left)"
+     }
+    ]
+   }
+  ],
+  "pop8-ice": [
+   {
+    "title": "Holos with cracked ice, from theme decks and blisters",
+    "look": "The same splinters; on light parts of the picture they show their own color, deep blue, yellow, green, and it's dim where none shines.",
+    "where": "picture; the Pokémon mostly flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/2/e/e/2eeeb0aac841d2dd6ecb68a5f4eb92562f893607.jpeg",
+      "shows": "HeartGold SoulSilver Ninetales 7, cracked ice (elitefourum.com 65203): splinters in the picture, in blue, yellow and green, dim between them; Ninetales mostly flat"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/4/d4be3c3e838dfb488b499f15244d23800fd8dd15.jpeg",
+      "shows": "a Japanese Cobalion with the same foil (elitefourum.com 51707): shape and light of the splinters"
+     }
+    ]
+   }
+  ],
+  "dragon-vault-blister": [
+   {
+    "title": "Dragon Vault, the six with the set's logo",
+    "look": "Plain foil with an upright rainbow, as on Pokémon-EX. No scratches.",
+    "where": "picture; Pokémon and logo flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://i.imgur.com/vdNeGeQ.jpg",
+      "shows": "the next page: Latios, Rayquaza, Haxorus, Druddigon with the set's logo have plain foil, an upright rainbow; Axew and Fraxure have tinsel"
+     },
+     {
+      "url": "https://i.imgur.com/jEoFsHx.jpg",
+      "shows": "a binder page of Dragon Vault (elitefourum.com 20980): Dratini, Dragonair, Shelgon, Salamence with tinsel, Latias with plain foil"
+     }
+    ]
+   }
+  ],
+  "first-full-art": [
+   {
+    "title": "First full arts, Black & White to Noble Victories",
+    "look": "Smooth, no grooves in the English ones. One upright column of light, .15 to .25 card widths wide, white in the middle with a rainbow at both sides.",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/9/89e830b6e406e9bdcc8bd5de63cd5afe073ae0c8.jpeg",
+      "shows": "Zekrom 114, English on the right (elitefourum.com 57483): smooth foil, one upright column of light over the whole card, border too"
+     }
+    ]
+   }
+  ],
+  "stamped-energy": [
+   {
+    "title": "Basic Energy with the League's or Play! Pokémon's stamp, 2009 to 2011",
+    "look": "Crosshatch in strong patches of red, yellow, green and blue around the ball.",
+    "where": "everything inside the border but the ball and the bar with the name; the letters ENERGY are foil; the white rays let little through",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/3/b/3bcadc503d7e74d28848a7ede3fac03b34e00299.jpeg",
+      "shows": "the eight Energy cards of 2009 with the League's stamp (elitefourum.com 48394): crosshatch around the ball; ball, bar and border flat, the letters of the bar foil"
+     }
+    ]
+   }
+  ],
+  "mcdonalds-first": [
+   {
+    "title": "McDonald's 2011 and 2012",
+    "look": "Square flakes of .015 to .02 card widths at all angles, almost edge to edge, most of them pale, a few bright turquoise, yellow or green.",
+    "where": "picture; Pokémon flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/b/3/3/b33d489dc92a7ce60af03ee8da12f6bc3fb8024a.jpeg",
+      "shows": "scan of the English Maractus 2, McDonald's 2011 (elitefourum.com 61351): square flakes of .015 to .02 card widths, close together, only behind Maractus"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/6/7/67608fbcf6f9176c5863c0c1e8cfa1fc565406a9.jpeg",
+      "shows": "McDonald's 2012 Scraggy 10 (French): the same squares"
+     }
+    ]
+   }
+  ],
+  "radiant-collection": [
+   {
+    "title": "Radiant Collection",
+    "look": "Round flakes of .013 card widths close together, white, orange, violet and blue in patches. On all but the full arts hearts, flowers and balls are printed over them in a darker tone (our pictures lack them).",
+    "where": "whole card, also the yellow border and the Pokémon",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/9/89a125a8d3d562eca68ccd165621582bb2db113d.jpeg",
+      "shows": "Growlithe RC4 in the hand (elitefourum.com 48394): round flakes, .013 card widths, everywhere, also on the yellow border"
+     },
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-radiant-collection/",
+      "shows": "Mew EX RC24 in the hand: flakes over Mew and border"
+     }
+    ]
+   }
+  ],
+  "victory-cup": [
+   {
+    "title": "Victory Cup (Battle Roads 2011 to 2013)",
+    "look": "The same weave as on league cards, over the silver Trainer frame.",
+    "where": "all but the picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/uploads/default/original/3X/f/5/f5405382b3c428d5ac9a4841a092bc9a20c4b8ab.jpeg",
+      "shows": "Victory Cup BW30, 2nd place, graded (elitefourum.com 38464): a crossed weave around the picture, faint in this light; the picture is flat"
+     }
+    ]
+   }
+  ],
+  "league-energy": [
+   {
+    "title": "Basic Energy with the League's or Play! Pokémon's stamp, 2009 to 2011",
+    "look": "Crosshatch in strong patches of red, yellow, green and blue around the ball.",
+    "where": "everything inside the border but the ball and the bar with the name; the letters ENERGY are foil; the white rays let little through",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/3/b/3bcadc503d7e74d28848a7ede3fac03b34e00299.jpeg",
+      "shows": "the eight Energy cards of 2009 with the League's stamp (elitefourum.com 48394): crosshatch around the ball; ball, bar and border flat, the letters of the bar foil"
+     }
+    ]
+   }
+  ],
+  "sv-energy-2023": [
+   {
+    "title": "Basic Energy, Cosmos",
+    "look": "Two different foils on the same cards. \"HD\": perfectly round smooth discs in many sizes up to .07 card widths, fine even dust, hardly ever a spiral, no stars. \"Pixel\": coarser grains, small stars and blocky discs, many spirals. Those of 151 exist with both.",
+    "where": "whole card, the ball with the symbol is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/c/8c39caf34b78d657c91a19edaff101434f044e12.jpeg",
+      "shows": "Grass Energy of 151 with HD cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/b/4/b432a55cacce568e40f8192dad65da776d32131b.jpeg",
+      "shows": "the same card with pixel cosmos"
+     }
+    ]
+   }
+  ],
+  "sv-energy-symbols": [
+   {
+    "title": "Basic Energy, energy symbol pattern (Shrouded Fable, leagues)",
+    "look": "Not seen.",
+    "where": "whole card",
+    "sure": "none"
+   }
+  ],
+  "sv-energy-tinsel": [
+   {
+    "title": "Basic Energy, reverse (Black Bolt and White Flare)",
+    "look": "Not seen; the lists say so.",
+    "where": "whole card",
+    "sure": "none"
+   }
+  ],
+  "tcg-classic": [
+   {
+    "title": "Trading Card Game Classic",
+    "look": "Very fine glitter: facets of about .01 card widths, blue and green to violet, dense, with small stars, on rainbow foil. The yellow border and the text are flat, and so is the Pokémon.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/b/1/9b1f5a098829573abf89aca7fd09b98477a2433e.jpeg",
+      "shows": "Pikachu 8/34 (top left)"
+     },
+     {
+      "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
+      "shows": "text: the patterns of English cards since 1999, written from close-up videos"
+     }
+    ]
+   }
+  ],
+  "celebrations-classics": [
+   {
+    "title": "Classic Collection: picture only",
+    "look": "\"Confetti Holo\": round flakes, .018 across, that lie over one another and cover the whole picture; about a quarter of them flash at a time, silver and pale colors. Over the whole card there are fine ridges, without color",
+    "where": "picture; flat: the Pokémon or person, border, text, the 25 stamp",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/60660/174",
+      "shows": "Umbreon ☆, Classic Collection (Spanish, \"Confetti Holo\"): round flakes in the picture only, Umbreon, border and stamp flat"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/10/IMG_4854.jpeg",
+      "shows": "Classic Collection: Donphan (silver border foil), Rocket’s Zapdos and Impostor Professor Oak (picture only)"
+     }
+    ]
+   },
+   {
+    "title": "Classic Collection: picture and silver border",
+    "look": "The same flakes, on the silver border too",
+    "where": "picture and border; flat: the Pokémon, text, stamp",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/10/IMG_4854.jpeg",
+      "shows": "Classic Collection: Donphan (silver border foil), Rocket’s Zapdos and Impostor Professor Oak (picture only)"
+     }
+    ]
+   },
+   {
+    "title": "Classic Collection: full cards",
+    "look": "The same flakes over the whole surface, \"sparkles like a diamond\" (bleedingcool on Reshiram)",
+    "where": "whole card",
+    "sure": "text",
+    "sources": [
+     {
+      "shows": "descriptions by collectors"
+     }
+    ]
+   }
+  ],
+  "small-confetti": [
+   {
+    "title": "General Mills promos and McDonald’s 2021 and 2022",
+    "look": "Angular flakes in all colors, .015 to .025 wide, close together. Shown on the McDonald’s card of 2018; the article says it’s been the same for years. No photo of 2021, 2022 or the cereal promos",
+    "where": "picture; flat: the Pokémon, and the 25 stamp on those of 2021",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-mcdonalds-sparkles/",
+      "shows": "McDonald’s Pikachu of 2018; the article says the pattern has been in use for many years"
+     }
+    ]
+   },
+   {
+    "title": "McDonald’s 2023, 2024, 2026",
+    "look": "Dense angular flakes of .01 to .03 card widths, touching each other; whole areas share a color (blue, pink, gold) that moves. The gray border is foil too.",
+    "where": "picture and border; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/7/0/87027519faad7b0b9a063c3c7bb79e2042ae4402.jpeg",
+      "shows": "Pikachu 6/15 of 2023 (top middle)"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/0/4/4/044eb7726bebb9459fa8d6e496f7cf823de716c3.jpeg",
+      "shows": "Pikachu 2/15 of 2024 (top left)"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/8/8/988d5fb118638c70e61bba243c1cd92c520e139b.jpeg",
+      "shows": "Pikachu 4/15 of 2026 (top middle)"
+     }
+    ]
+   },
+   {
+    "title": "McDonald's, 2014 to 2019",
+    "look": "Angular scraps .012 to .02 wide close together, dull gray, every third or fourth bright in its own color.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-mcdonalds-sparkles/",
+      "shows": "pikachu mcd2018"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/870e08be73c94bbeb2ed1023c0eec51290884e44",
+      "shows": "xy pikachu42 four prints"
+     }
+    ]
+   }
+  ],
+  "starless": [
+   {
+    "title": "Fezandipiti ex without stars",
+    "look": "A known fault: the layer with the stars is missing, the rising bands are there.",
+    "where": "as other ex",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/44165/89",
+      "shows": "text and photo of Alakazam ex, the same fault"
+     }
+    ]
+   }
+  ],
+  "call-energy": [
+   {
+    "title": "Basic Energy: foil ones of Call of Legends, reverse holos of Diamond & Pearl, HeartGold SoulSilver, Black & White",
+    "look": "Mirror foil like the set's reverse holos.",
+    "where": "assumed: like the League's Energy, all but ball, bar and border",
+    "sure": "none"
+   }
+  ],
+  "ex-legendary-trios": [
+   {
+    "title": "Pokémon-ex with cracked ice",
+    "look": "Cracked ice: pieces with straight edges in all colors.",
+    "where": "border and picture; the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Articuno ex"
+     }
+    ]
+   }
+  ],
+  "base-machamp": [
+   {
+    "title": "Holo Rares of Base Set, Jungle and Fossil",
+    "look": "Sharp silver stars with eight points (a long cross, a short diagonal one), .045 to .075 of the card from tip to tip, about ten in a picture, and some with four points and a hole. Between them soft patches of fine lines, .02 to .06 long: upright on one sheet, level on the next, the other way fainter. Mostly silver, a little color. Tilted, stars and patches light up one after the other.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Charizard, upright streaks, stars of both kinds; Machamp, level streaks"
+     }
+    ]
+   }
+  ],
+  "ancient-mew-first": [
+   {
+    "title": "Ancient Mew, first Japanese print",
+    "look": "Fine square glitter, specks of .005, close together, in broad fields of color; no dots, no stars.",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/7/87ab030d575032fa17a6d421f7b9ef7aea37c24c.jpeg",
+      "shows": "close-up of the speckles"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/2/9/291a805b1cc30ecd88c5335c1c75906fb84534df.jpeg",
+      "shows": "whole card in a slab, PSA \"Ancient Mew I\""
+     }
+    ]
+   }
+  ],
+  "wizards-promos": [
+   {
+    "title": "Wizards Black Star and Pikachu World Collection holos",
+    "look": "The same old cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Mew 9"
+     }
+    ]
+   }
+  ],
+  "xy202": [
+   {
+    "title": "Single prints with sheen: Detective Pikachu promos, Vikavolt (League), Pikachu XY202, the Pyroar box, Armored Mewtwo SM228",
+    "look": "Falling bands.",
+    "where": "picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
+      "shows": "Cosmos, Sheen or Water Web for SM170, SM190, SM198 to SM200, with and without stamp"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/eb50ed1fb5ae03b5bc03d2ac21b6ea76ee5c774f",
+      "shows": "sm170 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/85c265c8f227c7a3c32142dd42d5c39f4f11deb1",
+      "shows": "sm190 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/ef06a952c1c439b7c725ea1251c75f30b7359052",
+      "shows": "xy202 pikachu league"
+     }
+    ]
+   }
+  ],
+  "sm-promo-stamped": [
+   {
+    "title": "Single prints with sheen: Detective Pikachu promos, Vikavolt (League), Pikachu XY202, the Pyroar box, Armored Mewtwo SM228",
+    "look": "Falling bands.",
+    "where": "picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
+      "shows": "Cosmos, Sheen or Water Web for SM170, SM190, SM198 to SM200, with and without stamp"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/eb50ed1fb5ae03b5bc03d2ac21b6ea76ee5c774f",
+      "shows": "sm170 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/85c265c8f227c7a3c32142dd42d5c39f4f11deb1",
+      "shows": "sm190 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/ef06a952c1c439b7c725ea1251c75f30b7359052",
+      "shows": "xy202 pikachu league"
+     }
+    ]
+   }
+  ],
+  "sm190": [
+   {
+    "title": "Single prints with sheen: Detective Pikachu promos, Vikavolt (League), Pikachu XY202, the Pyroar box, Armored Mewtwo SM228",
+    "look": "Falling bands.",
+    "where": "picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
+      "shows": "Cosmos, Sheen or Water Web for SM170, SM190, SM198 to SM200, with and without stamp"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/eb50ed1fb5ae03b5bc03d2ac21b6ea76ee5c774f",
+      "shows": "sm170 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/85c265c8f227c7a3c32142dd42d5c39f4f11deb1",
+      "shows": "sm190 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/ef06a952c1c439b7c725ea1251c75f30b7359052",
+      "shows": "xy202 pikachu league"
+     }
+    ]
+   }
+  ],
+  "sm-promo-boxes": [
+   {
+    "title": "SM promos from blisters, boxes, tins and prereleases",
+    "look": "Cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/0ca002cd1ab52208d351f05624d02a8f9cfaa9f4",
+      "shows": "sm76 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/2ced9a3a39ab13e3bce361cef1c36be0a47456d9",
+      "shows": "sm81 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/b0b246f69e37404dbf033393e4fe90c918f9e166",
+      "shows": "sm98 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/3f4ade82ab574e61754671804e7bb4da51d8ff0b",
+      "shows": "sm162 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/ac84debc72c275723e5902ec02befad00ec72315",
+      "shows": "sm183 cosmos"
+     }
+    ]
+   }
+  ],
+  "generations-commons": [
+   {
+    "title": "Generations with Toys R Us, 20th Anniversary and other stamps",
+    "look": "Two or three upright bands, not falling ones, green, blue and yellow.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/dcdf144889fb2e726e0c5b7090cf28cd366b3f47",
+      "shows": "gen pikachu26 prints"
+     }
+    ]
+   }
+  ],
+  "sm52-league": [
+   {
+    "title": "Single prints with sheen: Detective Pikachu promos, Vikavolt (League), Pikachu XY202, the Pyroar box, Armored Mewtwo SM228",
+    "look": "Falling bands.",
+    "where": "picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
+      "shows": "Cosmos, Sheen or Water Web for SM170, SM190, SM198 to SM200, with and without stamp"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/eb50ed1fb5ae03b5bc03d2ac21b6ea76ee5c774f",
+      "shows": "sm170 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/85c265c8f227c7a3c32142dd42d5c39f4f11deb1",
+      "shows": "sm190 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/ef06a952c1c439b7c725ea1251c75f30b7359052",
+      "shows": "xy202 pikachu league"
+     }
+    ]
+   }
+  ],
+  "ao69-championship": [
+   {
+    "title": "Ace Trainer and Double Colorless Energy for championships, 2015 to 2017",
+    "look": "Plain mirror foil without signs.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/20835",
+      "shows": "reverse holo with a stamp; \"the International stamped cards are glossy as compared to the other three which resemble a normal reverse Evolutions DCE\""
+     }
+    ]
+   }
+  ],
+  "championship-symbols": [
+   {
+    "title": "League and championship prints, BREAKthrough to Steam Siege",
+    "look": "The reverse holo of the set with a stamp.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     }
+    ]
+   }
+  ],
+  "toysrus-ces8": [
+   {
+    "title": "Set cards with cosmos, stamped gifts, Toys R Us from Evolutions on, tins",
+    "look": "Cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     }
+    ]
+   }
+  ],
+  "xy-sm-decks": [
+   {
+    "title": "Theme deck holos",
+    "look": "Cracked ice: large splinters.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/6de542019b8875f2f2dfd66f9803f92892426b14",
+      "shows": "evo pikachu35 prints"
+     }
+    ]
+   }
+  ],
+  "xy-sm-gifts": [
+   {
+    "title": "Set cards with cosmos, stamped gifts, Toys R Us from Evolutions on, tins",
+    "look": "Cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     }
+    ]
+   }
+  ],
+  "best-of-game": [
+   {
+    "title": "Reverse holos of Southern Islands, Best of Game and Wizards promos 34 and 35",
+    "look": "Old cosmos on dark, strong; black letters on it.",
+    "where": "all but the picture; the yellow border is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://www.codedyellow.com/reverse-holo-patterns/",
+      "shows": "Entei 34"
+     }
+    ]
+   }
+  ],
+  "league-prizes": [
+   {
+    "title": "Reverse holos from leagues, tournaments and player rewards, 2007 to 2013",
+    "look": "A square grid of tiny dots standing on its corner, .005 card widths apart. Single rows of dots light up, falling ones in some patches and rising ones in others, .1 to .3 card widths long, each patch in one color after the other; between them the print is darker than on a plain card.",
+    "where": "all but the picture; the picture's frame, the bar under it, the evolution badge, the Energy circles and the border are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/e/5/e52d1d3b715698c96a94076220c99e83fd322c77.jpeg",
+      "shows": "Scyther 4, 1st Place, in the hand (elitefourum.com 48394): a square grid of dots standing on its corner, .005 card widths apart; picture, bar and border flat"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/6/b/6b4ed782745b5fcf9e818cb27e62d29c7a5301af.jpeg",
+      "shows": "Leafeon 11, State Championships staff, graded (elitefourum.com 51707): bundles of falling and rising lines, yellow, white, green, blue"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/d/8d00a778585a10581ba7e15a219f75ee53993558.jpeg",
+      "shows": "Jolteon 37, Regional Championships staff, graded: the same"
+     }
+    ]
+   },
+   {
+    "title": "League, city, regional and national prints, XY to Phantom Forces",
+    "look": "Fine lines crossing at right angles.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     }
+    ]
+   }
+  ],
+  "league-prizes-swsh": [
+   {
+    "title": "League, championship and Professor Program reverse holos",
+    "look": "Known as crosshatch: fine crossed lines. No photo of one from these years",
+    "where": "all but the picture",
+    "sure": "none"
+   }
+  ],
+  "ancient-trait": [
+   {
+    "title": "Reverse holos with an Ancient Trait, Primal Clash to Ancient Origins",
+    "look": "Plain mirror foil, no signs.",
+    "where": "only the bar with the name and the bottom quarter with weakness and resistance; the picture, which goes on behind the attacks, is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Holofoil",
+      "shows": "description in words"
+     }
+    ]
+   }
+  ],
+  "team-plasma": [
+   {
+    "title": "Reverse holos of Team Plasma cards",
+    "look": "By Bulbapedia plain mirror, without symbols. The crosshatch copy of Leafeon 11 shows the blue border and the shield as flat print over foil.",
+    "where": "all but the picture; blue border flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/6/b/6b4ed782745b5fcf9e818cb27e62d29c7a5301af.jpeg",
+      "shows": "Leafeon 11, State Championships staff, graded (elitefourum.com 51707): bundles of falling and rising lines, yellow, white, green, blue"
+     }
+    ]
+   }
+  ],
+  "double-crisis": [
+   {
+    "title": "Reverse holos of Evolutions and Double Crisis",
+    "look": "Mirror foil without signs: gray and dark, with upright bands of silver and full rainbow lines.",
+    "where": "all but the picture; the border is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/6de542019b8875f2f2dfd66f9803f92892426b14",
+      "shows": "evo pikachu35 prints"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/c/9/c90e76ee6791fcafc8d1a6d9f8b315ce8b456c9e.jpeg",
+      "shows": "smrev evo charmander binder"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Holofoil",
+      "shows": "description in words"
+     }
+    ]
+   }
+  ],
+  "rotom": [
+   {
+    "title": "Rotom RT1 to RT6, and reverse holos with cracked ice",
+    "look": "Splinters with sharp corners, .03 to .16 card widths, each brushed its own way. About a fourth of them flash white, yellow, green or blue, the others are darker than the print.",
+    "where": "all but the picture; frame, bars and border flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/4/e/4e0d4fa3ded3ce5aec81e6f6693b6fc6f96aa481.jpeg",
+      "shows": "Frost Rotom RT2 in the hand (elitefourum.com 48394): splinters of .03 to .16 card widths everywhere but in the picture, bars and border"
+     }
+    ]
+   }
+  ],
+  "paradox": [
+   {
+    "title": "Reverse holos of Ancient and Future Pokémon and cards without tiles",
+    "look": "Not seen.",
+    "where": "all but the picture and the border",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Holofoil_(TCG)",
+      "shows": "text, as quoted in foilfx/blake.txt: Ancient and Future cards plain"
+     }
+    ]
+   }
+  ],
+  "reverse-me": [
+   {
+    "title": "Basic Energy, reverse, Mega Evolution",
+    "look": "Not seen by itself; drawn like the other reverse holos of its time, plain mirror.",
+    "where": "whole card",
+    "sure": "none"
+   },
+   {
+    "title": "Reverse holos since Mega Evolution",
+    "look": "Plain mirror without any shapes: the printed color turns metallic, bright in broad level bands and nearly black elsewhere, with very little rainbow.",
+    "where": "all but the picture, the silver bar and the border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/f/0/9f0a0b11564680c26fdc5bb35e3da0166e65d0c3.jpeg",
+      "shows": "Absol 63, reverse, dark"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/b/5/7/b57ad9a7cc09f777a533a6c89a9aa76873ef0c38.jpeg",
+      "shows": "the plain one for comparison"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/3/f/3f433cdf8110c0f70b73a37afb5a06564bc79ba8.jpeg",
+      "shows": "Tyrogue 71, reverse"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/2/c/2cf1a076906385588b9a673d8e1b87e8f50fcd48.jpeg",
+      "shows": "the same, tilted"
+     }
+    ]
+   }
+  ],
+  "reverse-sv-late": [
+   {
+    "title": "Reverse holos, Scarlet & Violet to White Flare",
+    "look": "A mosaic of broken tiles, the same on every card: irregular stones of .04 to .10 card widths in lighter, opaque ink with dark mirror between them, the card’s type as eleven stones of .05 to .15, and right of the middle a wheel (.44 across, middle at .72, .95) with ten spikes, ten spokes and the type in it. Stones hardly change; the joints go from dark to bright rainbow in broad diagonal bands.",
+    "where": "all but the picture, the silver bar and the border: the gray border is print",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://media.pocketmonsters.net/news/6733/02-en.gif",
+      "shows": "The Pokémon Company’s own animation of Maushold 161: tilting, border never lights up"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/5/2/a/52a2c76de66a7d19f6c06df120df51d5686f87ba.jpeg",
+      "shows": "Absol 113, reverse"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/7/0/87027519faad7b0b9a063c3c7bb79e2042ae4402.jpeg",
+      "shows": "Pikachu 62 and 25, reverse, next to the plain ones"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/b/1/9b1f5a098829573abf89aca7fd09b98477a2433e.jpeg",
+      "shows": "Pikachu 18 of Paldean Fates and 51 of Temporal Forces, reverse"
+     }
+    ]
+   }
+  ],
+  "reverse-shrouded": [
+   {
+    "title": "Reverse holos, Shrouded Fable",
+    "look": "Hexagons standing on a corner, close together, .19 card widths from middle to middle, each with a double outline and a Poké Ball in it, pressed into the foil. Some links are darker, some lighter than the ground, depending on the light.",
+    "where": "all but the picture, the silver bar and the border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/4/1/2/412860a9359ba37de9fec51c3049ff129394a96b.jpeg",
+      "shows": "Absol 30, reverse"
+     }
+    ]
+   }
+  ],
+  "reverse-sv": [
+   {
+    "title": "Reverse holos, Scarlet & Violet to White Flare",
+    "look": "A mosaic of broken tiles, the same on every card: irregular stones of .04 to .10 card widths in lighter, opaque ink with dark mirror between them, the card’s type as eleven stones of .05 to .15, and right of the middle a wheel (.44 across, middle at .72, .95) with ten spikes, ten spokes and the type in it. Stones hardly change; the joints go from dark to bright rainbow in broad diagonal bands.",
+    "where": "all but the picture, the silver bar and the border: the gray border is print",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://media.pocketmonsters.net/news/6733/02-en.gif",
+      "shows": "The Pokémon Company’s own animation of Maushold 161: tilting, border never lights up"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/5/2/a/52a2c76de66a7d19f6c06df120df51d5686f87ba.jpeg",
+      "shows": "Absol 113, reverse"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/7/0/87027519faad7b0b9a063c3c7bb79e2042ae4402.jpeg",
+      "shows": "Pikachu 62 and 25, reverse, next to the plain ones"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/b/1/9b1f5a098829573abf89aca7fd09b98477a2433e.jpeg",
+      "shows": "Pikachu 18 of Paldean Fates and 51 of Temporal Forces, reverse"
+     }
+    ]
+   }
+  ],
+  "reverse-swsh": [
+   {
+    "title": "Reverse holos, Sword & Shield to Crown Zenith",
+    "look": "Columns of tiles with a roof, 8 to a card (.124 wide, .1625 high, every other column .067 lower), each with the type’s symbol (.07), on Trainers a Poké Ball. The arrangement is the same on every card. Each tile has its own brightness; under a lamp soft green, orange and blue over several tiles. Thin darker outlines.",
+    "where": "all but the picture; flat: yellow border, picture, evolution badge and the two silver bars",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/58190/1239",
+      "shows": "Klang, Brilliant Stars, reverse holo: roofed tiles with the type; border, picture and silver bars flat"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/44378/7",
+      "shows": "Litwick, Rebel Clash, reverse holo, scan: the same tiles in the same places"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/42003/4",
+      "shows": "Stoutland, Evolving Skies, reverse holo under a lamp: soft green, orange and blue"
+     }
+    ]
+   }
+  ],
+  "reverse-sm": [
+   {
+    "title": "Reverse holos, Sun & Moon to Cosmic Eclipse",
+    "look": "Smooth foil with soft bands of light rising to the right (about 50°). On it one large type sign as a thin outline, 1.1 to 1.3 card widths high, its middle near .37 across and .95 widths down, so only its lower half shows under the picture. Around it slanting rows of small solid signs, .09 to .12 widths each, every .127 across and .108 down; darker than the ground, or flashing when the ground does not. Trainers and Special Energy: Poké Balls.",
+    "where": "all but the picture; the yellow border, the stage label and the bars with number, weakness and retreat are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/cfd6a8240744d1795f7f7ef86f2d4ad7774c1a6a",
+      "shows": "smrev pikachu bus40"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/8f3bf8fc94f06ccba263379ad251f33b01580b30",
+      "shows": "smrev pikachu slg28"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/a81158469ddacf5d3f2065a9530a6872f5be76a5",
+      "shows": "smrev pikachu unb54"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/c/9/c90e76ee6791fcafc8d1a6d9f8b315ce8b456c9e.jpeg",
+      "shows": "smrev evo charmander binder"
+     }
+    ]
+   },
+   {
+    "title": "League, League Cup and championship prints from 2017 to 2019",
+    "look": "The reverse holo of the set with a stamp.",
+    "where": "all but the picture, as on the reverse holo",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     }
+    ]
+   },
+   {
+    "title": "Basic Energy of Sun & Moon and Team Up, reverse holo",
+    "look": "No photo seen; drawn like the other reverse holos of the time.",
+    "where": "whole card up to the border (assumed)",
+    "sure": "none"
+   }
+  ],
+  "reverse-evolutions": [
+   {
+    "title": "Ace Trainer and Double Colorless Energy for championships, 2015 to 2017",
+    "look": "Plain mirror foil without signs.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/20835",
+      "shows": "reverse holo with a stamp; \"the International stamped cards are glossy as compared to the other three which resemble a normal reverse Evolutions DCE\""
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos of Evolutions and Double Crisis",
+    "look": "Mirror foil without signs: gray and dark, with upright bands of silver and full rainbow lines.",
+    "where": "all but the picture; the border is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/6de542019b8875f2f2dfd66f9803f92892426b14",
+      "shows": "evo pikachu35 prints"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/c/9/c90e76ee6791fcafc8d1a6d9f8b315ce8b456c9e.jpeg",
+      "shows": "smrev evo charmander binder"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Holofoil",
+      "shows": "description in words"
+     }
+    ]
+   }
+  ],
+  "reverse-bw-xy": [
+   {
+    "title": "Reverse holos with type symbols, Emerging Powers to Legendary Treasures (and on to Steam Siege)",
+    "look": "Mirror foil with the outlined symbol of the type, like stickers over each other: one of .29 card widths left of the middle of the text, others of .18 and .12 around it. The outlines are dark, thin (.003 to .006) and turn light where a streak passes; the insides are a little darker. One or two streaks of rainbow, .1 wide, broken up.",
+    "where": "all but the picture; frame, bars, badge and border flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/e/7/a/e7ab99e5030aa23f84b7df06cd9624af04f1c46d.jpeg",
+      "shows": "Dark Explorers Drilbur 55, reverse holo, in the hand (elitefourum.com 65886): outlined Fighting symbols, .12 to .29 card widths, over each other, on mirror foil; frame and bar flat"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/7/1/7124c79bdaf04393bda8c26acf8f02919125efd7.jpeg",
+      "shows": "Dark Explorers Flareon 12, reverse holo (elitefourum.com 56570): the same with Fire symbols"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/2/2/8220280aac4951523a87468d791768671ce493da.jpeg",
+      "shows": "Roaring Skies Articuno 16, reverse holo, close enough to measure places and sizes of the symbols"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/0/3/03c526233bdc05f06d362c919b99892444501908.jpeg",
+      "shows": "Next Destinies Zapdos 41, reverse holo (elitefourum.com 44939), top left"
+     }
+    ]
+   },
+   {
+    "title": "League and championship prints, BREAKthrough to Steam Siege",
+    "look": "The reverse holo of the set with a stamp.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
+      "shows": "the foil of each special print, by card, as the set lists name it"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos, XY to Steam Siege",
+    "look": "Foil with upright bands through all colors, about .1 wide. On it the type sign many times, upright, as outlines about .01 thick, small ones (.12) to large ones (.4), one over the other. Furious Fists looks filled rather than outlined in the same light.",
+    "where": "all but the picture; border and the silver bars are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/33346e2cfc2c36ac8045a56eeff23cdd1db89dfd",
+      "shows": "xyrev pikachu bkt48"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/870e08be73c94bbeb2ed1023c0eec51290884e44",
+      "shows": "xy pikachu42 four prints"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/dcdf144889fb2e726e0c5b7090cf28cd366b3f47",
+      "shows": "gen pikachu26 prints"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/e49e1936110c953591e036afeb6544307aaf8d14",
+      "shows": "xyrev pikachu ffi27"
+     }
+    ]
+   },
+   {
+    "title": "Energy and double-sided Stadiums as reverse holos, 2014 to 2016",
+    "look": "No photo seen.",
+    "where": "whole card up to the border (assumed)",
+    "sure": "none"
+   }
+  ],
+  "reverse-dp-hgss": [
+   {
+    "title": "Shiny Pokémon SH1 to SH12",
+    "look": "Mirror: soft upright bands, light and dark, .1 to .2 card widths wide, with a pale rainbow at their edges.",
+    "where": "all but the picture; bars and border flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://assets.tcgdex.net/en/dp/dp7/SH2/high.webp",
+      "shows": "scan of Duskull SH2: mirror with bands of light, all but picture, bars and border"
+     },
+     {
+      "url": "https://assets.tcgdex.net/en/pl/pl1/SH6/high.webp",
+      "shows": "scan of Vulpix SH6: the same"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos, Diamond & Pearl to Black & White",
+    "look": "Plain mirror without any pattern: soft upright bands of light and shadow, and close to the light one or two streaks in pale rainbow colors with a white middle.",
+    "where": "all but the picture; the frame around it, the bar under it, the illustrator's bar, Energy circles and the border are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://i.imgur.com/IJnyGcg.jpg",
+      "shows": "Majestic Dawn Piplup 72, reverse holo, on a table (elitefourum.com 35163): plain mirror, one soft streak of pale blue and violet; frame, bar and berry box flat"
+     },
+     {
+      "url": "https://www.elitefourum.com/uploads/default/original/3X/1/a/1a80b12f650b92e95eb110747238196cdd400f08.jpeg",
+      "shows": "Majestic Dawn Scyther 46, reverse holo, PSA photo: soft upright bands, light and dark green, hardly any color"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/a/4/a47ba5ad2291ff5eee1e01b068c9a20a90dfb04f.jpeg",
+      "shows": "Diamond & Pearl Munchlax 33, reverse holo with stamp (elitefourum.com 51304): a white card gets a pale rainbow; border and picture flat"
+     }
+    ]
+   }
+  ],
+  "reverse-ex-late": [
+   {
+    "title": "Reverse holos of δ holo rares",
+    "look": "As the holo, with golden name and HP and the logo of the set.",
+    "where": "the Pokémon and the border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/2/126e376d0b4bfb280719548c3472cf5f60db12a1.jpeg",
+      "shows": "fourth card, Latios"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/7/175cc7bb8848ee8fc8eae83188301d2d9db36b02.jpeg",
+      "shows": "fourth card, Ludicolo"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/e/a/eaed5e295f1b0cd8dc313a3119a15223ea0ab87f.jpeg",
+      "shows": "fourth card, Pinsir"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos of other δ, Delta Species, Crystal Guardians and Dragon Frontiers",
+    "look": "Plain rainbow foil.",
+    "where": "only the Pokémon; background and border are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/c/8ccb24f4600c5ddd984ed436ec427ff71d53482d.jpeg",
+      "shows": "fourth card, Mightyena 24, a rare: it shines from blue to red, the background as printed"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/50653",
+      "shows": "Shelgon 53, an uncommon: only its body changes color"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/e/a/eaed5e295f1b0cd8dc313a3119a15223ea0ab87f.jpeg",
+      "shows": "Electabuzz and Nidorina"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos of other δ, Holon Phantoms",
+    "look": "Plain rainbow foil.",
+    "where": "the background; the Pokémon and the border are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/2/126e376d0b4bfb280719548c3472cf5f60db12a1.jpeg",
+      "shows": "Chimecho and Primeape"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/50653",
+      "shows": "Primeape 50"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos of other cards, Delta Species to Power Keepers",
+    "look": "Plain rainbow foil, strong on dark print. Logo of the set.",
+    "where": "the background; the Pokémon and the border are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/c/8ccb24f4600c5ddd984ed436ec427ff71d53482d.jpeg",
+      "shows": "Persian, Magnemite, Magneton"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/7/175cc7bb8848ee8fc8eae83188301d2d9db36b02.jpeg",
+      "shows": "Combusken, Squirtle, Luvdisc"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/9/4/94f8c45ac2efd22474451fde0bc4ad0f1a3c1a3c.jpeg",
+      "shows": "Aron, Omastar, Delcatty, Raichu"
+     }
+    ]
+   }
+  ],
+  "reverse-legend-maker": [
+   {
+    "title": "Reverse holos of Legend Maker",
+    "look": "Old cosmos; logo, golden name and HP on rares.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/3/7/376e579683aae2935d6ccd846049a0f3563515a9.jpeg",
+      "shows": "Wailmer, Wynaut, Girafarig, Solrock"
+     }
+    ]
+   }
+  ],
+  "reverse-delta": [
+   {
+    "title": "Reverse holos of δ holo rares",
+    "look": "As the holo, with golden name and HP and the logo of the set.",
+    "where": "the Pokémon and the border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/2/126e376d0b4bfb280719548c3472cf5f60db12a1.jpeg",
+      "shows": "fourth card, Latios"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/7/175cc7bb8848ee8fc8eae83188301d2d9db36b02.jpeg",
+      "shows": "fourth card, Ludicolo"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/e/a/eaed5e295f1b0cd8dc313a3119a15223ea0ab87f.jpeg",
+      "shows": "fourth card, Pinsir"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos of other δ, Delta Species, Crystal Guardians and Dragon Frontiers",
+    "look": "Plain rainbow foil.",
+    "where": "only the Pokémon; background and border are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/c/8ccb24f4600c5ddd984ed436ec427ff71d53482d.jpeg",
+      "shows": "fourth card, Mightyena 24, a rare: it shines from blue to red, the background as printed"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/50653",
+      "shows": "Shelgon 53, an uncommon: only its body changes color"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/e/a/eaed5e295f1b0cd8dc313a3119a15223ea0ab87f.jpeg",
+      "shows": "Electabuzz and Nidorina"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos of other cards, Delta Species to Power Keepers",
+    "look": "Plain rainbow foil, strong on dark print. Logo of the set.",
+    "where": "the background; the Pokémon and the border are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/c/8ccb24f4600c5ddd984ed436ec427ff71d53482d.jpeg",
+      "shows": "Persian, Magnemite, Magneton"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/7/175cc7bb8848ee8fc8eae83188301d2d9db36b02.jpeg",
+      "shows": "Combusken, Squirtle, Luvdisc"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/9/4/94f8c45ac2efd22474451fde0bc4ad0f1a3c1a3c.jpeg",
+      "shows": "Aron, Omastar, Delcatty, Raichu"
+     }
+    ]
+   }
+  ],
+  "reverse-emerald-unseen": [
+   {
+    "title": "Reverse holos of Emerald",
+    "look": "Poké Balls from the front, .05 to .12 wide, and bursts of thin sparks between them, on dark foil with specks.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/7/87aaa75b88dbce37df9460dec5d15be726bd56d5.jpeg",
+      "shows": "Pikachu, Swablu, Sceptile, Groudon"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos of Unseen Forces",
+    "look": "Round Poké Balls with shading, turned every way, .06 to .13 wide, in another color than the foil around them; tiny plus signs between them.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/3/c/3c63cf293da6c68e570ed68f2e180e4b429cb8f6.jpeg",
+      "shows": "Darkness Energy, Mareep, Porygon2, Hitmonlee"
+     }
+    ]
+   }
+  ],
+  "reverse-deoxys": [
+   {
+    "title": "Reverse holos of Deoxys",
+    "look": "Squares of .0625 with eight blades, every other one bright, the others dark; wide fields of one strong color. Logo, golden name and HP on rares.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/9/7/97af7249558098161c1a28aa08566165e88bb22e.jpeg",
+      "shows": "Makuhita, Plusle, Camerupt, Xatu"
+     }
+    ]
+   }
+  ],
+  "reverse-ex-energies": [
+   {
+    "title": "Reverse holos of Hidden Legends",
+    "look": "Energy symbols of one size (.07), .10 apart, every second row shifted by half; each column has its own two symbols and one color. The foil between them is dark. Rares have the symbol of their type as bare foil under the text (.27 wide).",
+    "where": "picture, and the symbol under the text of rares; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/3/d312d64d050f718e7260d57f3a7ee239cfc5c596.jpeg",
+      "shows": "Claydol, Sealeo, Medicham, Shiftry"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos of FireRed & LeafGreen",
+    "look": "Energy symbols of many sizes (.025 to .07) over the specks of cosmos, dark between them. Rares have a Poké Ball of bare foil under the text, .42 wide.",
+    "where": "picture, and the ball under the text of rares; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/0/4/04114db71ef4232b026141ce18a2eb78b43888f1.jpeg",
+      "shows": "Shellder, Raticate, Primeape, Pidgeot"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos of Team Rocket Returns",
+    "look": "The same symbols over cosmos, the logo of the set (silver foil, on rares dark red foil), golden name and HP on rares.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/c/b/cb70bed334faf9e9d81b1c0eaed6125d2411a21d.jpeg",
+      "shows": "Psyduck, Wooper, Azumarill, Dark Ampharos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/5/a/4/5a41f67a1a72bf132f12337cbf552f99843fd010.jpeg",
+      "shows": "scan of Togetic with its red logo"
+     }
+    ]
+   }
+  ],
+  "reverse-ecard-ex": [
+   {
+    "title": "Reverse holos of Expedition, Aquapolis and Skyridge",
+    "look": "Plain foil, no pattern: broad soft fields of all colors, two or three on a card, strong and metallic.",
+    "where": "the panel with name and text, and the slots in the border; the yellow border, the picture and its yellow frame are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/8/d8c76bb2a65e54685a37a5b12f965dc83032a629.jpeg",
+      "shows": "nine cards in a binder: colored panels and slots, plain yellow borders"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/0/f/0f5dd8802b54eed3371ce51f1b6cf76a476247ae.jpeg",
+      "shows": "four more"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holos of Ruby & Sapphire, Sandstorm, Dragon and Team Magma vs Team Aqua, and promos of that time",
+    "look": "Plain rainbow foil: broad soft fields from violet over blue, green and yellow to red, finely brushed across.",
+    "where": "all but the picture, also the border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/9/d916ffcf60f1c4bc4b13385915821bad4fe63078.jpeg",
+      "shows": "Slaking, Arcanine, Houndour, Lanturn"
+     }
+    ]
+   }
+  ],
+  "reverse-legendary": [
+   {
+    "title": "Reverse holos of Legendary Collection",
+    "look": "Fireworks: bursts .33 to .40 card widths across, their middles about .40 apart across and .38 down, hardly overlapping. Some 36 rays fan out from each middle, up to .01 wide at the tips; enlarged, a ray is a chain of glints about .024 long. Bursts light up as a whole or in one half, much brighter than the grey silver between them; color runs down the card from orange over yellow and green to blue. Measured on Dratini.",
+    "where": "all but the picture, also the border, which is silver instead of yellow; the picture, its yellow frame and the bar with length and weight are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/0/b/0b2cd7590a9a57122bb294ced73ace4bc648ce97.jpeg",
+      "shows": "bursts all over the card, orange to blue, and the silver border"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/6/7/678135f1a160303fe0474bce00f5a01aa6a6d3db.jpeg",
+      "shows": "blue card and silver border; single bursts can not be made out"
+     }
+    ]
+   }
+  ],
+  "reverse-first": [
+   {
+    "title": "Reverse holos of Southern Islands, Best of Game and Wizards promos 34 and 35",
+    "look": "Old cosmos on dark, strong; black letters on it.",
+    "where": "all but the picture; the yellow border is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://www.codedyellow.com/reverse-holo-patterns/",
+      "shows": "Entei 34"
+     }
+    ]
+   }
+  ],
+  "celebration-classics": [
+   {
+    "title": "30th Celebration Classic Collection",
+    "look": "Done before.",
+    "where": "border and background; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "photos of real cards"
+     }
+    ]
+   }
+  ],
+  "break": [
+   {
+    "title": "Pokémon BREAK",
+    "look": "Squares a tenth of the short side wide, each a pyramid of four triangles with fine rays from its middle. Two opposite triangles light up together, like a bow tie, silver with rainbow edges; the others stay gray.",
+    "where": "only the silver background; Pokémon, golden frame, golden parts of the picture and the white field with the rule are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/10/IMG_5252.jpeg",
+      "shows": "raichu break"
+     }
+    ]
+   }
+  ],
+  "radiant": [
+   {
+    "title": "Radiant Pokémon",
+    "look": "On the card: broad bands crossing at right angles that make large diamonds, each evenly bright, of grain as fine as dust, silver with orange, violet and blue. On the Pokémon: curved ridges .013 apart in strong rainbow, and the bands go on across it",
+    "where": "name bar and text, and the Pokémon; flat: background of the picture, yellow border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/08/image_6487327-22.jpg",
+      "shows": "Radiant Eevee: crossed bands of grain on the card, ridges on Eevee, background flat"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/08/image_6487327-21.jpg",
+      "shows": "Radiant Gardevoir: the same"
+     }
+    ]
+   }
+  ],
+  "celebrations": [
+   {
+    "title": "Celebrations, main set",
+    "look": "\"A truly pattern-free foil\": one smooth soft rainbow, no lines. Bleeding Cool says so in the review and card by card",
+    "where": "picture; flat: the Pokémon, stamp",
+    "sure": "text",
+    "sources": [
+     {
+      "shows": "descriptions by collectors"
+     }
+    ]
+   }
+  ],
+  "swsh-gold-flat": [
+   {
+    "title": "Golden Pikachu V and Poké Ball",
+    "look": "\"Yellow rather than gold\", not textured, \"instead of sparkling, they reflect rainbow light\" (bleedingcool)",
+    "where": "whole card",
+    "sure": "text",
+    "sources": [
+     {
+      "shows": "descriptions by collectors"
+     }
+    ]
+   }
+  ],
+  "swsh-gold": [
+   {
+    "title": "Gold cards",
+    "look": "Golden glitter as fine as dust over fine ridges, warm yellow to orange; black areas are plain glossy black",
+    "where": "whole card; black print shows nothing",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2023/01/image_123927839_1.jpg",
+      "shows": "Arceus VSTAR GG70: gold glitter"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/10/IMG_5096.jpeg",
+      "shows": "Eternatus V SV121: black, with gold glitter in border and lines"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/09/IMG_4706.jpeg",
+      "shows": "Crystal Cave, gold: ridges and gold glitter"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/08/IMG_3943.jpeg",
+      "shows": "Trevenant VMAX, rainbow, and Cresselia, gold: glitter on both"
+     }
+    ]
+   }
+  ],
+  "celebrations-metal": [
+   {
+    "title": "Metal Charizard and Pikachu",
+    "look": "Gold metal with ridges that run out from the middle; no rainbow, no glitter",
+    "where": "everything inside the border; flat: Charizard and its flames; the border is smooth, shining metal",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/11/IMG_5513.jpeg",
+      "shows": "Metal Charizard: ridges in gold, Charizard flat, border smooth"
+     }
+    ]
+   }
+  ],
+  "shining-fates-v": [
+   {
+    "title": "Shiny Vault, V and VMAX",
+    "look": "Glitter as fine as dust (.004), every grain in its own color, silver to blue and violet; no bands",
+    "where": "whole card, dark print too",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/08/IMG_3906.jpeg",
+      "shows": "Charizard VMAX SV107: silver glitter, no bands"
+     }
+    ]
+   }
+  ],
+  "shining-fates": [
+   {
+    "title": "Shiny Vault, small shiny Pokémon",
+    "look": "Bright silver, nearly white, cut into rays from the middle with short strokes .008 apart that lean one way and the other; only a breath of color",
+    "where": "picture; flat: the Pokémon",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-baby-shiny-pokemon/",
+      "shows": "Galarian Ponyta SV47: bright silver with short strokes in rays, Ponyta flat"
+     }
+    ]
+   }
+  ],
+  "swsh-secret": [
+   {
+    "title": "Secret rares: alternate VMAX, and Charizard V 79",
+    "look": "The same glitter; black print stays black",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/65010/1",
+      "shows": "Two of them at an angle, the left one a print with more foil: every grain in its own color"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/08/IMG_3905.jpeg",
+      "shows": "Charizard V 79, Champion’s Path: the same glitter"
+     }
+    ]
+   }
+  ],
+  "swsh-rainbow": [
+   {
+    "title": "Rainbow secrets: VMAX, VSTAR, Trainers",
+    "look": "Colorless glitter over the printed pastel rainbow; the foil adds hardly any color of its own",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/08/IMG_4054.jpeg",
+      "shows": "Pikachu VMAX, rainbow: colorless glitter over the printed colors"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/08/IMG_3943.jpeg",
+      "shows": "Trevenant VMAX, rainbow, and Cresselia, gold: glitter on both"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-22-at-3.33.00-PM.jpg",
+      "shows": "Brilliant Stars: VMAX, full-art V, full-art Trainer, rainbow Trainer (glitter), four Trainer Gallery cards without texture"
+     }
+    ]
+   }
+  ],
+  "amazing": [
+   {
+    "title": "Amazing Rares",
+    "look": "A splash of colors that glitters finely, without bands; it runs over the frame",
+    "where": "the splash; flat: the Pokémon, the text",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/11/IMG_5611.jpeg",
+      "shows": "Celebi, Amazing Rare: glittering splash over the frame, Celebi and the rest flat"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/11/IMG_5610.jpeg",
+      "shows": "Jirachi, Amazing Rare"
+     }
+    ]
+   }
+  ],
+  "gallery": [
+   {
+    "title": "Trainer and Galarian Gallery without V",
+    "look": "\"Texture-less … with a clean, simple, rainbow foil\" (bleedingcool): the bands, soft, over the whole picture. Broader than on Pokémon-V",
+    "where": "everything inside the yellow border, which is flat; the Pokémon and Trainer seem to shine less",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-22-at-3.33.00-PM.jpg",
+      "shows": "Brilliant Stars: VMAX, full-art V, full-art Trainer, rainbow Trainer (glitter), four Trainer Gallery cards without texture"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-26-at-1.46.53-AM.jpg",
+      "shows": "Brilliant Stars: Trainer Gallery cards and full arts"
+     }
+    ]
+   }
+  ],
+  "pikachu-160": [
+   {
+    "title": "Pikachu 160 of Crown Zenith",
+    "look": "Like the gallery cards without V, but textured, the only one (bleedingcool)",
+    "where": "whole card",
+    "sure": "text",
+    "sources": [
+     {
+      "shows": "descriptions by collectors"
+     }
+    ]
+   }
+  ],
+  "futuristic": [
+   {
+    "title": "Futuristic basic Energy, 30th Celebration",
+    "look": "Not seen by itself; the same series and finish as the Futuristic Rare Mew ex, so drawn like it: engraved lines over a pale rainbow.",
+    "where": "whole card",
+    "sure": "none"
+   },
+   {
+    "title": "Futuristic Rares and the red, green and blue Mew",
+    "look": "Everything is engraved with fine lines, about 135 to a card’s width: rings around the energy symbols, straight lines in changing directions in patches elsewhere, the Pokémon too; on the red, green and blue Mew they run outward from the middle. Under it silvery pale rainbow, level at the border, and fine glitter.",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/1/f/9/1f9f1220102c2aa6b88b95a5f229c813f2345db3.jpeg",
+      "shows": "Mew ex 158 in the hand, 3,700 pixels wide"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/b/2/a/b2acc895e3b34720cd0a28f6745a390dea13a254.jpeg",
+      "shows": "R/RGB Mew (French)"
+     }
+    ]
+   }
+  ],
+  "sv-gold": [
+   {
+    "title": "Hyper Rares (gold), Mega Hyper Rares",
+    "look": "Gold ink over foil with fine bright glitter everywhere, fine wavy grooves, and level rainbow bands that turn yellow, orange, pink and green in the gold. No part is flat.",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/0/0/00d0d5a8840739292537f8f95799be8f888e279c.jpeg",
+      "shows": "Charizard ex, Japanese twin of 228 of Obsidian Flames"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/3/8/a/38a6ecb2c770b6dc23e019130da1ecde6de8b420.jpeg",
+      "shows": "Pikachu ex 247 of Surging Sparks and 179 of Prismatic Evolutions (top row)"
+     }
+    ]
+   }
+  ],
+  "pikachu-30": [
+   {
+    "title": "The 30 Pikachu of the 30th Celebration",
+    "look": "Two layers. In the foil fine glitter of small flakes (.01 card widths) in all colors, brightest in patches. On top of the ink, over the whole card and over Pikachu, fireworks: rings of short radial dashes, .4 across, overlapping, seen where the light glares.",
+    "where": "picture, border and the Pikachu head with the 30 behind the text; Pikachu is flat under the fireworks",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/5/f/95f33b4cd460537111b810afb390843051d0a9ea.jpeg",
+      "shows": "4/30 to 12/30"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/0/2/4/0249430e51f7698c301fdec57a721d8df6453895.jpeg",
+      "shows": "13/30 to 21/30"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/5/6/d/56da646582c38c00a2439d8f6122365bd6ec5308.jpeg",
+      "shows": "22/30 to 30/30"
+     }
+    ]
+   }
+  ],
+  "ace-spec": [
+   {
+    "title": "ACE SPEC",
+    "look": "Broad diagonal bands crossing each other, diamonds of about .15 card widths, irregular; the bands consist of fine upright lines and are paler than the print. In the picture upright rainbow on top.",
+    "where": "whole card",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/4/d45900d7614de73bf1f435f8c8578f8feb275611.png",
+      "shows": "Prime Catcher, Japanese, official picture that shows the foil"
+     },
+     {
+      "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
+      "shows": "text: the patterns of English cards since 1999, written from close-up videos"
+     }
+    ]
+   }
+  ],
+  "illustration": [
+   {
+    "title": "Illustration Rares and illustrated promos",
+    "look": "Smooth, no texture. Narrow bands of sheen, about .13 card widths apart, rising to the right at 45 degrees, blue at one end and green to yellow at the other, only where the light is.",
+    "where": "picture without the border (gray print); the Pokémon in front is flat, small ones and the background are foil",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/b/1/9b1f5a098829573abf89aca7fd09b98477a2433e.jpeg",
+      "shows": "promo 88 (middle right), lit"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/0/4/4/044eb7726bebb9459fa8d6e496f7cf823de716c3.jpeg",
+      "shows": "Pikachu 173 of 151 (middle left): gray border like a plain card’s"
+     }
+    ]
+   },
+   {
+    "title": "Shiny Rares, Paldean Fates",
+    "look": "The same rising bands, closer together, orange, yellow, green and blue; between them the foil is dark, also under the Pokémon, which turns deep brown.",
+    "where": "picture and border, the Pokémon too",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/b/1/9b1f5a098829573abf89aca7fd09b98477a2433e.jpeg",
+      "shows": "Pikachu 131 (middle)"
+     }
+    ]
+   }
+  ],
+  "sv-full-art": [
+   {
+    "title": "Ultra Rares (full art), Scarlet & Violet",
+    "look": "Fine smooth grooves like a fingerprint over the background (about 135 to a card’s width), and broad bands of rainbow sheen rising to the right; no glitter. Border dark away from the light.",
+    "where": "background and border; the Pokémon is flat but for its outline. Supporters: not seen",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/1/f/0/1f0e5832cd083a3239a062b1dd313c7f4b5a67f4.jpeg",
+      "shows": "Absol ex 214"
+     }
+    ]
+   },
+   {
+    "title": "Ultra Rares of Tera Pokémon and since Mega Evolution",
+    "look": "Grooves with a coat of fine glitter, rainbow in level bands, border silvery with fine glitter.",
+    "where": "background and border; the Pokémon is flat but for its outline",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/c/2/0/c2065bda664f9949bc1d816ecc9331d3700f59d7.jpeg",
+      "shows": "Mega Absol ex 161"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/9/898de88a47cd89198ef553a0dd0489d7a3743ed1.jpeg",
+      "shows": "Vespiquen ex and Hoopa ex, Tera, full art"
+     }
+    ]
+   },
+   {
+    "title": "Special Illustration Rares",
+    "look": "Short fine grooves everywhere, fine glitter, and level bands through the whole rainbow, strongest in the foil border.",
+    "where": "background and border; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/3/9/b/39b4cd7b1385fa7671d558691b8e42bce310c65c.jpeg",
+      "shows": "Mega Absol ex 180"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/f/9/5/f9593125f62bcd81be0c1015fad0133322111dc3.jpeg",
+      "shows": "its Japanese twin, lit"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/1/9/b/19b52b8f3d44a33be3c45b6c6583de286ce60f2c.jpeg",
+      "shows": "Sylveon ex, Tera, Chinese"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/0/5/4/0547688f07752eff39ff9e4bd08604dd6d1ee88c.jpeg",
+      "shows": "Pikachu ex 276 and 277 of Ascended Heroes (top row)"
+     }
+    ]
+   },
+   {
+    "title": "Shiny Ultra Rares, Paldean Fates",
+    "look": "Not seen.",
+    "where": "whole card",
+    "sure": "none"
+   },
+   {
+    "title": "Mega Attack Rares, Ascended Heroes",
+    "look": "Only seen dark, in a slab: no clear foil visible.",
+    "where": "whole card",
+    "sure": "none"
+   },
+   {
+    "title": "Full-art promos of Pokémon ex",
+    "look": "Not seen.",
+    "where": "background and border",
+    "sure": "none"
+   }
+  ],
+  "tera-ex": [
+   {
+    "title": "Double Rares: Tera Pokémon ex",
+    "look": "Fine glitter of tiny grains (.005 card widths) over everything, level rainbow bands under it, and fine grooves on the Pokémon. The yellow of the text box turns gray and glittering.",
+    "where": "whole card, the Pokémon too",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/7/c/7cedd9789cfb8e3b8b529bcfce000c5db59c6ce4.jpeg",
+      "shows": "Eevee ex 75 with Play! stamp, English"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/6/d/6d7f1cba1ea4a50f319fe9123c3c37afd7bdf2ac.jpeg",
+      "shows": "the Japanese one, lit"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/3/a/4/3a43c4d6dcf20e0924c9f7d53ed347d48906f4bb.jpeg",
+      "shows": "Sylveon ex 86 of Surging Sparks"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/7/b/7bac1149f34a29b9671305722f5247b091b0855a.webp",
+      "shows": "Slowking ex, Japanese"
+     },
+     {
+      "url": "https://www.pocketmonsters.net/forum/thread/10909 (The Pokémon Company, \"Scarlet & Violet Revamps Pokémon TCG Card Aesthetic\")",
+      "shows": "text: \"Double rare cards … a star-like sheen\", \"Tera Pokémon ex … a unique foil across the card and a textured appearance\", parallel foil \"reminiscent of the tile designs of Paldea\""
+     }
+    ]
+   }
+  ],
+  "mega-ex": [
+   {
+    "title": "Double Rares: Mega Evolution Pokémon ex",
+    "look": "As Tera Pokémon ex: woven-looking fine glitter and level rainbow, no stars.",
+    "where": "background, text box and border; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/e/9/d/e9d011ef1e272862176803dd60727491d70f7143.jpeg",
+      "shows": "Mega Absol ex 86"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/a/a/9/aa9a83a27fdff90088f7ea14a4be500589fdffb7.jpeg",
+      "shows": "the same with Play! stamp"
+     },
+     {
+      "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
+      "shows": "text: the patterns of English cards since 1999, written from close-up videos"
+     }
+    ]
+   }
+  ],
+  "double-rare-ex": [
+   {
+    "title": "Double Rares and promos: other Pokémon ex",
+    "look": "Bands of sheen rising to the right, .06 card widths wide and .15 apart, each in one color, going from blue to green across the card. On top of the ink, over all of the card and over the Pokémon, many small stars: bursts with eight points, stars with four, thin asterisks, .03 to .06 wide, each in one strong color; about a third light up at a time, in patches. Away from the light the text box is grayish brown.",
+    "where": "stars: whole card. Sheen: background, text box, name bar and border; not the Pokémon",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/../4X/3/4/d/34d50ce9e63645a0f856062cfa5b90649c63ee89.jpeg",
+      "shows": "Absol ex 135"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/b/c/9/bc9cdf40c058bb264b4b543cd2e906b6e6935698.jpeg",
+      "shows": "its Japanese twin, strongly lit"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/7/0/87027519faad7b0b9a063c3c7bb79e2042ae4402.jpeg",
+      "shows": "Pikachu ex 63 of Paldea Evolved"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/8/8/988d5fb118638c70e61bba243c1cd92c520e139b.jpeg",
+      "shows": "Pikachu ex, promo 106"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/3/8/a/38a6ecb2c770b6dc23e019130da1ecde6de8b420.jpeg",
+      "shows": "Pikachu ex 28 of Prismatic Evolutions: not a Tera card"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/e/1ef4b8e18445cb8f67f9a636aa07815320e0b9ff.jpeg",
+      "shows": "the star foil alone, on three promos of a tin"
+     }
+    ]
+   }
+  ],
+  "gold": [
+   {
+    "title": "Gold Trainers and Energy, golden Reshiram and Zekrom, 2012 and 2013",
+    "look": "Only later ones seen in photos (VS Seeker of 2015: upright rainbow columns on gold).",
+    "where": "whole card",
+    "sure": "none"
+   },
+   {
+    "title": "Golden Items and Energy, Primal Clash to Ancient Origins",
+    "look": "A gold frame with slanting grooves; over the whole card a few narrow upright rainbow beams; level lines and a large pale Poké Ball behind the text.",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/09/IMG_4704.jpeg",
+      "shows": "vs seeker ros110"
+     }
+    ]
+   },
+   {
+    "title": "Golden Items, Energy and Pokémon, Sun & Moon to Cosmic Eclipse, and Shiny Vault SV87 to SV94",
+    "look": "Deep amber gold, sandy glitter over all of it that flares near the light, fine grooves.",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/09/IMG_4705.jpeg",
+      "shows": "full face guard gold"
+     }
+    ]
+   }
+  ],
+  "rainbow": [
+   {
+    "title": "Rainbow rares",
+    "look": "The rainbow is printed on silver. Deep fine grooves, bows and zigzags about .0095 apart, silver where they face the light; coarse sparkle, most of it at the bottom.",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/08/IMG_4052.jpeg",
+      "shows": "charizard gx 150"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261011-53-front.jpg",
+      "shows": "charizard gx 150 scan"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261009-43-front.jpg",
+      "shows": "gengar mimikyu 186"
+     }
+    ]
+   }
+  ],
+  "vmax": [
+   {
+    "title": "Pokémon VMAX",
+    "look": "The bands of Pokémon-V over fine ridges .0055 apart, like a fingerprint",
+    "where": "whole card, the Pokémon too",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-pokemon-vmax/",
+      "shows": "Pikachu VMAX: bands over fine ridges, Pikachu too"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-22-at-3.33.00-PM.jpg",
+      "shows": "Brilliant Stars: VMAX, full-art V, full-art Trainer, rainbow Trainer (glitter), four Trainer Gallery cards without texture"
+     }
+    ]
+   },
+   {
+    "title": "Pokémon VSTAR",
+    "look": "The same bands and ridges behind it, strong color; the silver border is foil",
+    "where": "whole card; flat: the Pokémon",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-pokemon-vstar/",
+      "shows": "Charizard VSTAR: bands and ridges behind it, Charizard flat, silver border foil"
+     }
+    ]
+   },
+   {
+    "title": "Trainer and Galarian Gallery: V, VMAX, VSTAR",
+    "look": "Bands over ridges that are finer and shallower than on full arts; no silver border",
+    "where": "whole card; the Pokémon and its Trainer hardly shine, the background strongly",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2022/07/image_6487327-4.jpg",
+      "shows": "Garchomp V TG23: bands and light ridges in the sky; Garchomp and Cynthia hardly shine"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2022/07/image_6487327-3.jpg",
+      "shows": "Mimikyu VMAX TG17: the same"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-26-at-1.46.53-AM.jpg",
+      "shows": "Brilliant Stars: Trainer Gallery cards and full arts"
+     }
+    ]
+   },
+   {
+    "title": "What is left",
+    "look": "Not seen.",
+    "where": "as others of their kind",
+    "sure": "label",
+    "sources": [
+     {
+      "shows": "the name of the version, or a grading company’s label"
+     }
+    ]
+   }
+  ],
+  "radiant-collection-2016": [
+   {
+    "title": "Radiant Collection of Generations",
+    "look": "Smooth, with a soft silver glow and a little color. No bands, no grooves.",
+    "where": "whole card, the Pokémon flat; the commons were seen on no photo",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/01/IMG_6666.jpg",
+      "shows": "sylveon ex rc32"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261014-73-front.jpg",
+      "shows": "flareon ex rc6"
+     }
+    ]
+   }
+  ],
+  "xy-picture-promos": [
+   {
+    "title": "Full picture promos of XY that aren't EX (XY49 to XY120, XY185, XY186) and Jirachi XY67a",
+    "look": "Upright bands of the whole rainbow side by side, brushed upright, very strong, on white print too. Smooth, no grooves.",
+    "where": "whole card inside a flat border (yellow; silver on XY67a); the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261018-88-front.jpg",
+      "shows": "mew xy110"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261018-85-front.jpg",
+      "shows": "dialga xy77"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261018-77-front.jpg",
+      "shows": "jirachi xy67a"
+     }
+    ]
+   }
+  ],
+  "cosmic-eclipse-trainers": [
+   {
+    "title": "Pokémon with their Trainers, Cosmic Eclipse 237 to 248",
+    "look": "Smooth, with quiet, pale bands of color in the background.",
+    "where": "inside a flat yellow border; Pokémon and Trainer are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261030-135-front.jpg",
+      "shows": "cec241 pikachu scan"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/5f62581456deb8c489d6e9b422055722b4170fc7",
+      "shows": "cec241 pikachu photo"
+     }
+    ]
+   }
+  ],
+  "hidden-fates-vault": [
+   {
+    "title": "Shiny Vault SV1 to SV45",
+    "look": "Silver ground with fine grooves and a soft pale rainbow; the rays and stars in it are printed.",
+    "where": "picture; the Pokémon hardly shines, though grooves run over it",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-baby-shiny-pokemon/",
+      "shows": "eevee sv41"
+     }
+    ]
+   },
+   {
+    "title": "Shiny Vault GX, SV46 to SV81",
+    "look": "White silver ground with grooves in bows and a pale rainbow; the Pokémon's own color stays deep.",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-shiny-pokemon-gx/",
+      "shows": "charizard gx sv49"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261018-83-front.jpg",
+      "shows": "mewtwo gx sv59"
+     }
+    ]
+   }
+  ],
+  "xy-sm-full-art": [
+   {
+    "title": "Secret EX with golden frame",
+    "look": "As the full arts, the frame in textured gold.",
+    "where": "whole card",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261030-139-front.jpg",
+      "shows": "gyarados ex 123 secret"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261018-93-front.jpg",
+      "shows": "mewtwo ex 163 secret"
+     }
+    ]
+   },
+   {
+    "title": "Full art Pokémon-EX and Supporters, XY to Evolutions, and full art EX promos",
+    "look": "Fine grooves about .0095 apart over everything, in bows that follow the drawing, slanting on the frame. On them two to four narrow beams (.015 to .03) from top to bottom, each a rainbow. Black stays black.",
+    "where": "whole card, the Pokémon too",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/07/IMG_3418.jpeg",
+      "shows": "shaymin ex 106"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/07/IMG_3419.jpeg",
+      "shows": "umbreon ex 119"
+     },
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-full-art-trainers/",
+      "shows": "winona 108"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/190f1bfe2964112da2055ea8d445c35a8074ddaa",
+      "shows": "xy124 pikachu ex"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261030-155-front.jpg",
+      "shows": "gyarados ex 114"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261009-40-front.jpg",
+      "shows": "m rayquaza 105"
+     }
+    ]
+   },
+   {
+    "title": "Full art promos with a yellow A",
+    "look": "Not seen except Jirachi XY67a, which is smooth.",
+    "where": "whole card (assumed)",
+    "sure": "none"
+   },
+   {
+    "title": "Full art, alternate art and TAG TEAM, Sun & Moon to Cosmic Eclipse, Supporters and promos",
+    "look": "Fine grooves about .0095 apart: bows on the figures, facets like splinters behind them, slanting on the silver frame. On top the light of water web, broad and rising to the right. Colors stay strong, dark parts shine too.",
+    "where": "whole card, the Pokémon too",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-pokemon-gx-full-art/",
+      "shows": "ultra necrozma 127"
+     },
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-full-art-trainers/",
+      "shows": "guzma 143"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261009-44-front.jpg",
+      "shows": "gengar mimikyu 165"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261026-117-front.jpg",
+      "shows": "magikarp wailord 161"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261011-62-front.jpg",
+      "shows": "jessie james hif68"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261011-61-front.jpg",
+      "shows": "rosa cec236"
+     }
+    ]
+   }
+  ],
+  "shining-legends-2017": [
+   {
+    "title": "Shining Pokémon, Shining Legends and SM70, SM79, SM82",
+    "look": "The Pokémon itself is foil, with straight fine lines falling to the right, silver and pale rainbow.",
+    "where": "only the Pokémon; background, border and text are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/10/IMG_5180.jpeg",
+      "shows": "shining mew 40"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261018-81-front.jpg",
+      "shows": "shining mew scan"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261018-79-front.jpg",
+      "shows": "shining lugia sm82"
+     }
+    ]
+   }
+  ],
+  "shiny-full": [
+   {
+    "title": "Shiny Pokémon and Pikachu 115 with a yellow border, Black & White to Dragons Exalted",
+    "look": "No photo found of one of these; tinsel as on the other holos is assumed.",
+    "where": "picture; Pokémon flat (assumed)",
+    "sure": "none"
+   }
+  ],
+  "gold-border-shiny": [
+   {
+    "title": "Shiny Pokémon with a gold border, Boundaries Crossed to Plasma Blast",
+    "look": "Fine grooves over the whole card, golden metal border.",
+    "where": "whole card",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/6/d/6df7d7e551c5d6197ada8d818de7fb26a4786c4b.jpeg",
+      "shows": "scan of an English Charizard 136, Plasma Storm (elitefourum.com 39971): fine grooves all over, golden metal border"
+     }
+    ]
+   }
+  ],
+  "alt-art": [
+   {
+    "title": "Full-art and alternate V",
+    "look": "Bands over fine ridges that follow the drawing; strongest on the silver border and in the fine silver outlines, weaker on the Pokémon",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/08/IMG_4265.jpeg",
+      "shows": "Pikachu V, full art: bands over fine ridges, silver border and outlines strongest"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/08/IMG_4266.jpeg",
+      "shows": "Espeon V, full art: ridges like a maze behind it"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/08/IMG_3942.jpeg",
+      "shows": "Umbreon V, alternate art (silver border, bands), and Umbreon VMAX"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-22-at-3.33.00-PM.jpg",
+      "shows": "Brilliant Stars: VMAX, full-art V, full-art Trainer, rainbow Trainer (glitter), four Trainer Gallery cards without texture"
+     }
+    ]
+   },
+   {
+    "title": "Prize Pack Energy and single cards",
+    "look": "not known",
+    "where": "not known",
+    "sure": "none"
+   }
+  ],
+  "textured-rares": [
+   {
+    "title": "Black White Rares",
+    "look": "Not seen. The company writes of \"unique foil and texture treatments\" after the first full arts of Black & White.",
+    "where": "whole card",
+    "sure": "text",
+    "sources": [
+     {
+      "shows": "text"
+     }
+    ]
+   }
+  ],
+  "full-art": [
+   {
+    "title": "Trainer and Galarian Gallery: V, VMAX, VSTAR",
+    "look": "Bands over ridges that are finer and shallower than on full arts; no silver border",
+    "where": "whole card; the Pokémon and its Trainer hardly shine, the background strongly",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2022/07/image_6487327-4.jpg",
+      "shows": "Garchomp V TG23: bands and light ridges in the sky; Garchomp and Cynthia hardly shine"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2022/07/image_6487327-3.jpg",
+      "shows": "Mimikyu VMAX TG17: the same"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-26-at-1.46.53-AM.jpg",
+      "shows": "Brilliant Stars: Trainer Gallery cards and full arts"
+     }
+    ]
+   },
+   {
+    "title": "Full-art Trainers",
+    "look": "The same: many bands, white to blue",
+    "where": "whole card, the person too",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-full-art-trainers/",
+      "shows": "Marnie SWSH121, full art: the same bands over the whole card"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-22-at-3.33.00-PM.jpg",
+      "shows": "Brilliant Stars: VMAX, full-art V, full-art Trainer, rainbow Trainer (glitter), four Trainer Gallery cards without texture"
+     }
+    ]
+   },
+   {
+    "title": "Textured Energy of Crown Zenith",
+    "look": "Textured, with the type’s symbol in the ridges when light hits it (bleedingcool)",
+    "where": "whole card",
+    "sure": "text",
+    "sources": [
+     {
+      "shows": "descriptions by collectors"
+     }
+    ]
+   },
+   {
+    "title": "Full-art Pokémon-EX and Supporters, Next Destinies to Legendary Treasures",
+    "look": "Fine grooves; close-ups found show XY's.",
+    "where": "whole card",
+    "sure": "text",
+    "sources": [
+     {
+      "shows": "descriptions by collectors"
+     }
+    ]
+   }
+  ],
+  "deck-holos": [
+   {
+    "title": "Basic Energy from decks of 2013",
+    "look": "unknown",
+    "where": "unknown",
+    "sure": "none"
+   }
+  ],
+  "black-white-flare": [
+   {
+    "title": "Holo Rares, Black Bolt and White Flare",
+    "look": "Not seen on a photo. Named: tinsel as on Black & White’s holos, and the gray border has it too.",
+    "where": "picture and border; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)",
+      "shows": "text, as quoted in foilfx/blake.txt: \"Tinsel Holofoil returned as a once-off in Black Bolt and White Flare … also having Tinsel Holofoil borders\""
+     }
+    ]
+   }
+  ],
+  "shining-delta": [
+   {
+    "title": "Shining Pokémon of Neo Destiny",
+    "look": "Plain foil full of tiny sparks (.002 to .005), dark until it catches the light, then broad soft color.",
+    "where": "only the Pokémon",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Charizard: fine sparks on it, the background is flat"
+     }
+    ]
+   },
+   {
+    "title": "Gold Stars δ: Charizard, Mew and Gyarados",
+    "look": "Plain silver foil without dots; the Pokémon turns from blue over green to gold.",
+    "where": "the Pokémon and the body with the text; background and yellow border are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/48038",
+      "shows": "silver box, plain yellow border"
+     }
+    ]
+   },
+   {
+    "title": "δ holos and Pokémon-ex δ of Delta Species, Holon Phantoms, Crystal Guardians and Dragon Frontiers",
+    "look": "Plain foil without dots, finely brushed.",
+    "where": "the Pokémon and the border; background and text are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Mewtwo δ: foil border and Mewtwo; Charizard δ"
+     }
+    ]
+   }
+  ],
+  "legendary-holos": [
+   {
+    "title": "Holo Rares of Legendary Collection",
+    "look": "The same starlight as Base Set, level streaks.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Charizard with stars and streaks"
+     }
+    ]
+   }
+  ],
+  "ex-energy": [
+   {
+    "title": "Holo basic Energy of Emerald, Holon Phantoms and Power Keepers",
+    "look": "Emerald: old cosmos. Holon Phantoms and Power Keepers: plain rainbow foil; the rows of white dots are printed.",
+    "where": "all inside the border; the ball with the symbol is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Lightning Energy, Emerald; Psychic Energy, Holon Phantoms"
+     }
+    ]
+   }
+  ],
+  "prism-star": [
+   {
+    "title": "Prism Star",
+    "look": "Bands of water web rising to the right.",
+    "where": "picture without the Pokémon, the rule, and the diamond without its star; the black border only glimmers",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/11/IMG_5312.jpeg",
+      "shows": "celebi prism"
+     }
+    ]
+   }
+  ],
+  "gx": [
+   {
+    "title": "Pokémon-GX, Ultra Beasts and TAG TEAM, regular",
+    "look": "Water web over the whole card: ragged bands .05 to .12 wide and .2 to .5 long, in loops, each through all colors; between them the print is plain.",
+    "where": "silver border, name, background and the text's ground; the Pokémon and Trainers are flat, also below the text. Eyes shine a little",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/07/IMG_3534.jpeg",
+      "shows": "espeon gx 61"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/07/IMG_3535.jpeg",
+      "shows": "solgaleo lunala 75"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261030-134-front.jpg",
+      "shows": "gengar mimikyu 53"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/92b014e4be65d69e11de44cb45cac6946623d5e2",
+      "shows": "sm168 tagteam fa"
+     }
+    ]
+   }
+  ],
+  "ex-v": [
+   {
+    "title": "Pokémon-V",
+    "look": "Smooth foil with bands that rise to the right, .03 to .12 wide at odd distances, white and blue in the middle, yellow to red at the edges, finely brushed. Dark between them",
+    "where": "whole card, the black border too, though it shows little there; flat: the Pokémon, except its eyes",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/08/IMG_4139.jpeg",
+      "shows": "Celebi V: bands that rise to the right, Celebi flat, its eye foil"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/08/IMG_4140.jpeg",
+      "shows": "Pikachu V: the same, both eyes foil"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-22-at-3.32.33-PM.jpg",
+      "shows": "Brilliant Stars: six Pokémon holos, Professor’s Research (the professor is flat, lines around him) and five regular V"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/38603/1",
+      "shows": "Charizard V with the Play! Pokémon stamp: the same foil as without"
+     }
+    ]
+   },
+   {
+    "title": "V-UNION",
+    "look": "Smooth like Pokémon-V, not textured (elitefourum 38891); the border slightly grainy (bleedingcool)",
+    "where": "whole card; which parts are flat isn’t known: \"typically the Pokémon and some accents are glossy\"",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-pokemon-v-union/",
+      "shows": "Pikachu V-UNION in a binder: smooth foil in the picture, little to see on the black border"
+     }
+    ]
+   },
+   {
+    "title": "Prize Pack Energy and single cards",
+    "look": "not known",
+    "where": "not known",
+    "sure": "none"
+   },
+   {
+    "title": "What is left",
+    "look": "Not seen.",
+    "where": "as others of their kind",
+    "sure": "label",
+    "sources": [
+     {
+      "shows": "the name of the version, or a grading company’s label"
+     }
+    ]
+   },
+   {
+    "title": "Regular Pokémon-EX",
+    "look": "By collectors (elitefourum.com 32973): from boosters with upright lines of light, from the battle decks (Keldeo, Rayquaza, Lugia …) with diagonal ones.",
+    "where": "whole card; Pokémon flat",
+    "sure": "text",
+    "sources": [
+     {
+      "shows": "descriptions by collectors"
+     }
+    ]
+   },
+   {
+    "title": "Holo rares with an Ancient Trait, and the prerelease promos of them",
+    "look": "The same falling bands, over the whole card inside the border.",
+    "where": "whole card up to the yellow border; the Pokémon is flat, the bottom quarter shines more softly",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/05/IMG_2862.jpeg",
+      "shows": "swellow ros72"
+     }
+    ]
+   },
+   {
+    "title": "Pokémon-EX",
+    "look": "Many upright beams side by side, .02 to .05 wide, each in one color, brushed; which ones light up moves with the angle. Cards from the Battle Arena Decks have falling bands instead (we list none of them apart).",
+    "where": "border, background and the gold rule are foil; the Pokémon, the field with the text and the name are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/06/IMG_3340.jpeg",
+      "shows": "leafeon ex gen10"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/31e333305104918340adccbefe47ce2be875637a",
+      "shows": "xy84 pikachu ex"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/8d5e65610743e0f2d7b3758c9967d3e5d31570b5",
+      "shows": "xy174 pikachu ex"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/f/8f08c5fc2e7091f7d5e5302e3964cd99c7521580.jpeg",
+      "shows": "rayquaza ex arena deck sheen"
+     }
+    ]
+   },
+   {
+    "title": "Mega Evolutions and Primal Pokémon, regular",
+    "look": "No photo seen; as Pokémon-EX.",
+    "where": "as Pokémon-EX, and the gold rule across the card shines (assumed)",
+    "sure": "none"
+   },
+   {
+    "title": "Team Aqua's Kyogre and Team Magma's Groudon EX",
+    "look": "Upright beams, smooth.",
+    "where": "border, background, name and rule; all figures are flat, also those behind the text",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261009-39-front.jpg",
+      "shows": "groudon ex dc15"
+     }
+    ]
+   },
+   {
+    "title": "Single prints with sheen: Detective Pikachu promos, Vikavolt (League), Pikachu XY202, the Pyroar box, Armored Mewtwo SM228",
+    "look": "Falling bands.",
+    "where": "picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
+      "shows": "Cosmos, Sheen or Water Web for SM170, SM190, SM198 to SM200, with and without stamp"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/eb50ed1fb5ae03b5bc03d2ac21b6ea76ee5c774f",
+      "shows": "sm170 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/85c265c8f227c7a3c32142dd42d5c39f4f11deb1",
+      "shows": "sm190 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/ef06a952c1c439b7c725ea1251c75f30b7359052",
+      "shows": "xy202 pikachu league"
+     }
+    ]
+   }
+  ],
+  "promos-2011-2019": [
+   {
+    "title": "Promos and blister holos, 2011 to 2013",
+    "look": "Cosmos in small squares (\"pixel cosmos\"); reprints after November 2013 with round dots.",
+    "where": "picture; Pokémon flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://i.imgur.com/p7ybYb7.jpg",
+      "shows": "Axew BW10, close (elitefourum.com 25429): cosmos made of small squares, only behind Axew"
+     }
+    ]
+   },
+   {
+    "title": "XY promos from blisters, boxes and tins",
+    "look": "Cosmos: dots and discs.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/46f0b6c7eb322225facf917b2ba8239f3facf074",
+      "shows": "xy89 pikachu cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/6b4f0554ddf0fcd1c84a2fa6adb1120db1e47c56",
+      "shows": "xy95 pikachu cosmos"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261014-71-front.jpg",
+      "shows": "magikarp xy143"
+     }
+    ]
+   },
+   {
+    "title": "SM promos from blisters, boxes, tins and prereleases",
+    "look": "Cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/0ca002cd1ab52208d351f05624d02a8f9cfaa9f4",
+      "shows": "sm76 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/2ced9a3a39ab13e3bce361cef1c36be0a47456d9",
+      "shows": "sm81 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/b0b246f69e37404dbf033393e4fe90c918f9e166",
+      "shows": "sm98 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/3f4ade82ab574e61754671804e7bb4da51d8ff0b",
+      "shows": "sm162 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/ac84debc72c275723e5902ec02befad00ec72315",
+      "shows": "sm183 cosmos"
+     }
+    ]
+   }
+  ],
+  "holo-sv": [
+   {
+    "title": "Basic Energy, holo",
+    "look": "Not seen lit; the holo of the time.",
+    "where": "whole card, the ball with the symbol is flat",
+    "sure": "none"
+   },
+   {
+    "title": "Commons to Rares, 30th Celebration",
+    "look": "Smooth foil without glitter, soft level sheen; the stamp is flat.",
+    "where": "picture and gray border; the Pokémon and the stamp are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/4/1/841d88c0fd97fabc9c3af2d4be00fb4fdcf562b8.jpeg",
+      "shows": "Volbeat 3 and a stack of others, unlit"
+     }
+    ]
+   },
+   {
+    "title": "Promos with the holo of their time",
+    "look": "As the Holo Rares.",
+    "where": "picture and gray border; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/44165/40",
+      "shows": "text and photo: promos with \"the basic Mirage Holo style that we see on holos in booster packs\""
+     }
+    ]
+   },
+   {
+    "title": "Holo Rares since Scarlet & Violet",
+    "look": "Smooth foil, finely brushed upright. Level bands, each through the whole rainbow: from top to bottom pink, red, orange, yellow, green, then blue, and dark between; one band about every .6 card widths.",
+    "where": "picture and gray border (it is foil); the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/7/0/87027519faad7b0b9a063c3c7bb79e2042ae4402.jpeg",
+      "shows": "Pikachu 62 with pumpkin stamp (top right)"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/c/1/e/c1e73b64efcb1e05fd5e7e9025b61e072ded1b44.jpeg",
+      "shows": "Sylveon 40 of Prismatic Evolutions, French, in the hand"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/a/8a2885fa070548feedf81fc1916a41f0b59ef855.jpeg",
+      "shows": "Charmander 26 and Charmeleon 27"
+     },
+     {
+      "url": "https://www.pocketmonsters.net/forum/thread/10909 (The Pokémon Company, \"Scarlet & Violet Revamps Pokémon TCG Card Aesthetic\")",
+      "shows": "text: \"Double rare cards … a star-like sheen\", \"Tera Pokémon ex … a unique foil across the card and a textured appearance\", parallel foil \"reminiscent of the tile designs of Paldea\""
+     }
+    ]
+   }
+  ],
+  "holo-swsh": [
+   {
+    "title": "Holo Trainers and Special Energy",
+    "look": "The upright lines below",
+    "where": "picture; flat: the person",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-22-at-3.32.33-PM.jpg",
+      "shows": "Brilliant Stars: six Pokémon holos, Professor’s Research (the professor is flat, lines around him) and five regular V"
+     }
+    ]
+   },
+   {
+    "title": "Holo Rares, Sword & Shield to Crown Zenith",
+    "look": "Upright lines, 118 to a card, a third of each dark. Groups of 4 to 8 light up with dim groups between them; each runs through the colors from top to bottom, blue, green, yellow, red, once over .7 of the width",
+    "where": "picture; flat: the Pokémon",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2020/06/IMG_3092.jpeg",
+      "shows": "Cresselia, Chilling Reign, holo: upright lines, color top to bottom, Cresselia flat"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2020/06/IMG_3091.jpeg",
+      "shows": "Beedrill, Chilling Reign, holo: upright lines behind Beedrill only"
+     },
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-22-at-3.32.33-PM.jpg",
+      "shows": "Brilliant Stars: six Pokémon holos, Professor’s Research (the professor is flat, lines around him) and five regular V"
+     }
+    ]
+   }
+  ],
+  "holo-sm": [
+   {
+    "title": "Holo rares, Sun & Moon to Cosmic Eclipse, and Detective Pikachu",
+    "look": "Water web: bands like light on the ground of a pool, rising steeply to the right, a whole rainbow across each.",
+    "where": "picture; the Pokémon and the border are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2020/05/IMG_2964.jpeg",
+      "shows": "uxie unm83"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/c/2/c28a6de0d0b96c4fc0a50eb98606f612a722e25b.jpeg",
+      "shows": "popplio sm39 web"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/d7bd2a9c6a74c378fe6580893121f6c9b9ca9ac0",
+      "shows": "detective pikachu 10"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Holofoil",
+      "shows": "description in words"
+     }
+    ]
+   }
+  ],
+  "holo-evolutions": [
+   {
+    "title": "Holos of Evolutions",
+    "look": "Stars with four and eight points, up to .06 widths, larger and sharper than in Base Set, with small dots between them.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/15244",
+      "shows": "evo gyarados34"
+     }
+    ]
+   }
+  ],
+  "holo-xy": [
+   {
+    "title": "Holo rares, XY to Steam Siege, with the single sheen prints",
+    "look": "One or two broad bands (.15 to .2 widths) falling to the right at 45°, brushed along their length, through cyan, green and blue to yellow. The rest of the picture is as printed.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/05/IMG_2861.jpeg",
+      "shows": "jirachi ros42"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/2a7a553c28daff65b58a26b761207517802b94b2",
+      "shows": "libre trainerkit"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Holofoil",
+      "shows": "description in words"
+     }
+    ]
+   }
+  ],
+  "holo-bw": [
+   {
+    "title": "Shiny Pokémon and Pikachu 115 with a yellow border, Black & White to Dragons Exalted",
+    "look": "No photo found of one of these; tinsel as on the other holos is assumed.",
+    "where": "picture; Pokémon flat (assumed)",
+    "sure": "none"
+   },
+   {
+    "title": "ACE SPEC",
+    "look": "No photo found.",
+    "where": "now picture and border",
+    "sure": "none"
+   },
+   {
+    "title": "Holo Rares, Black & White to Legendary Treasures",
+    "look": "Brushed metal: level scratches as wide as the picture, .003 to .006 thick, thirty to forty bright ones, each bright for a tenth to a third of the width. The rainbow runs across from red to blue; the brightest are white.",
+    "where": "picture; Pokémon, border and text flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://i.imgur.com/jEoFsHx.jpg",
+      "shows": "a binder page of Dragon Vault (elitefourum.com 20980): Dratini, Dragonair, Shelgon, Salamence with tinsel, Latias with plain foil"
+     },
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-black-white-era-lines/",
+      "shows": "Snivy, close (https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-black-white-era-lines/): level scratches as wide as the picture"
+     }
+    ]
+   }
+  ],
+  "holo-cosmos": [
+   {
+    "title": "Ancient Mew, international print of 2000",
+    "look": "Old cosmos over the whole card.",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/3/d3d175b860c2e0beda1ab5843734f2daf24cf366.jpeg",
+      "shows": "a misprint without its white layer: the bare pattern, one repeat is about .8 card widths"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/0/6/067325bdbf0242297732ce3d0a79b7a1a21663f9.jpeg",
+      "shows": "close-up"
+     }
+    ]
+   },
+   {
+    "title": "Holo Rares, Base Set 2 to Neo Destiny, with secret ones and prereleases",
+    "look": "Made of little squares (.003): many specks of .005, diamonds and small discs of .015 to .025, blocky discs of .03 to .045, stars with eight points of .04, now and then a planet of .05 to .07 with another color on each side, and a spiral galaxy of specks, .15 wide. It repeats every .8 card widths. Very bright on nearly black, neighbors in nearly the same color; about half light up at a time.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/1/11e50711610758b7091192ff4c6baa1d90ec5f45.jpeg",
+      "shows": "bare foil beside the cards of a Japanese sheet"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/3/d3d175b860c2e0beda1ab5843734f2daf24cf366.jpeg",
+      "shows": "bare foil"
+     }
+    ]
+   },
+   {
+    "title": "Wizards Black Star and Pikachu World Collection holos",
+    "look": "The same old cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Mew 9"
+     }
+    ]
+   },
+   {
+    "title": "Shining Pokémon of Neo Revelation",
+    "look": "Old cosmos.",
+    "where": "picture; Gyarados and Magikarp themselves are flat, the glints on them are printed",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Gyarados: dots around it, none on it; Magikarp"
+     }
+    ]
+   },
+   {
+    "title": "Holo Rares of Expedition, Aquapolis and Skyridge",
+    "look": "Old cosmos.",
+    "where": "picture, and the slots in the yellow border (about 20 on the left, 12 below); the Pokémon and the rest are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/c/9/c/c9cf3949ba16ffe23e8ba993e0b8442025fa8c9a.jpeg",
+      "shows": "dots in the picture and in the slots of the border"
+     }
+    ]
+   },
+   {
+    "title": "Crystal types of Aquapolis and Skyridge",
+    "look": "Old cosmos, strong around the Pokémon, faint behind name and text.",
+    "where": "picture and panel, and the slots and the e in the border; the Pokémon and the yellow parts are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Lugia; Charizard: dots faint in the text panel, bright in the slots"
+     }
+    ]
+   },
+   {
+    "title": "Holo printings of POP Series 1 to 5",
+    "look": "Unknown: our pictures are of the plain printing, and no photo of the holo one was found.",
+    "where": "assumed: the background",
+    "sure": "none"
+   },
+   {
+    "title": "Holo printings of six promo Pokémon-ex: Kyogre 1, Groudon 2, and Armaldo, Tyranitar, Celebi and Ho-Oh of POP Series 1 to 3",
+    "look": "Unknown: our pictures show the plain printing with a yellow border.",
+    "where": "assumed: border and picture, as on other Pokémon-ex",
+    "sure": "none"
+   },
+   {
+    "title": "Holo Rares, secret rares, Nintendo promos, deck and league holos, 2003 to 2007",
+    "look": "Old cosmos.",
+    "where": "picture; the Pokémon is flat. On Sandstorm, Dragon and promos of 2003 and 2004 also the slots in the border below, where there are any (Ruby & Sapphire has none)",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Charizard of Dragon: dots around it and in the slots; Pikachu δ of Legend Maker: background, not Pikachu"
+     }
+    ]
+   },
+   {
+    "title": "Pokémon-ex of 2003 to 2007",
+    "look": "Old cosmos on silver.",
+    "where": "border (about .025 of the width at the sides, silver instead of yellow) and picture; the Pokémon, name and text are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Rayquaza ex: silver border full of dots; Mewtwo ex"
+     }
+    ]
+   },
+   {
+    "title": "Gold Stars, Team Rocket Returns to Power Keepers",
+    "look": "Old cosmos, strong behind the Pokémon, faint in the rest of the card, strongest in the dark lines around the boxes.",
+    "where": "picture and the whole body with the text; the Pokémon and the yellow border are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/48038",
+      "shows": "photo of the picture"
+     }
+    ]
+   },
+   {
+    "title": "Holo basic Energy of Emerald, Holon Phantoms and Power Keepers",
+    "look": "Emerald: old cosmos. Holon Phantoms and Power Keepers: plain rainbow foil; the rows of white dots are printed.",
+    "where": "all inside the border; the ball with the symbol is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Lightning Energy, Emerald; Psychic Energy, Holon Phantoms"
+     }
+    ]
+   },
+   {
+    "title": "Energy given away in leagues, Special Energy with cosmos, and reverse holo basic Energy after 2004",
+    "look": "Assumed to be old cosmos.",
+    "where": "assumed: all inside the border on basic Energy",
+    "sure": "none"
+   },
+   {
+    "title": "Victory Medal (Battle Roads 2009 to 2011)",
+    "look": "unknown",
+    "where": "unknown, now the picture",
+    "sure": "none"
+   },
+   {
+    "title": "Pokémon LV.X",
+    "look": "Cosmos of small squares, as in the holos.",
+    "where": "picture, silver border and the dark rule at the foot of the card; Pokémon, name and text flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://assets.tcgdex.net/en/dp/dp1/121/high.webp",
+      "shows": "scan of Infernape LV.X 121: dots in the picture, on the silver border and in the dark rule at the foot"
+     },
+     {
+      "url": "https://assets.tcgdex.net/en/dp/dp1/122/high.webp",
+      "shows": "scan of Torterra LV.X 122: the same three places"
+     },
+     {
+      "url": "https://assets.tcgdex.net/en/dp/dpp/DP47/high.webp",
+      "shows": "scan of Rayquaza C LV.X DP47"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/a/4/a445632c61018c04bde86aefdf70a082cdd426c0.jpeg",
+      "shows": "Leafeon LV.X 99, graded (elitefourum.com 41808): border and background sparkle, Leafeon and text flat"
+     }
+    ]
+   },
+   {
+    "title": "Pokémon Prime",
+    "look": "Cosmos on silver.",
+    "where": "picture and silver border up to the text field; spikes, text, bars and Pokémon flat; the name is gold",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/a/f/af6cb55ffc1c08c68352659d37d00fc4ebbe775f.jpeg",
+      "shows": "Umbreon 86 (Prime), PSA 10: broad silver border with cosmos, also behind Umbreon; spikes, text and Umbreon flat, name in gold"
+     }
+    ]
+   },
+   {
+    "title": "Pokémon LEGEND, both halves",
+    "look": "Dense cosmos, blue and green discs up to .04 of the short side.",
+    "where": "picture and text field; golden border, bars and Pokémon flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/5/5/55423361bbd8a59f79083dde3b7d3145a9ca1f25.jpeg",
+      "shows": "both halves of Lugia LEGEND (elitefourum.com 58190): cosmos in the picture and in the text field; the golden border, the bars and Lugia flat"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/3/5/9/359e82f3fe388b1e4fccbde2b6cb4738a76d343f.jpeg",
+      "shows": "the lower half, close: dense dots of the cosmos behind the text"
+     }
+    ]
+   },
+   {
+    "title": "Alph Lithograph ONE to FOUR",
+    "look": "unknown",
+    "where": "unknown",
+    "sure": "none"
+   },
+   {
+    "title": "Shiny Pokémon SL1 to SL11, Call of Legends",
+    "look": "Cosmos.",
+    "where": "picture and silver border; text and Pokémon flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/b/7/3/b7383ac089db341975d007413c2df711f679e136.jpeg",
+      "shows": "Rayquaza SL10, PSA 10 (elitefourum.com 62340): cosmos on the silver border and in the picture"
+     }
+    ]
+   },
+   {
+    "title": "Time-Space Distortion 124",
+    "look": "Cosmos.",
+    "where": "picture and silver border; text flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://assets.tcgdex.net/en/dp/dp2/124/high.webp",
+      "shows": "scan of Time-Space Distortion 124: dots in the picture and on the silver border"
+     }
+    ]
+   },
+   {
+    "title": "Secret Rares with an old look, Stormfront to Supreme Victors",
+    "look": "Cosmos; the bars are yellow instead of silver.",
+    "where": "picture; Pokémon flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://assets.tcgdex.net/en/pl/pl2/114/high.webp",
+      "shows": "scan of Surfing Pikachu 114: dots of the cosmos in the sky"
+     }
+    ]
+   },
+   {
+    "title": "Arceus AR1 to AR9",
+    "look": "Cosmos.",
+    "where": "picture; the arcs over the text are print",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://assets.tcgdex.net/en/pl/pl4/AR4/high.webp",
+      "shows": "scan of Arceus AR4: dots in the picture; the dark arcs over the text are flat print"
+     }
+    ]
+   },
+   {
+    "title": "Pokémon Rumble",
+    "look": "Cosmos.",
+    "where": "picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/uploads/default/original/2X/2/286f3822e5028248bae1585cc4c75507683c25cc.jpeg",
+      "shows": "Rumble Pikachu 7 (elitefourum.com 21976): dots of the cosmos in the picture"
+     }
+    ]
+   },
+   {
+    "title": "Holo Rares, promos, deck and blister holos, Diamond & Pearl to Call of Legends",
+    "look": "Specks (.003 to .008), dots and a few discs (.02 to .05 card widths) in pale rainbow colors. Up to 2013 they are drawn in small squares, so discs have stepped edges and specks are crosses; round ones came with Legendary Treasures and XY (elitefourum.com 12952).",
+    "where": "picture; Pokémon flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://assets.tcgdex.net/en/dp/dp1/6/high.webp",
+      "shows": "scan of Lucario 6: specks, dots and discs made of small squares, only behind Lucario"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/c/2/f/c2f6889d21054a317f0c9abe5a0e0346373d7aa4.jpeg",
+      "shows": "Majestic Dawn Articuno 1, holo, in the hand (elitefourum.com 65900): cosmos behind it, Pokémon and rest flat"
+     }
+    ]
+   }
+  ],
+  "holo-first": [
+   {
+    "title": "Holo Rares of Base Set, Jungle and Fossil",
+    "look": "Sharp silver stars with eight points (a long cross, a short diagonal one), .045 to .075 of the card from tip to tip, about ten in a picture, and some with four points and a hole. Between them soft patches of fine lines, .02 to .06 long: upright on one sheet, level on the next, the other way fainter. Mostly silver, a little color. Tilted, stars and patches light up one after the other.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "shows": "Charizard, upright streaks, stars of both kinds; Machamp, level streaks"
+     }
+    ]
+   }
+  ]
+ }
+}

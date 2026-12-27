@@ -10,7 +10,7 @@ test('a pattern follows from set, date and printing', () => {
     [card('Base Set', 199901, 'Holo Rare'), 'starlight'], [card('Neo Genesis', 200012, 'Holo Rare'), 'cosmos'], [card('Legendary Collection', 200205, 'Common', 'Reverse Holo'), 'firework'], [card('Ruby & Sapphire', 200307, 'Common', 'Reverse Holo'), 'rainbow'],
     [card('Hidden Legends', 200406, 'Common', 'Reverse Holo'), 'energies'], [card('Deoxys', 200502, 'Rare', 'Reverse Holo'), 'pinwheel'], [card('Emerald', 200505, 'Rare', 'Reverse Holo'), 'balls'], [card('Legend Maker', 200602, 'Rare', 'Reverse Holo'), 'cosmos'], [card('Diamond & Pearl', 200705, 'Rare', 'Reverse Holo'), 'mirror'],
     [card('XY Base Set', 201402, 'Rare', 'Reverse Holo'), 'symbols'], [card('Rebel Clash', 202005, 'Rare', 'Reverse Holo'), 'chevron'], [card('Paldea Evolved', 202306, 'Rare', 'Reverse Holo'), 'tiles'], [card('Noble Victories', 201111, 'Holo Rare', 'Holo'), 'tinsel'], [card('Rebel Clash', 202005, 'Holo Rare', 'Holo'), 'line'],
-    [card('151', 202309, 'Hyper Rare', '', { tags: ['gold', 'full-art'] }), 'gold'], [card('Prismatic Evolutions', 202501, 'Common', 'Master Ball pattern'), 'parallel'], [card('Triumphant', 201011, 'Rare', 'Cracked Ice holo'), 'ice'], [card('Base Set', 199901, 'Common', '', { area: { kind: 'none' } }), 'none'],
+    [card('151', 202309, 'Hyper Rare', '', { tags: ['gold', 'full-art'] }), 'gilt'], [card('Prismatic Evolutions', 202501, 'Common', 'Master Ball pattern'), 'parallel'], [card('Triumphant', 201011, 'Rare', 'Cracked Ice holo'), 'ice'], [card('Base Set', 199901, 'Common', '', { area: { kind: 'none' } }), 'none'],
   ]) assert.equal(patternOf(c), want, `${c.set} ${c.variant || c.rarity}`);
 });
 test('patterns that don’t follow from the time', () => {
@@ -18,10 +18,21 @@ test('patterns that don’t follow from the time', () => {
   for (const [c, want] of [
     [card('Legendary Collection', 200205, 'Holo Rare', 'Holo'), 'starlight'], [card('Shrouded Fable', 202408, 'Common', 'Reverse Holo'), 'chains'], [card('Stellar Crown', 202409, 'Common', 'Reverse Holo'), 'tiles'], [card('Neo Destiny', 200202, 'Secret Rare', '', area('window', 'foil')), 'rainbow'], [card('Dragon Frontiers', 200611, 'Ultra Rare', '', { name: 'Charizard Star δ', ...area('window', 'foil') }), 'rainbow'],
     [card('Hidden Legends', 200406, 'Ultra Rare', '', { name: 'Regice ex' }), 'ice'], [card('FireRed & LeafGreen', 200409, 'Secret Rare', '', { name: 'Zapdos ex' }), 'ice'], [card('FireRed & LeafGreen', 200409, 'Ultra Rare', '', { name: 'Gengar ex' }), 'cosmos'],
-    [card('Temporal Forces', 202403, 'Double Rare', '', { name: 'Walking Wake ex', ...full }), 'stars'], [card('Obsidian Flames', 202308, 'Double Rare', '', { name: 'Tyranitar ex', tera: 1, ...area('full') }), 'etched'], [card('Shrouded Fable', 202408, 'Double Rare', 'Starless holo', { name: 'Fezandipiti ex', ...full }), 'sheen'],
-    [card('Vivid Voltage', 202011, 'Ultra Rare', '', { name: 'Pikachu VMAX', tags: ['vmax'], ...area('full') }), 'etched'], [card('Brilliant Stars', 202202, 'Ultra Rare', '', { name: 'Charizard VSTAR', tags: ['vstar'], ...full }), 'etched'], [card('SM Base Set', 201702, 'Ultra Rare', '', { name: 'Espeon GX', ...full }), 'web'], [card('SM Base Set', 201702, 'Ultra Rare', '', { name: 'Espeon GX', tags: ['full-art'], ...area('full') }), 'etched'], [card('Paradox Rift', 202311, 'Rare', 'Reverse Holo', { name: 'Iron Moth', paradox: 1 }), 'mirror'], [card('Paradox Rift', 202311, 'Rare', 'Reverse Holo', { name: 'Tyranitar' }), 'tiles'], [card('Hidden Fates: Shiny Vault', 201908, 'Shiny Holo Rare', '', { name: 'Eevee', tags: ['shiny'] }), 'etched'], [card('Flashfire', 201405, 'Secret Rare', '', { name: 'M Charizard EX', ...area('full') }), 'etched'], [card('BREAKthrough', 201511, 'Rare BREAK', '', { name: 'Raichu BREAK', tags: ['break'], ...full }), 'squares'], [card('Black & White', 201104, 'Ultra Rare', '', { name: 'Zekrom', tags: ['full-art'], ...area('full') }), 'sheen'],
+    [card('Temporal Forces', 202403, 'Double Rare', '', { name: 'Walking Wake ex', ...full }), 'stars'], [card('Obsidian Flames', 202308, 'Double Rare', '', { name: 'Tyranitar ex', tera: 1, ...area('full') }), 'tera'], [card('Mega Evolution', 202509, 'Double Rare', '', { name: 'Mega Absol ex', ...full }), 'tera'], [card('Obsidian Flames', 202308, 'Ultra Rare', '', { name: 'Absol ex', tags: ['full-art'], ...full }), 'grooves'], [card('151', 202309, 'Illustration Rare', '', { name: 'Pikachu', tags: ['full-art', 'illustration-rare'], ...full }), 'slant'], [card('Paldean Fates', 202401, 'Shiny Rare', '', { name: 'Pikachu', tags: ['shiny'], ...area('frame') }), 'slant'], [card('30th Celebration', 202609, 'Pikachu Rare', '', { name: 'Pikachu', ...area('frame', 'plain') }), 'fest'], [card('30th Celebration', 202609, 'Futuristic Rare', '', { name: 'Mew ex', ...area('full') }), 'future'], [card('Temporal Forces', 202403, 'ACE SPEC Rare', '', { name: 'Prime Catcher', ...area('full') }), 'lattice'], [card('Phantasmal Flames', 202511, 'Common', 'Reverse Holo', { name: 'Absol' }), 'plain'], [card('Mega Evolution', 202509, 'Rare', 'Holo', { name: 'Absol', ...area('frame', 'plain') }), 'mirage'], [card('Shrouded Fable', 202408, 'Double Rare', 'Starless holo', { name: 'Fezandipiti ex', ...full }), 'sheen'],
+    [card('Vivid Voltage', 202011, 'Ultra Rare', '', { name: 'Pikachu VMAX', tags: ['vmax'], ...area('full') }), 'etched'], [card('Brilliant Stars', 202202, 'Ultra Rare', '', { name: 'Charizard VSTAR', tags: ['vstar'], ...full }), 'etched'], [card('SM Base Set', 201702, 'Ultra Rare', '', { name: 'Espeon GX', ...full }), 'web'], [card('SM Base Set', 201702, 'Ultra Rare', '', { name: 'Espeon GX', tags: ['full-art'], ...area('full') }), 'carved'], [card('Paradox Rift', 202311, 'Rare', 'Reverse Holo', { name: 'Iron Moth', paradox: 1 }), 'mirror'], [card('Paradox Rift', 202311, 'Rare', 'Reverse Holo', { name: 'Tyranitar' }), 'tiles'], [card('Hidden Fates: Shiny Vault', 201908, 'Shiny Holo Rare', '', { name: 'Eevee', tags: ['shiny'] }), 'carved'], [card('Flashfire', 201405, 'Secret Rare', '', { name: 'M Charizard EX', ...area('full') }), 'carved'], [card('BREAKthrough', 201511, 'Rare BREAK', '', { name: 'Raichu BREAK', tags: ['break'], ...full }), 'squares'], [card('Black & White', 201104, 'Ultra Rare', '', { name: 'Zekrom', tags: ['full-art'], ...area('full') }), 'column'],
     [card('Emerald', 200505, 'Holo Rare', 'Holo', { name: 'Fire Energy', tags: ['basic-energy'] }), 'cosmos'], [card('Power Keepers', 200702, 'Rare', '', { name: 'Fire Energy', tags: ['basic-energy'] }), 'rainbow'], [card('Call of Legends', 201102, 'Common', 'Holo', { name: 'Fire Energy', tags: ['basic-energy'] }), 'mirror'],
   ]) assert.equal(patternOf(c), want, `${c.name} ${c.set} ${c.variant || c.rarity}`);
+});
+test('Sword & Shield: which foil, as photos show it', () => {
+  const area = (kind, subject) => ({ area: { kind, subject, box: [0, 0, 1, 1] } }), full = area('full');
+  for (const [c, want] of [
+    [card('Evolving Skies', 202108, 'Secret Rare', '', { name: 'Umbreon VMAX 215', tags: ['alt-art', 'full-art', 'vmax'], ...full }), 'dust'], [card('Evolving Skies', 202108, 'Ultra Rare', '', { name: 'Umbreon V 189', tags: ['alt-art', 'full-art'], ...full }), 'etched'],
+    [card('Vivid Voltage', 202011, 'Secret Rare', '', { name: 'Pikachu VMAX 188', tags: ['rainbow', 'full-art', 'vmax'], ...full }), 'dust'], [card('Crown Zenith: Galarian Gallery', 202301, 'Secret Rare', '', { name: 'Arceus VSTAR GG70', tags: ['gold', 'gallery', 'vstar'], ...full }), 'golddust'],
+    [card('Shining Fates: Shiny Vault', 202102, 'Shiny Holo Rare', '', { name: 'Charizard VMAX SV107', tags: ['shiny', 'vmax'], ...full }), 'dust'], [card('Shining Fates: Shiny Vault', 202102, 'Shiny Holo Rare', '', { name: 'Galarian Ponyta SV47', tags: ['shiny'], ...area('window', 'plain') }), 'rays'],
+    [card('Brilliant Stars Trainer Gallery', 202202, 'Ultra Rare', '', { name: 'Jolteon TG4', tags: ['full-art', 'gallery'], ...full }), 'sheen'], [card('Brilliant Stars Trainer Gallery', 202202, 'Ultra Rare', '', { name: 'Mimikyu V TG16', tags: ['full-art', 'gallery'], ...full }), 'etched'],
+    [card('Celebrations', 202110, 'Holo Rare', '', { name: 'Ho-Oh 1' }), 'rainbow'], [card('Vivid Voltage', 202011, 'Amazing Rare', '', { name: 'Celebi 9' }), 'dust'], [card('Astral Radiance', 202205, 'Radiant Rare', '', { name: 'Radiant Greninja 46', ...area('full', 'foil') }), 'radiant'],
+    [card('Sword & Shield Promos', 202109, 'Promo', '', { name: 'Hydreigon C SWSH138', no: 'SWSH138' }), 'cosmos'],
+  ]) assert.equal(patternOf(c), want, c.name);
 });
 test('the sheen stands upright on Pokémon-EX and rises on Pokémon-V', () => {
   const way = (set, d, name, kind = 'full') => { const f = foilFx(card(set, d, 'Ultra Rare', '', { name, area: { kind, subject: 'plain', box: [.08, .1, .92, .5] } })); return [f.key, f.a[1]]; };
@@ -42,4 +53,36 @@ test('every pattern has its piece in the shader, and only what the pieces may se
     const code = (art.draw + (art.last ?? '')).replace(/\/\/.*/g, ''); for (const [a, b] of ['()', '{}', '[]']) assert.equal(code.split(a).length, code.split(b).length, `${key}: ${a}${b}`); // a slip there would only show in a browser
     assert.doesNotMatch(code, /^\s*#|\bfx\b/m, key);
   });
+});
+
+test('foils from 1999 to 2007 that scans and photos show', () => {
+  const card = (name, set, d, rarity, more) => ({ id: '1-h', name, set, d, rarity, type: rarity, sp: [1], area: { kind: 'window', subject: 'plain' }, ...more });
+  assert.equal(patternOf(card('Machamp 8', 'Base Set', 199901, 'Holo Rare', { variant: '1st Edition (deck exclusive)' })), 'starlight');
+  assert.equal(patternOf(card('Mew 9', 'Wizards Black Star Promos', 200001, 'Promo')), 'cosmos');
+  assert.equal(patternOf(card('Ancient Mew 1', 'Miscellaneous Cards & Products', 199907, 'Promo', { variant: 'Japanese print', area: { kind: 'full' } })), 'speckle');
+  // Which cosmos: the old one, the round one since the end of 2013, and cards for the e-Reader, with bare foil in their border.
+  assert.deepEqual([['Base Set 2', 200002], ['Expedition Base Set', 200209], ['Dragon', 200311], ['Deoxys', 200502]].map(([set, d]) => foilFx(card('Mewtwo 1', set, d, 'Holo Rare')).a[1]), [0, 2, 3, 0]);
+  assert.equal(foilFx(card('Gogoat XY1', 'XY Promos', 201402, 'Promo')).a[1], 1);
+  // Gold Stars: weaker under the text. Energy: a flat ball.
+  assert.equal(foilFx(card('Rayquaza Star 107', 'Deoxys', 200502, 'Ultra Rare', { area: { kind: 'full', subject: 'plain' } })).a[2], .28);
+  assert.equal(foilFx(card('Psychic Energy 107', 'Power Keepers', 200702, 'Rare', { sp: [], area: { kind: 'full' } })).a[0], .3);
+});
+
+test('what photos of cards from 2007 to 2013 show', () => {
+  const is = (c, want) => assert.equal(patternOf(c), want, [c.set, c.name, c.variant].join(' '));
+  is(card('Dragon Vault', 201210, 'Holo Rare', 'Blister exclusive', { name: 'Rayquaza 11' }), 'column'); is(card('Dragon Vault', 201210, 'Holo Rare', '', { name: 'Dratini 2' }), 'tinsel');
+  is(card('Call of Legends', 201102, 'Common', 'Play! Pokémon stamp', { name: 'Fire Energy 89', tags: ['basic-energy'] }), 'crosshatch'); is(card('Call of Legends', 201102, 'Common', 'Holo', { name: 'Fire Energy 89', tags: ['basic-energy'] }), 'mirror');
+  is(card('Plasma Storm', 201302, 'Secret Rare', '', { name: 'Charizard 136', area: { kind: 'full' } }), 'etched');
+  is(card('Black and White Promos', 201109, 'Promo', 'Battle Road Spring 2012', { name: 'Victory Cup BW30', area: { kind: 'reverse' } }), 'crosshatch');
+  is(card('Legendary Treasures: Radiant Collection', 201311, 'Uncommon', '', { name: 'Pikachu RC7', area: { kind: 'full' } }), 'flakes');
+  is(card('Black & White', 201104, 'Ultra Rare', '', { name: 'Zekrom 114', tags: ['full-art'], area: { kind: 'full' } }), 'column'); // the first full arts are smooth
+});
+test('special prints of 2014 to 2019, as Bulbapedia’s set lists name them', () => {
+  const window = { area: { kind: 'window', subject: 'plain', box: [.08, .1, .92, .5] } }, back = { area: { kind: 'reverse', box: [.08, .1, .92, .5] } };
+  for (const [c, want] of [
+    [card('Flashfire', 201405, 'Rare', 'Holo (deck exclusive)', window), 'ice'], [card('Furious Fists', 201408, 'Common', 'Pokémon League · 1st Place · Reverse holo', back), 'crosshatch'], [card('BREAKthrough', 201511, 'Rare', 'Pokémon League · 1st Place · Reverse holo', back), 'symbols'],
+    [card('League & Championship Cards', 201910, 'Promo', 'Regional Championships · Reverse holo', back), 'bigsign'], [card('Evolutions', 201611, 'Uncommon', 'North America Championships · Reverse holo', back), 'mirror'], [card('Evolutions', 201611, 'Common', 'Toys R Us promo', window), 'cosmos'],
+    [card('Team Up', 201902, 'Holo Rare', 'Team Up stamp', window), 'cosmos'], [card('Generations', 201602, 'Common', 'Toys R Us promo', window), 'upright'], [card('Shining Legends', 201710, 'Common', 'General Mills promo', window), 'sequin'], [card('Lost Thunder', 201811, 'Prism Rare', '', window), 'web'],
+    [card('SM Promos', 201905, 'Promo', '', { no: 'SM190', ...window }), 'sheen'], [card('SM Promos', 201908, 'Promo', 'Stamped', { no: 'SM190', ...window }), 'web'], [card('SM Promos', 201710, 'Promo', '', { no: 'SM76', ...window }), 'cosmos'],
+  ]) assert.equal(patternOf(c), want, `${c.set} ${c.no ?? ''} ${c.variant || c.rarity}`);
 });

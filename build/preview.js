@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { pipeline } from 'node:stream';
 
 const DIST = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, '../dist'));
 const PORT = +(process.env.PORT || 8090), BASE = process.env.BASE_PATH ?? '';
@@ -11,7 +12,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 http.createServer((req, res) => {
   const send = (status, file) => {
     res.writeHead(status, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
-    fs.createReadStream(file).on('error', () => res.end()).pipe(res); // gone for a moment while a new build is swapped in
+    pipeline(fs.createReadStream(file), res, () => res.end()); // closes the file too when somebody goes away in the middle, or when it's gone because a new build came
   };
   let name;
   try { name = decodeURIComponent(new URL('http://site' + req.url).pathname); } catch { return res.writeHead(400).end(); }

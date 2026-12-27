@@ -10,7 +10,7 @@ import { buildCollections } from './collections.js';
 import { keepAddresses, keepPrintings, renamer } from './addresses.js';
 import { addEras } from './eras.js';
 import { factFiles, loadFacts } from './facts.js';
-import { judge, lastGood, measure, remarks } from './health.js';
+import { judge, lastGood, measure, raritiesOf, remarks } from './health.js';
 import { drawings, fillPictures, loadOpenList } from './newsets.js';
 import { joinPictures } from './joined.js';
 import { doors, room, ROOM, roomsOf } from './doors.js';
@@ -49,6 +49,9 @@ export function ahead(popular) {
   return [...[...shared, ...app].map(f => `<link rel="modulepreload" href="${f}">`), ...[...(read('web/app/data.js').match(/function loadIndex\(\)[\s\S]*?\]\.map/)?.[0] ?? '').matchAll(/'((?:data|api)\/[\w-]+\.json)'/g)].map(m => m[1]).map(f => `<link rel="preload" as="fetch" crossorigin href="${f}">`),
     `<script>try{if(!location.search&&!location.hash&&(localStorage.getItem('binder-pins')||'[]')==='[]')for(const u of ${JSON.stringify(pictures).replace(/</g, '\\u003c')}){const l=document.createElement('link');l.rel='preload';l.as='image';l.crossOrigin='anonymous';l.fetchPriority='high';l.href=u;document.head.append(l)}}catch{}</script>`].join('\n');
 }
+
+// Scripts go out without the lines that are nothing but a comment: a sixth less to load. The comments in the pieces of shader go the same way.
+export const light = (file, text) => file.endsWith('.js') ? text.replace(/^[ \t]*\/\/.*\n/gm, '') : text;
 
 async function firstThatLoads(list, loads) {
   for (const src of list) if (await loads(src)) return src;
@@ -163,8 +166,8 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   write('site.webmanifest', { name, short_name: name.length > 14 ? 'Binders' : name, description: 'Every English Pokémon card on binder pages.', start_url: './', scope: './', display: 'standalone', background_color: '#090b0f', theme_color: '#090b0f',
     icons: [['icon-192', 192], ['icon-512', 512], ['icon-512-full', 512, 'maskable']].map(([f, n, purpose]) => ({ src: `web/icons/${f}.png`, sizes: `${n}x${n}`, type: 'image/png', ...(purpose && { purpose }) })) });
   for (const d of ['fonts', 'vendor', 'icons']) fs.cpSync(path.join(ROOT, 'web', d), path.join(out, 'web', d), { recursive: true });
-  for (const f of fs.readdirSync(path.join(ROOT, 'web/app'))) write(`web/app/${f}`, read(`web/app/${f}`));
-  for (const f of fs.readdirSync(path.join(ROOT, 'web'))) if (/\.(js|css)$/.test(f)) write(`web/${f}`, read(`web/${f}`));
+  for (const f of fs.readdirSync(path.join(ROOT, 'web/app'))) write(`web/app/${f}`, light(f, read(`web/app/${f}`)));
+  for (const f of fs.readdirSync(path.join(ROOT, 'web'))) if (/\.(js|css)$/.test(f)) write(`web/${f}`, light(f, read(`web/${f}`)));
 
   // Every English card. foils: the cards whose foil area doesn't follow from set, rarity and printing (see web/foil.js).
   // printings: pockets with a picture of just that printing. likeness: what a picture shows when it isn't quite the card.
@@ -230,7 +233,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     write('data/shelves.json', { ...shelves, nicknames: undefined, sets: bare(shelves.sets) });
     // Stops here if it's clearly worse than what's online.
     const now = measure({ pockets, shelves, index, facts });
-    write('api/health.json', judge({ now, dir, before, accept, notes: remarks({ prices, dir, now }), asOf, log }));
+    write('api/health.json', judge({ now, dir, before, accept, notes: remarks({ prices, dir, now, rarities: raritiesOf(pockets), seen: json('site/foils.json').rarities }), asOf, log }));
     write('data/compare.json', { asOf, ...compareRows({ pokemon: index.pokemon, pockets, sets, kinds, artists, trainers, collections }) });
     write('data/all.json', { asOf, ...everyCard(sets, pockets) });
     // What TCGplayer calls its sets, for lists from other apps (web/importer.js).
@@ -265,8 +268,7 @@ if (process.argv[1] === import.meta.filename) {
   const out = path.join(ROOT, 'dist'), fresh = `${out}.new`;
   const status = await build({ out: fresh, live: !/^(off|0|false|no)$/i.test(process.env.LIVE_PRICES || 'on'), base: `${process.env.BASE_PATH ?? ''}/`, online: process.env.SITE_URL?.replace(/\/*$/, '/') || null, accept: process.env.ACCEPT === 'true' });
   // The old one only changes its name first: deleting it can take a while, or fail when somebody is reading from it.
-  const old = `${out}.old`; fs.rmSync(old, { recursive: true, force: true, maxRetries: 3 });
-  if (fs.existsSync(out)) fs.renameSync(out, old); fs.renameSync(fresh, out);
-  try { fs.rmSync(old, { recursive: true, force: true, maxRetries: 3 }); } catch (e) { console.log(`${old} is still in use: ${e.code}`); }
+  const old = `${out}.old-${Date.now()}`; if (fs.existsSync(out)) fs.renameSync(out, old); fs.renameSync(fresh, out);
+  for (const d of fs.readdirSync(ROOT).filter(d => d.startsWith('dist.old-'))) await fs.promises.rm(path.join(ROOT, d), { recursive: true, force: true, maxRetries: 2 }).catch(e => console.log(`${d} is still in use: ${e.code}`));
   console.log(`built ${out}`, JSON.stringify(status));
 }

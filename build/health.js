@@ -28,6 +28,8 @@ export function measure({ pockets, shelves, index, facts }) {
   };
 }
 
+export const raritiesOf = pockets => { const out = {}; for (const p of pockets) { const r = out[p.type || ''] ??= { count: 0, card: `${p.name} from ${p.set}` }; r.count++; } return out; };
+
 // Why this build shouldn't be published: a list of sentences, empty if it's fine. before: the last good build's measures, or null.
 export function problems(now, before) {
   const out = [];
@@ -48,11 +50,14 @@ export function problems(now, before) {
 }
 
 // What a person should know although the site is fine. These open an issue, so only what goes on for days is here. now: this build's measures.
-export function remarks({ prices, dir, now }) {
+// rarities: how many cards have each one, and those somebody has looked at real cards of (site/foils.json).
+export function remarks({ prices, dir, now, rarities = {}, seen = Object.keys(rarities) }) {
   const out = [], pictures = load(path.join(dir, 'pictures.json')), days = date => Math.floor((Date.now() - Date.parse(date)) / DAY);
   if (prices.age() > 3) out.push(`The prices are ${Math.floor(prices.age())} days old. tcgcsv.com has had nothing newer since ${prices.cache.updated.slice(0, 10)}, or doesn’t answer.`);
   if (pictures && days(pictures.fetched) > 7) out.push(`TCGdex’s card list is ${days(pictures.fetched)} days old. Scans of new cards may be missing.`);
   for (const [site, list] of Object.entries(load(path.join(dir, 'hosts.json')) ?? {})) if (list.length >= 3 && now.hosts[site]) out.push(`${site} hasn’t shown its pictures since ${list[0]}, and ${count(now.hosts[site])} cards have no other one.`);
+  // A rarity nobody has described yet: its foil is drawn like that of the other cards of its time, which may be wrong.
+  for (const [name, { count: n, card }] of Object.entries(rarities)) if (name && !seen.includes(name)) out.push(`There’s a new kind of card: “${name}”, ${count(n)} so far, such as ${card}. Its foil is drawn like that of other new cards. How to check it is in docs/UPDATES.md, under “Foils”.`);
   return out;
 }
 

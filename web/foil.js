@@ -12,7 +12,7 @@
 //   badge, the corner under the small evolution picture, { at, x, y, strip }. Badges need card.stage: "Stage 1", "Stage 2" or "Restored"
 //   subject  what's printed in the picture, if somebody has found out: 'plain', not foil, it's printed over opaque white and only what's around it shines, or
 //     'foil', the other way round. at: where to look for it, [left, top, right, bottom], the picture or the whole card. Its outline comes from site/masks.json
-//   gem      only on Prism Star cards: the rule under the picture, [left, top, right, bottom], and the middle and half the size of the diamond behind the text
+//   gem      on Pokémon LV.X only the rule at the foot, [left, top, right, bottom]. On Prism Star cards: the rule under the picture, [left, top, right, bottom], and the middle and half the size of the diamond behind the text
 //   foilClip(foil) → a CSS clip-path for a layer that covers the whole card
 //
 // Reads id, name, set, d, type, variant, and sp, img, tags and tera if they're there. card.foil, also optional, overrules what follows from them:
@@ -40,6 +40,12 @@ export const LAYOUTS = {
   swsh: { p: [8.2, 10.1, 91.9, 47.2], t: [8.3, 14.5, 91.8, 51.6], s: [4.3, 13.8, 95.3, 64.4], e: [3.8, 2.8, 95.9, 97.3], b: ['top', 17, 18, 11.5] },
   sv: { p: [8.4, 10.1, 92, 47.2], t: [8.6, 14.5, 91.9, 51.4], s: [4.1, 13.8, 95.9, 63.9], e: [3.8, 2.8, 96.2, 97.4], b: ['top', 18, 18.3, 11.5] },
 };
+// On reverse holos of 2007 to 2016 the frame around a Pokémon's picture and the bar under it are printed solid, without foil (photos of Piplup and Scyther, Majestic Dawn, Drilbur, Dark Explorers, Articuno, Roaring Skies).
+const FRAMED = { dp: [4.3, 8.6, 95.2, 53.2], hgss: [3.2, 8.2, 97, 55.4], hgsswide: [5.2, 9.8, 95, 54.9], bw: [7.4, 10, 92.5, 52.2], bwclose: [5.6, 9.2, 94.5, 52.2] };
+// The rule at the foot of a Pokémon LV.X, foil like the border (scan of Infernape LV.X, photo of Leafeon LV.X).
+const LEVELUP = [5.6, 82.2, 94, 88.4];
+// The upper halves of the LEGEND cards, by number. Undaunted's 90 is a lower one.
+const UPPER = ({ name, set }) => /\b(87|89|90|92|94|99|101|111|113)$/.test(name) && !(set === 'Undaunted' && /90$/.test(name));
 // Crystal type cards are foil under the text too, up to the yellow frame.
 LAYOUTS.crystal = { ...LAYOUTS.ecard, e: [10, 2.5, 96.7, 92] };
 // The 30th Celebration's reprint of one has gold instead, all around the panel with name and text.
@@ -59,6 +65,7 @@ const SETS = [
   [/^(Black (and|&) White Promos|BW Black Star Promos)$/, 'bwclose', 'tcgdex'],
   [/^(McDonald's Promos 2012|Legendary Treasures: Radiant Collection)$/, 'bwclose'],
   [/^HGSS/, 'hgsswide', 'pokemontcg'],
+  [/^League & Championship/, 'bw', /\/en\/xy\//], // Energy of 2011, shown with pictures from XY
   [/^(EX )?(Trainer Kit 1|Battle Stadium)/, 'exwide', 'pokemontcg'],
   [/^Kids WB/, 'exwide'],
 ];
@@ -96,18 +103,29 @@ const share = list => list.map(x => +(x / 100).toFixed(4));
 
 // Is the Pokémon foil, or what's around it? Seen on scans and photos of real cards, and told by collectors (elitefourum.com: threads 16005 and 58382 for the reverse holos
 // of 2004 to 2007, 39762 for δ, 48038 for δ Gold Stars; bleedingcool.com's Holographic History for the others). Kinds nobody has shown stay as they are: all of it shines.
-function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], tera }, how, kind, own) {
+const BALL = [.2, .3, .8, .76]; // around the ball on basic Energy since Scarlet & Violet, the same on all of them
+function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], tera, pid }, how, kind, own) {
   const full = tags.includes('full-art') || tags.includes('alt-art'), reprint = set === '30th Celebration Classic Collection'; // plain, as photos of Charizard, Pikachu & Zekrom GX and Lugia show
   if (kind === 'none' || kind === 'reverse') return;
-  if (BASIC_ENERGY.test(name)) return how === 'h' && /^(Scarlet & Violet Energies|(EX )?(Emerald|Holon Phantoms|Power Keepers))$/.test(set) ? { subject: 'plain' } : undefined; // the ball with the symbol
-  if (type === 'Radiant Rare') return { subject: 'foil' }; // and the text around the picture is foil too
+  if (type === 'Shiny Rare') return; // Paldean Fates: Pikachu 131 shines like what's around it (photo)
+  if (+pid === 610383) tera = false; // Pikachu ex 28 of Prismatic Evolutions isn't a Tera card, though the lists say so (photo)
+  if (d >= 202303 && !tera && sp?.length && (/^(Illustration|Special Illustration|Ultra) Rare$/.test(type) || (type === 'Promo' && full))) return { subject: 'plain', at: ALL }; // photos of Absol 214, Mega Absol 180 and Pikachu 88: only what's around them is foil. Most have no outline yet
+  if (BASIC_ENERGY.test(name)) return how === 'h' && /^Scarlet & Violet Energies$/.test(set) ? { subject: 'plain', at: BALL } : undefined; // the ball with the symbol
+  if (type === 'Radiant Rare' || (/^Radiant /.test(name) && d >= 202205 && d < 202303)) return { subject: 'foil' }; // and the text around the picture is foil too
   if (d >= 201710 && /^Shining /.test(name) && /^(Shining Legends|SM )/.test(set)) return { subject: 'foil' };
   if (/^Neo Destiny$/.test(set) && type === 'Secret Rare') return { subject: 'foil' }; // not yet in Neo Revelation
-  // Delta Species: the Pokémon on holos and Gold Stars, on reverse holos of Delta Species and Holon Phantoms only if the card is a holo too, and on every one from Crystal Guardians on.
-  if (/δ/.test(name) && /^(EX )?(Delta Species|Holon Phantoms|Crystal Guardians|Dragon Frontiers)$/.test(set)) return /^(Holo|Ultra) Rare$/.test(type) || (how === 'r' && /Crystal|Dragon/.test(set)) ? { subject: 'foil' } : how === 'r' ? { subject: 'plain' } : undefined;
+  if (/δ/.test(name) && set === 'Sword & Shield Promos') return { subject: 'foil' }; // Mimikyu δ from the Celebrations chest: large cosmos discs on Mimikyu and on the golden border (photo)
+  // Delta Species: the Pokémon on holos and Gold Stars, and on every reverse holo, except in Holon Phantoms: there only if the card is a holo too. (In Delta Species also on rares and uncommons: photo of Mightyena 24, topic 58382, and scan of Shelgon 53, topic 50653.)
+  if (/δ/.test(name) && /^(EX )?(Delta Species|Holon Phantoms|Crystal Guardians|Dragon Frontiers)$/.test(set)) return /^((Holo|Ultra) Rare|Gold Star)$/.test(type) || (how === 'r' && /Crystal|Dragon|Delta Species/.test(set)) ? { subject: 'foil' } : how === 'r' ? { subject: 'plain' } : undefined;
+  if (sp?.length === 0 && d >= 202001 && d < 202303 && kind === 'window' && !ENERGY.test(name)) return { subject: 'plain' }; // photos of Professor's Research and Boss's Orders from Brilliant Stars
   if (sp?.length === 0 && d >= 201001 && !reprint) return; // Trainers of later times: no photo
+  if (/^Jirachi XY67A/i.test(name) || (set === 'Cosmic Eclipse' && type === 'Secret Rare' && !whole({ name, d }))) return { subject: 'plain', at: ALL }; // scans of both: the figures are flat, also Pikachu's and Red's
   if (/\bBREAK\b/.test(name)) return { subject: 'plain', at: ALL };
+  if ((/^XY Promos$/.test(set) && own === 'inner' && !/\bXY(39|46|60)\b/.test(name) && !whole({ name, d })) || (/^Double Crisis$/.test(set) && /\bEX\b/.test(name))) return { subject: 'plain', at: ALL }; // the picture fills the card, and so does the Pokémon (scans of Mew XY110 and Dialga XY77)
   if (own === 'inner' && how === 'h' && d >= 201502 && d < 201509 && /^(Holo Rare|Rare|Promo)$/.test(type)) return { subject: 'plain', at: [.03, .1, .97, .56] }; // Ancient Traits: the picture goes on behind the text
+  if (own === 'inner' && d < 200703 && / (Star\b|★)/.test(name)) return { subject: 'plain' }; // Gold Stars without δ
+  if (/^Legendary Treasures: Radiant/.test(set)) return; // the flakes run over the Pokémon too: Pikachu RC7, Mew EX RC24
+  if (d >= 201002 && d < 201104 && /\blegend\b(?! box)/i.test(name)) return { subject: 'plain', at: ALL };
   if (kind === 'full' && !/\bRC\d/.test(name) && !(type === 'Secret Rare' && d < 200306)) {
     // The usual ones of Pokémon-EX, GX, V, VSTAR and ex. Full art is textured foil all over, and so are VMAX and Tera cards.
     if (reprint && sp?.length === 0) return { subject: 'plain', at: [0, .04, 1, .97] };
@@ -118,23 +136,34 @@ function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], 
   return { subject: 'plain' };
 }
 
-const foilBorder = d => d >= 200205 && d < 200406; // reverse holos from Legendary Collection to Team Magma vs Team Aqua
+// Reverse holos of Legendary Collection, and of the EX series up to Team Magma vs Team Aqua. Not those between: on e-Reader cards the panel is foil and the yellow around it isn't (photos of a binder of Expedition, elitefourum.com, topic 39896), and Best of Game's have a yellow border too (scans).
+const foilBorder = d => (d >= 200205 && d < 200209) || (d >= 200306 && d < 200406);
 
 // 'inner' is full up to the border.
 function shapeOf(card, how, key) {
-  const { name, d, type } = card;
+  const { name, set, d, type } = card;
+  if (/^Victory Cup\b/.test(name)) return 'reverse'; // foil everywhere but in the picture (photo of a graded BW30)
   // Until 2011 there was a Special Darkness and Metal Energy too, with a text.
   if (BASIC_ENERGY.test(name) && !(d < 201104 && /Darkness|Metal/.test(name) && /Uncommon|Rare/.test(type))) return key === 'sv' || (how === 'r' && foilBorder(d)) ? 'full' : 'inner';
   if (how === 'r') {
     if (d < 200406 || d >= 200705) return 'reverse';
     return type === 'Holo Rare' && /δ/.test(name) ? 'frame' : 'window'; // from Hidden Legends to Power Keepers the foil is in the picture
   }
-  if (type === 'Secret Rare' && d >= 201104 && d < 201611 && !(card.sp?.length === 0) && !whole(card)) return d < 201211 ? 'window' : 'frame'; // shiny Pokémon, since Boundaries Crossed with a gold border
+  if (/^Jirachi XY67A/i.test(name)) return 'inner'; // its silver border is flat (scan)
+  if (type === 'Secret Rare' && set === 'Cosmic Eclipse' && !whole(card) && card.sp?.length) return 'inner'; // Pokémon with their Trainers: the yellow border is flat (photo of Pikachu 241)
+  if (type === 'Secret Rare' && d >= 201104 && d < 201611 && !(card.sp?.length === 0) && !whole(card)) return d < 201211 ? 'window' : d < 201401 ? 'full' : 'frame'; // shiny Pokémon, since Boundaries Crossed with a gold border, and grooved all over (scan of Charizard 136)
+  if (d >= 201002 && d < 201104 && /\blegend\b(?! box)/i.test(name)) return 'inner'; // LEGEND cards: picture and text are foil, the golden border isn't (photos of both halves of Lugia)
+  if (d === 201311 && /\bRC\d/.test(name)) return 'full'; // the Radiant Collection of Legendary Treasures: also the yellow border (photos of Growlithe RC4 and Pikachu RC7)
+  if (/metal/i.test(card.variant ?? '') && card.set === 'Miscellaneous Cards & Products') return 'inner'; // the border is smooth metal
+  // Trainer and Galarian Gallery without V, Pikachu 5 of Celebrations, Pikachu 160 of Crown Zenith: the yellow border is flat (photos of a dozen)
+  if (d >= 202001 && d < 202303 && how === 'h' && card.sp?.length > 0 && !whole(card) && !card.tags?.includes('gold') && (/^(Ultra|Secret) Rare$/.test(type) || (type === 'Promo' && card.tags?.includes('full-art')))) return 'inner';
+  if (d >= 202303 && type === 'Illustration Rare') return 'inner'; // their gray border is printed, the foil is in the picture (photos of Pikachu 173 of 151 and promo 88)
   if (FULL.test(type) || (d >= 202612 && / Rare$/.test(type) && !/^(Holo|Shiny|Pikachu|Radiant|Amazing|Prism|Shiny Holo) Rare$/.test(type)) || whole(card) || (d >= 201104 && /^(Ultra|Secret) Rare$/.test(type))) return 'full';
   if (type === 'Shiny Holo Rare' && card.sp?.length === 0) return 'full'; // Hidden Fates' full-art Supporters
-  if (type === 'Radiant Rare' || key === 'crystal' || /\bRC\d/.test(name)) return 'inner';
+  if (type === 'Radiant Rare' || (/^Radiant /.test(name) && d >= 202205 && d < 202303) || key === 'crystal' || /\bRC\d/.test(name)) return 'inner';
   if (key === 'sv') return 'frame'; // the silver border is foil
   if (/ LV\.? ?X\b/i.test(name) || /^(Prime|Rare Ace)$/.test(type)) return 'frame';
+  if (d >= 200411 && d < 200703 && (type === 'Gold Star' || (type === 'Ultra Rare' && / Star\b/.test(name)))) return 'inner'; // Gold Stars: foil under the text too, the border is plain yellow (scans of Raikou, Rayquaza and Latias; photos of Charizard, elitefourum.com, topic 48038)
   if (d >= 200306 && d < 200705 && (/ ex\b/.test(name) || type === 'EX' || (/δ/.test(name) && type === 'Holo Rare'))) return 'frame';
   if (/^SL\d/.test(card.no) || (d >= 201002 && d < 201104 && /\bSL\d+$/.test(name))) return 'frame'; // Call of Legends' shiny ones: foil borders like Prime cards
   if (d >= 201002 && d < 201104 && type === 'Ultra Rare') return /^Alph Lithograph/.test(name) ? 'full' : 'frame';
@@ -145,13 +174,17 @@ export function foilOf(card) {
   const own = card.foil?.match(/\S+/g) ?? [], box = own.filter(x => x >= 0).map(Number), key = own.find(x => LAYOUTS[x]) ?? layoutOf(card), layout = LAYOUTS[key];
   const how = own.find(x => /^[nhr]$/.test(x)) ?? printing(card), shape = how === 'n' ? 'none' : own.find(x => SHAPES.includes(x)) ?? shapeOf(card, how, key);
   const part = card.sp?.length > 0 || !ENERGY.test(card.name) ? card.sp?.length === 0 ? 't' : 'p' : 's';
-  // The border is foil too on full cards, and on reverse cards before 2004 and since 2023.
-  const bare = shape === 'full' || (shape === 'reverse' && (key === 'sv' || foilBorder(card.d)));
-  const foil = { kind: shape === 'inner' ? 'full' : shape, box: share(box.length ? box : card.type === 'Amazing Rare' ? AMAZING : card.type === 'Prism Rare' ? fitted(PRISM[part], LAYOUTS.sm.e, layout.e) : layout[part]), edge: bare ? ALL : share(layout.e) };
+  // The border is foil too on full cards, and on reverse cards before 2004.
+  const bare = shape === 'full' || (shape === 'reverse' && foilBorder(card.d)); // since 2023 a reverse holo's border is gray print, not foil (photos from Paldea Evolved to Ascended Heroes, and The Pokémon Company's own animation)
+  const foil = { kind: shape === 'inner' ? 'full' : shape, box: share(box.length ? box : card.type === 'Amazing Rare' ? AMAZING : card.type === 'Prism Rare' ? fitted(PRISM[part], LAYOUTS.sm.e, layout.e) : shape === 'reverse' && part === 'p' && FRAMED[key] || layout[part]), edge: bare ? ALL : share(key === 'ecard' && how === 'r' ? LAYOUTS.crystal.e : layout.e) }; // e-Reader reverse holos: foil up to the yellow frame, like crystal cards
+  if (/ LV\.? ?X\b/i.test(card.name) && shape === 'frame' && key === 'dp') foil.gem = share(LEVELUP);
+  if (/\bLEGEND\b(?! box)/i.test(card.name) && card.d >= 201002 && card.d < 201104) foil.edge[UPPER(card) ? 2 : 0] = UPPER(card) ? 1 : 0; // no border where the two halves meet
+  // Reverse holos with an Ancient Trait: only the name's bar and the bottom quarter are foil (Bulbapedia, Holofoil). The picture goes on behind the text there.
+  if (how === 'r' && shape === 'inner' && part === 'p' && card.d >= 201502 && card.d < 201509 && /^(Primal Clash|Roaring Skies|Ancient Origins)$/.test(card.set)) Object.assign(foil, { kind: 'reverse', box: [foil.edge[0], .115, foil.edge[2], .745], trait: 1 });
   if (card.type === 'Prism Rare' && shape === 'window') { const down = foil.box[3] - share(fitted(PRISM.p, LAYOUTS.sm.e, layout.e))[3], [a, b] = [RULE, DIAMOND].map(x => share(fitted(x, LAYOUTS.smhalf.e, layout.e))); foil.gem = [a[0], a[1] + down, a[2], a[3] + down, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2]; }
   const who = subjectOf(card, how, foil.kind, shape); if (who) Object.assign(foil, { at: foil.box, ...who });
   if (layout.round && part !== 's' && !box.length) foil.round = share(layout.round);
-  if (layout.b && part === 'p' && !box.length && !/^(Amazing|Prism) Rare$/.test(card.type) && /[12]|^Restored$/.test(card.stage)) { const [at, ...rest] = layout.b, [x, y, strip] = share(rest); foil.badge = { at, x, y, strip }; }
+  if (layout.b && part === 'p' && !box.length && !/^(Amazing|Prism) Rare$/.test(card.type) && /[12]|^Restored$/.test(card.stage)) { const [at, ...rest] = layout.b, [x, y, strip] = share(rest); foil.badge = { at, x, y, strip, ...(shape === 'reverse' && /^(hgss|bw)/.test(key) && { top: foil.edge[1] }) }; }
   return foil;
 }
 

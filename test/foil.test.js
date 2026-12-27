@@ -21,7 +21,7 @@ test('ordinary holos: the picture, wherever that era had it', () => {
   const eras = {
     wotc: ['Charizard 4|Base Set|199901|Holo Rare|h', 'Shining Charizard 107|Neo Destiny|200202|Secret Rare|1h|1st Edition', 'Gengar 11|Legendary Collection|200205|Holo Rare|h|Holo'],
     ecard: ['Scizor H21|Aquapolis|200301|Holo Rare|h', 'Umbreon H30|Skyridge|200305|Holo Rare|h'],
-    ex: ['Salamence 10|Dragon|200311|Holo Rare|h|Holo', 'Rayquaza Star 107|Deoxys|200502|Ultra Rare|', 'Azumarill 114|Delta Species|200510|Secret Rare|h'],
+    ex: ['Salamence 10|Dragon|200311|Holo Rare|h|Holo', 'Azumarill 114|Delta Species|200510|Secret Rare|h'],
     dp: ['Charizard 3|Secret Wonders|200711|Holo Rare|h|Holo', 'Pikachu 112|Rising Rivals|200905|Secret Rare|h'],
     hgss: ['Azumarill 2|HeartGold SoulSilver|201002|Holo Rare|h|Holo'],
     bw: ['Rayquaza 85|Dragons Exalted|201208|Holo Rare|h|Holo', 'Metagross 49|Ancient Origins|201508|Rare|h|Holo (deck exclusive)'],
@@ -64,15 +64,15 @@ test('pictures of one time that are cut differently', () => {
   assert.deepEqual([energy.kind, energy.edge], ['full', LAYOUTS.smclose.e.map(x => +(x / 100).toFixed(4))]);
   assert.deepEqual(at('Eevee 101A|Alternate Art Promos|201811|Promo|h', 'https://images.pokemontcg.io/sm1/101a.png').box, LAYOUTS.sm.p.map(x => +(x / 100).toFixed(4)));
   for (const [no, key] of [['SM29', 'smmid'], ['SM139', 'smmid'], ['SM140', 'sm'], ['SM215', 'sm']]) assert.deepEqual(at(`Pikachu ${no}|SM Promos|201811|Promo|h`, `https://assets.tcgdex.net/en/sm/smp/${no}`).box, LAYOUTS[key].p.map(x => +(x / 100).toFixed(4)), no);
-  assert.deepEqual(at('Pikachu RC7|Legendary Treasures: Radiant Collection|201311|Uncommon|h', dex).edge, LAYOUTS.bwclose.e.map(x => +(x / 100).toFixed(4)));
+  assert.deepEqual(at('Pikachu RC7|Legendary Treasures: Radiant Collection|201311|Uncommon|h', dex).edge, [0, 0, 1, 1]); // the yellow border has the flakes too
 });
 
 test('reverse holos: everything but the picture, with or without the border', () => {
   const border = text => foilOf(pocket(text)).edge.join() === '0,0,1,1';
-  for (const [c, foilBorder] of [['Onix 84|Legendary Collection|200205|Common|r|Reverse Holo', true], ['Clefairy 101|Expedition|200209|Common|r|Reverse Holo', true], ['Skitty 44|Ruby and Sapphire|200306|Common|r|Reverse Holo', true],
+  for (const [c, foilBorder] of [['Onix 84|Legendary Collection|200205|Common|r|Reverse Holo', true], ['Clefairy 101|Expedition|200209|Common|r|Reverse Holo', false], ['Umbreon 41|Aquapolis|200301|Rare|r|Reverse Holo', false], ['Hitmonchan 2|Best of Promos|200212|Promo|r', false], ['Skitty 44|Ruby and Sapphire|200306|Common|r|Reverse Holo', true],
     ['Entei 34|Wizards Black Star Promos|200105|Promo|r', false], ['Grimer 75|Platinum|200902|Common|r|Reverse Holo', false], ['Bagon SH10|Arceus|200911|Shiny Holo Rare|r', false], ['Rotom 20|Undaunted|201008|Rare|r|Reverse Holo', false],
     ['Amoonguss 10|Noble Victories|201111|Uncommon|r|Reverse Holo', false], ['Gyarados 33|Burning Shadows|201708|Holo Rare|r|Reverse Holo', false], ['Luxray 33|Shining Fates|202102|Holo Rare|r|Reverse Holo', false],
-    ['Pikachu 18|Paldean Fates|202401|Common|r|Reverse Holo', true], ['Tropius 1|Pitch Black|202607|Common|r|Reverse Holo', true]]) {
+    ['Pikachu 18|Paldean Fates|202401|Common|r|Reverse Holo', false], ['Tropius 1|Pitch Black|202607|Common|r|Reverse Holo', false]]) {
     assert.equal(kind(pocket(c)), 'reverse', c);
     assert.equal(border(c), foilBorder, c);
   }
@@ -91,16 +91,18 @@ test('the picture and the border', () => {
 });
 
 test('foil all over', () => {
-  for (const c of ['Darkrai & Cresselia Legend 100|Triumphant|201011|Ultra Rare|h', 'Lugia EX 102|Legendary Treasures|201311|Ultra Rare|h', 'M Venusaur EX 2|XY Base Set|201402|Ultra Rare|h', 'Ninetales BREAK 16|Evolutions|201611|Rare BREAK|h',
+  for (const c of ['Lugia EX 102|Legendary Treasures|201311|Ultra Rare|h', 'M Venusaur EX 2|XY Base Set|201402|Ultra Rare|h', 'Ninetales BREAK 16|Evolutions|201611|Rare BREAK|h',
     'Charizard GX 9|Burning Shadows|201708|Ultra Rare|h', 'Charizard VMAX 20|Darkness Ablaze|202008|Ultra Rare|h', 'Flareon V SWSH149|Sword & Shield Promos|202109|Promo|h', 'Lugia ex 82|Prismatic Evolutions|202501|Double Rare|h',
-    'Bulbasaur 166|151|202309|Illustration Rare|h', 'Mew ex 205|151|202309|Hyper Rare|h', 'Zekrom 114|Black and White|201104|Ultra Rare|h', 'Mimikyu 245|Cosmic Eclipse|201911|Secret Rare|h']) {
+    'Mew ex 205|151|202309|Hyper Rare|h', 'Zekrom 114|Black and White|201104|Ultra Rare|h']) {
     assert.deepEqual([kind(pocket(c)), foilOf(pocket(c)).edge], ['full', [0, 0, 1, 1]], c);
   }
+  // Cosmic Eclipse's Pokémon with their Trainers: foil up to the yellow border, which is flat (photo of Pikachu 241).
+  assert.deepEqual([kind(pocket('Mimikyu 245|Cosmic Eclipse|201911|Secret Rare|h')), foilOf(pocket('Mimikyu 245|Cosmic Eclipse|201911|Secret Rare|h')).edge[0] > .02], ['full', true]);
   // A reverse holo Energy from the years when the border was foil too.
-  for (const c of ['Fire Energy 108|Ruby and Sapphire|200306|Common|r|Reverse Holo', 'Water Energy 165|Expedition|200209|Common|r|Reverse Holo']) assert.deepEqual([kind(pocket(c, trainer)), foilOf(pocket(c, trainer)).edge], ['full', [0, 0, 1, 1]], c);
-  // These stop at a plain yellow border.
-  for (const c of [pocket('Radiant Greninja 46|Astral Radiance|202205|Radiant Rare|h'), pocket('Jirachi RC13|Generations: Radiant Collection|201602|Uncommon|h'), pocket('Water Energy 107|Black and White|201104|Common|r|Reverse Holo', trainer),
-    pocket('Water Energy 103|Emerald|200505|Holo Rare|h|Holo', trainer), pocket('Charizard 146|Skyridge|200305|Secret Rare|h|Holo')]) {
+  for (const c of ['Fire Energy 108|Ruby and Sapphire|200306|Common|r|Reverse Holo']) assert.deepEqual([kind(pocket(c, trainer)), foilOf(pocket(c, trainer)).edge], ['full', [0, 0, 1, 1]], c);
+  // These stop at a plain border: yellow, or gray on Illustration Rares.
+  for (const c of [pocket('Bulbasaur 166|151|202309|Illustration Rare|h'), pocket('Radiant Greninja 46|Astral Radiance|202205|Radiant Rare|h'), pocket('Jirachi RC13|Generations: Radiant Collection|201602|Uncommon|h'), pocket('Water Energy 107|Black and White|201104|Common|r|Reverse Holo', trainer),
+    pocket('Water Energy 103|Emerald|200505|Holo Rare|h|Holo', trainer), pocket('Water Energy 165|Expedition|200209|Common|r|Reverse Holo', trainer), pocket('Rayquaza Star 107|Deoxys|200502|Ultra Rare|'), pocket('Metagross ★ 113|Delta Species|200510|Gold Star|h'), pocket('Charizard 146|Skyridge|200305|Secret Rare|h|Holo')]) {
     assert.equal(kind(c), 'full', c.name);
     assert.ok(foilOf(c).edge[0] > 0.01, c.name);
   }
@@ -110,14 +112,15 @@ test('foil all over', () => {
 test('the Pokémon itself: not foil on most cards, on some nothing else is', () => {
   const who = (text, more) => foilOf(pocket(text, more)).subject, art = { tags: ['full-art'] };
   for (const c of ['Charizard 4|Base Set|199901|Holo Rare|h', 'Shining Gyarados 65|Neo Revelation|200109|Secret Rare|h', 'Charizard 146|Skyridge|200305|Secret Rare|h|Holo', 'Rayquaza Star 107|Deoxys|200502|Ultra Rare|', 'Rayquaza 22|Deoxys|200502|Rare|r|Reverse Holo',
-    'Electivire LV.X 121|Mysterious Treasures|200708|Ultra Rare|h', 'Absol 91|Triumphant|201011|Ultra Rare|h', 'Rayquaza 11|Dragon Vault|201210|Holo Rare|h', 'Uxie 43|Ultra Prism|201802|Holo Rare|h|Holo', 'Beedrill 3|Chilling Reign|202106|Holo Rare|h|Holo', 'Charmeleon 110|Paldean Fates|202401|Shiny Rare|h',
+    'Electivire LV.X 121|Mysterious Treasures|200708|Ultra Rare|h', 'Absol 91|Triumphant|201011|Ultra Rare|h', 'Rayquaza 11|Dragon Vault|201210|Holo Rare|h', 'Uxie 43|Ultra Prism|201802|Holo Rare|h|Holo', 'Beedrill 3|Chilling Reign|202106|Holo Rare|h|Holo', 'Bulbasaur 166|151|202309|Illustration Rare|h', 'Absol ex 214|Obsidian Flames|202308|Ultra Rare|h', 'Mega Absol ex 180|Mega Evolution|202509|Special Illustration Rare|h',
     // The usual ones of EX, GX, V and ex, on the whole card.
     'Leafeon EX 10|Generations|201602|Ultra Rare|h', 'Espeon GX 61|SM Base Set|201702|Ultra Rare|h', 'Pikachu V 43|Vivid Voltage|202011|Ultra Rare|h', 'Charizard VSTAR 18|Brilliant Stars|202202|Ultra Rare|h', 'Leafeon VSTAR SWSH195|Sword & Shield Promos|202201|Promo|h', 'Walking Wake ex 50|Temporal Forces|202403|Double Rare|h', 'Raichu BREAK 50|BREAKthrough|201511|Rare BREAK|h']) assert.equal(who(c), 'plain', c);
   for (const c of ['Shining Charizard 107|Neo Destiny|200202|Secret Rare|1h|1st Edition', 'Shining Mew 40|Shining Legends|201710|Shiny Holo Rare|h', 'Radiant Greninja 46|Astral Radiance|202205|Radiant Rare|h', 'Charizard Star δ 100|Dragon Frontiers|200611|Ultra Rare|h', 'Charizard δ 4|Crystal Guardians|200608|Holo Rare|h|Holo']) assert.equal(who(c), 'foil', c);
-  // δ on reverse holos: with the first two sets only the holo rares, later all of them.
-  assert.deepEqual(['Mewtwo δ 12|Delta Species|200510|Holo Rare|r', 'Pidgeot δ 9|Delta Species|200510|Rare|r', 'Aerodactyl δ 35|Holon Phantoms|200605|Uncommon|r', 'Charmander δ 49|Crystal Guardians|200608|Common|r', 'Ivysaur 34|Crystal Guardians|200608|Uncommon|r', 'Wooper δ 71|Dragon Frontiers|200611|Common|r'].map(c => who(c)), ['foil', 'plain', 'plain', 'foil', 'plain', 'foil']);
+  // δ on reverse holos: all of them, but in Holon Phantoms only the holo rares.
+  assert.deepEqual(['Mewtwo δ 12|Delta Species|200510|Holo Rare|r', 'Pidgeot δ 9|Delta Species|200510|Rare|r', 'Aerodactyl δ 35|Holon Phantoms|200605|Uncommon|r', 'Charmander δ 49|Crystal Guardians|200608|Common|r', 'Ivysaur 34|Crystal Guardians|200608|Uncommon|r', 'Wooper δ 71|Dragon Frontiers|200611|Common|r'].map(c => who(c)), ['foil', 'foil', 'plain', 'foil', 'plain', 'foil']);
   // Foil all over, or nobody has shown a photo.
-  for (const [c, more] of [['Onix 84|Legendary Collection|200205|Common|r|Reverse Holo'], ['Pikachu VMAX 44|Vivid Voltage|202011|Ultra Rare|h'], ['Umbreon EX 119|Fates Collide|201605|Ultra Rare|h', art], ['Charizard VSTAR 174|Brilliant Stars|202202|Rainbow Rare|h'], ['Tyranitar ex 66|Obsidian Flames|202308|Double Rare|h', { tera: 1 }], ['Bulbasaur 166|151|202309|Illustration Rare|h'], ['Boss’s Orders 58|Shining Fates|202102|Holo Rare|h|Holo', trainer]]) assert.equal(who(c, more), undefined, c);
+  for (const [c, more] of [['Onix 84|Legendary Collection|200205|Common|r|Reverse Holo'], ['Pikachu VMAX 44|Vivid Voltage|202011|Ultra Rare|h'], ['Umbreon EX 119|Fates Collide|201605|Ultra Rare|h', art], ['Charizard VSTAR 174|Brilliant Stars|202202|Rainbow Rare|h']]) assert.equal(who(c, more), undefined, c);
+  assert.equal(who('Boss’s Orders 58|Shining Fates|202102|Holo Rare|h|Holo', trainer), 'plain'); assert.equal(who('Radiant Eevee SWSH230|Sword & Shield Promos|202206|Promo|h'), 'foil'); // photos
   // The outline belongs to the picture, or to the whole card, or to its upper half if the text has a field of its own.
   for (const [c, low] of [['Leafeon EX 10|Generations|201602|Ultra Rare|h', .53], ['Walking Wake ex 50|Temporal Forces|202403|Double Rare|h', .495], ['Pikachu V 43|Vivid Voltage|202011|Ultra Rare|h', .57]]) assert.deepEqual(foilOf(pocket(c)).at, [0, low > .56 ? .07 : .06, 1, low]);
   assert.deepEqual(foilOf(pocket('Charizard 4|Base Set|199901|Holo Rare|h')).at, foilOf(pocket('Charizard 4|Base Set|199901|Holo Rare|h')).box); assert.deepEqual(foilOf(pocket('Raichu BREAK 50|BREAKthrough|201511|Rare BREAK|h')).at, [0, 0, 1, 1]);
@@ -135,7 +138,7 @@ test('names that only look like foil cards', () => {
 test('hand-checked binders', { skip: !fs.existsSync(new URL('../data/binders.json', import.meta.url)) }, () => {
   const binder = Object.fromEntries(['rayquaza', 'charmander', 'lugia', 'bulbasaur', 'ditto', 'deoxys'].flatMap(b => JSON.parse(fs.readFileSync(new URL(`../data/binders/${b}.json`, import.meta.url), 'utf8')).cards.map(c => [c.id, c])));
   const want = {
-    'rq-ex3-97': 'frame', 'rq-ex8-22': 'none', 'rq-ex8-107': 'window', 'rq-swsh7-111': 'full', 'rq-swsh7-194': 'full', 'ch-base1-4': 'window', 'ch-base1-46': 'none', 'ch-ecard3-146-reverse-holo': 'reverse', 'ch-sv3-228': 'full',
+    'rq-ex3-97': 'frame', 'rq-ex8-22': 'none', 'rq-ex8-107': 'full', 'rq-swsh7-111': 'full', 'rq-swsh7-194': 'full', 'ch-base1-4': 'window', 'ch-base1-46': 'none', 'ch-ecard3-146-reverse-holo': 'reverse', 'ch-sv3-228': 'full',
     'ch-swsh12pt5-20': 'full', 'ch-sma-sv49': 'full', 'lg-hgss1-113': 'full', 'lg-neo1-9-1st-edition': 'window', 'lg-bw8-108': 'full', 'b-ecard1-94-reverse-holo': 'reverse', 'b-ecard1-94-normal': 'none', 'b-jp-sv2a-166': 'full', 'd-sm8-154': 'window',
   };
   for (const [id, expected] of Object.entries(want)) assert.equal(kind(binder[id]), expected, `${id} ${binder[id]?.name}`);
@@ -143,7 +146,9 @@ test('hand-checked binders', { skip: !fs.existsSync(new URL('../data/binders.jso
 
 test('exceptions from site/foil.json', () => {
   const card = pocket('Kingdra 85|Primal Clash|201502|Holo Rare|r|Reverse Holo');
-  assert.equal(kind({ ...card, foil: 'inner' }), 'full');
+  assert.equal(kind({ ...card, foil: 'inner', id: '1-h', variant: 'Holo' }), 'full');
+  // With an Ancient Trait the reverse holo has foil around the picture only: the name's bar and the bottom quarter (Bulbapedia, Holofoil).
+  const trait = foilOf({ ...card, foil: 'inner' }); assert.equal(trait.kind, 'reverse'); assert.ok(trait.box[1] < .13 && trait.box[3] > .7 && trait.trait);
   assert.equal(kind({ ...card, foil: 'inner', id: '1-n', variant: 'Non-holo' }), 'none');
   assert.equal(kind({ ...card, foil: 'n' }), 'none');
   assert.deepEqual(foilOf({ ...card, foil: 'window 5 10 95 70' }).box, [0.05, 0.1, 0.95, 0.7]);
@@ -164,4 +169,16 @@ test('clip-paths', () => {
   // From 2010 to 2011 that picture is above the big one, and only the line next to it covers its top.
   const [l, t, r, b] = LAYOUTS.hgss.p, line = LAYOUTS.hgss.b.at(-1);
   assert.equal(clip('Arcanine 1|HeartGold SoulSilver|201002|Holo Rare|h|Holo', { stage: 'Stage 1' }), `polygon(${l}% ${line}%,62% ${line}%,65% ${t}%,${r}% ${t}%,${r}% ${b}%,${l}% ${b}%,${l}% ${line}%)`);
+});
+
+test('what photos of cards from 2007 to 2013 show', () => {
+  const part = list => list.map(x => +(x / 100).toFixed(4)), of = (text, o) => foilOf(pocket(text, o));
+  const legend = of('Lugia LEGEND 113|HeartGold SoulSilver|201002|Ultra Rare|h'); // a flat golden border
+  assert.deepEqual([legend.kind, legend.edge, legend.subject], ['full', [...part(LAYOUTS.hgss.e).slice(0, 2), 1, part(LAYOUTS.hgss.e)[3]], 'plain']);
+  assert.equal(of('Charizard 136|Plasma Storm|201302|Secret Rare|h').kind, 'full'); // shiny, with a gold border
+  assert.equal(of('Rayquaza 128|Dragons Exalted|201208|Secret Rare|h').kind, 'window');
+  assert.ok(of('Infernape LV.X 121|Diamond & Pearl|200705|Ultra Rare|h').gem); // the rule at its foot is foil
+  assert.equal(of('Infernape 5|Diamond & Pearl|200705|Holo Rare|h').gem, undefined);
+  assert.ok(of('Scyther 46|Majestic Dawn|200805|Uncommon|r|Reverse Holo').box[3] > of('Glaceon 5|Majestic Dawn|200805|Holo Rare|h').box[3]); // the bar under the picture is flat
+  assert.equal(of('Victory Cup BW30|Black and White Promos|201109|Promo|h|Battle Road Spring 2012', { sp: [] }).kind, 'reverse');
 });
