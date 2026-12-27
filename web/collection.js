@@ -165,11 +165,11 @@ const cloud = JSON.parse($('#cloud')?.textContent || 'null');
 if (cloud) {
   const me = $('#me'), out = $('#out'), enter = $('#in'); let sync, answer;
   const only = $('#only').textContent, safari = $('#safari').hidden;
-  const tell = ({ user, state, problem }) => {
+  const tell = ({ user, state, problem, crowded }) => {
     someone = user?.email; enter.hidden = !!user; out.hidden = !user; show('leave', user); $('#safari').hidden = safari || !!user;
     $('#only').textContent = user ? 'Your cards are also saved in your account. A copy of your own is still good to have.' : only;
     if (!user) { $('#whose').hidden = true; answer?.(); }
-    me.textContent = user ? `${user.email}: ${{ getting: 'getting your cards…', waiting: 'one question first.', saving: 'saving…', saved: 'everything is saved to your account.', failed: 'your account can’t be reached right now. Your cards are still saved in this browser.' }[state]}`
+    me.textContent = user ? `${user.email}: ${{ getting: 'getting your cards…', waiting: 'one question first.', saving: 'saving…', saved: crowded ? 'everything but your pins is saved to your account. There are too many of them.' : 'everything is saved to your account.', failed: 'your account can’t be reached right now. Your cards are still saved in this browser.' }[state]}`
       : problem ? problem === 'cancelled' ? 'You’re not signed in.' : 'Signing in didn’t work. Please try again.' : 'Have the same cards, wish list and pins on all your devices. The site works without an account too.';
   };
   // Cards of another account, or of someone else, are in this browser.

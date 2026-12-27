@@ -42,18 +42,18 @@ export const differs = (a, b) => Object.keys(alike).filter(k => alike[k](a[k]) !
 
 // createClient: the library's. local: get() and set(state, changed) for what's in this browser, kept(): whether the browser really stored it. redraw(changed): after something came from the account.
 // ask({ cards, pins }, email): whether what's in this browser and not in the account belongs there. Promise of true, false, or undefined for no answer. Left out where nobody can be asked.
-// tell({ user, state, problem }): for whoever shows it. problem: cancelled or failed, after a sign-in that didn't work. state: out, getting, waiting (for that answer), saving, saved or failed.
+// tell({ user, state, problem }): for whoever shows it. problem: cancelled or failed, after a sign-in that didn't work. crowded: the pins are too many to be saved. state: out, getting, waiting (for that answer), saving, saved or failed.
 export async function startSync({ createClient, cloud, store, local, redraw, ask, tell = () => {} }) {
   const db = createClient(cloud.url, cloud.key, {
     auth: { flowType: 'pkce', storageKey: SESSION }, // comes back with a one-time code, never with the keys to the account in the address
     global: { fetch: (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(GIVE_UP) }) }, // one that never answers would hold up every later save
   });
   const rows = () => db.from('collections');
-  let user, timer, matched, started = false, problem, putting = false, asking = false, verdict, queue = Promise.resolve();
-  const say = state => tell({ user, state, problem });
+  let user, timer, matched, started = false, problem, putting = false, asking = false, crowded = false, verdict, queue = Promise.resolve();
+  const say = state => tell({ user, state, problem, crowded });
 
   // Kept in memory when the browser refuses to store it, or has no room left: what's stored is older then.
-  function remember(value) { matched = local.kept() === false || store.set(KEY, JSON.stringify(value)) === false ? value : undefined; }
+  function remember(value) { matched = local.kept() === false || store.set(KEY, JSON.stringify(value)) === false ? value : undefined; return !matched; }
   function remembered() { if (matched) return matched; try { return JSON.parse(store.get(KEY)) ?? {}; } catch { return {}; } }
 
   const put = (all, changed) => { putting = true; try { local.set(all, changed); } finally { putting = false; } redraw(changed); };
@@ -61,7 +61,10 @@ export async function startSync({ createClient, cloud, store, local, redraw, ask
   // What was here before someone signed in and said it isn't theirs comes back.
   function left() {
     const { user: whose, last, aside } = remembered();
-    if (aside) { put(aside.mine, Object.keys(alike)); remember({ user: aside.user }); } else if (last) remember({ user: whose });
+    if (!aside) { if (last) remember({ user: whose }); return; }
+    // What the account didn't get anymore stays here with it, and whoever signs in next is asked.
+    const now = local.get(), unsaved = last && differs(now, last).length > 0;
+    put(unsaved ? merge(null, aside.mine, now) : aside.mine, Object.keys(alike)); remember({ user: unsaved ? 'nobody' : aside.user });
   }
 
   // Returns what someone has to be asked about first, if there's anything.
@@ -80,13 +83,15 @@ export async function startSync({ createClient, cloud, store, local, redraw, ask
     if (extra.cards || extra.pins) {
       // Someone else's, or the same person's from before or from another account. Only they know.
       if (verdict === undefined) return extra;
-      all = verdict ? merge(null, mine, theirs) : theirs;
-      if (!verdict) aside = { user: saved.user ?? 'nobody', mine };
+      all = verdict.yes ? merge(null, mine, theirs) : merge(verdict.then, mine, theirs); // after a no: the account, with what was marked since
+      // Set aside before anything is replaced. With no room for that, nothing is replaced. (A browser that stores nothing at all keeps it in memory.)
+      if (!verdict.yes) { aside = { user: saved.user ?? 'nobody', mine: verdict.then }; if (!remember({ user: aside.user, aside }) && local.kept()) { matched = undefined; throw new Error('No room to set the cards aside.'); } }
     // An account without anything saved has nothing to compare to, whatever this browser remembers.
     } else all = other ? { ...theirs, settings: { ...mine.settings, ...theirs.settings } } : merge(data && saved.user === me.id ? saved.last : null, mine, theirs);
 
     // Too many pins for the database stay in this browser, and don't hold up the cards.
-    const here = differs(all, mine), many = JSON.stringify(all.pins).length > PINS, there = differs(all, theirs).filter(k => k !== 'pins' || !many);
+    const here = differs(all, mine), many = new TextEncoder().encode(JSON.stringify(all.pins)).length > PINS, there = differs(all, theirs).filter(k => k !== 'pins' || !many);
+    crowded = many;
     if (here.length) put(all, here);
     remember({ user: me.id, last: theirs, aside });
     if (!there.length) return;
@@ -120,7 +125,7 @@ export async function startSync({ createClient, cloud, store, local, redraw, ask
     asking = true;
     const me = user, yes = await ask(open, me.email).finally(() => { asking = false; });
     if (user !== me || yes === undefined) return;
-    verdict = yes;
+    verdict = { yes, then: local.get() };
     say('saving');
     run();
   }
@@ -130,6 +135,7 @@ export async function startSync({ createClient, cloud, store, local, redraw, ask
     started = true;
     user = session?.user;
     verdict = undefined;
+    asking = false;
     if (user) problem = undefined;
     else left();
     say(user ? 'getting' : 'out');
@@ -157,6 +163,7 @@ export async function startSync({ createClient, cloud, store, local, redraw, ask
   // Coming back to the page gets what other devices changed. Leaving it saves what's still waiting.
   document.addEventListener('visibilitychange', () => { if (user && (timer || document.visibilityState === 'visible')) run(); });
 
+  const settled = () => Promise.race([queue, new Promise(ok => setTimeout(ok, 5000))]);
   return {
     // Something in this browser changed.
     changed() {
@@ -167,8 +174,10 @@ export async function startSync({ createClient, cloud, store, local, redraw, ask
     },
     // These three give the reason when they don't work.
     async signIn() { return (await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: address() } })).error?.message; },
-    async signOut() { if (timer) run(); await Promise.race([queue, new Promise(ok => setTimeout(ok, 5000))]); return (await db.auth.signOut({ scope: 'local' })).error?.message; },
+    async signOut() { if (timer) run(); await settled(); return (await db.auth.signOut({ scope: 'local' })).error?.message; },
     async remove() {
+      clearTimeout(timer); timer = undefined;
+      await settled();
       const { error: failed } = await db.rpc('delete_my_account');
       if (failed) return failed.message;
       clearTimeout(timer); timer = undefined;
