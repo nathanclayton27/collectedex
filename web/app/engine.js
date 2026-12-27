@@ -343,16 +343,18 @@ async function sendCard(c) {
 }
 let opening = 0;
 // card: [set, number] of a card to open right away.
+// Lets go of a binder that's still loading: something newer was asked for.
+let loading = false; const drop = () => { opening++; if (loading) loading = S.busy = false; };
 export async function openBinder(key, tile, filter, card) {
-  if (S.busy) return; S.busy = true; const mine = ++opening;
+  if (S.busy && !loading) return; drop(); S.busy = loading = true; const mine = opening;
   // Where the front page stood goes with its entry in the browser's history.
   if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, '');
   const b = binderOf(key);
   // A pinned binder opens the way it was left, any other one with all its cards.
   if (filter || !pinned(b)) Object.assign(b.filter, { by: '', own: '' }, filter ?? { line: false, form: '', kind: '' });
   const slow = setTimeout(() => tile?.classList.add('waiting'), 250);
-  try { await load(b); } catch (e) { console.error(e); S.busy = false; say('The cards didn’t load. Please try again.'); return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
-  if (mine !== opening) { S.busy = false; return; }
+  try { await load(b); } catch (e) { console.error(e); if (mine === opening) { S.busy = loading = false; say('The cards didn’t load. Please try again.'); } return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
+  if (mine !== opening) return; loading = false;
   const c = card && cardIn(b, ...card);
   const show = () => { S.view = 'binder'; S.b = b; S.spread = c && b.cards.includes(c) ? spreadOf(b, c) : 0; draw(); S.busy = true; route(); return $('.view', app); };
   if (!calm.matches) await safely(look.enter({ b, tile, show })); else show();
@@ -361,7 +363,7 @@ export async function openBinder(key, tile, filter, card) {
 }
 // popped: the browser went back already, so the address is right.
 export async function goHome(popped) {
-  if (S.busy) { soon(() => S.view === 'binder' && goHome(popped)); return; } S.busy = true; opening++; if (popped) look.setPlace(history.state?.place); else look.forget?.();
+  if (loading) drop(); if (S.busy) { soon(() => S.view === 'binder' && goHome(popped)); return; } S.busy = true; opening++; if (popped) look.setPlace(history.state?.place); else look.forget?.();
   const show = () => { S.view = 'home'; draw(); S.busy = true; if (!popped) route(); return $('.view', app); };
   if (!calm.matches) await safely(look.exit({ b: S.b, show })); else show();
   S.busy = false;
@@ -557,7 +559,7 @@ function agree() {
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
-addEventListener('popstate', () => { if (ignore) { ignore = false; return; } opening++; agree(); });
+addEventListener('popstate', () => { if (ignore) { ignore = false; return; } drop(); agree(); });
 // Reloaded with a card open: its entry leads nowhere now.
 if (history.state?.card) { ignore = true; history.back(); }
 // A reload keeps the place too.

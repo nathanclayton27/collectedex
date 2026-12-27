@@ -180,3 +180,10 @@ test('the lists in site/ hold product numbers', () => {
   for (const k of ['rarities', 'kinds', 'types']) { const all = Object.values(finish[k]).flat(); assert.equal(new Set(all).size, all.length, k); }
   for (const points of Object.values(json('dates.json').promos)) assert.deepEqual(points.map(p => p[0]), points.map(p => p[0]).sort((a, b) => a - b));
 });
+
+test('a league or promo version with the regular card’s picture says so', async () => {
+  const { noteShared } = await import('../build/catalog.js'), c = (id, variant, img = 'a', like) => ({ id, grp: 'g', variant, img, ...(like && { like }) });
+  const l = [c('1', 'Normal'), c('2', 'League Challenge · 1st Place · Reverse Holo'), c('3', 'Finalist', 'own'), c('4', 'Cosmos holo'), c('5', 'Staff', 'a', 'The picture shows another version. This one has a STAFF stamp.'), c('6', 'Top 16')];
+  assert.equal(noteShared(l), 2); assert.deepEqual(l.map(x => x.like?.slice(0, 40)), [undefined, 'The picture shows the regular version.', undefined, undefined, 'The picture shows another version. This ', 'The picture shows the regular version.']);
+  assert.equal(noteShared([c('7', 'Champion'), c('8', 'Finalist')]), 0, 'nothing to compare with');
+});

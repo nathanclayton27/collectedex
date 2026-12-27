@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { priceState, sortCards, summarize, withPrices } from '../web/calc.js';
 import { foilOf } from '../web/foil.js';
-import { buildCatalog, CODE } from './catalog.js';
+import { buildCatalog, CODE, noteShared } from './catalog.js';
 import { buildCollections } from './collections.js';
 import { keepAddresses, keepPrintings, renamer } from './addresses.js';
 import { addEras } from './eras.js';
@@ -184,6 +184,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     for (const p of pockets) if (gone(p.img) && spare[p.img] && !gone(spare[p.img])) p.img = spare[p.img];
     open = await loadOpenList({ groups, dir, log });
     await fillPictures({ pockets, groups, index: pictures, open, codes: codesOf(readTwins({ root: ROOT, dir })), settled: json('site/facts/sets.json'), loads, dir, log });
+    noteShared(pockets);
     // Where visitors find the same scan when TCGdex is slow. Instead of the one in web/, which is for working on the pages.
     write('web/second.js', secondJs(await addTwins({ pockets, cards: open.cards, loads, root: ROOT, dir, log }), pockets.map(p => p.img)));
   }

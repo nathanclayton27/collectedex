@@ -113,6 +113,12 @@ function formOf(id, name, { pid, type }, overrides, names) {
 }
 
 // "SWSH06: Chilling Reign" → "Chilling Reign"
+// Versions with a stamp or logo of their own that nobody has described yet (site/differences.json has the known ones). When one of them has the very picture of the regular card, that's what the note says; what's different it can't.
+const OWN_STAMP = /\b(League|Championships?|Champion|Place|Top \d+|(Semi|Quarter)?finalist|Winner|Staff|Worlds|Festival|Cup|Challenge|Battle Academy|Celebration|Build-A-Bear|Toys R Us|General Mills|Library|promo)\b/i;
+export function noteShared(pockets) {
+  const by = new Map(); for (const c of pockets) if (c.img && !c.like) { const k = `${c.grp}|${c.img}`; if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
+  let n = 0; for (const l of by.values()) if (l.length > 1 && l.some(c => !OWN_STAMP.test(c.variant ?? ''))) for (const c of l) if (OWN_STAMP.test(c.variant ?? '')) { c.like = 'The picture shows the regular version.'; n++; } return n;
+}
 export const setName = name => name.replace(/^[A-Z]{2,5}\d*: /, '').replace(/^(SM|XY) - /, '').replace(/^EX (?!Trainer|Battle)/, '')
   .replace(/^Scarlet & Violet 151$/, '151').replace(/^WoTC Promo$/, 'Wizards Black Star Promos').replace(/(?<!Star )Promo( Cards)?s?$/, 'Promos').replace(/Pokemon/g, 'Pokémon')
   // Not "Black and White Promos": web/foil.js knows that set by this name.

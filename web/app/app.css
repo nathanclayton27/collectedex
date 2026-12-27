@@ -40,7 +40,7 @@ img{display:block;max-width:100%}
 [data-foil="2"] .foil{opacity:.42}
 /* Foil drawn by WebGL (foilfx.js) takes the place of the layers that CSS makes. */
 .fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.face.fx :is(.foil,.glare,.glit),.face.fx::after{display:none!important}
+:is(.face,.fl).fx :is(.foil,.glare,.glit),:is(.face,.fl).fx::after{display:none!important}
 .held .fxc{opacity:var(--up,1)}
 /* The shine stays on the part of the card that is foil. */
 [data-foil] :is(.foil,.shine,.glit),[data-look=art] .big[data-foil] .face::after,[data-look=art] .fl[data-foil]::after{clip-path:var(--foil-clip)!important}

@@ -336,8 +336,16 @@ function layout() {
 function fill(s) {
   if (!s || s.filled) return s?.filled; return s.filled = Promise.all($$('img', s.fan).map(i => new Promise(r => { const on = () => { for (const x of [i.closest('.fl'), i.closest('.fc')]) x.classList.add('in'); r(); }; i.onload = on; i.onerror = r; i.src = i.dataset.src; if (i.complete && i.naturalWidth) on(); })));
 }
-// The one in front first, then its neighbors, then the others.
-async function fillAll(me, at) { await Promise.race([fill(me.sets[at]), limit(2500)]); me.first?.(); if (H !== me) return; await Promise.race([Promise.all([fill(me.sets[at + 1]), fill(me.sets[at - 1])]), limit(2500)]); for (const s of me.sets) { if (H !== me) return; if (!s.filled) await Promise.race([fill(s), limit(350)]); } }
+// The one in front first, then its neighbors. The others wait until someone starts to move the row, then the nearest come first: most visitors go on to a binder or the search, and these are five pictures each.
+async function fillAll(me, at) {
+  await Promise.race([fill(me.sets[at]), limit(2500)]); me.first?.(); if (H !== me) return;
+  await Promise.race([Promise.all([fill(me.sets[at + 1]), fill(me.sets[at - 1])]), limit(2500)]); if (H !== me) return; fill(me.sets[at + 2]);
+  await new Promise(go => { const on = e => { if (/^pointer/.test(e.type) && !e.target.closest?.('.go,.index') || e.type === 'keydown' && !/^Arrow(Left|Right)$/.test(e.key)) return; for (const k of kinds) me.view.removeEventListener(k, on, true); removeEventListener('keydown', on); go(); }, kinds = ['scroll', 'pointerover', 'pointerdown']; for (const k of kinds) me.view.addEventListener(k, on, { capture: true, passive: true }); addEventListener('keydown', on); });
+  for (;;) {
+    if (H !== me) return; const here = me.goal || 0, next = me.sets.filter(s => !s.filled).sort((a, b) => Math.abs(me.sets.indexOf(a) - here) - Math.abs(me.sets.indexOf(b) - here))[0]; if (!next) return;
+    await Promise.race([fill(next), limit(260)]);
+  }
+}
 // The fan in front gets the large pictures, once they've loaded.
 async function sharpen(s) {
   if (s.sharp) return; s.sharp = true; await fill(s);
@@ -348,8 +356,16 @@ const idly = f => new Promise(r => (window.requestIdleCallback ?? setTimeout)(()
 async function rested(me, at) {
   const here = () => H === me && me.at === at, quiet = async () => { while (here() && (me.run || performance.now() - (me.moved ?? 0) < 240)) await limit(120); return here(); };
   if (!await quiet()) return; sharpen(me.sets[at]);
+  const s = me.sets[at], front = s.list[s.list.length >> 1];
+  if (!light && front?.area && await idly(() => foilOn(s.hero, front, s.hero, picture)) && here() && !calm.matches) glint(me, s);
   for (const i of [at + 1, at - 1, at + 2]) if (me.sets[i] && await quiet()) await idly(() => bd.ready(artOf(me.sets[i].b)));
   await limit(250); if (await quiet()) prepare(me.sets[at].b);
+}
+// The light comes in from the left and stops where it belongs, unless someone moves meanwhile.
+function glint(me, s) {
+  const to = parseFloat(s.hero.style.getPropertyValue('--mx')) || .5, t0 = performance.now(), moved = me.moved;
+  const step = () => { const t = Math.min(1, (performance.now() - t0) / 1500), k = 1 - (1 - t) ** 3; if (H !== me || me.moved !== moved || !s.hero.isConnected) return; s.hero.style.setProperty('--mx', (-.25 + (to + .25) * k).toFixed(3)); if (t < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 function soon() { if (H) H.moved = performance.now(); if (H && !H.raf) H.raf = requestAnimationFrame(t => { if (!H) return; H.raf = 0; tempo(t); layout(); }); }
 function go(i, jump) {

@@ -124,7 +124,7 @@ jobs:
       - id: keep
         run: node build/keep.js
       # It has to pass the tests like any other change. If it doesn't, only the month's prices go in: without a commit now and then GitHub switches the timer off.
-      - run: npm test || { git checkout -- site/facts site/species.json site/twins.json && git clean -fdq site/facts && npm test; }
+      - run: npm test || { git checkout -- site/facts site/species.json site/twins.json site/masks.json && git clean -fdq site/facts && npm test; }
       - name: Commit
         env:
           SAID: ${{ steps.keep.outputs.said }}
