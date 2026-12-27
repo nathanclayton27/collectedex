@@ -103,7 +103,7 @@ html{background:#090b0f}
   addEventListener('error', function (e) {
     if (e.target && e.target.tagName === 'SCRIPT') return sorry();
     // Just after an update one of the files can still be the old one from the browser's cache: then all of them are fetched again, once.
-    if (!(e.error instanceof SyntaxError) || document.querySelector('.view')) return;
+    if (window.fits || !(e.error instanceof SyntaxError) || !/import|export|module/i.test(e.message)) return;
     var again = 1; try { again = sessionStorage.getItem('binder-again'); sessionStorage.setItem('binder-again', 1); } catch (x) {} if (again) return sorry();
     Promise.all([].map.call(document.querySelectorAll('link[rel=modulepreload]'), function (l) { return fetch(l.href, { cache: 'reload' }); })).then(function () { location.reload(); }, sorry);
   }, true);

@@ -1,7 +1,7 @@
 // The comparison page: any binders side by side. It starts with all of them. Every chart shows its ten longest bars; the rest is drawn only when asked for.
 import { shortMoney } from './calc.js';
 import { getJson, store } from './pages.js';
-try { sessionStorage.removeItem('binder-again'); } catch {} // the scripts fit together (compare.html)
+globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {} // the scripts fit together (compare.html)
 
 const $ = id => document.getElementById(id), count = n => n.toLocaleString('en-US');
 const el = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };

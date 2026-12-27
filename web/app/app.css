@@ -696,7 +696,7 @@ body:has(.marker) #say{bottom:84px}
 .legend:empty{display:none}button.left{text-decoration:underline}button.left:disabled{text-decoration:none;cursor:default}button.left:not(:disabled):hover{color:#fff}.legend button{display:flex;align-items:center;gap:7px;min-height:28px;white-space:nowrap}.legend button:hover{color:#fff}#say{max-width:min(34em,calc(100vw - 32px));text-wrap:balance}#say.above{bottom:58px}
 /* The other versions of an opened card, and the button to send it */
 #card[data-look=art]{
-  & .others{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;& button{display:flex;align-items:center;gap:12px;min-height:40px;padding:4px 14px 4px 9px;border-radius:20px;background:rgb(255 255 255/.12);color:#fff;font-size:15px;& .ver{margin:0;font-size:15px}& em{font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums}&:hover{background:rgb(255 255 255/.22)}&[aria-current]{background:#fff;color:#0a0c11;& em{color:#0a0c11b8}& .ver{color:inherit}}}}
+  & .others{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;& button{display:flex;align-items:center;gap:12px;min-height:40px;padding:4px 14px 4px 9px;border-radius:20px;background:rgb(255 255 255/.12);color:#fff;font-size:15px;& .ver{margin:0;font-size:15px}& em{font-style:normal;color:rgb(255 255 255/.92);font-variant-numeric:tabular-nums}&:hover{background:rgb(255 255 255/.22)}&[aria-current]{background:#fff;color:#0a0c11;& em{color:#0a0c11b8}& .ver{color:inherit}}}}
   & .send-it{display:flex;align-items:center;gap:9px;height:48px;font-weight:500;color:#fff;&:hover svg{transform:translateY(-2px)}& svg{transition:transform .25s}}}
 
 /* Title page: everything grows and shrinks with the page, so nothing runs over its edge. --u: 1% of the page's width, less on wide pages (4×3). */

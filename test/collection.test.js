@@ -62,3 +62,7 @@ test('the change since last week counts only cards that were there then', async 
   assert.deepEqual(since(past, '2026-12-14', now).past.map(p => p.at), ['2026-12-04', '2026-12-09', '2026-12-12', '2026-12-14']);
   for (const broken of [null, 'x', [null, {}, { at: 'soon', of: {} }, { at: '2027-01-01', of: { a: 1 } }]]) assert.equal(since(broken, '2026-12-13', now).from, null);
 });
+
+test('a period or bracket behind a shared link does no harm', async () => {
+  const { decode, encode } = await import('../web/share.js'), ids = ['42387-n', '88625-r', '246813']; for (const end of ['.', ').', '!', '”']) assert.deepEqual(decode(encode(ids) + end), decode(encode(ids)));
+});

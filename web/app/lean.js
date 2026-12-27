@@ -17,6 +17,6 @@ export function leaning(angle, beta, gamma, now = performance.now()) {
 }
 const heard = e => leaning(screen.orientation?.angle ?? 0, e.beta, e.gamma);
 export function listen(yes) {
-  if (yes === on || typeof DeviceOrientationEvent === 'undefined' || !matchMedia('(pointer:coarse)').matches) return;
+  if (yes === on || yes && (typeof DeviceOrientationEvent === 'undefined' || !matchMedia('(pointer:coarse)').matches)) return; // a tablet can get a keyboard while a card is open
   on = yes; from = null; lean.at = -1e9; if (on) addEventListener('deviceorientation', heard); else removeEventListener('deviceorientation', heard);
 }

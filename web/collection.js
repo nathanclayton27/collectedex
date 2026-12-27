@@ -95,10 +95,10 @@ $('#text').addEventListener('click', async e => {
 // ── a copy to keep ──
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30_000); }
-const kept = text => { $('#kept').textContent = text; };
+const kept = text => { $('#kept').textContent = text; }, done = text => kept(have.kept() && wish.kept() ? text : 'This browser isn’t saving your cards. They’ll be gone when you close this page.');
 // Safari, on iPhones, iPads and Macs. Added to the home screen the site isn't part of Safari anymore.
 { const ua = navigator.userAgent; $('#safari').hidden = !/Safari/.test(ua) || !/iPhone|iPad|Macintosh/.test(ua) || /Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\//.test(ua) || navigator.standalone === true; }
-try { sessionStorage.removeItem('binder-again'); } catch {}
+globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
 $('#save').addEventListener('click', () => { const cards = have.list(); download(`my-binders-${today()}.json`, JSON.stringify({ kind: 'binder-collection', version: 1, saved: new Date().toISOString(), cards, wishes: wish.list(), pins: read('pins', []) }), 'application/json'); kept(`Saved ${some(cards.length + wish.list().length, 'card')} to your downloads.`); });
 $('#sheet').addEventListener('click', async e => {
   const b = e.currentTarget; b.disabled = true; kept('Making the spreadsheet…');
@@ -119,13 +119,13 @@ $('#file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; let data; try { if (f.size > 5e6) throw 0; data = JSON.parse(await f.text()); } catch { kept('That file isn’t a copy from this site.'); return; }
   const ids = list => [...new Set((Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && /^\d+(-\w{1,3})?$/.test(x)))], cards = ids(Array.isArray(data) ? data : data?.cards), wants = ids(data?.wishes), mine = have.list();
   const addPins = () => { if (!Array.isArray(data?.pins)) return; const l = read('pins', []), here = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; write('pins', [...here, ...data.pins.filter(p => typeof p?.key === 'string' && !here.some(x => x.key === p.key)).map(p => ({ key: p.key, filter: p.filter && typeof p.filter === 'object' ? p.filter : {} }))]); };
-  if (!cards.length && wants.length) { wish.replace([...new Set([...wish.list(), ...wants])]); addPins(); kept(`Done. ${some(wants.length, 'card')} from the file added to your wish list.`); draw(); return; }
+  if (!cards.length && wants.length) { wish.replace([...new Set([...wish.list(), ...wants])]); addPins(); done(`Done. ${some(wants.length, 'card')} from the file added to your wish list.`); draw(); return; }
   if (!cards.length) { kept('There are no cards in that file.'); return; }
-  const put = list => { have.replace(list); if (wants.length) wish.replace([...new Set([...wish.list(), ...wants])].filter(id => !list.includes(id))); addPins(); kept(`Done. You have ${some(list.length, 'card')} here now.`); draw(); };
+  const put = list => { have.replace(list); if (wants.length) wish.replace([...new Set([...wish.list(), ...wants])].filter(id => !list.includes(id))); addPins(); done(`Done. You have ${some(list.length, 'card')} here now.`); draw(); };
   const fresh = cards.filter(id => !mine.includes(id)).length;
   if (!mine.length) put(cards); else ask(`The file has ${some(cards.length, 'card')}, ${count(fresh)} of them new. You have ${count(mine.length)} here.`, [['Add the new ones', () => put([...new Set([...mine, ...cards])])], ['Use only the file', () => put(cards), true], ['Cancel', null, true]]);
 });
-$('#clear').addEventListener('click', () => { const was = have.list(); ask(`Remove all ${some(was.length, 'card')} from this browser?`, [['Remove them', () => { have.replace([]); write('past', []); draw(); kept(''); ask('Removed.', [['Undo', () => { have.replace(was); draw(); }], ['Done', null, true]]); }], ['Keep them', null, true]]); });
+$('#clear').addEventListener('click', () => { const was = have.list(), past = read('past', []); ask(`Remove all ${some(was.length, 'card')} from this browser?`, [['Remove them', () => { have.replace([]); write('past', []); draw(); kept(''); ask('Removed.', [['Undo', () => { have.replace(was); write('past', past); draw(); }], ['Done', null, true]]); }], ['Keep them', null, true]]); });
 
 // ── wiring ──
 document.addEventListener('click', e => {

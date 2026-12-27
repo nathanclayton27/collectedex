@@ -24,5 +24,5 @@ async function start() {
 }
 // Coming back from "My collection" with other settings, or from a copy of this page the browser kept.
 addEventListener('pageshow', e => { if (e.persisted && (S.prizes !== (store.get('prizes', false) === true) || S.cond !== store.get('cond', 'mp') || S.prints !== (store.get('prints', true) !== false))) location.reload(); });
-try { sessionStorage.removeItem('binder-again'); } catch {} // the scripts fit together (index.html)
+globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {} // the scripts fit together (index.html)
 start();

@@ -340,7 +340,8 @@ function fill(s) {
 async function fillAll(me, at) {
   await Promise.race([fill(me.sets[at]), limit(2500)]); me.first?.(); if (H !== me) return;
   await Promise.race([Promise.all([fill(me.sets[at + 1]), fill(me.sets[at - 1])]), limit(2500)]); if (H !== me) return; fill(me.sets[at + 2]);
-  await new Promise(go => { const on = e => { if (/^pointer/.test(e.type) && !e.target.closest?.('.go,.index') || e.type === 'keydown' && !/^Arrow(Left|Right)$/.test(e.key)) return; for (const k of kinds) me.view.removeEventListener(k, on, true); removeEventListener('keydown', on); go(); }, kinds = ['scroll', 'pointerover', 'pointerdown']; for (const k of kinds) me.view.addEventListener(k, on, { capture: true, passive: true }); addEventListener('keydown', on); });
+  // Arrow keys move the row too, so they arrive as 'scroll'. Nothing listens outside the view, or every visit to the front page would stay in memory.
+  if (me.goal === at) await new Promise(go => { const on = e => { if (/^pointer/.test(e.type) && !e.target.closest?.('.go,.index')) return; for (const k of kinds) me.view.removeEventListener(k, on, true); go(); }, kinds = ['scroll', 'pointerover', 'pointerdown']; for (const k of kinds) me.view.addEventListener(k, on, { capture: true, passive: true }); });
   for (;;) {
     if (H !== me) return; const here = me.goal || 0, next = me.sets.filter(s => !s.filled).sort((a, b) => Math.abs(me.sets.indexOf(a) - here) - Math.abs(me.sets.indexOf(b) - here))[0]; if (!next) return;
     await Promise.race([fill(next), limit(260)]);
@@ -363,8 +364,8 @@ async function rested(me, at) {
 }
 // The light comes in from the left and stops where it belongs, unless someone moves meanwhile.
 function glint(me, s) {
-  const to = parseFloat(s.hero.style.getPropertyValue('--mx')) || .5, t0 = performance.now(), moved = me.moved;
-  const step = () => { const t = Math.min(1, (performance.now() - t0) / 1500), k = 1 - (1 - t) ** 3; if (H !== me || me.moved !== moved || !s.hero.isConnected) return; s.hero.style.setProperty('--mx', (-.25 + (to + .25) * k).toFixed(3)); if (t < 1) requestAnimationFrame(step); };
+  const to = parseFloat(s.hero.style.getPropertyValue('--mx')) || .5, t0 = performance.now(), { moved, tx, ty } = me;
+  const step = () => { const t = Math.min(1, (performance.now() - t0) / 1500), k = 1 - (1 - t) ** 3; if (H !== me || me.moved !== moved || me.tx !== tx || me.ty !== ty || !s.hero.isConnected) return; s.hero.style.setProperty('--mx', (-.25 + (to + .25) * k).toFixed(3)); if (t < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 function soon() { if (H) H.moved = performance.now(); if (H && !H.raf) H.raf = requestAnimationFrame(t => { if (!H) return; H.raf = 0; tempo(t); layout(); }); }

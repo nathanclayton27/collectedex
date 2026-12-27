@@ -244,7 +244,8 @@ async function redraw(change) {
   if (S.busy) { soon(() => S.view === 'binder' && redraw(change)); return; }
   if (turning && !landNow()) return;
   const top = app.scrollTop, a = document.activeElement?.closest?.('[data-mode],[data-prints],[data-sort],[data-filter],[data-sizes],[data-marking]')?.dataset, was = a && Object.entries(a).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
-  await change(); draw(); app.scrollTop = top; route(true); keepSpread(); if (S.b) keepPin(S.b);
+  const b = S.b, view = S.view; await change(); if (S.b !== b || S.view !== view) return; // someone left while it was loading
+  draw(); app.scrollTop = top; route(true); keepSpread(); if (S.b) keepPin(S.b);
   if (was) $(was, app)?.focus({ preventScroll: true });
   if (!S.marking && S.view === 'binder') tell(() => `${$('[data-worth]', app)?.textContent ?? ''}${S.mode === 'pages' ? `. ${$('[data-pages]', app)?.textContent ?? ''}` : ''}`);
 }
@@ -270,10 +271,10 @@ export function draw() {
 }
 // The cards the last click on "Add all to my wish list" put there, so a second click takes only those off again.
 let wished = { key: '', cards: [] };
-const toWish = () => S.b.cards.filter(c => !wants.has(c));
+const toWish = () => S.b.cards.filter(c => !wants.has(c) && !owned(c)); // one that was marked since the page was drawn isn't missing anymore
 function wishAll() {
   const list = toWish(), n = list.length, some = n => `${n.toLocaleString('en-US')} card${n === 1 ? '' : 's'}`;
-  if (n) { wants.markAll(list, true); wished = { key: S.b.key, cards: list }; warn(); say(`${some(n)} added to your wish list.`); } else if (wished.key === S.b.key) { wants.markAll(wished.cards, false); say(`${some(wished.cards.length)} taken off your wish list.`); wished = { key: '', cards: [] }; }
+  if (n) { wants.markAll(list, true); wished = { key: S.b.key, cards: list }; warn(true); say(`${some(n)} added to your wish list.`, 5000, true); } else if (wished.key === S.b.key) { wants.markAll(wished.cards, false); say(`${some(wished.cards.length)} taken off your wish list.`, 5000, true); wished = { key: '', cards: [] }; }
   refresh();
 }
 // Everything that shows a count, a page number or a tick.
@@ -289,7 +290,7 @@ export function refresh() {
     drawPlace(); drawMarker();
     for (const el of $$('[data-turn]')) { const off = !(S.spread + +el.dataset.turn >= 0 && S.spread + +el.dataset.turn < spreads(b)); if (off && el === document.activeElement) $('.thread', app)?.focus({ preventScroll: true }); el.disabled = off; }
     if (S.mode === 'list') drawSums(b); else drawLegend();
-    const all = $('[data-wish-all]', app); if (all) { const n = toWish().length, mine = !n && wished.key === b.key; all.textContent = n ? n === b.cards.length ? 'Add all to my wish list' : `Add the other ${n.toLocaleString('en-US')} to my wish list` : mine ? 'All on my wish list. Undo' : 'All on my wish list'; all.disabled = !n && !mine; }
+    const all = $('[data-wish-all]', app); if (all) { const n = toWish().length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key; all.textContent = !lacking ? '' : n ? n === lacking ? 'Add all to my wish list' : `Add the other ${n.toLocaleString('en-US')} to my wish list` : mine ? 'All on my wish list. Undo' : 'All on my wish list'; all.disabled = !n && !mine; }
   }
   if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = on ? 'In my collection' : 'Add to my collection'; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
   look.refresh();
@@ -298,7 +299,7 @@ export function refresh() {
 const full = () => S.b?.cards.length > 4 && !S.b.ids && !S.b.now?.filtered && S.b.cards.every(owned);
 function celebrate() { if (dlg.open) say(`Complete: you have all ${S.b.cards.length.toLocaleString('en-US')} ${S.prints ? 'versions' : 'cards'} of ${titleOf(S.b)}!`); else { say(`Complete: you have all ${S.b.cards.length.toLocaleString('en-US')} ${S.prints ? 'versions' : 'cards'} of ${titleOf(S.b)}!`); } look.party?.(); }
 // Said once: a browser that saves nothing would lose the cards without a word.
-let warned = false; const warn = () => { if (warned || have.kept() && wants.kept()) return; warned = true; setTimeout(say, 80, 'This browser isn’t saving your cards. They’ll be gone when you close this page.'); };
+let warned = false; const warn = above => { if (warned || have.kept() && wants.kept()) return; warned = true; setTimeout(say, 80, 'This browser isn’t saving your cards. They’ll be gone when you close this page.', 5000, above); };
 function mark(c, on) { const was = full(); have.mark(c, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on && wants.has(c)) { wants.mark(c, false); say('Added to your collection and taken off your wish list.'); } sync?.changed(); refresh(); }
 useMarking({ mark(cards, on) { const was = full(); have.markAll(cards, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on) wants.markAll(cards.filter(wants.has), false); sync?.changed(); }, wished: wants.has, wish: cards => wants.markAll(cards, true), refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
 const setMarking = on => { if (S.busy) return; redraw(() => { S.marking = on; startMarking(); }).then(() => { if (document.activeElement === document.body) $('[data-marking]', app)?.focus({ preventScroll: true }); }); };
@@ -415,7 +416,7 @@ export const part = {
   set: c => `<p class="set">${esc(c.set)}${c.no ? ` <span>${esc(c.no)}</span>` : ''} <span>${esc(c.date)}</span></p>`,
   version: c => { const r = rarity(c); return r || c.variant ? `<p class="which">${r}${spelled(c.variant)}</p>` : ''; },
   // Without what a longer one says as well: "Holo" next to "Holo rare".
-  tags: c => `<ul class="tags">${[...new Set([...(c.facts?.sub ?? []), ...c.tags.map(tagOn)])].filter((t, i, all) => !all.some(u => u !== t && ` ${u.toLowerCase().replace(/-/g, ' ')} `.includes(` ${t.toLowerCase()} `))).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`,
+  tags: c => `<ul class="tags">${[...new Set([...(c.facts?.sub ?? []), ...c.tags.map(tagOn)])].filter((t, i, all) => { const low = x => x.toLowerCase().replace(/-/g, ' '); return !all.some((u, k) => low(u) === low(t) ? k > i : ` ${low(u)} `.includes(` ${low(t)} `)); }).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`,
   flavor: c => c.facts?.flavor ? `<blockquote class="flavor">${esc(c.facts.flavor)}</blockquote>` : '',
   like: c => c.like ? `<p class="like">${esc(c.like)}</p>` : '',
   artist: c => c.facts?.artist ? `<p class="artist">Art by ${esc(c.facts.artist)}</p>` : '',
@@ -440,6 +441,7 @@ function fillCard(c) {
 export const home = id => $$('.pocket[data-card],.list [data-card]', app).find(p => p.dataset.card === id && p.offsetParent);
 
 async function openCard(id, src) {
+  if (loading) drop(); // the latest tap counts here too
   if (S.busy) { soon(() => S.view === 'binder' && !dlg.open && openCard(id, home(id))); return; }
   if (turning) { if (!landNow()) return; src = home(id); if (!src) return; }
   S.busy = true;

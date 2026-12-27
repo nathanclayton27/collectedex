@@ -10,7 +10,8 @@ export function encode(ids) {
 }
 
 export function decode(text) {
-  let raw; try { raw = atob(text.replace(/-/g, '+').replace(/_/g, '/')); } catch { return []; }
+  // A chat app may have stuck a period or a bracket to the end of the link.
+  let raw; try { raw = atob(text.replace(/[^\w-]+$/, '').replace(/-/g, '+').replace(/_/g, '/')); } catch { return []; }
   const ids = []; let at = 0, step = 0, by = 1;
   for (const ch of raw) {
     const b = ch.charCodeAt(0); step += (b % 128) * by; by *= 128;
