@@ -154,7 +154,8 @@ img{display:block;max-width:100%}
       &:focus-visible{outline-offset:-6px}}}
 
   .top{position:absolute;inset:0 3.4cqw auto;height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px;pointer-events:none;
-    & h1{font:500 17px/1 var(--text)}
+    & h1{font:680 17px/1 var(--face);font-stretch:118%;white-space:nowrap}
+    & .sign-on{display:flex;align-items:baseline;gap:22px;margin-right:auto}
     & .search{pointer-events:auto}}
   .search input{width:336px;height:44px;padding:0 4px 0 28px;border:0;border-bottom:1px solid rgb(255 255 255/.5);border-radius:0;color:#fff;outline:0;appearance:none;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5'/%3E%3Cpath d='M13 13l4 4'/%3E%3C/svg%3E") 0 50%/19px no-repeat;
@@ -372,7 +373,7 @@ img{display:block;max-width:100%}
   #app[data-look=art],#card[data-look=art]{
     .huge{--foot:148px}
     .rings svg{left:calc(var(--pw)*.024 + var(--hole)/2);width:36px;transform:translate(-86.7%,-72%)}
-    .top{inset-inline:20px;& h1{display:none}}
+    .top{inset-inline:20px}
     .search,.search input{width:100%}
     .hits{inset-inline:-20px;padding-inline:20px;column-gap:18px}
     .figs{inset-inline:20px;bottom:88px}
@@ -610,7 +611,7 @@ body:has(#card[open]) #fx{visibility:hidden}
 
 /* After the visual check: small windows, rows that slide, words on empty cards */
 [data-look=art]{
-  .top .what{margin:0 auto 0 0;font-size:16px;color:rgb(255 255 255/.8);white-space:nowrap}
+  .top .what{margin:0;font-size:16px;color:rgb(255 255 255/.8);white-space:nowrap}
   .foot .at{display:flex;gap:10px;align-items:baseline;justify-content:center}
   [data-worth]{display:none;font-size:15px}
   .plate h2{white-space:normal!important}.plate h2 span{display:block;white-space:nowrap;line-height:1.02}
@@ -627,7 +628,9 @@ body:has(#card[open]) #fx{visibility:hidden}
 @container app (max-width:1100px){[data-look=art] :is(.tabs,.chips,.filters,.legend,.index){mask-image:linear-gradient(90deg,#000 calc(100% - 30px),#0000);padding-right:30px!important}[data-look=art] .filters{justify-content:flex-start}}
 @container app (min-width:860px) and (max-width:1240px){[data-look=art] .top .what{display:none}}
 @container app (max-width:859px){#app[data-look=art]{
-  .top .what{display:block;position:absolute;top:64px;left:0;right:0;text-align:center;font-size:15px;margin:0}
+  /* the name, and next to it what the site is if there's room; otherwise that wraps to a second line, which is cut off */
+  .top .sign-on{position:absolute;top:64px;left:0;right:0;height:24px;overflow:hidden;flex-wrap:wrap;justify-content:center;gap:0 10px;margin:0;& h1{font-size:15px;line-height:24px}}
+  .top .what{font-size:15px;line-height:24px;& span{display:none}}
   [data-worth]{display:inline}.foot .at{font-size:15px}
   .view.binder .filters select,.views button,.narrow select,.chips button{min-height:40px}
   .left{display:inline-block;line-height:36px}.fine a{display:inline-block;padding-block:7px}
@@ -641,7 +644,7 @@ body:has(#card[open]) #fx{visibility:hidden}
 }}
 /* Phones held sideways, and very large zoom. */
 @container app (max-height:520px){#app[data-look=art]{
-  .top .what,.index{display:none} .figs{bottom:44px} .huge{--foot:74px}
+  .top .sign-on,.index{display:none} .figs{bottom:44px} .huge{--foot:74px}
   .filters{min-height:44px;padding-top:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;& > *{flex:none}}
   .list .sums{display:none} .list{min-height:min(300px,calc(100cqh - 12px))}
 }}
@@ -738,7 +741,7 @@ body:has(.marker) #say{bottom:84px}
 /* messages on the front page: above the cards, not on top of the two rows at the bottom */
 body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 #app .sign{display:inline-block;width:.8em;height:.8em;vertical-align:-.04em}
-@container app (max-width:350px){#app[data-look=art] .top .what{font-size:13px}#app[data-look=art] .more{font-size:14px}}
+@container app (max-width:350px){#app[data-look=art] .top .sign-on :is(h1,.what){font-size:14px}#app[data-look=art] .more{font-size:14px}}
 @container app (max-width:700px){#app .sums [data-print]{display:none}#app .sums{grid-template-columns:repeat(3,1fr)}}
 /* Messages never keep anyone from clicking what is under them. */
 #say{pointer-events:none}
