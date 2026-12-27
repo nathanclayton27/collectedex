@@ -14,7 +14,7 @@ export const PATTERNS = [
   ['none', ''], ['starlight', 'Starlight'], ['cosmos', 'Cosmos'], ['firework', 'Fireworks'], ['rainbow', 'Plain rainbow foil'], ['energies', 'Energy symbols'], ['pinwheel', 'Pinwheels'], ['balls', 'Poké Balls and stars'],
   ['mirror', 'Mirror'], ['symbols', 'Type symbols'], ['chevron', 'Chevron tiles'], ['tiles', 'Pebble tiles'], ['tinsel', 'Tinsel'], ['line', 'Vertical lines'], ['sheen', 'Sheen'], ['mirage', 'Mirage'], ['web', 'Water web'],
   ['ice', 'Cracked ice'], ['crosshatch', 'Crosshatch'], ['confetti', 'Confetti'], ['parallel', 'Ball and symbol pattern'], ['etched', 'Etched'], ['gold', 'Etched gold'], ['prism', 'Rainbow rare'],
-  ['stars', 'Beams and small stars'], ['squares', 'Square prisms'], ['chains', 'Poké Balls in chains'],
+  ['stars', 'Beams and small stars'], ['squares', 'Square prisms'], ['chains', 'Poké Balls in chains'], ['glitter', 'Glitter and gold'],
 ];
 const NUMBER = new Map(PATTERNS.map(([key], i) => [key, i]));
 export const patternName = key => PATTERNS[NUMBER.get(key)]?.[1] ?? '';
@@ -61,6 +61,7 @@ export function patternOf(c) {
     if (c.paradox) return 'mirror'; // Ancient and Future cards have rock layers and pixels printed there, and no symbols in the foil (PokeBeach on Paradox Rift)
     return from(REVERSE, d);
   }
+  if (set === '30th Celebration Classic Collection') return 'glitter'; // all thirty, with a golden border (photo of the Lugia; cardrake.com, samuraiswordtokyo.com)
   if (/\bBREAK\b/.test(name)) return 'squares';
   if (tag('gold') || /Hyper Rare|^Gold$/.test(rarity)) return 'gold';
   if (tag('rainbow') || /Rainbow/.test(rarity)) return 'prism';
@@ -95,10 +96,18 @@ const STAMPS = {
 const PICTURE = [.928, .467]; // the lower right corner of the picture on a Pokémon card of that time
 const hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 997; return h / 997; };
 
+// Cards of the 30th Celebration have a stamp, Pikachu's head with a 30, printed flat on the foil. Where its middle is, in card widths: mostly at .871, .64; [how far down, the cards], with a minus on the left.
+const THIRTY = [[-0.64, 712952, 696835, 714386], [0.7, 716515, 716516, 716517, 729919, 729918, 729917], [0.68, 716218, 716219, 716220, 717605, 717610, 714372, 716158, 716163, 716195, 716203, 716205], [0.73, 696683, 716223, 696685, 716225, 716226, 716227, 716228, 716229, 716230, 712953, 712954, 717603, 716232, 716233, 714373], [0.76, 716222, 716207], [0.79, 696684, 716224, 714360, 714358, 716231, 716210], [0.82, 717621], [0.81, 696686], [0.59, 716156, 716157, 716160, 716193, 716197, 716206], [0.75, 716159], [-0.68, 716161, 716194, 716196, 716198], [0.49, 716191], [0.8, 716202], [-0.76, 716204], [-0.65, 716208], [0.77, 716209]], NO_THIRTY = [712934, 716309, 712935, 712936, 716310, 712937, 716311, 712938, 716312, 712939, 712940, 712941, 716313, 696680, 696681, 712942, 712943, 712944, 712945, 712946, 712947, 712948, 716314, 716315, 696682, 716316, 712949, 712950, 716317, 716318, 716221, 696687, 696688, 717609, 717608, 717607, 716200];
+function stampOf(c) {
+  if (!/^30th Celebration/.test(c.set) || NO_THIRTY.includes(+c.pid)) return null; if (+c.pid === 716162) return [.664, .137]; if (+c.pid === 716199) return [.695, .135];
+  const y = THIRTY.find(([, ...ids]) => ids.includes(+c.pid))?.[0] ?? .64; return y < 0 ? [.136, -y] : [.871, y];
+}
+
 export function foilFx(c) {
   const key = patternOf(c), a = [typeOf(c), 0, 1, hash(c.pid ?? c.id)], out = { key, n: NUMBER.get(key), a, stamp: null, mark: null, gild: 0 }, set = (c.set ?? '').replace(/^EX /, ''), rare = /^(Rare|Holo Rare)$/.test(c.rarity), rev = isReverse(c), v = c.variant ?? '';
   if (key === 'none') return out;
   if (key === 'energies') { a[1] = set === 'Hidden Legends' ? 1 : 0; if (rev && rare && c.sp?.length) { if (set === 'Hidden Legends' && a[0] >= 0) out.mark = [.55, .98, .42, a[0]]; if (/^FireRed/.test(set)) out.mark = [.55, .98, .5, 11]; } }
+  if (key === 'glitter') a[0] = c.area?.round ? 1 : 0;
   if (key === 'confetti') a[1] = set === 'Trading Card Game Classic' ? 1 : 0;
   if (key === 'sheen' && c.area?.kind === 'full') a[1] = /\bEX\b/.test(c.name) ? 1 : /\bV\b/.test(c.name) ? 2 : 0;
   if (key === 'balls') a[1] = set === 'Unseen Forces' ? 1 : 0;
@@ -334,6 +343,8 @@ export const FOILFX = `
     }
     return vec4(F, tone);
   }
+  // The golden border of the 30th Celebration's reprints; on the e-Reader card it reaches far in on the left and at the bottom.
+  float fxRim(vec2 u){ return fxa.x > .5 ? max(max(step(u.x, .122), step(.953, u.x)), max(step(u.y, .0475), step(1.264, u.y))) : step(min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y)), .040); }
   vec4 fxFoil2(vec2 u, vec2 H){
     vec3 F = vec3(0.); float tone = 1.;
     if (fx < 24.5) { // beams that rise to the right, and small stars that flash where the light is close
@@ -344,10 +355,15 @@ export const FOILFX = `
     } else if (fx < 25.5) { // rows of small pyramids
       vec2 g = u / .066, id = floor(g), f = fract(g) - .5, e = abs(f); vec2 n = e.x > e.y ? vec2(sign(f.x), 0.) : vec2(0., sign(f.y)); float r = fxH(id + 3.), px = 1. / (.066 * fxW), edge = min(.5 - max(e.x, e.y), abs(e.x - e.y) * .707), a = dot(H, n), l = fxLit(a * .75 + r * .22 + (n.x + n.y) * .13 + .1, .85);
       l = mix(l, r, .35); F = (.05 + .46 * l) * mix(vec3(1.), fxSpec(dot(H, vec2(.5, .4)) + a * .22 + r * .15), .55) * (.80 + .20 * smoothstep(0., px * 1.5 + .02, edge)); tone = mix(.90, 1., l);
-    } else { // Poké Balls in rings with six corners
+    } else if (fx < 26.5) { // Poké Balls in rings with six corners
       float c = floor(u.x / .257 + .72); vec2 q = vec2(u.x / .257 + .22 - c, fract(u.y / .222 + .5 * mod(c, 2.) + .35) - .5) * vec2(.257, .222) / .108, a = abs(q); float w = .018 + .7 / (.108 * fxW), h = max(a.y, a.x * .866 + a.y * .5) / .866, r = length(q);
       float line = fxDown(.045 + w, .045 - w * .5, abs(h - .97)) + fxDown(.030 + w, .030 - w * .5, abs(h - .78)) + fxDown(.035 + w, .035 - w * .5, abs(r - .50)) + fxDown(.030 + w, .030 - w * .5, abs(r - .18)) + fxDown(.030 + w, .030 - w * .5, a.y) * step(r, .5) * step(.18, r) + fxDown(.05 + w, .05 - w * .5, a.y) * step(1., h) * step(a.x, 1.3);
       line = min(line, 1.); F = (fxBeams(H.x * 3.1 + 40.4, .50) * .42 + .10 + .22 * fxLit(H.x * .5 + H.y * .5 + .1, 1.)) * (1. - .72 * line); tone = mix(.96, .60, line);
+    } else { // glitter: sparks close together and soft patches of color; on the golden border also a grain pressed into the metal
+      float n = fxNoise(u * 4.2 + 3.) + .35 * fxNoise(u * 12.), x = n * .95 + dot(H, vec2(.55, .75)), rim = fxRim(u); F = fxSpec(x * .85 + .1) * (.07 + .17 * fxLit(x * .8 + .1, 1.)); tone = .90;
+      if (rim > .5) { vec2 v = fxTurn(.62 + .10 * sin(u.y * 9. + u.x * 5.)) * u; float e = fxNoise(vec2(v.x * 62., v.y * 215.)), f = fxNoise(vec2(v.x * 62. + .4, v.y * 215. + .8)), up = clamp(.5 + (e - f) * 1.4, 0., 1.), y = fxNoise(u * vec2(7., 5.) + 9.) + .4 * fxNoise(u * 19.); F = fxSpec(y * 1.1 + dot(H, vec2(.5, .8))) * (.12 + .26 * fxLit(y + x * .5, 1.)) * (.7 + .6 * up) + vec3(1., .80, .42) * .20 * up * fxLit(x * .5 + e * .3 + .2, 1.); tone = mix(.50, .92, up); }
+      for (int i = 0; i < 3; i++) { float k = float(i), pitch = k < .5 ? .0088 : k < 1.5 ? .0136 : .0215, seen = smoothstep(1., 2.3, pitch * fxW); vec2 g = fxTurn(k * .7 + .3) * u / pitch + k * 5.7, id = floor(g); float a = fxH(id + 1.7), b = fxH(id + 4.1), c = fxH(id + 9.3); vec2 q = fract(g) - .5 - (vec2(b, c) - .5) * .5;
+        F += seen * fxDown(.36, .10, length(q)) * fxLit(a * 5. + dot(H, (vec2(b, c) - .5) * 8.), .46) * mix(vec3(1.), fxSpec(b + x * .5), .60) * (.42 + .40 * a) * (1. + 1.3 * rim); }
     }
     return vec4(F, tone);
   }
@@ -381,6 +397,11 @@ export const FOILFX = `
     vec3 base = c * mix(1., .84, L) * mix(1., f.a, .8), lit = fxDodge(base, F * (1. - .42 * L)) * (1. - (top - F) * white * (fx > 12.5 && fx < 14.5 || fx > 15.5 && fx < 16.5 || fx > 23.5 && fx < 24.5 ? .80 : .50));
     // The printing over foil is thin: also where it's dark, some light comes back. Most where only the Pokémon is foil: scans show it black, but in the hand it lights up.
     lit += F * (masked > 1.995 ? .42 : .17 * (1. - words)) * (1. - lit) * (1. - .6 * L);
+    #ifdef FX
+    #if FX > 26
+    lit += F * .34 * fxRim(u) * (1. - lit); // the gold turns green and pink too, which light alone wouldn't do to yellow
+    #endif
+    #endif
     c = mix(c, lit, m);
     #if !defined(FX) || defined(FXMORE)
     float gold = fxLit(h.x * .35 + h.y * .3 + u.x * .9, 1.);
@@ -398,6 +419,10 @@ export const AREA = `
   #ifdef GEM
   uniform vec4 gem, gem2;
   #endif
+  #ifdef THIRTY
+  uniform vec2 thirty; // the middle of the stamp: a head and two ears
+  float stamped(vec2 u){ vec2 q = u - thirty, e = vec2(abs(q.x), q.y) - vec2(.050, -.040), d = vec2(.066, -.078); return max(fxDown(1.04, .97, length(q / vec2(.080, .062))), fxDown(.027, .021, length(e - d * clamp(dot(e, d) / dot(d, d), 0., 1.)))); }
+  #endif
   uniform float kind, strip; uniform vec4 area, edge, corner, maskAt; uniform sampler2D mask;
   float within(vec2 p, vec4 b, float s){ vec2 a = smoothstep(b.xy - s, b.xy + s, p), c = 1. - smoothstep(b.zw - s, b.zw + s, p); return a.x * a.y * c.x * c.y; }
   float foilAt(vec2 p){
@@ -413,6 +438,10 @@ export const AREA = `
     #endif
     // The subject, from the card's outline (see maskOf). masked: 0 none, 1 it isn't foil, up to 1.5 when some of the pattern shows through the white under it, 2 only it is foil.
     if (masked > .5) { vec2 q = (p - maskAt.xy) / (maskAt.zw - maskAt.xy); float low = maskAt.x < .001 && maskAt.w > .56 && maskAt.w < .9 ? 1.25 : 1.; if (min(q.x, q.y) > 0. && q.x < 1. && q.y < low) { float k = smoothstep(.28, .72, texture2D(mask, vec2(q.x, min(q.y, .99))).r) * (low > 1. ? 1. - smoothstep(.95, 1.25, q.y) : 1.); m *= masked < 1.995 ? 1. - k * (2. - masked) : k; } }
+    #ifdef THIRTY
+    m *= 1. - stamped(vec2(p.x, p.y * 1.3968));
+    if (fxa.x > .5 && fx > 26.5 && p.x < .122) { vec2 b = abs(vec2(p.x, p.y * 1.3968) - vec2(.51, .43)) - vec2(.46, .265) + .19; m *= 1. - fxDown(.003, -.003, length(max(b, 0.)) + min(max(b.x, b.y), 0.) - .19) * step(area.x, .2) * (1. - pic); } // the flat yellow frame around the e-Reader card's picture
+    #endif
     return m;
   }`;
 // The gloss every card has: brighter around the light, a little deeper away from it.
@@ -424,9 +453,9 @@ export const GLOSS = `
   }`;
 // A card's values for the uniforms, as numbers and lists. defines: for a program with only this card's pattern in it, FXMORE when it's also stamped or has gold letters.
 export function foilUniforms(c) {
-  const a = c.area, b = a.badge, f = foilFx(c), none = [0, 0, 0, 0];
+  const a = c.area, b = a.badge, f = foilFx(c), none = [0, 0, 0, 0], thirty = f.n ? stampOf(c) : null;
   return { kind: { none: 0, window: 1, frame: 2, reverse: 3, full: 4 }[a.kind], area: a.box, edge: a.edge, corner: b ? [b.x, b.y, b.at === 'top' ? 1 : 2, 0] : a.round ? [...a.round, 3, 0] : none, strip: b?.strip ?? 0, masked: 0, maskAt: a.at ?? [0, 0, 1, 1],
-    fx: f.n, fxa: f.a, gild: f.gild, mark: f.mark ?? none, stampBox: f.stamp?.box ?? none, stampColor: f.stamp?.color ?? 0, stampUrl: f.stamp?.url ?? null, ...(a.gem && { gem: a.gem.slice(0, 4), gem2: a.gem.slice(4) }), defines: { FX: f.n, ...((f.stamp || f.mark || f.gild) && { FXMORE: 1 }), ...(a.gem && { GEM: 1 }) } };
+    fx: f.n, fxa: f.a, gild: f.gild, mark: f.mark ?? none, stampBox: f.stamp?.box ?? none, stampColor: f.stamp?.color ?? 0, stampUrl: f.stamp?.url ?? null, ...(a.gem && { gem: a.gem.slice(0, 4), gem2: a.gem.slice(4) }), ...(thirty && { thirty }), defines: { FX: f.n, ...((f.stamp || f.mark || f.gild) && { FXMORE: 1 }), ...(a.gem && { GEM: 1 }), ...(thirty && { THIRTY: 1 }) } };
 }
 
 // ── one card on a canvas of its own ── For the opened card, over its picture. null without WebGL: then the foil made with CSS stays.

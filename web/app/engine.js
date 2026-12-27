@@ -373,6 +373,15 @@ export async function goHome(popped) {
 }
 
 // ── search ──
+// The open results have an entry of their own in the history (search: true), so Back closes them instead of leaving, and Back from a binder opened there finds them again.
+function searching(on) {
+  clearTimeout(searching.t); const open = !!history.state?.search; if (S.view !== 'home') return;
+  if (on) searching.t = setTimeout(() => { if (S.view === 'home' && history.state?.search) history.replaceState({ ...history.state, place: look.keepPlace() }, ''); }, 300); // for a reload
+  if (on === open) return;
+  if (on) { history.replaceState({ ...history.state, place: { ...look.keepPlace(), q: '' } }, ''); history.pushState({ search: true }, ''); }
+  else searching.t = setTimeout(() => { if (S.view === 'home' && history.state?.search && !$('#q', app)?.value) { ignore++; history.back(); } }, 600); // emptied by hand
+}
+function endSearch() { const q = $('#q', app); if (q) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.blur(); } }
 export const searchHTML = () => '<form class="search" role="search"><label class="sr" for="q">Search Pokémon, sets, trainers, artists and kinds of card</label><input id="q" type="search" autocomplete="off" placeholder="Charizard, Delta Reign, Misty…"><div class="hits" hidden></div></form>';
 // The index of card titles comes when the search is first used, and adds to what's shown.
 const withTitles = q => { if (!titlesReady()) loadTitles().then(() => { if (q.isConnected && q.value) q.dispatchEvent(new Event('input', { bubbles: true })); }).catch(console.warn); };
@@ -382,7 +391,7 @@ app.addEventListener('input', e => {
   const box = $('.hits', app), typed = e.target.value, foreign = /\b(japan|jpn|jap\b|korea|chinese|german|french|ital|span)/i.test(typed) || /[\u0400-\u04ff\u3040-\u9fff\uac00-\ud7af]/.test(typed), r = search(typed) ?? (foreign ? { list: [] } : null);
   // The wheel moves along the results; at their end it scrolls the page again.
   box.onwheel = w => { if (Math.abs(w.deltaY) <= Math.abs(w.deltaX)) return; const was = box.scrollLeft; box.scrollLeft += w.deltaMode ? w.deltaY * 40 : w.deltaY; if (Math.abs(box.scrollLeft - was) > .5) w.preventDefault(); };
-  box.hidden = !r; box.scrollLeft = 0; if (!r) { box.innerHTML = ''; return; }
+  box.hidden = !r; searching(!!r); box.scrollLeft = 0; if (!r) { box.innerHTML = ''; return; }
   const n = r.list.length;
   box.innerHTML = `<p>${foreign ? 'Only English cards are here. ' : ''}${!n ? `${foreign ? '' : 'Nothing found. '}Try a Pokémon, a set, an artist, or a card such as Rare Candy.` : r.close ? 'Did you mean one of these?' : counted(r.list)}</p>`
     + r.list.slice(0, 60).map(({ b, kind, name, n, card, set }) => card ? `<button type="button" class="one" data-open="${esc(b.key)}" data-in="${esc(set.slug)}" data-no="${esc(card.no)}"><span class="noimg"></span><b>${signs(name)}</b><small>${esc(set.name)}${card.no ? ` <span>· ${esc(card.no)}</span>` : ''}</small></button>` : `<button type="button" data-open="${esc(b.key)}"${kind ? ` data-kind="${esc(kind.slug)}"` : ''}>${b.src ? `<img crossorigin="anonymous" src="${esc(look.thumb(b))}" alt="">` : '<span class="noimg"></span>'}<b>${esc(name ?? b.name)}</b><small>${esc(b.type)} · ${n ? `${n.toLocaleString('en-US')} card${n === 1 ? '' : 's'}` : `${worth({ ...b, now: null }).n.toLocaleString('en-US')} ${worth({ ...b, now: null }).n === 1 ? worth(b).what.slice(0, -1) : worth(b).what}`}</small>${n ? '' : `<em>${total(worth({ ...b, now: null }).total)}</em>`}</button>`).join('');
@@ -574,7 +583,7 @@ function agree() {
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
-addEventListener('popstate', () => { if (ignore) { ignore--; return; } ours = history.state?.joined ? 2 : history.state?.card ? 1 : 0; if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } drop(); agree(); });
+addEventListener('popstate', () => { if (ignore) { ignore--; return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = history.state?.joined ? 2 : history.state?.card ? 1 : 0; if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } drop(); agree(); });
 // Reloaded with a card open: its entry leads nowhere now.
 if (history.state?.card) goBack(ours = history.state.joined ? 2 : 1);
 // A reload keeps the place too.

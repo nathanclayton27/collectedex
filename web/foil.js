@@ -42,6 +42,8 @@ export const LAYOUTS = {
 };
 // Crystal type cards are foil under the text too, up to the yellow frame.
 LAYOUTS.crystal = { ...LAYOUTS.ecard, e: [10, 2.5, 96.7, 92] };
+// The 30th Celebration's reprint of one has gold instead, all around the panel with name and text.
+LAYOUTS.ecardgold = { ...LAYOUTS.ecard, e: [12.2, 3.4, 95.3, 90.5] };
 const NEWEST = [[202303, 'sv'], [202002, 'swsh'], [201612, 'sm'], [201104, 'bw'], [201002, 'hgss'], [200705, 'dp'], [200306, 'ex'], [200209, 'ecard'], [0, 'wotc']];
 // Sets with another layout than others of their time, or with pictures that are cut differently. The third part: only on pictures from there.
 const SETS = [
