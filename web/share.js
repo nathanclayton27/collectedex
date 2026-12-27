@@ -2,6 +2,9 @@
 // Ids are "<TCGplayer product>-<printing>". The products go up, so only the steps between them are written: step × 8 + printing, seven bits at a time.
 const CODES = ['', 'n', 'r', 'h', '1', 'u', '1h', 'uh'];
 
+// Cards with a page of their own for messengers (build/doors.js), so a link to them shows the card.
+export const hasDoor = c => !!c.img && (c.price ?? 0) >= 10;
+
 export function encode(ids) {
   const list = ids.map(id => id.match(/^(\d+)(?:-(\w+))?$/)).filter(m => m && CODES.includes(m[2] ?? '')).map(m => +m[1] * 8 + CODES.indexOf(m[2] ?? '')).sort((a, b) => a - b), bytes = [];
   let last = 0;

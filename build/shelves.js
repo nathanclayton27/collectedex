@@ -76,7 +76,7 @@ export function buildKinds(pockets) {
 // Every card by one artist. A card two people drew together is in both lists.
 export function buildArtists(pockets, facts) {
   const by = new Map();
-  for (const p of pockets) for (const name of new Set((facts[p.gid]?.[p.pid]?.artist ?? '').split(/ \+ | & |, |\/(?:Direc\. )?/).map(s => s.trim().replace(/\bPokemon\b/, 'Pokémon')).filter(Boolean))) {
+  for (const p of pockets) for (const name of new Set((facts[p.gid]?.[p.pid]?.artist ?? '').split(/ \+ | & |, |\/(?:Direc\. )?/).map(s => s.trim().replace(/\bPokemon\b/, 'Pokémon')).filter(s => s && s !== 'Pokémon Rumble'))) { // a video game, on the cards of the set with its name
     // The slug names a file. A name in Japanese gets its letters' numbers.
     const slug = slugOf(name) || [...name].slice(0, 12).map(c => c.codePointAt(0).toString(36)).join('-');
     if (!by.has(slug)) by.set(slug, { slug, names: new Map(), cards: [] });

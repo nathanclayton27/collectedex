@@ -13,6 +13,7 @@ import { factFiles, loadFacts } from './facts.js';
 import { judge, lastGood, measure, remarks } from './health.js';
 import { drawings, fillPictures, loadOpenList } from './newsets.js';
 import { joinPictures } from './joined.js';
+import { doors } from './doors.js';
 import { maskFiles } from './masks.js';
 import { findOutlines } from './outlines.js';
 import { address } from '../web/pictures.js';
@@ -225,6 +226,8 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     write('api/health.json', judge({ now, dir, before, accept, notes: remarks({ prices, dir, now }), asOf, log }));
     write('data/compare.json', { asOf, ...compareRows({ pokemon: index.pokemon, pockets, sets, kinds, artists, trainers, collections }) });
     write('data/all.json', { asOf, ...everyCard(sets, pockets) });
+    // For messengers: a page for each card worth sending to someone.
+    for (const [file, html] of doors({ sets, domain, name, day: new Date(asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) })) write(file, html);
     // For search engines: every binder has an address of its own.
     write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /collection\n${domain ? `Sitemap: https://${domain}/sitemap.xml\n` : ''}`);
     if (domain) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'compare', 'about', ...[['p', index.pokemon.filter(p => p.pockets)], ['set', sets], ['t', trainers], ['artist', artists], ['kind', kinds], ['c', collections]].flatMap(([k, l]) => l.map(x => `?${k}=${x.slug}`))].map(u => `<url><loc>https://${domain}/${escape(u)}</loc></url>`).join('')}</urlset>\n`);

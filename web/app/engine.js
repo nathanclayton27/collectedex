@@ -13,6 +13,7 @@ import { badge, legend, meaning, rarity, rarityOf, spelled } from './symbols.js'
 
 import { rest } from './base.js';
 import { lean, listen } from './lean.js';
+import { hasDoor } from '../share.js';
 let look;
 export const useLook = l => { look = l; };
 export let sync = null; // set by main.js when accounts are on
@@ -337,7 +338,7 @@ export function say(text, ms = 5000, above = false) { const host = dlg.open ? dl
 const safely = p => Promise.resolve(p).catch(e => console.error(e));
 // A link to this one card, in its binder (or its set, when it's someone's own list). Phones open their own menu for sending.
 async function sendCard(c) {
-  const set = index.sets.find(s => !s.mixed && s.groups.includes(c.gid)) ?? index.sets.find(s => s.groups.includes(c.gid)), at = S.b.ids && set ? `?set=${set.slug}` : addressOf(S.b).replace(/&own=\w+/, ''), url = new URL(`${at}&card=${c.id}`, location.href).href, title = `${c.name}${c.no ? ` ${c.no}` : ''}, ${c.set}`;
+  const set = index.sets.find(s => !s.mixed && s.groups.includes(c.gid)) ?? index.sets.find(s => s.groups.includes(c.gid)), at = S.b.ids && set ? `?set=${set.slug}` : addressOf(S.b).replace(/&own=\w+/, ''), domain = meta('domain')?.content, url = domain && set && hasDoor(c) ? `https://${domain}/c/${set.slug}/${c.id}` : new URL(`${at}&card=${c.id}`, location.href).href, title = `${c.name}${c.no ? ` ${c.no}` : ''}, ${c.set}`;
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); say('Link copied.'); } catch {
     const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;opacity:0'; dlg.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); say(ok ? 'Link copied.' : url);

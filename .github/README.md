@@ -14,7 +14,7 @@ Needs Node 22 or newer and nothing else. No packages, no bundler.
 
 ## Where things are
 
-- `build/`: fetches prices, products, pictures and card facts, and writes `dist/`. `catalog.js` turns TCGplayer's products into cards with their versions, `tags.js` says what kind of card each one is, `shelves.js` and `collections.js` make the binders, `joined.js` the pictures that go on over several cards.
+- `build/`: fetches prices, products, pictures and card facts, and writes `dist/`. `catalog.js` turns TCGplayer's products into cards with their versions, `tags.js` says what kind of card each one is, `shelves.js` and `collections.js` make the binders, `joined.js` the pictures that go on over several cards, `doors.js` a small page for each card of $10 or more, so a link to it shows the card in a message.
 - `site/`: what no source says. Settings, the lists on the front page (`popular.json`), corrections for pictures, dates, forms and foils, lists for the collections, other words people search for (`words.json`), and artist, flavor text and so on for every card (`facts/`).
 - `web/`: what the browser gets. The app is in `web/app/`: `main.js` starts it, `data.js` knows the binders, `engine.js` has pages, list, search and addresses, `look.js` the front page and the animations, `glass.js` the 3D pages, `foilfx.js` the foil patterns. Around it: `collection.html` (what someone has, settings, copies), `compare.html` and `about.html`.
 - `test/`: card titles, prices, tags, binders, search, foils, sharing.
