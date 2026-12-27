@@ -106,7 +106,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
     // Everything on the page is addressed from the folder of the site. So the front page's own address has to end in a slash, and a binder's page says that the folder is one up.
     '{{{folder}}}': f => f === ROOM.file ? '<base href="../">' : `<script>if (!/\\/$|\\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>\n<base href="./">`,
     '{{{places}}}': () => JSON.stringify(Object.fromEntries(Object.entries(PLACES).map(([key, word]) => [word, key]))),
-    '{{site}}': () => escape(name), '{{base}}': () => base, '{{{settings}}}': () => script(own), '{{{cloud}}}': () => script(cloud.url ? cloud : null), '{{{ahead}}}': f => ahead(f === ROOM.file ? null : popular) + (f === ROOM.file ? ROOM.data : ''),
+    '{{site}}': () => escape(name), '{{base}}': () => base, '{{{settings}}}': () => script(own), '{{{cloud}}}': () => script(cloud.url ? { home: `https://${domain}/`, ...cloud } : null), '{{{ahead}}}': f => ahead(f === ROOM.file ? null : popular) + (f === ROOM.file ? ROOM.data : ''),
     // The app sets it too, for each binder that's opened (engine.js).
     '{{{address}}}': f => f === ROOM.file ? ROOM.address : domain && f !== 'index.html' ? `<link rel="canonical" href="https://${domain}/${f.replace('.html', '')}">` : '',
     '{{{icons}}}': () => '<link rel="icon" href="web/icons/icon.svg" type="image/svg+xml">\n<link rel="icon" href="web/icons/icon-192.png" sizes="192x192">\n<link rel="apple-touch-icon" href="web/icons/apple.png">\n<link rel="manifest" href="site.webmanifest">',

@@ -41,11 +41,12 @@ const PINS = 190_000; // the longest list of pins the database takes, with some 
 export const differs = (a, b) => Object.keys(alike).filter(k => alike[k](a[k]) !== alike[k](b[k]));
 
 // createClient: the library's. local: get() and set(state, changed) for what's in this browser, kept(): whether the browser really stored it. redraw(changed): after something came from the account.
+// back: what someone came back from Google with (google.js), if they did. signIn: how to get there.
 // ask({ cards, pins }, email): whether what's in this browser and not in the account belongs there. Promise of true, false, or undefined for no answer. Left out where nobody can be asked.
 // tell({ user, state, problem }): for whoever shows it. problem: cancelled or failed, after a sign-in that didn't work. crowded: the pins are too many to be saved. state: out, getting, waiting (for that answer), saving, saved or failed.
-export async function startSync({ createClient, cloud, store, local, redraw, ask, tell = () => {} }) {
+export async function startSync({ createClient, cloud, back, signIn, store, local, redraw, ask, tell = () => {} }) {
   const db = createClient(cloud.url, cloud.key, {
-    auth: { flowType: 'pkce', storageKey: SESSION }, // comes back with a one-time code, never with the keys to the account in the address
+    auth: { detectSessionInUrl: false, storageKey: SESSION }, // nothing in an address signs anyone in
     global: { fetch: (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(GIVE_UP) }) }, // one that never answers would hold up every later save
   });
   const rows = () => db.from('collections');
@@ -142,20 +143,10 @@ export async function startSync({ createClient, cloud, store, local, redraw, ask
     if (user) run();
   }
 
-  // The page's address without what a sign-in leaves in it.
-  function address() {
-    const url = new URL(location.href);
-    for (const k of ['code', 'error', 'error_code', 'error_description']) url.searchParams.delete(k);
-    url.hash = '';
-    return url.href;
-  }
-
-  // Back from Google without an account: say why, and don't leave it in the address.
-  const { error } = await db.auth.initialize();
-  if (error) {
-    problem = /denied|cancel/i.test(`${error.message} ${new URL(location.href).searchParams.get('error')}`) ? 'cancelled' : 'failed'; // never the text from the address: anyone can write a link
-    console.warn(error);
-    history.replaceState(history.state, '', address());
+  if (back) {
+    const { error } = back.token ? await db.auth.signInWithIdToken({ provider: 'google', token: back.token, nonce: back.nonce }) : {};
+    if (error) console.warn(error);
+    problem = back.problem ?? (error && 'failed');
   }
   // Supabase asks for no calls to it from inside this callback, hence the timeout.
   db.auth.onAuthStateChange((_event, session) => setTimeout(() => signedIn(session)));
@@ -173,7 +164,7 @@ export async function startSync({ createClient, cloud, store, local, redraw, ask
       timer = setTimeout(run, SAVE_AFTER);
     },
     // These three give the reason when they don't work.
-    async signIn() { return (await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: address() } })).error?.message; },
+    async signIn() { await signIn(cloud); },
     async signOut() { if (timer) run(); await settled(); return (await db.auth.signOut({ scope: 'local' })).error?.message; },
     async remove() {
       clearTimeout(timer); timer = undefined;

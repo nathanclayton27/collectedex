@@ -1,6 +1,7 @@
 // Someone's account and this browser, kept the same. Loaded only where it's needed: for someone who's signed in, who comes back from Google, or who presses the button.
 import { have, store, wish } from './pages.js';
 import { startSync } from './sync.js';
+import { fromGoogle, toGoogle } from './google.js';
 
 const LIBRARY = new URL('./vendor/supabase-2.121.0.min.js', import.meta.url).href;
 const yes = v => typeof v === 'boolean', SETTINGS = { cond: v => ['nm', 'lp', 'mp', 'any'].includes(v), prizes: yes, prints: yes };
@@ -27,7 +28,7 @@ const load = () => library ??= new Promise((ok, no) => {
 
 // cloud: what site/cloud.json says. The rest goes to startSync.
 export async function account(o) {
-  const { createClient } = await load(), sync = await startSync({ createClient, store, local, ...o });
+  const back = fromGoogle(), { createClient } = await load(), sync = await startSync({ createClient, back, signIn: toGoogle, store, local, ...o });
   addEventListener('kept', e => { if (WATCHED.has(e.detail)) sync.changed(); });
   return sync;
 }

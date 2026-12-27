@@ -177,7 +177,7 @@ if (cloud) {
   const start = () => sync ??= import('./account.js').then(m => m.account({ cloud, ask: whose, tell, redraw() { settings(); draw(); } })).catch(e => { console.warn(e); sync = null; tell({ state: 'out', problem: 'failed' }); });
   const busy = async (b, f) => { b.disabled = true; try { return await f(await start()); } catch (e) { return e.message; } finally { b.disabled = false; } };
   tell({ state: 'out' });
-  if (store.get(SESSION) || /[?&](code|error)=/.test(location.search)) { enter.hidden = true; me.textContent = 'Opening your account…'; start(); }
+  if (store.get(SESSION) || /[#&](id_token|error)=/.test(location.hash)) { enter.hidden = true; me.textContent = 'Opening your account…'; start(); }
   enter.addEventListener('click', async () => { const why = await busy(enter, s => s?.signIn()); if (why) { console.warn(why); tell({ state: 'out', problem: 'failed' }); } });
   out.addEventListener('click', () => busy(out, s => s.signOut()));
   $('#drop').addEventListener('click', e => ask(`Delete the account ${someone} and everything saved in it?`, [['Delete it', async () => { const why = await busy(e.target, s => s.remove()); $('#gone').textContent = why ? `That didn’t work: ${why}` : ''; if (!why) me.textContent = 'Your account is deleted.'; }], ['Keep it', null, true]], $('#sure'), e.target));
