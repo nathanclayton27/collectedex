@@ -197,6 +197,7 @@ img{display:block;max-width:100%}
     & button{height:44px}}
   .titled .bar h1{opacity:0}
   .back .brand{font:680 16px/1 var(--face);font-stretch:118%}
+  .crest{display:inline-block;width:1.5em;height:1.5em;vertical-align:-.42em;margin-right:.45em}
   .back{display:flex;align-items:center;gap:12px;justify-self:start;
     & svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.3)}
     &:hover svg{transform:translateX(-5px)}}

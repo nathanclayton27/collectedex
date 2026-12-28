@@ -62,7 +62,7 @@ html{background:#090b0f}
     'vec3 k0=vec3(.012,.014,.021)+.022*(q.y+.28);k0+=sum*mix(.35,1.,smoothstep(.02,.16,r))*(1.-.45*smoothstep(.17,.30,r));' +
     // nine pockets, the mark of the site, and two fine frames
     'vec2 cell=vec2(.034,.0465),e=c,id2=clamp(floor(e/cell+.5),-1.,1.);float gd=box(e-id2*cell,cell*.42,.003),plate=box(c,cell*1.62,.008);k0=mix(k0,vec3(.010,.011,.017),smoothstep(w,-w,plate)*.93);' +
-    'float gl1=smoothstep(w*1.5,0.,abs(gd)-.0007);float glow=.35+.65*pow(max(0.,sin(T*2.4-(id2.x-id2.y)*.75)),3.);vec3 pris=spec(c.x*2.2+c.y*1.6+a*.7);k0+=mix(vec3(.9,.95,1.),pris,.5)*gl1*glow*.95;k0+=mix(vec3(.6,.7,1.),pris,.6)*smoothstep(w,-w,gd)*.07*glow;' +
+    'float gl1=smoothstep(w*1.5,0.,abs(gd)-.0007);float full=1.-step(-.5,id2.x)*step(abs(id2.y),.5),glow=(.35+.65*pow(max(0.,sin(T*2.4-(id2.x-id2.y)*.75)),3.))*mix(.42,1.,full);vec3 pris=spec(c.x*2.2+c.y*1.6+a*.7);k0+=mix(vec3(.9,.95,1.),pris,.5)*gl1*glow*.95;k0+=mix(vec3(.6,.7,1.),pris,.6)*smoothstep(w,-w,gd)*mix(0.,.55,full)*glow;' +
     'k0+=vec3(.7,.78,1.)*smoothstep(w*1.2,0.,abs(plate)-.0002)*.2;float fr=.16+.9*pow(max(0.,dot(normalize(vec3(q/b,-.9)),H)),6.);k0+=mix(vec3(.8,.86,1.),pris,.45)*(smoothstep(w*1.1,0.,abs(d+.0125)-.0002)+.5*smoothstep(w*1.1,0.,abs(d+.0162)-.0001))*fr;' +
     // the clear coat: a soft window of light passing over, and a bright bevel
     'float sp=dot(N,H);k0+=vec3(.85,.93,1.)*(pow(max(sp,0.),90.)*.55+pow(max(sp,0.),14.)*.05);k0+=vec3(.8,.9,1.)*smoothstep(-.0042,-.0004,d)*(.22+.9*pow(max(0.,dot(normalize(vec3(q/b,-.6)),L)),2.));' +

@@ -19,5 +19,5 @@ test('everything imported is exported', () => {
   }
 });
 test('the pages name only files that exist', () => {
-  for (const page of fs.readdirSync(WEB).filter(f => f.endsWith('.html'))) for (const [, u] of read(path.join(WEB, page)).matchAll(/(?:href|src)="web\/([^"]+)"/g)) assert.ok(fs.existsSync(path.join(WEB, u)), `${page}: ${u}`);
+  for (const page of fs.readdirSync(WEB).filter(f => f.endsWith('.html'))) for (const [, u] of read(path.join(WEB, page)).matchAll(/(?:href|src)="web\/([^"]+)"/g)) assert.ok(fs.existsSync(path.join(WEB, u.split('?')[0])), `${page}: ${u}`);
 });

@@ -7,7 +7,7 @@ import { pipeline } from 'node:stream';
 
 const DIST = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, '../dist'));
 const PORT = +(process.env.PORT || 8090), BASE = process.env.BASE_PATH ?? '';
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 
 http.createServer((req, res) => {
   const send = (status, file) => {

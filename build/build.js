@@ -109,7 +109,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
     '{{site}}': () => escape(name), '{{base}}': () => base, '{{{settings}}}': () => script(own), '{{{cloud}}}': () => script(cloud.url ? { home: `https://${domain}/`, ...cloud } : null), '{{{ahead}}}': f => ahead(f === ROOM.file ? null : popular) + (f === ROOM.file ? ROOM.data : ''),
     // The app sets it too, for each binder that's opened (engine.js).
     '{{{address}}}': f => f === ROOM.file ? ROOM.address : domain && f !== 'index.html' ? `<link rel="canonical" href="https://${domain}/${f.replace('.html', '')}">` : '',
-    '{{{icons}}}': () => '<link rel="icon" href="web/icons/icon.svg" type="image/svg+xml">\n<link rel="icon" href="web/icons/icon-192.png" sizes="192x192">\n<link rel="apple-touch-icon" href="web/icons/apple.png">\n<link rel="manifest" href="site.webmanifest">',
+    '{{{icons}}}': () => '<link rel="icon" href="web/icons/icon.svg?2" type="image/svg+xml">\n<link rel="icon" href="web/icons/icon-192.png?2" sizes="192x192">\n<link rel="apple-touch-icon" href="web/icons/apple.png?2">\n<link rel="manifest" href="site.webmanifest">',
     // What a link to the site looks like in a chat. The picture needs a full address.
     '{{{preview}}}': f => f === ROOM.file ? ROOM.preview : `<meta property="og:type" content="website">\n<meta property="og:title" content="${escape(name)}">\n<meta property="og:description" content="Flip through every English Pokémon card, sorted into binders with today’s prices.">${domain ? `\n<meta property="og:url" content="https://${domain}/">\n<meta property="og:image" content="https://${domain}/web/icons/preview.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="domain" content="${domain}">` : ''}`,
     '{{repo}}': () => escape(repo), '{{email}}': () => escape(email),
@@ -164,7 +164,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   const { address: domain, name } = json('site/settings.json'); if (domain) write('CNAME', domain);
   // So phones can put the site on their home screen like an app.
   write('site.webmanifest', { name, short_name: name.length > 14 ? 'Binders' : name, description: 'Every English Pokémon card on binder pages.', start_url: './', scope: './', display: 'standalone', background_color: '#090b0f', theme_color: '#090b0f',
-    icons: [['icon-192', 192], ['icon-512', 512], ['icon-512-full', 512, 'maskable']].map(([f, n, purpose]) => ({ src: `web/icons/${f}.png`, sizes: `${n}x${n}`, type: 'image/png', ...(purpose && { purpose }) })) });
+    icons: [['icon-192', 192], ['icon-512', 512], ['icon-512-full', 512, 'maskable']].map(([f, n, purpose]) => ({ src: `web/icons/${f}.png?2`, sizes: `${n}x${n}`, type: 'image/png', ...(purpose && { purpose }) })) });
   for (const d of ['fonts', 'vendor', 'icons']) fs.cpSync(path.join(ROOT, 'web', d), path.join(out, 'web', d), { recursive: true });
   for (const f of fs.readdirSync(path.join(ROOT, 'web/app'))) write(`web/app/${f}`, light(f, read(`web/app/${f}`)));
   for (const f of fs.readdirSync(path.join(ROOT, 'web'))) if (/\.(js|css)$/.test(f)) write(`web/${f}`, light(f, read(`web/${f}`)));
