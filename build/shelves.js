@@ -1,4 +1,5 @@
 // The other ways to fill a binder: a whole set, or every card of one kind. And the index that search uses for both.
+import { countable } from '../web/numbers.js'; // whether a set can be entered by number
 import { onePerCard } from '../web/calc.js';
 import { PRIZES, shardOf, SHARDS } from '../web/names.js';
 import { ERAS, eraOf, TAGS } from './tags.js';
@@ -169,7 +170,7 @@ export async function shelfIndex({ sets, kinds, artists, trainers, collections =
   const out = { asOf, eras: ERAS.map(({ slug, name, words, from }) => ({ slug, name, words, from })), sets: [], kinds: [], artists: [], trainers: [], collections: [] };
   for (const { cards, home, ...s } of sets) {
     out.sets.push({
-      ...s, ...size(cards), tags: tagCounts(cards), cover: await cover(cards),
+      ...s, ...(!s.mixed && countable(cards) && { nums: true }), ...size(cards), tags: tagCounts(cards), cover: await cover(cards),
       ...(!s.mixed && { logo: await asset(home && art(home)[0], ...drawings(s, 'logo')), symbol: await asset(home && art(home)[1], ...drawings(s, 'symbol')) }),
     });
   }

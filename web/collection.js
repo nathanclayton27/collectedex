@@ -6,6 +6,7 @@ import { matchList, readList } from './importer.js';
 import { encode, pathOf } from './share.js';
 import { collect, totalsOf, since } from './tally.js';
 import { numbers } from './numbers.js';
+import { badge } from './app/symbols.js';
 import { addMade, made } from './made.js';
 import { copies, copiesOf, forget, putCopies, remember, spares } from './copies.js';
 
@@ -182,12 +183,12 @@ document.addEventListener('click', e => {
   const at = q => e.target.closest(q); let el;
   if (el = at('[data-near]')) { near = el.dataset.near; long = false; write('near', near); if (now) tiles(); }
   else if (at('#all')) { long = !long; tiles(); }
-  else if (el = at('[data-switch]')) { const k = el.dataset.switch; write(k, read(k, SWITCH[k]) !== true); settings(); if (k === 'prizes') draw(); }
+  else if (el = at('[data-switch]')) { const k = el.dataset.switch; write(k, read(k, SWITCH[k]) !== true); settings(); if (k === 'prizes') draw(); if (k === 'prints') byNumber.draw(); }
   else if (el = at('[data-cond]')) { write('cond', el.dataset.cond); settings(); }
   else if (el = at('#which [data-list]')) { sharing = el.dataset.list; which(); show('made', false); }
   else if (el = at('[data-to]')) { sharing = el.dataset.list ?? 'have'; which(); document.getElementById(el.dataset.to).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); $('#who').focus({ preventScroll: true }); }
 });
-const byNumber = numbers($('#numbers'), { file, some, usd, esc, have, wish, store, changed: draw });
+const byNumber = numbers($('#numbers'), { file, some, usd, esc, have, wish, store, changed: draw, badge, prints: on => { if (on != null) { write('prints', on); settings(); } return read('prints', true) !== false; } });
 have.watch(() => { settings(); draw(); byNumber.draw(); }); wish.watch(draw);
 settings(); which(); draw();
 

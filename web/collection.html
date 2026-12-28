@@ -54,13 +54,16 @@
  </section>
  <section id="numbers" class="card">
   <h2>Add cards by number</h2>
-  <p class="sub">Opened some packs? Pick the set and type the numbers on your cards. For a reverse holo, put an r after the number. Doubles count too: type a number twice, or 25x3.</p>
+  <p class="sub">Opened some packs? Pick the set, then type the numbers on your cards or tap them. For a reverse holo, put an r after the number. Doubles count too: type a number twice, or 25x3.</p>
   <form><label class="pickset"><span class="sr">Set</span><select disabled><option>Loading…</option></select></label>
    <input id="nos" placeholder="25 173 25r 175 to 178" aria-label="Card numbers" aria-describedby="lit" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
    <button class="big" id="add" disabled>Add cards</button></form>
-  <p id="litrow"><span id="lit" role="status"></span> <button type="button" class="soft" id="unadd" hidden>Undo</button> <button type="button" class="soft" id="again" hidden></button></p>
+  <p id="litrow"><span id="lit" role="status"></span> <button type="button" class="soft" id="unadd" hidden>Undo</button></p>
+  <div id="had" class="choice" role="group" aria-label="Cards you typed that you have already" hidden><span></span><button type="button" data-more="1">Add as more copies</button><button type="button" data-more="0">I typed all I have</button></div>
   <div id="versions" role="group" hidden></div>
+  <div id="each" class="seg" role="group" aria-label="Which cards" hidden><button type="button" data-each="1">Every version</button><button type="button" data-each="0">One per card</button></div>
   <div id="set" role="group" aria-label="The cards of this set" hidden></div>
+  <a id="inbinder" hidden>Open this set’s binder</a>
  </section>
  <section id="worth" class="card" hidden>
   <h2>Worth over time</h2>

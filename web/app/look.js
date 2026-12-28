@@ -63,12 +63,12 @@ function fit(text, width, size) {
 const PLATE = 376; // of 480: the title page is 81% wide
 const plateSize = () => 176 * Math.min(1, S.rows / S.cols);
 // The name on the title page: on as many lines as make it largest. → { lines, size, axis }
-function plateFit(text, most = 3) {
+function plateFit(text, most = 3, part = 1) {
   const words = text.split(' '); let best;
   for (let n = 1; n <= Math.min(most, words.length); n++) {
     const lines = Array.from({ length: n }, () => ''), each = text.length / n; let k = 0;
     for (const w of words) { if (lines[k] && k < n - 1 && lines[k].length + w.length / 2 > each) k++; lines[k] = lines[k] ? `${lines[k]} ${w}` : w; }
-    const f = lines.map(l => fit(l, PLATE, plateSize() * (n === 1 ? 1 : 1.22 / n))).reduce((a, x) => x.size < a.size || x.size === a.size && x.axis < a.axis ? x : a);
+    const f = lines.map(l => fit(l, PLATE, plateSize() * part * (n === 1 ? 1 : 1.22 / n))).reduce((a, x) => x.size < a.size || x.size === a.size && x.axis < a.axis ? x : a);
     // Narrow letters count as smaller ones.
     const worth = f.size * (.55 + Math.min(100, f.axis) / 220) * (n === 1 ? 1.12 : 1); if (lines.every(Boolean) && (!best || worth > best.worth)) best = { lines, size: f.size, axis: f.axis, worth };
   }
@@ -76,7 +76,7 @@ function plateFit(text, most = 3) {
 }
 export const only = b => ['own', 'form', 'kind', 'era'].map(k => k === 'own' ? { no: 'Missing cards', yes: 'Cards you have' }[b.filter.own] : b.filter[k] && (k !== 'era' || b.large) && b.choices?.[k]?.find(x => x[0] === b.filter[k])?.[1].replace(/ \([\d,]+\)$/, '')).filter(Boolean).join(', ');
 const unpriced = b => w_(b) ? b.cards.filter(c => c.price == null).length : 0, w_ = b => b.cards?.some(c => c.price != null);
-const plateName = b => { const text = titleOf(b), f = plateFit(text, b.logo && text.length < 26 ? 1 : b.about ? 2 : 3); return `<h2 style="font-size:${(f.size / 4.8).toFixed(2)}cqw;font-stretch:${f.axis.toFixed(1)}%">${f.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</h2>`; };
+const plateName = b => { const text = titleOf(b), f = plateFit(text, b.logo && text.length < 26 ? 1 : b.about ? 2 : 3, b.nums && b.logo ? .74 : 1); return `<h2 style="font-size:${(f.size / 4.8).toFixed(2)}cqw;font-stretch:${f.axis.toFixed(1)}%">${f.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</h2>`; };
 const setFit = (el, f) => { el.style.fontSize = f.size.toFixed(1) + 'px'; el.style.fontStretch = f.axis.toFixed(1) + '%'; };
 
 function fitBar(view = $('.view.binder', app)) {
@@ -745,7 +745,7 @@ export const look = {
     if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(only(b))} only</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
     return `<div class="plate">${plateName(b)}${only(b) ? `<p class="about">${esc(only(b))} only</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}
       <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
-      <p>You have <span data-count></span> of the ${count(all.length)} ${what} here.${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price and ${unpriced(b) === 1 ? 'isn’t' : 'aren’t'} counted.` : ''}</p></div>`;
+      <p>You have <span data-count></span> of the ${count(all.length)} ${what} here.${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price and ${unpriced(b) === 1 ? 'isn’t' : 'aren’t'} counted.` : ''}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}</div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,
 
@@ -773,7 +773,7 @@ export const look = {
     const spares = s.cards.map((c, j) => { const q = $('.fl', c).getBoundingClientRect(); return { card: s.list[j].img, src: $('img', c).src, x: q.left + q.width / 2, y: q.top + q.height / 2, w: H.cw, lean: (j - (s.cards.length - 1) / 2) * 5.6 }; }), hero = spares[spares.length >> 1] ?? spares[0];
     const view = show(), book = $('.book', view), cards = await dealOut(view, book, hero, [hero, ...spares.filter(x => x !== hero)]);
     const up = (el, px, ms, delay) => play(el, [{ transform: `translateY(${px}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms, delay, easing: out });
-    tidy([play(book, [{ transform: 'perspective(1500px) translateY(120px) rotateX(48deg) scale(.82)', opacity: 0 }, { opacity: 1, offset: .5 }, { transform: 'perspective(1500px) translateY(0) rotateX(0) scale(1)', opacity: 1 }], { duration: 720, easing: out }), ...$$('.plate > h2, .plate dl > div, .plate > p', book).map((x, k) => up(x, 40, 560, 240 + k * 55)), ...$$('.bar, .filters, .foot, .side, .list', view).map(x => up(x, 0, 500, 350))]);
+    tidy([play(book, [{ transform: 'perspective(1500px) translateY(120px) rotateX(48deg) scale(.82)', opacity: 0 }, { opacity: 1, offset: .5 }, { transform: 'perspective(1500px) translateY(0) rotateX(0) scale(1)', opacity: 1 }], { duration: 720, easing: out }), ...$$('.plate > h2, .plate dl > div, .plate > p, .plate > a', book).map((x, k) => up(x, 40, 560, 240 + k * 55)), ...$$('.bar, .filters, .foot, .side, .list', view).map(x => up(x, 0, 500, 350))]);
     // The lamp flares up behind the pile and then moves in behind the sheets.
     const c = { x: hero.x, y: hero.y - app.offsetTop };
     bd.at(c.x, c.y, 1, 1); bd.burst(.8);

@@ -13,7 +13,7 @@ function change(list, on, into) {
 }
 const icon = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const markSwitch = () => `<button class="pin" data-marking aria-pressed="${!!S.marking}" title="Mark many cards as owned">${icon('M3 12.5l4.200 4.200L15 8M12.500 16.200l.6.6L21 8')}<span>${S.marking ? 'Done' : 'Mark owned'}</span></button>`;
-export const markBar = () => '<div class="marker" role="group" aria-label="Mark many cards"><p role="status"></p><button data-mark="pages"></button><button data-mark="all"></button><button data-mark="undo">Undo</button>' + (S.b?.key?.startsWith('set=') ? `<a href="collection?${S.b.key}#numbers">By number</a>` : '') + '<button class="done" data-marking>Done</button></div>';
+export const markBar = () => '<div class="marker" role="group" aria-label="Mark many cards"><p role="status"></p><button data-mark="pages"></button><button data-mark="all"></button><button data-mark="undo">Undo</button>' + (S.b?.nums ? `<a href="collection?${S.b.key}#numbers">By number</a>` : '') + '<button class="done" data-marking>Done</button></div>';
 // What the buttons do depends on what's marked already.
 export function drawMarker() {
   const bar = $('.marker', app); if (!bar) return;
