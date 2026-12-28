@@ -14,7 +14,7 @@ const site = t => { const out = fs.mkdtempSync(path.join(os.tmpdir(), 'want-'));
 
 test('everything the want list needs is kept, and nothing heavy that it doesn’t', t => {
   const out = site(t), files = needed(out, 'want.html'), names = Object.keys(files);
-  for (const f of ['want.html', 'web/want.js', 'web/want.css', 'web/pages.js', 'web/app/base.js', 'web/app/data.js', 'web/findcards.js', 'web/stamps.js', 'web/account.js', 'web/vendor/supabase-2.121.0.min.js', 'web/fonts/anybody-latin.woff2', 'web/icons/icon.svg?2']) assert.ok(names.includes(f), f);
+  for (const f of ['want.html', 'web/want.js', 'web/want.css', 'web/pages.js', 'web/app/base.js', 'web/app/data.js', 'web/findcards.js', 'web/stamps.js', 'web/stampart.js', 'web/account.js', 'web/vendor/supabase-2.121.0.min.js', 'web/fonts/anybody-latin.woff2', 'web/icons/icon.svg?2']) assert.ok(names.includes(f), f);
   for (const f of names) assert.ok(!/three|engine|\.html$/.test(f) || f === 'want.html', f);
   assert.equal(files['web/want.css'], `sha256-${createHash('sha256').update(fs.readFileSync(path.join(out, 'web/want.css'))).digest('base64')}`);
 });

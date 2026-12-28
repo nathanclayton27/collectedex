@@ -60,7 +60,7 @@ All of it is in `site/`. The number in a card's TCGplayer address is its product
 | Promo dates of a series | `dates.json`, under `promos` | `[number, month]` of promos you're sure of; the ones in between are worked out |
 | Gold, rainbow, full art, shiny, metal | `finish.json` | Add the product number to the list |
 | A special version has cosmos foil, but its name doesn't say so | `finish.json`, under `cosmos` | Add the product number. It gets the foil, and “Cosmos holo” in its name. Holos given away since March 2024 have it by themselves (`given-away` in `web/app/foilkinds.js`) |
-| A drawn stamp is wrong, or isn't on the card | `stamps.json` | `"274412-h": "logo,r,.97,.478,.32,swsh%2Fswsh10"`: the drawing (`web/stamps.js`), the side, that edge, the lower edge and the width as parts of the card, then words. `""` means none |
+| A drawn stamp is wrong, or isn't on the card | `stamps.json` | `"274412-h": "logo,r,.97,.478,.32,swsh%2Fswsh10"`: the drawing (`web/stampart.js`), the side, that edge, the lower edge and the width as parts of the card, then words. `""` means none |
 | Rarity, kind or type | `finish.json`, under `rarities`, `kinds`, `types` | Add the product number to the right word |
 | Where a card is foil | `foil.json` | `"85739": "full"`, or `window`, `frame`, `reverse`, `inner`, `h` (holo), `n` (no foil). The top of `web/foil.js` explains the rest. |
 | The foil spares the wrong part of a picture | `masks.json` | `"726510": ""` instead of what's there. The picture shines all over then. |
