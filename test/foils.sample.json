@@ -1,4 +1,13 @@
 {
+ "given-away": [
+  {"id":"650959-h","pid":650959,"name":"Cryogonal 47","no":"47/191","set":"Surging Sparks","d":202411,"type":"Common","variant":"Holiday Calendar","sp":[615],"tags":["holo","water-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv08/047","where":"frame plain"},
+  {"id":"694625-h","pid":694625,"name":"Ho-Oh 10","no":"10/86","set":"Chaos Rising","d":202605,"type":"Rare","variant":"GameStop exclusive","sp":[250],"tags":["holo","fire-type","rare"],"img":"https://images.scrydex.com/pokemon/me4-10gs/small","where":"frame plain"},
+  {"id":"668959-h","pid":668959,"name":"Zoroark 62","no":"62/86","set":"White Flare","d":202507,"type":"Rare","variant":"White Flare stamp","sp":[571],"tags":["holo","stamped","darkness-type","rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sv/sv10.5w/062","where":"frame plain"}
+ ],
+ "league-logo": [
+  {"id":"605076-r","pid":605076,"name":"Pidgey 16","no":"16/165","set":"151","d":202309,"type":"Common","variant":"League promo · Reverse holo","sp":[16],"tags":["reverse-holo","stamped","championship","colorless-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv03.5/016","where":"reverse"},
+  {"id":"638082-r","pid":638082,"name":"Drakloak 129","no":"129/167","set":"Twilight Masquerade","d":202405,"type":"Common","variant":"League promo · Reverse holo","sp":[886],"tags":["reverse-holo","promo","stamped","championship","dragon-type","common"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sv/sv06/129","where":"reverse"}
+ ],
  "label-symbols": [
   {"id":"610679-h","name":"Umbreon 59","no":"59/131","set":"Prismatic Evolutions","d":202501,"type":"Rare","variant":"Master Ball pattern","sp":[197],"tags":["holo","master-ball-pattern","ball-pattern","darkness-type","rare"],"stage":"Stage 1","img":"https://images.scrydex.com/pokemon/sv8pt5-59mb/small","where":"reverse"},
   {"id":"610567-h","name":"Fezandipiti 45","no":"45/131","set":"Prismatic Evolutions","d":202501,"type":"Rare","variant":"Poké Ball pattern","sp":[1016],"tags":["holo","poke-ball-pattern","ball-pattern","psychic-type","rare"],"img":"https://images.scrydex.com/pokemon/sv8pt5-45pb/small","where":"reverse"},

@@ -42,7 +42,7 @@ const CARD = HEAD + FOILFX + AREA + GLOSS + `
     if (a < .02) discard;
     vec3 N = normalize(vN), Tn = normalize(vT), V = normalize(eye - vP); bool front = dot(N, V) > 0.; if (!front) { N = -N; Tn = -Tn; }
     vec3 B = cross(N, Tn), to = light - vP, c; vec2 at = p + vec2(dot(to, Tn), -dot(to, B));
-    if (front) c = foiled(mix(vec3(.10), texture2D(map, vUv, ghost * 3.1).rgb, ready), p, size, at, foilAt(s));
+    if (front) { vec4 t = texture2D(map, vUv, ghost * 3.1); t.rgb = mix(vec3(.10), t.rgb, ready); c = inked(t, foiled(t.rgb, p, size, at, foilAt(s))); }
     else c = mix(hue(dot(p + 2.88 * clamp(at / size, -.6, 1.6) * size, vec2(.927, .375)) / size.x * .37, .75, .80), vec3(1.), .25) * .80;
     c = gloss(c, p, size, at);
     // A clear coat that glints when the page bends.

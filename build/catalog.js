@@ -197,6 +197,7 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
   const find = speciesFinder(species), names = new Map(species.map(s => [s.id, s.name]));
   const finish = Object.fromEntries(['gold', 'rainbow', 'metal', 'full', 'alt', 'shiny'].map(k => [k, new Set(fixed.finish?.[k])]));
   // Where TCGplayer has the rarity, the kind of Trainer or Energy, or the Pokémon's type wrong.
+  const cosmos = new Set(fixed.finish?.cosmos); // versions whose title doesn't say it
   const wrong = k => new Map(Object.entries(fixed.finish?.[k] ?? {}).flatMap(([what, pids]) => pids.map(pid => [pid, what]))), rarities = wrong('rarities'), kinds = wrong('kinds'), kindTypes = wrong('types');
   const typeOf = c => kinds.has(c.pid) ? { kind: kinds.get(c.pid), types: [] } : kindTypes.has(c.pid) ? { kind: 'Pokémon', types: kindTypes.get(c.pid).split('/') } : readType(c.type, c.base);
   const kindsOf = groupKinds(groups), isVersions = g => VERSIONS.test(g.name) || kindsOf.versions.has(g.id), isReprints = g => REPRINTS.test(g.name) || kindsOf.reprints.has(g.id);
@@ -324,7 +325,7 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
       // Cards that only exist as a version of something, such as a League Energy, say which one they are.
       const label = isVersions(main.group) ? versionLabel(c, null, setNamed) : own ? ownLabel(c) : versionLabel(c, main, setNamed);
       for (const [subType, p] of types) {
-        const finish = subType === 'Reverse Holofoil' ? 'Reverse Holo' : /^1st/.test(subType) ? '1st Edition' : has('1st Edition') || has('1st Edition Holofoil') ? 'Unlimited'
+        const finish = cosmos.has(c.pid) && (subType !== 'Normal' || types.length === 1) ? 'Cosmos holo' : subType === 'Reverse Holofoil' ? 'Reverse Holo' : /^1st/.test(subType) ? '1st Edition' : has('1st Edition') || has('1st Edition Holofoil') ? 'Unlimited'
           : subType === 'Holofoil' ? 'Holo' : has('Holofoil') ? 'Non-holo' : 'Normal';
         let variant = '', vo;
         if (own) {
@@ -337,7 +338,7 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
           vo = /^1st/.test(subType) ? 4 : 2;
         } else {
           // The ball, Energy and Rocket patterns are printed as reverse holos.
-          variant = !/reverse/i.test(label) && ((finish === 'Reverse Holo' && !/ pattern$/.test(label)) || types.length > 1) ? `${label} · ${finish}` : label === 'Deck exclusive' ? deckOnly(finish) : label;
+          variant = !/reverse/i.test(label) && ((finish === 'Reverse Holo' && !/ pattern$/.test(label)) || (finish === 'Cosmos holo' && !/cosmos/i.test(label)) || types.length > 1) ? `${label} · ${finish}` : label === 'Deck exclusive' ? deckOnly(finish) : label;
           vo = extra++;
         }
         if (used.has(variant)) variant = `${variant}${variant ? ' · ' : ''}${detail(c)}`;

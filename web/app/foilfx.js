@@ -58,8 +58,8 @@ export function foilFx(c) {
   if (key === 'gold') a[1] = c.d < 201402 || c.d > 201912 ? 0 : c.d < 201612 ? 1 : 2;
   if (key === 'bigsign' && a[0] < 0) { const own = SIGNS.indexOf((/^(\w+) Energy/.exec(c.name ?? '')?.[1] ?? '').toLowerCase()); a[0] = own >= 0 && own < 11 ? own : 11; } // basic Energy: its own sign; Trainers: the ball
   if (key === 'balls') a[1] = set === 'Unseen Forces' ? 1 : 0;
-  // Which cosmos: 1 the round one since Legendary Treasures' blisters of November 2013 (elitefourum.com, topics 12952 and 44165). On holos made for the e-Reader the code's lines in the border are foil: 2 left and below, 3 only below (scans).
-  if (key === 'cosmos') a[1] = c.d >= 201311 ? 1 : rev || c.area?.kind === 'reverse' ? 0 : /^(Expedition|Aquapolis|Skyridge)/.test(set) ? 2 : /^(Sandstorm|Dragon)$/.test(set) || (set === 'Nintendo Promos' && c.d < 200410) ? 3 : 0;
+  // Which cosmos: 1 the round one since Legendary Treasures' blisters of November 2013 (elitefourum.com, topics 12952 and 44165), -1 the one of little squares since fall 2023 (topics 49697 and 60145): all cards of the sets since then, and promos by their product number. On holos made for the e-Reader the code's lines in the border are foil: 2 left and below, 3 only below (scans).
+  if (key === 'cosmos') a[1] = +c.pid >= 515000 || (c.d >= 202303 && !/ (Promos|Energies)$/.test(set)) ? -1 : c.d >= 201311 ? 1 : rev || c.area?.kind === 'reverse' ? 0 : /^(Expedition|Aquapolis|Skyridge)/.test(set) ? 2 : /^(Sandstorm|Dragon)$/.test(set) || (set === 'Nintendo Promos' && c.d < 200410) ? 3 : 0;
   if (key === 'rainbow' && /^(Expedition|Aquapolis|Skyridge)/.test(set)) a[1] = 2; // on their reverse holos too, as photos of Expedition show
   if (key === 'rainbow' && set === 'Neo Destiny') a[1] = 1;
   // The ball with the symbol on the holo Energy of Emerald, Holon Phantoms and Power Keepers is flat (scans): how big it is.
@@ -176,6 +176,7 @@ export const FOILFX = `
   #endif
   uniform float gild, stampColor, masked; uniform vec4 fxa, stampBox, mark; uniform sampler2D signs, stamp;
   vec3 fxTop = vec3(0.); // light of what's pressed on top of the ink: that shines everywhere, also where the print is solid
+  float fxHalf = 0.; // how much of the bare foil in the right half of Ancient and Future cards is here (foilAt)
   float fxK = 1., fxW; // screen pixels to one of the card's, for soft edges; the card's width in screen pixels
   float fxH(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float fxDown(float a, float b, float x){ return 1. - smoothstep(b, a, x); }
@@ -315,6 +316,9 @@ ${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = 
     #ifdef GEM
     vec2 in1 = step(gem.xy, p / size) * step(p / size, gem.zw); words *= 1. - in1.x * in1.y; // the letters there are light, the ground is foil under black
     #endif
+    #ifdef HALF
+    words *= 1. - .85 * fxHalf * step(.11, u.y); // not on the HP
+    #endif
     F *= mix(.55 + .45 * smoothstep(.16, .50, ink), .12 + .72 * smoothstep(.32, .80, ink), words); top = max(F.r, max(F.g, F.b));
     vec3 base = c * mix(1., .84, L) * mix(1., f.a, .8), lit = fxDodge(base, F * (1. - .42 * L)) * (1. - (top - F) * white * TINT);
     // The printing over foil is thin: also where it's dark, some light comes back. Most where only the Pokémon is foil: scans show it black, but in the hand it lights up.
@@ -335,6 +339,11 @@ ${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = 
 // Which part of a card is foil: 1 the picture, 2 picture and border, 3 all but the picture, 4 everything inside the edge (see ../foil.js).
 // corner: the evolution badge cut out of the picture (z: 1 top left, 2 bottom left), or how far its left corners are rounded (z: 3).
 export const AREA = `
+  // Ink on top of the foil: a stamp that was drawn onto the scan (stamps.js marks it in the picture's fourth channel). What's under it stays as it is.
+  vec3 inked(vec4 t, vec3 lit){ return mix(lit, t.rgb, .92 * (1. - smoothstep(.984, .998, t.a)) * step(.9, t.a)); }
+  #ifdef BADGE
+  uniform vec3 disc; // the round badge with the stage before: its middle and radius
+  #endif
   #ifdef GEM
   uniform vec4 gem2;
   #endif
@@ -349,13 +358,24 @@ export const AREA = `
   #else
   const bool RIM = false;
   #endif
+  #ifdef HALF // in the text from the middle on, more and more; up in the name's bar only around the HP. Not on the silver bar under the picture
+  float halfway(vec2 p, vec4 b){ float low = smoothstep(b.w + .030, b.w + .040, p.y), side = step(b.z, p.x) * step(b.y, p.y); return max(max(low, side) * smoothstep(.50, .84, p.x + .05 * sin(p.y * 23.)), (1. - smoothstep(b.y - .012, b.y, p.y)) * smoothstep(.74, .80, p.x + p.y) * smoothstep(.037, .041, length(p * vec2(1., 1.3968) - vec2(.913, .085)))); }
+  #endif
   float foilAt(vec2 p){
     float s = .004, pic = within(p, area, s), inner = within(p, edge, s), plain = pic; // plain: on reverse holos the badge isn't foil either
+    #ifdef BADGE
+    float knob = 1. - smoothstep(disc.z - .003, disc.z + .003, length((p - disc.xy) * vec2(1., 1.3968)));
+    if (kind > 2.5) plain = max(plain, knob); else pic *= (1. - knob) * (1. - step(p.x, .635) * step(p.y, strip));
+    #else
     if (kind > 2.5 && corner.z > .5 && corner.z < 2.5) { vec2 b = corner.z < 1.5 ? vec2(corner.w > 0. ? corner.w : area.y, corner.y) : vec2(corner.y, area.w + .035); plain = max(plain, within(p, vec4(edge.x, b.x, corner.x, b.y), s)); }
     if (corner.z > 2.5) { vec2 q = vec2(area.x + corner.x - p.x, max(area.y + corner.y - p.y, p.y - area.w + corner.y)) / corner.xy; if (q.x > 0. && q.y > 0.) pic *= fxDown(1.03, .97, length(q)); }
     else if (corner.z > 1.5) pic *= 1. - step(p.x, corner.x) * step(corner.y, p.y);
     else if (corner.z > .5) pic *= (1. - step(p.x, corner.x) * step(p.y, corner.y)) * (1. - step(p.x, .635) * step(p.y, strip));
+    #endif
     float m = kind < .5 ? 0. : kind < 1.5 ? pic : kind < 2.5 ? max(pic, edge.z > .999 ? 0. : 1. - inner) : kind < 3.5 ? inner * (1. - plain) : edge.z > .999 ? 1. : inner;
+    #ifdef HALF
+    fxHalf = halfway(p, area); m = max(m, inner * fxHalf);
+    #endif
     #ifdef GEM // Prism Star: the rule under the picture is foil too, and a diamond behind the text, but not the star in it, nor the bar with weakness and retreat
     vec2 g = abs(p - gem2.xy) / gem2.zw, t = g * vec2(1.96, 1.52); float star = min(min(t.x + t.y * 3.1, t.y + t.x * 3.1), 1.45 * (max(t.x, t.y) + 2.3 * abs(t.x - t.y)));
     m = max(m, within(p, gem, s)); m = max(m, fxDown(1.01, .98, g.x + g.y) * smoothstep(.98, 1.04, star) * (1. - within(p, vec4(0., gem2.y + gem2.w * .53, 1., gem2.y + gem2.w * .68), s)));
@@ -383,8 +403,8 @@ export const GLOSS = `
 // A card's values for the uniforms, as numbers and lists. defines: for a program with only this card's pattern in it, FXMORE when it's also stamped or has gold letters.
 export function foilUniforms(c) {
   const a = c.area, b = a.badge, f = foilFx(c), none = [0, 0, 0, 0], thirty = f.n ? stampOf(c) : null;
-  return { kind: { none: 0, window: 1, frame: 2, reverse: 3, full: 4 }[a.kind], area: a.box, edge: a.edge, corner: b ? [b.x, b.y, b.at === 'top' ? 1 : 2, b.top ?? 0] : a.round ? [...a.round, 3, 0] : none, strip: b?.strip ?? 0, masked: 0, maskAt: a.at ?? [0, 0, 1, 1],
-    fx: f.n, fxa: f.a, gild: f.gild, mark: f.mark ?? none, stampBox: f.stamp?.box ?? none, stampColor: f.stamp?.color ?? 0, stampUrl: f.stamp?.url ?? null, ...(a.gem && { gem: a.gem.slice(0, 4), gem2: a.gem.length > 4 ? a.gem.slice(4) : [-9, -9, 1, 1] }), ...(thirty && { thirty }), defines: { FX: f.n, ...((f.stamp || f.mark || f.gild) && { FXMORE: 1 }), ...(a.gem && { GEM: 1 }), ...(thirty && { THIRTY: 1 }) } };
+  return { kind: { none: 0, window: 1, frame: 2, reverse: 3, full: 4 }[a.kind], area: a.box, edge: a.edge, corner: b ? [b.x, b.y, b.at === 'top' ? 1 : 2, b.top ?? 0] : a.round ? [...a.round, 3, 0] : none, strip: b?.strip ?? 0, ...(b?.disc && { disc: b.disc }), masked: 0, maskAt: a.at ?? [0, 0, 1, 1],
+    fx: f.n, fxa: f.a, gild: f.gild, mark: f.mark ?? none, stampBox: f.stamp?.box ?? none, stampColor: f.stamp?.color ?? 0, stampUrl: f.stamp?.url ?? null, ...(a.gem && { gem: a.gem.slice(0, 4), gem2: a.gem.length > 4 ? a.gem.slice(4) : [-9, -9, 1, 1] }), ...(thirty && { thirty }), defines: { FX: f.n, ...((f.stamp || f.mark || f.gild) && { FXMORE: 1 }), ...(a.gem && { GEM: 1 }), ...(a.half && { HALF: 1 }), ...(b?.disc && { BADGE: 1 }), ...(thirty && { THIRTY: 1 }) } };
 }
 
 // ── one card on a canvas of its own ── For the opened card, over its picture. null without WebGL: then the foil made with CSS stays.
@@ -393,7 +413,7 @@ export function foilView() {
   if (!gl) return null;
   const VERTEX = 'attribute vec2 a; varying vec2 vUv; void main(){ vUv = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }', FRAGMENT = `precision highp float; varying vec2 vUv; uniform sampler2D map; uniform vec2 size, at;${FOILFX}${AREA}${GLOSS}
     void main(){ vec2 q = vec2(vUv.x, 1. - vUv.y), p = q * size, e = abs(p - size * .5) - size * .5 + size.x * .046; float d = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - size.x * .046, a = clamp(.5 - d, 0., 1.);
-      vec3 c = gloss(foiled(texture2D(map, vUv).rgb, p, size, at, foilAt(q)), p, size, at); gl_FragColor = vec4(c * a, a); }`;
+      vec4 t = texture2D(map, vUv); vec3 c = gloss(inked(t, foiled(t.rgb, p, size, at, foilAt(q))), p, size, at); gl_FragColor = vec4(c * a, a); }`;
   const programs = new Map(); let now = null; // one for each pattern that was asked for
   function use(defines) {
     const head = Object.entries(defines).map(([k, v]) => `#define ${k} ${v}\n`).join('');

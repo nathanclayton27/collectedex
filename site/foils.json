@@ -145,7 +145,46 @@
     ]
    }
   ],
-  "label-cosmos": [
+  "given-away": [
+   {
+    "title": "Holos given away or sold apart from the packs since March 2024",
+    "look": "Cosmos in small squares (\"pixel cosmos\"): dense fine white dust, a few discs, stars of eight points and spirals, on a slate gray border. The Pokémon and any stamp are flat. Ancient and Future cards have it in the right half behind the text too.",
+    "where": "picture and gray border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/45776",
+      "shows": "the GameStop and EB Games cards, one by one: which have cosmos, which the holo of the packs, which a black stamp"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/49697",
+      "shows": "a list of 82 cards of Scarlet & Violet with it, and the boxes they came in; photos of Koraidon, Scream Tail and the Ancient Booster Energy Capsule"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/60145",
+      "shows": "a gallery: prereleases of Destined Rivals, shop cards, set stamps, the calendar of 2025"
+     }
+    ]
+   }
+ ],
+ "league-logo": [
+   {
+    "title": "League promos since 2023",
+    "look": "A reverse holo with the Play! Pokémon logo, large, in the foil behind the text, instead of the pebbles with energy symbols.",
+    "where": "all but the picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.beckett.com/",
+      "shows": "calls Pidgey 16 of 151 a \"logo reverse holo\""
+     },
+     {
+      "shows": "TCGplayer’s photo of Bulbasaur 1, Pokémon Day 2026 (product 678169)"
+     }
+    ]
+   }
+ ],
+ "label-cosmos": [
    {
     "title": "Reverse holos in cosmos",
     "look": "By their name cosmos; no photo",

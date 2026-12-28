@@ -30,18 +30,18 @@ export const ART = {
     `, last: ` lit += F * .38 * (1. - lit) * fxDown(.80, .70, u.y); // stars are the brightest where the print is dark
     ` },
 
-  // specks, diamonds, discs, stars of eight points, planets and spiral galaxies. Until 2013 (fxa.y 0) all of them are made of little squares; since then (1) discs are round, larger and fewer, without stars, and the galaxy is a line.
+  // specks, diamonds, discs, stars of eight points, planets and spiral galaxies. Until 2013 (fxa.y 0) all of them are made of little squares; then (1) discs are round, larger and fewer, without stars, and the galaxy is a line. Since fall 2023 (-1) there are squares again, on a border that stays dark away from the light.
   // From an Ancient Mew without its white layer, an uncut sheet (elitefourum.com, topic 48804) and the comparison of old and new cosmos (topic 44165)
   cosmos: { name: 'Cosmos', draw: `
-      float neo = step(.5, fxa.y), px = .75 / fxW, sq = .0029; vec2 w = u + vec2(fxa.w * 3.1, fract(fxa.w * 17.3) * 2.3), z = neo > .5 || fxW * sq < 1.4 ? w : (floor(w / sq) + .5) * sq; float base = dot(H, vec2(.62, .50)) + .08;
+      float neo = step(.5, fxa.y) * step(fxa.y, 1.5), now = step(fxa.y, -.5), px = .75 / fxW, sq = .0029; vec2 w = u + vec2(fxa.w * 3.1, fract(fxa.w * 17.3) * 2.3), z = neo > .5 || fxW * sq < 1.4 ? w : (floor(w / sq) + .5) * sq; float base = dot(H, vec2(.62, .50)) + .08;
       for (int i = 0; i < 4; i++) { // two sizes of grid for the specks, one for small shapes, one for discs and stars. Turned, so that no rows show
-        float n = float(i), pitch = n < .5 ? .0205 : n < 1.5 ? .0265 : n < 2.5 ? .062 : .150; mat2 T = fxTurn(.5 + n * 1.3); vec2 g = T * z / pitch + n * 7.7, id = floor(g); float a = fxH(id + 1.3 + n * 13.), b = fxH(id + 4.7 + n), c = fxH(id + 8.1 + n);
-        float R = n < 1.5 ? mix(.0027, .0019, neo) * (.70 + .70 * c) : n < 2.5 ? mix(.0072, .0055, neo) + mix(.0055, .0070, neo) * b * b : mix(.0155, .0140, neo) + mix(.0075, .0190, neo) * b * b;
+        float n = float(i), pitch = n < .5 ? .0205 - .0070 * now : n < 1.5 ? .0265 - .0085 * now : n < 2.5 ? .062 : .150; mat2 T = fxTurn(.5 + n * 1.3); vec2 g = T * z / pitch + n * 7.7, id = floor(g); float a = fxH(id + 1.3 + n * 13.), b = fxH(id + 4.7 + n), c = fxH(id + 8.1 + n);
+        float R = n < 1.5 ? mix(.0027 - .0006 * now, .0019, neo) * (.70 + .70 * c) : n < 2.5 ? mix(.0072, .0055, neo) + mix(.0055, .0070, neo) * b * b : mix(.0155, .0140, neo) + mix(.0075, .0190, neo) * b * b;
         vec2 d = (fract(g) - .5 - (vec2(c, fract(c * 7.3 + a * 3.1)) - .5) * max(0., 1. - 2. * R / pitch)) * T * pitch, q = abs(d); float r = length(d), e = r;
         if (neo < .5) { if (n < 1.5) e = max(q.x, q.y); else if (n < 2.5 && b < .55) e = (q.x + q.y) * .82; else if (n > 2.5 && b > .70) e = r * (1.12 + .42 * cos(8. * atan(d.y, d.x))); }
-        float m = step(a, n < 1.5 ? .60 : n < 2.5 ? .68 : mix(.66, .80, neo)) * fxDown(R + px, max(0., R - px), e) * min(1., R / px), l = fxLit(b * 5. + a * 3. + dot(H, vec2(c, b) * 2.4 - 1.2), n < 1.5 ? .58 : .82);
+        float m = step(a, n < 1.5 ? .60 + .10 * now : n < 2.5 ? .68 - .28 * now : mix(.66 - .20 * now, .80, neo)) * fxDown(R + px, max(0., R - px), e) * min(1., R / px), l = fxLit(b * 5. + a * 3. + dot(H, vec2(c, b) * 2.4 - 1.2), n < 1.5 ? .58 : .82);
         if (n < 1.5) { float far = fxDown(3.4, 1.8, pitch * fxW); m = mix(m, .050, far); l = mix(l, .4, far); }
-        F = max(F, m * (.12 + (n < 2.5 ? 1.05 : .90) * l) * mix(vec3(1.), fxSpec(base + c * .20 + .10 * d.x / R * step(2.5, n)), n < 1.5 ? .45 : .60));
+        F = max(F, m * (.12 + .16 * now * step(n, 1.5) + (n < 2.5 ? 1.05 : .90) * l) * mix(vec3(1.), fxSpec(base + c * .20 + .10 * d.x / R * step(2.5, n)), (n < 1.5 ? .45 : .60) - .22 * now));
       }
       vec2 g = w / .403, id = floor(g); float a = fxH(id + 31.), b = fxH(id + 37.), c = fxH(id + 41.); vec2 d = (fract(g) - .5 - (vec2(b, c) - .5) * .58) * .403; float r = length(d), l = fxLit(b * 3. + dot(H, vec2(c, b) * 2. - 1.), .95);
       if (a > .40 && a < .85) { float R = .025 + .011 * c; F = max(F, fxDown(R + px, R - px, r) * (.10 + .55 * l) * (.80 + .20 * sin(d.y * 900.) * smoothstep(300., 600., fxW)) * mix(vec3(1.), fxSpec(base + .30 * d.x / R + b * .4), .85)); } // a planet: another color on each side
@@ -50,8 +50,11 @@ export const ART = {
         float grain = fxDown(.0033 + px, max(0., .0033 - px), max(f.x, f.y)) * min(1., .0033 / px), light = fxLit(t / 6.2832 + b + dot(H, vec2(.8, 1.1)), 1.);
         F = max(F, (neo > .5 ? max(arm * .8, grain * step(.80, k)) : max(grain * step(k, .10 + .85 * arm), fxDown(.0085 + px, .0085 - px, r) * .8)) * (.22 + .95 * light) * mix(vec3(1.), fxSpec(base + s * 3. + h * .2), .55));
       }
-      F = F * 1.1 + .09 * fxSpec(base + .07); tone = .93;
-    `, last: ` lit += F * .42 * (1. - lit) * fxDown(.80, .70, u.y); // the dots are bright where the print is dark, too
+      F = F * 1.1 + (.09 - .05 * now) * fxSpec(base + .07); tone = .93 - .30 * now;
+    `, last: ` if (fxa.y < -.5) { float rim = fxDown(.041, .036, min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y))), dots = max(F.r, max(F.g, F.b)); lit = mix(lit, c * vec3(.40, .42, .45) * (1. - .5 * dots) + max(F - .03, 0.) * 1.15, rim * .88);
+        lit = mix(lit * mix(vec3(1.), vec3(.60, .54, .55) + F * .4, fxHalf), c, fxHalf * (1. - rim) * smoothstep(.72, .92, min(c.r, min(c.g, c.b)))); // bare foil is darker than paper, but the letters keep their white edge
+      } // slate, with bright dots
+      lit += F * .42 * (1. - lit) * fxDown(.80, .70, u.y); // the dots are bright where the print is dark, too
       if (fxa.x > .1) m *= smoothstep(-.004, .004, length(u - vec2(.5, .744 + .4545 * fxa.x)) - fxa.x); // the flat ball on Energy
       m *= mix(fxa.z, 1., smoothstep(.105, .125, u.y) * fxDown(.675, .645, u.y) * max(step(1.5, fxa.y), smoothstep(.070, .076, u.x) * fxDown(.930, .924, u.x))); // weaker under the text of Gold Stars and crystal cards
       if (fxa.y > 1.5) { // cards for the e-Reader: the lines in the yellow border are bare foil

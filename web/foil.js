@@ -38,7 +38,7 @@ export const LAYOUTS = {
   smmid: { p: [6.6, 8.9, 93.5, 47.1], t: [6.4, 13.9, 93.3, 51.7], s: [2.8, 13.1, 97.1, 65.8], e: [1.8, 1.5, 98.2, 98.6], b: ['top', 16.5, 17, 10.6] },
   smhalf: { p: [7.4, 9.9, 92.5, 47.2], t: [7.3, 14.5, 92.3, 51.9], s: [3.6, 13.6, 96.2, 65.7], e: [2.9, 2.7, 96.7, 97.1], b: ['top', 16.2, 17.9, 11.2] },
   swsh: { p: [8.2, 10.1, 91.9, 47.2], t: [8.3, 14.5, 91.8, 51.6], s: [4.3, 13.8, 95.3, 64.4], e: [3.8, 2.8, 95.9, 97.3], b: ['top', 17, 18, 11.5] },
-  sv: { p: [8.4, 10.1, 92, 47.2], t: [8.6, 14.5, 91.9, 51.4], s: [4.1, 13.8, 95.9, 63.9], e: [3.8, 2.8, 96.2, 97.4], b: ['top', 18, 18.3, 11.5] },
+  sv: { p: [8.4, 10.1, 92, 47.2], t: [8.6, 14.5, 91.9, 51.4], s: [4.1, 13.8, 95.9, 63.9], e: [3.8, 2.8, 96.2, 97.4], b: ['top', 18, 18.3, 11.5], disc: [10.3, 11.66, 8.1] }, // disc: the badge is round, its middle and radius (in parts of the width)
 };
 // On reverse holos of 2007 to 2016 the frame around a Pokémon's picture and the bar under it are printed solid, without foil (photos of Piplup and Scyther, Majestic Dawn, Drilbur, Dark Explorers, Articuno, Roaring Skies).
 const FRAMED = { dp: [4.3, 8.6, 95.2, 53.2], hgss: [3.2, 8.2, 97, 55.4], hgsswide: [5.2, 9.8, 95, 54.9], bw: [7.4, 10, 92.5, 52.2], bwclose: [5.6, 9.2, 94.5, 52.2] };
@@ -83,6 +83,7 @@ const BASIC_ENERGY = /^(Basic )?(Grass|Fire|Water|Lightning|Psychic|Fighting|Dar
 function printing({ id, name, set, d, type, variant = '' }) {
   if (/\b(Ball|Energy|Symbol|Rocket) pattern\b|reverse/i.test(variant)) return 'r'; // TCGplayer lists the ball patterns as Holofoil
   if (/\bnon-holo\b/i.test(variant)) return 'n';
+  if (d >= 202303 && /\bcosmos holo\b/i.test(variant)) return 'h'; // TCGplayer also lists some as Normal or Reverse Holofoil
   const code = /^\d+-(1h|uh|\w)$/.exec(id)?.[1];
   if (code) return code === 'r' ? 'r' : code.endsWith('h') || (whole({ name, d }) && !/^(Common|Uncommon)$/.test(type)) ? 'h' : 'n';
   if (/\bholo\b/i.test(variant)) return 'h';
@@ -181,13 +182,15 @@ export function foilOf(card) {
   const bare = shape === 'full' || (shape === 'reverse' && foilBorder(card.d)); // since 2023 a reverse holo's border is gray print, not foil (photos from Paldea Evolved to Ascended Heroes, and The Pokémon Company's own animation)
   const foil = { kind: shape === 'inner' ? 'full' : shape, box: share(box.length ? box : card.type === 'Amazing Rare' ? AMAZING : card.type === 'Prism Rare' ? fitted(PRISM[part], LAYOUTS.sm.e, layout.e) : shape === 'reverse' && part === 'p' && FRAMED[key] || layout[part]), edge: bare ? ALL : share(key === 'ecard' && how === 'r' ? LAYOUTS.crystal.e : layout.e) }; // e-Reader reverse holos: foil up to the yellow frame, like crystal cards
   if (/ LV\.? ?X\b/i.test(card.name) && shape === 'frame' && key === 'dp') foil.gem = share(LEVELUP);
+  foil.how = how;
+  if (card.paradox && shape === 'frame') foil.half = 1; // Ancient and Future cards: the rock layers and pixels in the right half behind the text are printed on bare foil (photos of Koraidon 119, Scream Tail 77 and the Ancient Booster Energy Capsule)
   if (/\bLEGEND\b(?! box)/i.test(card.name) && card.d >= 201002 && card.d < 201104) foil.edge[UPPER(card) ? 2 : 0] = UPPER(card) ? 1 : 0; // no border where the two halves meet
   // Reverse holos with an Ancient Trait: only the name's bar and the bottom quarter are foil (Bulbapedia, Holofoil). The picture goes on behind the text there.
   if (how === 'r' && shape === 'inner' && part === 'p' && card.d >= 201502 && card.d < 201509 && /^(Primal Clash|Roaring Skies|Ancient Origins)$/.test(card.set)) Object.assign(foil, { kind: 'reverse', box: [foil.edge[0], .115, foil.edge[2], .745], trait: 1 });
   if (card.type === 'Prism Rare' && shape === 'window') { const down = foil.box[3] - share(fitted(PRISM.p, LAYOUTS.sm.e, layout.e))[3], [a, b] = [RULE, DIAMOND].map(x => share(fitted(x, LAYOUTS.smhalf.e, layout.e))); foil.gem = [a[0], a[1] + down, a[2], a[3] + down, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2]; }
   const who = subjectOf(card, how, foil.kind, shape); if (who) Object.assign(foil, { at: foil.box, ...who });
   if (layout.round && part !== 's' && !box.length) foil.round = share(layout.round);
-  if (layout.b && part === 'p' && !box.length && !/^(Amazing|Prism) Rare$/.test(card.type) && /[12]|^Restored$/.test(card.stage)) { const [at, ...rest] = layout.b, [x, y, strip] = share(rest); foil.badge = { at, x, y, strip, ...(shape === 'reverse' && /^(hgss|bw)/.test(key) && { top: foil.edge[1] }) }; }
+  if (layout.b && part === 'p' && !box.length && !/^(Amazing|Prism) Rare$/.test(card.type) && /[12]|^Restored$/.test(card.stage)) { const [at, ...rest] = layout.b, [x, y, strip] = share(rest); foil.badge = { at, x, y, strip, ...(layout.disc && { disc: share(layout.disc) }), ...(shape === 'reverse' && /^(hgss|bw)/.test(key) && { top: foil.edge[1] }) }; }
   return foil;
 }
 

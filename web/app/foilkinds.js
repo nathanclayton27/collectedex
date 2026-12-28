@@ -3,6 +3,7 @@
 // A new foil gets a row here and an entry there; test/foilkinds.test.js says when one is missing, or when a card has a kind of foil nobody has described.
 //
 //   from, before   the card's month, 202303 is March 2023
+//   since          TCGplayer's product number: they grow with time, so it says when a version came out, also of an older card
 //   set, rarity, version, name   what they must say
 //   tag            one of these tags; without: none of these
 //   print          'reverse' or 'holo'
@@ -67,6 +68,8 @@ export const KINDS = [
   ['xy-sm-decks', 'ice', { ...XYSM_HOLO, version: /^(?!.*non-holo).*holo \(deck exclusive\)/i }],
   ['xy-sm-gifts', 'cosmos', { ...XYSM_HOLO, version: /movie promo/i }], ['xy-sm-gifts', 'cosmos', { ...XYSM_HOLO, from: 201611, version: /toys r us|costco|library|gamestop/i }],
   ['xy-sm-gifts', 'cosmos', { ...XYSM_HOLO, ...SM, version: /^(Team Up|Unbroken Bonds|Cosmic Eclipse|Legendary Pokémon) stamp$/i }], ['xy-sm-gifts', 'cosmos', { ...XYSM_HOLO, set: /^Unbroken Bonds$/, version: /premium collection/i }], ['xy-sm-gifts', 'cosmos', { ...XYSM_HOLO, set: /^Ultra Prism$/, no: numbers('88'), version: /prerelease/i }],
+  // Holos given away or sold apart from the packs since March 2024: shops, set stamps, prereleases of set cards, calendars. All 40 on collectors' photos are cosmos. Those of 2023 had the holo of the packs
+  ['given-away', 'cosmos', { since: 543000, print: 'holo', part: 'frame', set: /^(?!.*(Promos|Energies|30th Celebration)$)/, version: /^(?!(Holo|Normal|Reverse holo|Regular)$)(?!.*(mirage|pumpkin|deck|metal|championship)).*\S/i, name: /^(?!.* ex\b)/ }],
   // ── reverse holos ──
   ['best-of-game', 'cosmos', { print: 'reverse', set: /^Best of (Promos|Game)$/i }],
   ['league-prizes', 'crosshatch', { print: 'reverse', from: 200711, before: 201501, version: PRIZE }], // from autumn 2015 on they have the reverse holo of their set
@@ -75,6 +78,7 @@ export const KINDS = [
   ['team-plasma', 'mirror', { print: 'reverse', tag: ['team-plasma'] }],
   ['double-crisis', 'mirror', { print: 'reverse', set: /^Double Crisis$/ }],
   ['rotom', 'ice', { print: 'reverse', set: /^Rising Rivals$/, code: /^RT\d/ }],
+  ['league-logo', 'plain', { print: 'reverse', from: 202303, pokemon: true, version: /^League promo|^Pokémon Day 2026$/i }], // the Play! Pokémon logo is in the foil behind the text (web/stamps.js draws it)
   ['paradox', 'mirror', { print: 'reverse', is: 'paradox' }], // Ancient and Future cards have rock layers and pixels printed there, and no symbols in the foil
   ['reverse-me', 'plain', { print: 'reverse', from: 202509 }],
   ['reverse-sv-late', 'tiles', { print: 'reverse', from: 202409 }],
@@ -157,11 +161,11 @@ export const KINDS = [
   ['holo-first', 'starlight', {}],
 ];
 
-export const isReverse = c => c.area?.kind === 'reverse' || /reverse/i.test(c.variant) || /-r$/.test(c.id) || !!c.tags?.includes('reverse-holo');
+export const isReverse = c => c.area?.how ? c.area.how === 'r' : c.area?.kind === 'reverse' || /reverse/i.test(c.variant) || /-r$/.test(c.id) || !!c.tags?.includes('reverse-holo');
 const CHECK = {
   from: (c, v) => (c.d ?? 0) >= v, before: (c, v) => (c.d ?? 0) < v, set: (c, v) => v.test(c.set ?? ''), rarity: (c, v) => v.test(c.rarity ?? ''), version: (c, v) => v.test(c.variant ?? ''), name: (c, v) => v.test(c.name ?? ''), code: (c, v) => v.test(c.no ?? ''),
   tag: (c, v) => v.some(t => c.tags?.includes(t)), without: (c, v) => !v.some(t => c.tags?.includes(t)), print: (c, v) => isReverse(c) === (v === 'reverse'), part: (c, v) => c.area?.kind === v, partNot: (c, v) => c.area?.kind !== v, subject: (c, v) => c.area?.subject === v,
-  is: (c, v) => !!c[v], trait: (c, v) => c.area?.trait === v, noNot: (c, v) => !v.has(+(/\d+/.exec(c.no)?.[0] ?? 0)), id: (c, v) => v.includes(+c.pid), notId: (c, v) => !v.includes(+c.pid), pokemon: (c, v) => !!c.sp?.length === v, no: (c, v) => v.has(+(/\d+/.exec(c.no)?.[0] ?? 0)),
+  is: (c, v) => !!c[v], trait: (c, v) => c.area?.trait === v, since: (c, v) => +c.pid >= v, noNot: (c, v) => !v.has(+(/\d+/.exec(c.no)?.[0] ?? 0)), id: (c, v) => v.includes(+c.pid), notId: (c, v) => !v.includes(+c.pid), pokemon: (c, v) => !!c.sp?.length === v, no: (c, v) => v.has(+(/\d+/.exec(c.no)?.[0] ?? 0)),
 };
 const RULES = KINDS.map(([id, pattern, when]) => [id, pattern, Object.entries(when).map(([k, v]) => [CHECK[k], v])]);
 // → [name, pattern] of the card's foil, or null when it has none.
