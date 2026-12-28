@@ -1,5 +1,5 @@
 // Once and never again: the prices of the past, from tcgcsv.com's archive of daily prices, for site/prices/ (past.js).
-// Run by hand on GitHub: Actions → past → Run workflow. It needs 7z, which the machines there have.   node build/backfill.js [the most archives to fetch this time]
+// GitHub runs it a few times a day until it has them all, ten at a time (.github/workflows/past.yml). It needs 7z, which the machines there have.   node build/backfill.js [the most archives to fetch this time]
 // tcgcsv.com gives these away and pays for every download. So: one archive a week instead of all of them, one at a time with a rest in between, and none of them twice.
 // What has been taken out of an archive stays in cache/backfill/ (the workflow keeps that folder between runs), so a run that breaks off goes on where it stopped.
 import { execFileSync } from 'node:child_process';
@@ -11,7 +11,8 @@ import { DAY, load, save } from './net.js';
 import { dayOf, join, read, tableOf, write } from './past.js';
 
 const AGENT = 'binder-site/1.0 (Pokemon card binder planner; one price archive a week, each fetched once)', FEED = 'https://tcgcsv.com/archive/tcgplayer', CATEGORY = 3;
-const PAUSE = 15_000; // ms between downloads. tcgcsv.com/docs: all archives once is fine, but whoever is too fast gets nothing for ten minutes. After 17 in 80 seconds it said so
+const PAUSE = 90_000; // ms between downloads. tcgcsv.com/docs: all archives once is fine, but whoever is too fast gets nothing for ten minutes. It said so after 17 in 80 seconds, and after 12 in three minutes
+const PATIENCE = 3; // runs in a row that get "too many" as their first answer, before somebody should look
 const LATER = 3; // days to look at when Thursday has no archive, Thursday included
 const LEAST = 15_000; // printings with a price on any day since 2024, and by far
 const middle = list => list.sort((a, b) => a - b)[list.length >> 1];
@@ -48,8 +49,8 @@ async function download(day, { feed = FEED, rest }) {
       if (res.ok) return Buffer.from(await res.arrayBuffer());
       why = `HTTP ${status}`;
     } catch (e) { why = e.message; }
-    // "Too many" or "not you" is an answer: no more questions today.
-    if (status === 403 || status === 429 || attempt === 3) throw new Error(`${day}: ${why}`);
+    // "Too many" or "not you" is an answer: no more questions in this run.
+    if (status === 403 || status === 429 || attempt === 3) throw Object.assign(new Error(`${day}: ${why}`), { slow: status === 429 });
     await rest(attempt * 20_000);
   }
 }
@@ -57,7 +58,7 @@ const sevenZip = (folder, file, day) => execFileSync('7z', ['x', '-y', `-o${fold
 
 // → { done, points, gaps, fetched }. today: only the days before it have an archive for sure. most: how many may be fetched.
 export async function gather({ root, work = path.join(root, 'cache/backfill'), most = Infinity, today = new Date().toISOString().slice(0, 10), get = download, unpack = sevenZip, feed, pause = PAUSE, log = console.log }) {
-  const rest = ms => new Promise(ok => setTimeout(ok, pause && ms)), missing = path.join(work, 'none.json'), none = load(missing) ?? {}, points = [], gaps = [];
+  const rest = ms => new Promise(ok => setTimeout(ok, pause && ms)), slow = path.join(work, 'slow.json'), missing = path.join(work, 'none.json'), none = load(missing) ?? {}, points = [], gaps = [];
   let fetched = 0, before = null, odd = null, row = 0;
   fs.mkdirSync(work, { recursive: true });
 
@@ -69,7 +70,12 @@ export async function gather({ root, work = path.join(root, 'cache/backfill'), m
     if (!again) {
       if (fetched >= most) return undefined;
       if (fetched) await rest(pause);
-      fetched++; const data = await get(day, { feed, rest });
+      let data; try { data = await get(day, { feed, rest }); } catch (e) {
+        // Too fast: what's there is kept, and the next run goes on. Turned away again and again without getting anything isn't that anymore.
+        const row = fetched ? 1 : (load(slow)?.row ?? 0) + 1; if (e.slow) save(slow, { row }); if (!e.slow || row >= PATIENCE) throw e;
+        log(`${e.message}, so the rest has to wait for the next run`); return undefined;
+      }
+      fetched++; fs.rmSync(slow, { force: true });
       if (!data) { none[day] = 'no archive'; save(missing, none); log(`${day}: no archive`); return null; }
       fs.writeFileSync(file, data);
     }
@@ -115,7 +121,7 @@ if (process.argv[1] === import.meta.filename) {
       for (const [f, data] of Object.entries(yearly(points))) { fs.mkdirSync(there, { recursive: true }); fs.writeFileSync(path.join(root, f), data); said.push(`- ${f}: ${(data.length / 1e6).toFixed(1)} MB`); }
       const last = points.at(-1).of, first = points[0].of; said.push(`${first.size.toLocaleString('en-US')} prices on ${points[0].days[0]}, ${last.size.toLocaleString('en-US')} on ${points.at(-1).days[0]}.`);
       tell('GITHUB_OUTPUT', `done=true\nday=${today}`);
-    } else said.push('Not all of them yet: run it again to go on.');
+    } else said.push('Not all of them yet: the next run goes on.');
     console.log(said.join('\n')); tell('GITHUB_STEP_SUMMARY', said.join('\n'));
   } catch (e) { tell('GITHUB_STEP_SUMMARY', `Stopped: ${e.message}\n\nWhat was fetched is kept. Look at the reason first, then run it again.`); console.error(e.message); process.exitCode = 1; }
 }

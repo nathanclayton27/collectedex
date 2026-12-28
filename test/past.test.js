@@ -138,6 +138,14 @@ test('the past is fetched once: one archive a week, never one twice, on from whe
   const files = yearly(end.points); assert.deepEqual(Object.keys(files), ['site/prices/2024.txt.gz']); assert.equal(read(gunzipSync(files['site/prices/2024.txt.gz']).toString()).of.get('7-n').join(), '700,700,700,700,700,700');
 });
 
+test('turned away for being too fast, it waits for the next run, and speaks up when that doesn’t help', async () => {
+  const root = folder(), asked = [], unpack = (to, f, day) => fs.cpSync(archive(day, 16_000), to, { recursive: true }); let room = 2;
+  const get = async day => { asked.push(day); if (!room--) { room = 0; throw Object.assign(new Error(`${day}: HTTP 429`), { slow: true }); } return Buffer.from(day); }, run = () => gather({ root, today: '2024-03-20', get, unpack, pause: 0, log: quiet });
+  const one = await run(); assert.deepEqual([one.done, one.points.length, asked.length], [false, 2, 3], 'one “too many” ends the run, without a failure'); await run(); assert.equal(asked.length, 4, 'one question, no more'); await assert.rejects(run(), /HTTP 429/, 'the third time in a row somebody should look');
+  room = 1; assert.equal((await run()).points.length, 3, 'it goes on where it was'); assert.equal((await run()).done, false, 'and is patient again'); room = 99; assert.equal((await run()).done, true); const got = asked.filter((d, i) => asked.indexOf(d) === i); assert.equal(got.length, 6);
+  await assert.rejects(gather({ root: folder(), today: '2024-03-20', get: async day => { throw new Error(`${day}: HTTP 403`); }, unpack, pause: 0, log: quiet }), /HTTP 403/, '“not you” is another matter');
+});
+
 test('the backfill gives up early when nothing fits, and believes what two days agree on', async () => {
   const asked = [], day = n => ({ days: ['x'], of: new Map(Array.from({ length: n }, (_, i) => [`${i}-n`, [100]])) });
   await assert.rejects(gather({ root: folder(), today: '2026-01-01', get: async d => { asked.push(d); return null; }, pause: 0, log: quiet }), /three weeks in a row/); assert.equal(asked.length, 9);

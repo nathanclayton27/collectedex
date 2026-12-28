@@ -1,14 +1,16 @@
 name: past
-# Once, by hand: fetches one old price list a week from tcgcsv.com's archive (since February 2024) and adds them to the project as site/prices/<year>.txt.gz.
-# About 150 downloads of 2 to 4 MB, one at a time, 15 seconds apart. None is fetched twice: what was taken from them is kept between runs. docs/UPDATES.md says more.
-# When it's done and the files are in the project, this workflow and build/backfill.js have nothing left to do.
+# Fetches one old price list a week from tcgcsv.com's archive (since February 2024) and adds them to the project as site/prices/<year>.txt.gz.
+# About 150 downloads of 2 to 4 MB, ten in a run, 90 seconds apart: tcgcsv.com turns away whoever is faster. None is fetched twice: what was taken from them is kept between runs. docs/UPDATES.md says more.
+# When the files are in the project it has nothing left to do: then the timetable below can go.
 on:
+  schedule:
+    - cron: '7 0-18/2 * * *' # not around 20:00 UTC, when the day's prices come
   workflow_dispatch:
     inputs:
       most:
         description: The most archives to fetch in this run (3 for a try)
         type: number
-        default: 200
+        default: 10
       commit:
         description: Add the finished files to the project
         type: boolean
@@ -36,8 +38,12 @@ jobs:
         continue-on-error: true
         with:
           node-version: 24
-      - run: command -v 7z || { sudo apt-get update && sudo apt-get install -y p7zip-full; }
-      - uses: actions/cache/restore@v6
+      - id: there # the files are in the project: nothing to fetch, and nothing to keep
+        run: if ls site/prices/[0-9][0-9][0-9][0-9].txt.gz 2>/dev/null; then echo 'yes=true' >> "$GITHUB_OUTPUT"; fi
+      - if: steps.there.outputs.yes != 'true'
+        run: command -v 7z || { sudo apt-get update && sudo apt-get install -y p7zip-full; }
+      - if: steps.there.outputs.yes != 'true'
+        uses: actions/cache/restore@v6
         with:
           path: cache/backfill
           key: past-${{ github.run_id }}-${{ github.run_attempt }}
@@ -45,10 +51,10 @@ jobs:
       - id: fetch
         run: node build/backfill.js "$MOST"
         env:
-          MOST: ${{ inputs.most }}
+          MOST: ${{ inputs.most || 10 }}
       # Also when it broke off: what's here is never fetched again.
       - uses: actions/cache/save@v6
-        if: always()
+        if: always() && steps.there.outputs.yes != 'true'
         with:
           path: cache/backfill
           key: past-${{ github.run_id }}-${{ github.run_attempt }}
@@ -58,7 +64,7 @@ jobs:
   # Makes the files once more from what was kept, without fetching anything.
   commit:
     needs: fetch
-    if: inputs.commit && needs.fetch.outputs.done == 'true'
+    if: (inputs.commit || github.event_name == 'schedule') && needs.fetch.outputs.done == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

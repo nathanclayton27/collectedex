@@ -101,10 +101,9 @@ One market price a week for every printing. They're in `site/prices/`, compresse
 
 A missing week or a file that can't be read leaves a gap. The site is published all the same, and an issue says which file it is.
 
-**Fetching the past, once:** Actions → past → Run workflow.
+**Fetching the past, once:** the workflow *past* does it by itself, ten weeks at a time, ten times a day, 90 seconds between two downloads. tcgcsv.com turns away whoever is faster (HTTP 429). When that happens the run ends without a failure and the next one goes on where it was; only after three runs in a row that got nothing it fails, and then somebody should look. With all of them there it makes the commit “Prices of the past”, and the next build of the site shows them. After that its timetable can be taken out.
 
-1. A try: *most* 3, *commit* off. The run's summary should say 3 weeks are there.
-2. All of it: *most* 200, *commit* on. It takes about 45 minutes (tcgcsv.com wants it slow; if it stops with “HTTP 429”, run it again after an hour, it goes on where it was) and makes the commit “Prices of the past”. The site shows them after the next build (Actions → site → Run workflow, or wait a day).
+By hand: Actions → past → Run workflow. *most* is how many weeks to fetch, *commit* whether to add the files when everything is there.
 
 tcgcsv.com gives its archive away and asks that no file is fetched twice. So don't delete the workflow's cache between runs: it has everything fetched so far, and a run that broke off goes on from there. Once the years are in the project, the workflow does nothing but say so.
 
