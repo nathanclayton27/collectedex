@@ -5,7 +5,7 @@ import { have, wish as wants } from '../pages.js';
 import { CONDITIONS, rel, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
 import { other } from '../pictures.js';
-import { $, $$, app, calm, clamp, count, dlg, esc, icon, limit, mix, picture, play, S, signs, spring, store, tell, usd, total, whole, find, LATE, quiet } from './base.js';
+import { $, $$, app, calm, clamp, count, dlg, esc, icon, limit, mix, offerTour, picture, play, S, signs, spring, store, tell, usd, total, whole, find, LATE, quiet } from './base.js';
 import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, pinsAgain, search, setPrizes, slotPages, symbolOf, tagOn, titleOf, titlesReady, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
@@ -235,7 +235,7 @@ export const filterRow = b => Object.entries({ ...b.choices, ...(have.any() && !
   ? `<div class="views" role="group" aria-label="${FILTER[k]}">${list.map(([v, t]) => `<button data-filter="line" data-value="${v}" aria-pressed="${(b.filter.line ? '1' : '') === v}">${esc(t)}</button>`).join('')}</div>`
   : `<label class="pick"><span class="sr">${FILTER[k]}</span><select data-filter="${k}">${list.map(([v, t]) => `<option value="${esc(v)}"${(b.filter[k] || '') === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`).join('');
 // Only the symbols on the open pages are explained. The line keeps its height, so nothing jumps when it's empty.
-export const legendRow = () => S.marking ? markBar() : `<div class="under"><ul class="legend" aria-label="What the symbols mean"></ul><button class="pic-it low" data-poster aria-label="Picture of this page to post">${CAMERA}<span aria-hidden="true">Picture</span></button>${(S.b?.filter.own === 'no' || sides() === 1 && S.mode === 'pages') && !S.b.ids && S.b.cards?.length ? '<button type="button" class="left" data-wish-all></button>' : ''}${S.b?.hidden?.length ? `<button type="button" class="left" data-hidden aria-haspopup="dialog">${count(S.b.hidden.length)}<span> prize and staff card${S.b.hidden.length > 1 ? 's' : ''}</span> hidden</button>` : ''}</div>`;
+export const legendRow = () => S.marking ? markBar() : `<div class="under"><ul class="legend" aria-label="What the symbols mean"></ul>${offerTour(have.any())}<button class="pic-it low" data-poster aria-label="Picture of this page to post">${CAMERA}<span aria-hidden="true">Picture</span></button>${(S.b?.filter.own === 'no' || sides() === 1 && S.mode === 'pages') && !S.b.ids && S.b.cards?.length ? '<button type="button" class="left" data-wish-all></button>' : ''}${S.b?.hidden?.length ? `<button type="button" class="left" data-hidden aria-haspopup="dialog">${count(S.b.hidden.length)}<span> prize and staff card${S.b.hidden.length > 1 ? 's' : ''}</span> hidden</button>` : ''}</div>`;
 function drawLegend() {
   const el = $('.legend', app); if (!el || turning) return;
   const html = legend($$('.book .spread .pocket[data-card]:not(.paper)', app).map(p => byId.get(p.dataset.card)), S.prints);
@@ -510,7 +510,7 @@ function fillCard(c) {
   if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); } });
 }
 // The place the card came from, if it's in view.
-export const home = id => hiddenOpen() ? tileOf(id) : $$('.pocket[data-card],.list [data-card]', app).find(p => p.dataset.card === id && p.offsetParent);
+export const home = id => hiddenOpen() ? tileOf(id) : [...$$('.pocket[data-card],.list [data-card]', app), ...$$('.fanned', app)].find(p => p.dataset.card === id && p.offsetParent);
 
 async function openCard(id, src) {
   if (loading) drop(); // the latest tap counts here too
@@ -617,6 +617,7 @@ document.addEventListener('click', e => {
   else if (S.marking && (el = at('.list tr.row')) && !at('a')) markOne(byId.get($('[data-tick]', el).dataset.tick), e.shiftKey);
   else if (S.marking && (el = at('.pocket[data-card]'))) { if (!e.detail) markOne(byId.get(el.dataset.card), e.shiftKey); } // a pointer has done it already
   else if (el = at('[data-version]')) { const l = versions(byId.get(S.card)), to = l.find(x => x.id === el.dataset.version); if (to) turnTo(to, l.indexOf(to) > l.findIndex(x => x.id === S.card) ? 1 : -1); }
+  else if (at('[data-tour]')) import('./tour.js').then(t => t.start(openBinder)).catch(console.warn);
   else if (el = at('[data-last]')) { const l = store.get('last', null); if (l?.key && binderOf(l.key)) openBinder(l.key, null, l.filter ?? {}, null, l.first); }
   else if (at('[data-send]')) sendCard(byId.get(S.card));
   else if (at('[data-wish-all]')) wishAll();

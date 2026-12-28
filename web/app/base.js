@@ -25,6 +25,10 @@ export const store = {
   set(k, v) { const key = 'binder-' + k, t = JSON.stringify(v); try { if (localStorage.getItem(key) === t) return; localStorage.setItem(key, t); } catch { return; } kept(key); },
 };
 
+// Someone's very first visit: nothing looked at, nothing ticked. They're offered the tour (tour.js), until they take it or come back.
+const fresh = !store.get('last', null);
+export const offerTour = any => fresh && !any && !store.get('toured', false) ? '<button type="button" class="tourist" data-tour>New here? <b>Show me around</b></button>' : '';
+
 // A picture, loaded once: a promise for the image, or for null if it isn't there. One that's late or missing is asked for at its other address too,
 // and whichever comes first is taken. Late means: nothing at all came from its host for a while, so a slow connection doesn't load things twice.
 // A host that was late or away three times in a row comes second for the rest of the visit.

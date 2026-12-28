@@ -768,6 +768,28 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 @container app (max-width:559px) or (max-height:520px) or ((min-width:1100px) and (max-width:1279px)){#app[data-look=art]{.acts .pic-it{display:none}.low{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;height:44px;margin-block:-6px;font-weight:600;font-size:15px;color:#fff}}}
 @container app (max-width:559px){#app[data-look=art]{.under{gap:0 6px}.under .legend{max-width:calc(100% - 50px)}.low{margin-right:-8px;& span{display:none}}}}
 /* From a set's first page to its cards by number */
+/* the three best cards on the first page of a binder that has no logo */
+#app[data-look=art] .plate .trio{flex:1 1 0;min-height:0;position:relative;container:trio/size;clip-path:inset(-60% -12% 0);margin:0 -4%}
+#app[data-look=art] .plate .trio + dl{margin-top:0}
+#app[data-look=art] .plate h2:has(+ .trio){margin-bottom:calc((var(--low,.24) - .5)*1em)}
+#app[data-look=art] .plate:has(.trio) h2:has(span + span){zoom:.74}
+.fanned{--w:min(38cqw,78cqh);position:absolute;left:50%;top:max(5px,calc((100cqh - var(--w)*1.5)/2));width:var(--w);aspect-ratio:63/88;padding:0;border:0;background:none;cursor:pointer;z-index:calc(2 - var(--a));transform:translate(calc(-50% + var(--k)*66%),calc(var(--a)*7%)) rotate(calc(var(--k)*11deg))}
+.fanned img{display:block;width:100%;height:100%;object-fit:fill;border-radius:4.6%/3.3%;box-shadow:0 5px 16px rgb(0 0 0/.6)}
+.fanned:is(.lifted,.away) img{visibility:hidden}.glass .fanned img{opacity:0;box-shadow:none}
+@container trio (max-height:76px){.fanned{display:none}}
+/* "Show me around" (tour.js): the line that offers it, and the tour itself */
+.tourist{padding:0;border:0;background:none;color:rgb(255 255 255/.8);font:inherit;font-size:16px;line-height:44px;white-space:nowrap;cursor:pointer;& b{font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}&[hidden]{display:none}}
+[data-look=art] .first .tourist{position:absolute;right:3.4cqw;bottom:2px;z-index:2}
+@container app (max-width:859px){[data-look=art] .first .tourist{right:0;left:0;bottom:auto;top:88px;width:max-content;margin:auto}.under:has(.tourist:not([hidden])) [data-wish-all]{display:none}}
+@container app (max-width:859px) and (max-height:520px){[data-look=art] .first .tourist{display:none}}
+.ways button{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:inherit;cursor:pointer}
+#tour{--text:'Hanken Grotesk',system-ui,sans-serif;--face:Anybody,'Arial Black',system-ui,sans-serif;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;color:#0a0c11;&::backdrop{background:none}
+  & .light{position:absolute;border-radius:16px;box-shadow:0 0 0 3px #fff,0 0 34px 4px rgb(255 255 255/.4),0 0 0 200vmax rgb(4 6 10/.76);transition:left .5s cubic-bezier(.3,.9,.3,1),top .5s cubic-bezier(.3,.9,.3,1),width .5s cubic-bezier(.3,.9,.3,1),height .5s cubic-bezier(.3,.9,.3,1);pointer-events:none}
+  & .say{position:absolute;left:0;top:0;width:min(350px,calc(100vw - 24px));padding:20px 20px 16px;border-radius:20px;background:#fff;box-shadow:0 24px 60px rgb(0 0 0/.6);font:17px/1.45 var(--text)}
+  & h2{margin:0 0 7px;font:650 21px/1.12 var(--face);font-stretch:108%;text-wrap:balance} & p{margin:0;color:#2f3541}
+  & div{display:flex;align-items:center;gap:6px;margin-top:16px} & span{margin-right:auto;color:#5a6170;font-size:15px;font-variant-numeric:tabular-nums}
+  & button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:none;color:#0a0c11;font:600 16px/1 var(--text);cursor:pointer;&.next{padding:0 22px;background:#0a0c11;color:#fff}&:focus-visible{outline:2.5px solid #3b6cff;outline-offset:2px}}}
+@media(prefers-reduced-motion:reduce){#tour .light{transition:none}}
 #app[data-look=art] .plate .mine{display:flex;align-items:center;justify-content:space-between;gap:10px;& .enter{margin-top:0;align-self:center;gap:7px;white-space:nowrap;font-family:inherit;border:0;cursor:pointer;&[hidden]{display:none}& svg{flex:none;width:1.15em;height:1.15em}&.full svg{fill:currentColor}&:disabled{cursor:default;background:none;padding-inline:0}}}
 #app[data-look=art] .plate .enter{--u:calc(1cqw*min(1,var(--rows)/var(--cols)));flex:none;align-self:flex-start;display:flex;align-items:center;min-height:clamp(36px,9.5*var(--u),44px);margin-top:calc(3*var(--u));padding:0 clamp(14px,4*var(--u),20px);border-radius:22px;background:rgb(255 255 255/.16);color:#fff;font-size:clamp(13px,3.5*var(--u),16px);font-weight:600;line-height:1.2;text-decoration:none;pointer-events:auto;transition:background .2s;&:hover{background:rgb(255 255 255/.28)}}
 

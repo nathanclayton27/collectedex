@@ -2,7 +2,7 @@
 import { SESSION, store as raw } from '../pages.js';
 import { $, app, limit, S, store } from './base.js';
 import { loadIndex, loadPins } from './data.js';
-import { fromAddress, fromAccount, getReady, useLook } from './engine.js';
+import { fromAddress, fromAccount, getReady, openBinder, useLook } from './engine.js';
 import { look } from './look.js';
 
 useLook(look);
@@ -18,6 +18,7 @@ async function start() {
   // The loading screen (index.html) closes to a line of light and opens onto the page.
   await window.curtain?.close();
   try { await fromAddress(); } catch (e) { console.error(e); app.innerHTML = '<p class="failed">Something went wrong. Please reload the page to try again.</p>'; } finally { window.curtain?.open(); }
+  if (new URLSearchParams(location.search).has('tour')) import('./tour.js').then(t => t.start(openBinder)).catch(console.warn); // from the about page
   // Accounts are optional: only when site/cloud.json names a project, and only for someone who has signed in on "My collection".
   const cloud = JSON.parse($('#cloud').textContent || 'null');
   if (cloud && raw.get(SESSION)) import('../account.js').then(m => m.account({ cloud, redraw: fromAccount })).catch(console.warn);

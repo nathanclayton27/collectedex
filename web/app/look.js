@@ -1,7 +1,7 @@
 // How the site looks and moves: the picture of a card fills the screen, and everything else sits directly on it.
 import { address } from '../pictures.js';
 import { have } from '../pages.js';
-import { $, $$, app, calm, clamp, count, dlg, esc, lead, limit, mix, picture, play, S, signs, siteName, spring, usd, wait, total } from './base.js';
+import { $, $$, app, calm, clamp, count, dlg, esc, lead, limit, mix, offerTour, picture, play, S, signs, siteName, spring, usd, wait, total } from './base.js';
 import { rel } from '../shops.js';
 import { browseHTML, browseReady } from './browse.js';
 import { binderOf, fillPins, front, index, load, owned, pinned, titleOf, worth, years } from './data.js';
@@ -14,6 +14,13 @@ import { Glass } from './glass.js';
 import { rest } from './base.js';
 import { store as kept } from './base.js';
 // Five cards for a fan (the third stands in front); its picture fills the screen behind them.
+// The three on the first page: the best looking ones, of different Pokémon where the binder has several, and of different kinds. The best lies in the middle.
+export function trio(b) {
+  const rest = [...(b.one ?? b.cards ?? [])].filter(c => c.img).sort((x, y) => y.grade - x.grade || (y.price ?? 0) - (x.price ?? 0)), out = [], who = c => c.sp?.length ? c.sp.join() : c.name.replace(/[^\p{L}' ].*$/u, '').trim();
+  const take = same => { for (const c of rest) { if (out.length === 3) return; if (!out.some(o => o.img === c.img || same(o, c))) out.push(c); } };
+  if (!(b.members && !b.filter?.line)) take((o, c) => who(o) === who(c)); take((o, c) => o.rarity === c.rarity); take(() => false); return out.length === 3 ? [out[1], out[0], out[2]] : out.length === 2 ? out : [];
+}
+const fanned = b => { const three = b.logo ? [] : trio(b); return three.length ? `<div class="trio">${three.map((c, i) => { const k = three.length === 3 ? i - 1 : i - .5; return `<button type="button" class="fanned" data-card="${esc(c.id)}" data-lean="${k * 11}" style="--k:${k};--a:${Math.abs(k)}" aria-label="${esc([c.name, c.no, c.set].filter(Boolean).join(', '))}"><img crossorigin="anonymous" src="${esc(c.img)}" alt="" draggable="false"></button>`; }).join('')}</div>` : ''; };
 const fanOf = b => b.fan ??= [...(b.one ?? b.cards ?? [])].filter(c => c.img).sort((x, y) => y.grade - x.grade || (y.price ?? 0) - (x.price ?? 0)).slice(0, 5);
 const artOf = b => fanOf(b)[fanOf(b).length >> 1] ?? b.cards?.find(c => c.img) ?? null;
 // The card that lights the screen while a spread is open: the binder's own first, then the most valuable one on it.
@@ -443,10 +450,10 @@ const held = new Map();
 function hold(pocket) {
   if (held.has(pocket)) { held.get(pocket).to = 1; return; }
   const c = S.b.cards.find(x => x.id === pocket.dataset.card), img = $('img', pocket); if (!img?.naturalWidth) return; const h = { to: 1, up: 0, x: .5, y: .5, tx: .5, ty: .5 };
-  const el = h.el = make('held' + (owned(c) ? ' have' : ''), `<div class="face"><img crossorigin="anonymous" src="${esc(c.img)}" alt="">${shine}<i class="tick"></i></div>`);
+  const lean = +pocket.dataset.lean, el = h.el = make('held' + (owned(c) ? ' have' : ''), `<div class="face"><img crossorigin="anonymous" src="${esc(c.img)}" alt="">${shine}<i class="tick"></i></div>`);
   let x = 0, y = 0;
   for (let n = pocket; n && n !== P.book; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
-  const w = Math.min(pocket.offsetWidth * .94, pocket.offsetHeight * .96 * 63 / 88), h1 = w * 88 / 63;
+  const w = pocket.dataset.lean ? pocket.offsetWidth : Math.min(pocket.offsetWidth * .94, pocket.offsetHeight * .96 * 63 / 88), h1 = w * 88 / 63;
   Object.assign(el.style, { left: x + (pocket.offsetWidth - w) / 2 + 'px', top: y + (pocket.offsetHeight - h1) / 2 + 'px', width: w + 'px', height: h1 + 'px' });
   Object.assign(el.dataset, { foil: c.foil, frame: frameOf(c) }); el.style.setProperty('--foil-clip', c.clip);
   P.book.append(el); pocket.classList.add('lifted'); held.set(pocket, h); foilOn(el.firstChild, c, el, picture);
@@ -456,7 +463,7 @@ function hold(pocket) {
     if (held.get(pocket) !== h || !el.isConnected) return;
     v = v * .72 + (h.to - h.up) * .13; h.up += v; h.x = mix(h.x, h.tx, .2); h.y = mix(h.y, h.ty, .2);
     if (!h.to && h.up < .015) return h.drop();
-    face.style.transform = `translateZ(${(h.up * 150).toFixed(1)}px) rotateX(${((.5 - h.y) * 34 * h.up).toFixed(2)}deg) rotateY(${((h.x - .5) * 38 * h.up).toFixed(2)}deg)`;
+    face.style.transform = `${pocket.dataset.lean ? `translateY(${(-h.up * 15).toFixed(2)}%) rotate(${(lean * (1 - clamp(h.up))).toFixed(2)}deg) ` : ''}translateZ(${(h.up * 150).toFixed(1)}px) rotateX(${((.5 - h.y) * 34 * h.up).toFixed(2)}deg) rotateY(${((h.x - .5) * 38 * h.up).toFixed(2)}deg)`;
     el.style.setProperty('--mx', h.x.toFixed(3)); el.style.setProperty('--my', h.y.toFixed(3)); el.style.setProperty('--up', clamp(h.up).toFixed(3));
     requestAnimationFrame(step);
   };
@@ -478,7 +485,7 @@ function float(view, book) {
   view.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || S.busy || turning || dlg.open) return;
     aim(e.clientX / me.w - .5, (e.clientY - app.offsetTop) / me.h - .5);
-    const p = S.marking ? null : e.target.closest?.('.pocket[data-card]:not(.paper)');
+    const p = S.marking ? null : e.target.closest?.('.pocket[data-card]:not(.paper),.fanned');
     for (const [q, h] of held) if (q !== p) h.to = 0;
     if (!p || e.buttons) return;
     hold(p);
@@ -679,7 +686,7 @@ export const look = {
       <div class="reel">${list.map(b => `<div class="slide"><button data-open="${esc(b.key)}" aria-label="${esc(`Open ${nameOf(b)}: ${brief(b)}`)}"></button></div>`).join('')}</div>
       <button class="go prev" data-by="-1" aria-label="Previous binder">${arrow(-1)}</button><button class="go next" data-by="1" aria-label="Next binder">${arrow(1)}</button>
       <nav class="index" aria-label="Popular binders" style="--n:${list.length}">${list.map((b, i) => `<button data-go="${i}">${pinned(b) ? `${pinIcon}<span class="sr">Pinned: </span>` : ''}${esc(nameOf(b))}</button>`).join('')}</nav>
-      <button class="more" data-more>Every Pokémon, set, trainer and artist ${down}</button></section>${browseHTML()}`;
+      <button class="more" data-more>Every Pokémon, set, trainer and artist ${down}</button>${offerTour(have.any())}</section>${browseHTML()}`;
   },
 
   homeReady(view) {
@@ -745,9 +752,9 @@ export const look = {
   titlePage(b) {
     const w = worth(b), x = b.now ?? b, all = b.whole ?? b.cards, what = b.dex ? 'Pokémon' : S.prints && !b.slots ? 'versions' : 'cards';
     if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(only(b))} only</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
-    return `<div class="plate">${plateName(b)}${only(b) ? `<p class="about">${esc(only(b))} only</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}
+    return `<div class="plate">${plateName(b)}${only(b) ? `<p class="about">${esc(only(b))} only</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}${fanned(b)}
       <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
-      <p${b.ids ? '' : ' class="mine"'}><span>You have <span data-count></span> of the ${count(all.length)} ${what} here.${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price and ${unpriced(b) === 1 ? 'isn’t' : 'aren’t'} counted.` : ''}</span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}</div>`;
+      <p${b.ids ? '' : ' class="mine"'}><span>You have <span data-count></span> of the ${count(all.length)} ${what} here.${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price yet.` : ''}</span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}</div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,
 

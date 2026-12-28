@@ -25,19 +25,21 @@ const HEAD = `
   float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`;
 // A page is a strip fixed at the spine: th0 is its angle there, kap how much it bends on the way out, gap the distance from the spine.
 const BEND = `
-  uniform float th0, kap, W, gap, pageH, back, lift; uniform vec4 rect; varying vec2 vUv; varying vec3 vP, vN, vT;
+  uniform float th0, kap, W, gap, pageH, back, lift, turned; uniform vec4 rect; varying vec2 vUv; varying vec3 vP, vN, vT; varying float vY;
   void main(){
-    vUv = uv; float side = back > .5 ? -1. : 1., xv = rect.x + uv.x * rect.z, s = (back > .5 ? W - xv : xv) + gap, th = th0 + kap * s / (W + gap);
+    vec2 off = (vec2(uv.x, 1. - uv.y) - .5) * rect.zw, cs = vec2(cos(turned), sin(turned)), at = rect.xy + rect.zw * .5 + vec2(off.x * cs.x - off.y * cs.y, off.x * cs.y + off.y * cs.x); vY = at.y; // turned: for a card that doesn't lie straight
+    vUv = uv; float side = back > .5 ? -1. : 1., xv = at.x, s = (back > .5 ? W - xv : xv) + gap, th = th0 + kap * s / (W + gap);
     vec3 p = abs(kap) < .002 ? vec3(s * cos(th0), 0., s * sin(th0)) : vec3((W + gap) / kap * (sin(th) - sin(th0)), 0., (W + gap) / kap * (cos(th0) - cos(th)));
-    p.y = pageH * .5 - rect.y - (1. - uv.y) * rect.w;
-    vec3 n = vec3(-sin(th), 0., cos(th)) * side, t = vec3(cos(th), 0., sin(th)) * side;
+    p.y = pageH * .5 - at.y;
+    vec3 n = vec3(-sin(th), 0., cos(th)) * side, t = vec3(cos(th), 0., sin(th)) * side * cs.x - vec3(0., cs.y, 0.);
     vec4 w = modelMatrix * vec4(p + n * lift, 1.); vP = w.xyz; vN = mat3(modelMatrix) * n; vT = mat3(modelMatrix) * t;
     gl_Position = projectionMatrix * viewMatrix * w;
   }`;
 // A card: its picture, its foil (foilfx.js) and a gloss, all lit from where the light stands over the card.
 const CARD = HEAD + FOILFX + AREA + GLOSS + `
-  uniform sampler2D map; uniform float ready, ghost; uniform vec2 size;
+  uniform sampler2D map; uniform float ready, ghost, tuck; uniform vec2 size; varying float vY;
   void main(){
+    if (tuck > 0. && vY > tuck) discard; // the rest is tucked in
     vec2 s = vec2(vUv.x, 1. - vUv.y), p = s * size; float r = size.x * .046, d = box(p - size * .5, size * .5, r), px = fwidth(d) + .001, a = 1. - smoothstep(-px, px * .2, d); fxK = clamp(1. / fwidth(p.x), .3, 3.);
     if (a < .02) discard;
     vec3 N = normalize(vN), Tn = normalize(vT), V = normalize(eye - vP); bool front = dot(N, V) > 0.; if (!front) { N = -N; Tn = -Tn; }
@@ -47,6 +49,7 @@ const CARD = HEAD + FOILFX + AREA + GLOSS + `
     c = gloss(c, p, size, at);
     // A clear coat that glints when the page bends.
     vec3 Hv = normalize(normalize(to) + V); c += pow(max(dot(N, Hv), 0.), 220.) * .16 + down(1.4, 0., abs(d + 1.)) * .10;
+    if (tuck > 0.) c *= mix(1., .62, smoothstep(tuck - size.y * .15, tuck, vY));
     a *= ready;
     if (ghost > .5) { c = mix(c * .82, vec3(1.), .2); a *= .6; } // the card behind an empty slot
     gl_FragColor = vec4(c, a);
@@ -58,6 +61,13 @@ const DASH = HEAD + `
     vec2 p = vUv * size, c = p - size * .5, b = size * .5 - room; float d = box(c, b, (size.x - room * 2.) * .046), px = fwidth(d) + .001, on = 1. - smoothstep(.55, .55 + px * 1.3, abs(d - 2.2));
     vec2 q = abs(c) - b; float along = q.x > q.y ? c.y : c.x, w = fwidth(along) / 7.5, f = abs(fract(along / 7.5) - .5); on *= 1. - smoothstep(.29 - w, .29 + w, f);
     if (on < .02) discard; gl_FragColor = vec4(1., 1., 1., on * .86);
+  }`;
+// The shadow of a card that lies on another one.
+const CAST = HEAD + `
+  uniform vec2 size; uniform float room, tuck, ready; varying float vY;
+  void main(){
+    if (vY > tuck) discard; float d = box((vUv - .5) * size, size * .5 - room, (size.x - room * 2.) * .046), a = 1. - smoothstep(-room * .3, room, d);
+    if (a < .01) discard; gl_FragColor = vec4(0., 0., 0., a * a * .62);
   }`;
 const FLAT = HEAD + `
   uniform sampler2D map; void main(){ vec4 c = texture2D(map, vUv); if (c.a < .01) discard; gl_FragColor = c; }`;
@@ -83,7 +93,7 @@ const SHEET = HEAD + `
 // ── pages ──
 const quads = {}, tex = new Map(), quad = n => quads[n] ??= new T.PlaneGeometry(1, 1, n, 1), v4 = x => new T.Vector4(...x);
 function material(frag, { defines, ...own }) {
-  const uniforms = { ...share }; for (const k in own) uniforms[k] = { value: own[k] };
+  const uniforms = { ...share, turned: { value: 0 }, tuck: { value: 0 } }; for (const k in own) uniforms[k] = { value: own[k] };
   return new T.ShaderMaterial({ ...(defines && { defines }), uniforms, vertexShader: BEND, fragmentShader: frag, transparent: true, side: T.DoubleSide, extensions: { derivatives: true } });
 }
 // Pictures go to the graphics chip one per frame, or a few while nothing moves. Nine at once, as a page has, would hold up a turn.
@@ -133,7 +143,7 @@ function complete() {
   stale = 2; return true;
 }
 // The programs for sheets, dashes and symbols, kept the same way.
-function keep() { for (const [name, frag] of Object.entries({ SHEET, DASH, FLAT })) if (!made.has(name)) { const m = new T.Mesh(quad(4), material(frag, {})), s = new T.Scene(); made.set(name, m); s.add(m); gl.compile(s, cam); }
+function keep() { for (const [name, frag] of Object.entries({ SHEET, DASH, FLAT, CAST })) if (!made.has(name)) { const m = new T.Mesh(quad(4), material(frag, {})), s = new T.Scene(); made.set(name, m); s.add(m); gl.compile(s, cam); }
   if (!made.has('plain')) { const m = new T.Mesh(quad(12), material(CARD, { defines: { FX: 0 } })), s = new T.Scene(); made.set('plain', m); s.add(m); gl.compile(s, cam); } }
 const boxOf = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 // Where a card sits in its pocket; not measured from the picture, which has no size until it's loaded.
@@ -158,6 +168,13 @@ function pageOf(el, right) {
     if (r.w * pace.full > 270 && !gap && !paper) m.big = c.big;
     return m;
   });
+  // The three cards on a first page (look.js): turned, one over the other, and cut off where the figures begin.
+  const tray = $('.trio', el); if (tray) { const end = boxOf(tray), tuck = end.y + end.h - P.y, far = s => Math.abs(s.dataset.lean); $$('.fanned', tray).filter(s => s.offsetWidth && byId.get(s.dataset.card)).sort((a, b) => far(b) - far(a)).forEach((s, i) => {
+    const c = byId.get(s.dataset.card), b = boxOf(s), w = s.offsetWidth, h = w * 88 / 63, x = b.x + (b.w - w) / 2 - P.x, y = b.y + (b.h - h) / 2 - P.y, small = texture(c.img), lies = { ...own, turned: s.dataset.lean * Math.PI / 180, tuck }, k = w * .11, lift = 2 + i * 1.5;
+    const cast = add(new T.Mesh(quad(8), material(CAST, { ...lies, room: k, size: new T.Vector2(w + k * 2, h + k * 2), rect: v4([x - k, y - k * .6, w + k * 2, h + k * 2]), lift: lift - .7 })), 1 + i * .4);
+    const m = add(new T.Mesh(quad(12), material(CARD, { ...lies, map: small.map, ready: small.there ? 1 : 0, size: new T.Vector2(w, h), rect: v4([x, y, w, h]), lift, ...foilOf(c), ghost: 0, ...(!made.get(patternOf(c)) && { defines: { FX: 0 } }) })), 1.2 + i * .4); if (!made.get(patternOf(c))) m.wants = c;
+    outline(m.material.uniforms, c); Object.assign(m, { pocket: s, cast, got: small.there, ready: small.ready.then(ok => { m.got = ok; }) }); if (w * pace.full > 270) m.big = c.big; g.cards.push(m);
+  }); }
   g.right = right; g.bend = (a, k) => { for (const m of g.children) { m.material.uniforms.th0.value = a; m.material.uniforms.kap.value = k; } };
   root.add(g); return g;
 }
@@ -197,7 +214,7 @@ function frame(now) {
   const pose = `${give} ${x} ${y} ${sway}`; if (turning || pose !== posed || now - near.t < 160) moved = now; posed = pose; moving = now - moved < 260;
   { const to = pace.ratio(moving); if (to !== ratio) { resize(to); stale = Math.max(stale, 1); } }
   let seen = `${near.x.toFixed(1)} ${near.y.toFixed(1)} ${pose} `;
-  for (const g of pages) for (const m of g.cards) { const f = m.material.uniforms.ready; if (m.got && f.value < 1 || !m.got && f.value) stale = Math.max(stale, 1); f.value = m.got ? Math.min(1, f.value + dt * 5) : 0; m.visible = !m.pocket.matches('.lifted,.due'); seen += m.visible ? m.pocket.className.length : '-'; if (m.tick) { const on = m.visible, k = m.pocket.classList; if (m.dash) m.dash.visible = on && k.contains('lack'); m.tick.visible = on && k.contains('have'); if (m.sym) m.sym.visible = on; } }
+  for (const g of pages) for (const m of g.cards) { const f = m.material.uniforms.ready; if (m.got && f.value < 1 || !m.got && f.value) stale = Math.max(stale, 1); f.value = m.got ? Math.min(1, f.value + dt * 5) : 0; m.visible = !m.pocket.matches('.lifted,.due'); seen += m.visible ? m.pocket.className.length : '-'; if (m.cast) m.cast.visible = m.visible && m.got; if (m.tick) { const on = m.visible, k = m.pocket.classList; if (m.dash) m.dash.visible = on && k.contains('lack'); m.tick.visible = on && k.contains('have'); if (m.sym) m.sym.visible = on; } }
   // Drawn only when something is different. The light that wanders by itself is slow: 30 pictures a second are enough for it.
   drew = !!turning || stale > 0 || (seen !== shown && !(idle && now - drawn < 28));
   if (drew) { gl.render(scene, cam); shown = seen; drawn = now; if (stale) stale--; }
