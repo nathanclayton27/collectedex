@@ -31,7 +31,7 @@ Before publishing, the build counts cards, sets, pictures and prices. If there a
 
 **The issue** opens when the site has stood still for a day and a half, or a source has been silent for days. It says what's wrong and closes itself.
 
-**Once a week** (on Thursday, or the first good build after it) today's prices also join the past ones, for the lines in a card's details and on “My collection”. See “Past prices”.
+**Every day** today's prices also join those of the last month, and once a week (on Thursday, or the first good build after it) all the past ones, for the lines in a card's details and on “My collection”. See “Past prices”.
 
 **Once a month** the build saves what it has learned to the project (a commit named "Learned this month"). GitHub switches off the timer of a public project in which nothing happens for 60 days, and this keeps the project going.
 
@@ -93,17 +93,22 @@ Where on a card the foil is follows from set, rarity and printing (`web/foil.js`
 
 ## Past prices
 
-One market price a week for every printing. They're in `site/prices/`, compressed text; `zcat site/prices/2026.txt.gz | head` shows how it's written.
+A market price for every printing: one for every day of the last month, and one a week for the time before that.
+
+In a card's details and on “My collection” the choices of time (1W, 1M, 3M, 6M, 1Y, All) come up one by one, each as soon as there are prices from that far back.
+
+The weekly ones are in `site/prices/`, compressed text; `zcat site/prices/2026.txt.gz | head` shows how it's written.
 
 - `2024.txt.gz`, `2025.txt.gz`…: the years before this was built, made once from tcgcsv.com's archive.
 - `2027-01.txt.gz`…: one small file a month (about 0.3 MB), added by the monthly commit. No file is ever changed afterwards.
 - Weeks that aren't in a file yet are in the cache, and at `api/weeks.txt` on the site, so a build that has lost its cache gets them back.
+- The single days of the last month are never in a file here, only in the cache and at `api/days.txt`.
 
 A missing week or a file that can't be read leaves a gap. The site is published all the same, and an issue says which file it is.
 
-**Fetching the past, once:** the workflow *past* does it by itself, ten weeks at a time, ten times a day, 90 seconds between two downloads. tcgcsv.com turns away whoever is faster (HTTP 429). When that happens the run ends without a failure and the next one goes on where it was; only after three runs in a row that got nothing it fails, and then somebody should look. With all of them there it makes the commit “Prices of the past”, and the next build of the site shows them. After that its timetable can be taken out.
+**Fetching the past, once:** the workflow *past* does it by itself, ten days at a time, ten times a day, 90 seconds between two downloads. It starts with the newest and goes back: the last 8 days, then a day of each week until February 2024, and at the end the other days of the last month. After every run it starts a build of the site, which shows what's there so far. tcgcsv.com turns away whoever is faster (HTTP 429). When that happens the run ends without a failure and the next one goes on where it was; only after three runs in a row that got nothing it fails, and then somebody should look. With all of them there it makes the commit “Prices of the past”, and the next build of the site shows them. After that its timetable can be taken out.
 
-By hand: Actions → past → Run workflow. *most* is how many weeks to fetch, *commit* whether to add the files when everything is there.
+By hand: Actions → past → Run workflow. *most* is how many archives to fetch, *commit* whether to add the files when everything is there.
 
 tcgcsv.com gives its archive away and asks that no file is fetched twice. So don't delete the workflow's cache between runs: it has everything fetched so far, and a run that broke off goes on from there. Once the years are in the project, the workflow does nothing but say so.
 

@@ -9,7 +9,7 @@
 .past .say:empty,.past .note:empty{display:none}
 .past .say button{border:0;background:none;color:#fff;font:inherit;padding:12px 0;margin:-12px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .past .spans{display:inline-flex;margin-left:-3px;padding:2px;border-radius:22px;background:rgb(255 255 255/.12)}
-.past .spans button{height:40px;padding:0 13px;border:0;border-radius:20px;background:none;color:rgb(255 255 255/.88);font:600 15px/1 var(--text);cursor:pointer}
+.past .spans button{height:40px;min-width:44px;padding:0 11px;font-variant-numeric:tabular-nums;border:0;border-radius:20px;background:none;color:rgb(255 255 255/.88);font:600 15px/1 var(--text);cursor:pointer}
 .past .spans button:hover{background:rgb(255 255 255/.12)}
 .past .spans [aria-pressed=true]{background:#fff;color:#0a0c11}
 .past .plot{position:relative;height:var(--tall,184px);margin-top:10px;border-radius:8px;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -32,7 +32,7 @@
 .past .head+.say{margin-top:5px}
 .past .note{margin:12px 0 0;font:400 15px/1.4 var(--text);color:rgb(255 255 255/.72)}
 .card>.past{margin-top:4px;--tall:clamp(210px,21vw,290px)}.card>.past .sum{font-size:18px}
-@media(max-width:430px){.past .head+.say{margin-top:9px}.past .spans{display:flex;width:calc(100% + 6px);& button{flex:1 1 auto;padding:0 8px}}}
+@media(max-width:430px){.past .head+.say{margin-top:9px}.past .spans{display:flex;width:calc(100% + 6px);max-width:calc(74px*var(--n,6));& button{flex:1 1 0;min-width:0;padding:0 4px}}}
 @media(prefers-reduced-motion:reduce){.past{transition:none}}
 @media(forced-colors:active){
   .past .spans button{border:1px solid ButtonText}.past .spans [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}

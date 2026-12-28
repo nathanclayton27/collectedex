@@ -1,6 +1,7 @@
 name: past
-# Fetches one old price list a week from tcgcsv.com's archive (since February 2024) and adds them to the project as site/prices/<year>.txt.gz.
-# About 150 downloads of 2 to 4 MB, ten in a run, 90 seconds apart: tcgcsv.com turns away whoever is faster. None is fetched twice: what was taken from them is kept between runs. docs/UPDATES.md says more.
+# Fetches old price lists from tcgcsv.com's archive: every day of the last month and one a week before that, since February 2024. The newest come first, and after every run the site is built with what's there.
+# When it has them all it adds the weeks to the project as site/prices/<year>.txt.gz.
+# About 180 downloads of 2 to 4 MB, ten in a run, 90 seconds apart: tcgcsv.com turns away whoever is faster. None is fetched twice: what was taken from them is kept between runs. docs/UPDATES.md says more.
 # When the files are in the project it has nothing left to do: then the timetable below can go.
 on:
   schedule:
@@ -31,6 +32,7 @@ jobs:
       contents: read
     outputs:
       done: ${{ steps.fetch.outputs.done }}
+      news: ${{ steps.fetch.outputs.news }}
       day: ${{ steps.fetch.outputs.day }}
     steps:
       - uses: actions/checkout@v7
@@ -88,3 +90,16 @@ jobs:
           git add site/prices
           git commit -m "Prices of the past, one a week since February 2024"
           git pull --rebase && git push
+
+  # The site, with the lines as long as they are now.
+  show:
+    needs: [fetch, commit]
+    if: always() && needs.fetch.outputs.news == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # to start the other workflow
+    steps:
+      - run: gh workflow run site.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

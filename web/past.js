@@ -23,9 +23,10 @@ export function lineOf({ days, values, today, price }) {
   while (points.length && points.at(-1).v === null) points.pop();
   return points;
 }
-export const SPANS = [['month', 'Month', 30], ['half', 'Half year', 182], ['year', 'Year', 365], ['all', 'All', Infinity]];
-// The choices that show less than everything, and everything. One alone isn't a choice.
-export const spansFor = days => SPANS.filter(([, , n]) => n === Infinity || days > n + 10);
+// [key, on the button, days, in words]
+export const SPANS = [['week', '1W', 7, 'One week'], ['month', '1M', 30, 'One month'], ['quarter', '3M', 91, 'Three months'], ['half', '6M', 182, 'Six months'], ['year', '1Y', 365, 'One year'], ['all', 'All', Infinity, 'Everything']];
+// Each one is offered once there are prices from that far back, so a new card starts with a week. Everything: when that's more than the longest of them.
+export function spansFor(days) { const l = SPANS.filter(([, , n]) => n <= days), longest = l.at(-1)?.[2] ?? 0; return !l.length || days > longest + 10 ? [...l, SPANS.at(-1)] : l; }
 // From the day closest to the start of the span on.
 export function cut(points, days) {
   if (!points.length || days === Infinity) return points;
@@ -92,9 +93,9 @@ let span = 'half', count = 0; // the span someone chose stays for the next card
 // from: the amount from which on cents don't matter. get(days) → { points, note }, or a promise of it. Returns { again() }, for when the figures have changed.
 function chart(box, { title, what, today, length, from = WHOLE, get }) {
   const say = make('p', 'say'), plot = make('div', 'plot'), note = make('p', 'note'), back = draw('svg', { class: 'grid', 'aria-hidden': 'true' }), front = draw('svg', { class: 'line', 'aria-hidden': 'true' }), end = make('i', 'end'), tip = make('div', 'tip'), hair = make('i', 'hair'), spot = make('i', 'spot'), id = `past-${++count}`;
-  const spans = spansFor(length), pick = make('div', 'spans'), head = make('div', 'head'); head.append(title ? make('h3', '', title) : say, ...(spans.length > 1 ? [pick] : []));
-  pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'How far back');
-  for (const [key, word] of spans) { const b = make('button', '', word); b.type = 'button'; b.dataset.span = key; pick.append(b); }
+  const spans = spansFor(length), pick = make('div', 'spans'), head = make('div', 'head'); head.append(title ? make('h3', '', title) : say, ...(spans[0][2] < Infinity ? [pick] : []));
+  pick.style.setProperty('--n', spans.length); pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'How far back');
+  for (const [key, word, , long] of spans) { const b = make('button', '', word); b.type = 'button'; b.dataset.span = key; b.title = long; b.setAttribute('aria-label', long); pick.append(b); }
   for (const x of [hair, spot, tip]) x.hidden = true;
   plot.append(back, front, end, hair, spot, tip); plot.tabIndex = 0; for (const [k, v] of Object.entries({ role: 'slider', 'aria-label': what, 'aria-valuemin': 0 })) plot.setAttribute(k, v);
   box.replaceChildren(head, ...(title ? [say] : []), plot, note);
@@ -171,7 +172,7 @@ function chart(box, { title, what, today, length, from = WHOLE, get }) {
 // It draws itself when it can be seen.
 const whenSeen = (box, run, margin = '0px') => { const o = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { o.disconnect(); run(); } }, { rootMargin: margin, threshold: 0 }); o.observe(box); };
 
-const YET = 'No price history for this card yet. It gets a new price every week.';
+const YET = 'No price history for this card yet. It gets a new price every day, and the line starts with the third.';
 // In a card's details. c: the card. today: the day its price is from.
 export async function cardPast(box, c, today) {
   if (!c.gid) return; let file;
@@ -189,10 +190,10 @@ const FEW = 20; // groups whose own files are less to load than the one with eve
 // For a whole collection. Nothing is loaded before the section is near. list: [{ id, price }]. groups: TCGplayer's numbers for the sets they're in, or null if some aren't known.
 export function allPast(box) {
   let now = null, ch = null, seen = false, from = null, open = 0;
-  const parts = days => now.groups && now.groups.length <= FEW ? now.groups.map(g => `data/past/${g}.json`) : [1, 2, 3].slice(0, days <= 182 ? 1 : days <= 365 ? 2 : 3).map(i => `data/past/all-${i}.json`);
+  const parts = days => now.groups && now.groups.length <= FEW ? now.groups.map(g => `data/past/${g}.json`) : (days <= 30 ? [0] : [1, 2, 3].slice(0, days <= 182 ? 1 : days <= 365 ? 2 : 3)).map(i => `data/past/all-${i}.json`);
   const get = async days => {
     const files = await Promise.all(parts(days).map(load)), r = worthOf({ ...now, files, days }), left = r.of - r.counted, many = n => n.toLocaleString('en-US');
-    return { points: r.points.length > 2 ? r.points : [], note: r.points.length < 3 ? 'There’s no price history for these cards yet. It gets a new day every week.' : left ? `Counts ${many(r.counted)} of your ${many(r.of)} cards. The ${left === 1 ? 'other one has' : 'others have'} no price from that far back.` : '' };
+    return { points: r.points.length > 2 ? r.points : [], note: r.points.length < 3 ? 'There’s no price history for these cards yet. It gets a new price every day.' : left ? `Counts ${many(r.counted)} of your ${many(r.of)} cards. The ${left === 1 ? 'other one has' : 'others have'} no price from that far back.` : '' };
   };
   async function start() {
     const me = ++open;

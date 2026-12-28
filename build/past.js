@@ -1,8 +1,9 @@
-// What cards cost in the past: a market price for every printing on one day of each week, since tcgcsv.com's archive began.
+// What cards cost in the past: a market price for every printing on one day of each week, since tcgcsv.com's archive began, and on every day of the last month.
 //   site/prices/2024.txt.gz …     the years from the archive, made once (backfill.js)
 //   site/prices/2027-01.txt.gz …  the weeks the daily builds have collected, added once a month (keep.js)
 // A file there never changes once it's in the project, so the project only grows by what's new.
-// Weeks that aren't in one yet are in cache/weeks.txt, and at api/weeks.txt on the site for a build that has lost its cache.
+// Weeks that aren't in one yet are in cache/weeks.txt, and at api/weeks.txt on the site for a build that has lost its cache. The single days are only there: cache/days.txt and api/days.txt.
+// While the archive is still being fetched, what's there so far is in cache/backfill/ (backfill.js).
 import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -14,7 +15,7 @@ import { absurd } from './prices.js';
 export const FIRST = '2024-02-08', WEEK = 7 * DAY; // the archive's first day, a Thursday. Weeks count from there.
 export const weekOf = day => Math.floor((Date.parse(day.slice(0, 10)) - Date.parse(FIRST)) / WEEK);
 export const dayOf = week => new Date(Date.parse(FIRST) + week * WEEK).toISOString().slice(0, 10);
-const FRESH = 7, HALF = 27; // days; weekly points that half a year needs
+const FRESH = 7, HALF = 27, MONTH = 31, RECENT = 38; // days; weekly points that half a year needs; days that are kept one by one; days in the file for a week and a month: one weekly point more than a month, at any time
 const ABOUT = '# What every printing cost at TCGplayer (market price), in cents, whole dollars from $1,000 on. The first line has the days. Then a line for each printing: its first price,\n# and for each day after that how much it changed. Nothing between two commas: no change. x: no price that day.\n';
 
 // ---------- Tables ---------- { days: ['2024-02-08', …], of: Map of "42346-h" → [cents or null, one for each day] }
@@ -44,42 +45,51 @@ export function read(text) {
   return { days, of };
 }
 
-// Several tables as one. Of two with the same week, the first one counts.
-export function join(tables) {
-  const from = new Map(); // week → [table, column]
-  for (const t of tables) t.days.forEach((d, i) => { if (!from.has(weekOf(d))) from.set(weekOf(d), [t, i]); });
-  const columns = [...from].sort((a, b) => a[0] - b[0]).map(x => x[1]), of = new Map();
+// Several tables as one. Of two with the same week, the first one counts, or with same = byDay of two with the same day.
+export const byDay = day => day;
+export function join(tables, same = weekOf) {
+  const from = new Map(); // week or day → [table, column]
+  for (const t of tables) t.days.forEach((d, i) => { if (!from.has(same(d))) from.set(same(d), [t, i]); });
+  const columns = [...from.values()].sort(([t, i], [u, k]) => t.days[i] < u.days[k] ? -1 : 1), of = new Map();
   columns.forEach(([t, i], at) => { for (const [id, values] of t.of) { const v = values[i]; if (v === null) continue; if (!of.has(id)) of.set(id, Array(columns.length).fill(null)); of.get(id)[at] = v; } });
   return { days: columns.map(([t, i]) => t.days[i]), of };
 }
 
 // ---------- Collecting ----------
 
-// Everything there is: { all, weeks, notes }. weeks: only what isn't in the project yet. No file has to be there, and one that can't be read is left out and reported.
+// Everything there is: { all, weeks, days, notes }. all: one day a week. weeks: only what isn't in the project yet. days: the last month, day by day. No file has to be there, and one that can't be read is left out and reported.
 export async function loadPast({ root, dir, online = null, log = console.log }) {
-  const folder = path.join(root, 'site/prices'), file = path.join(dir, 'weeks.txt'), kept = [], notes = [];
+  const folder = path.join(root, 'site/prices'), kept = [], notes = [];
   for (const f of fs.existsSync(folder) ? fs.readdirSync(folder).filter(f => f.endsWith('.txt.gz')).sort() : []) {
     try { kept.push(read(gunzipSync(fs.readFileSync(path.join(folder, f))).toString())); } catch (e) { notes.push(`site/prices/${f} can’t be read, so the lines of past prices have a gap: ${e.message}`); }
   }
-  let mine = nothing();
-  try {
-    if (fs.existsSync(file)) mine = read(fs.readFileSync(file, 'utf8'));
-    else if (online) { const res = await ask(`${online}api/weeks.txt`, { tries: 2 }); if (res.ok && res.body) mine = read(res.body); }
-  } catch (e) { log(`the newest weeks of past prices are lost: ${e.message}`); }
-  const saved = new Set(kept.flatMap(t => t.days.map(weekOf))), weeks = join([mine.days.some(d => saved.has(weekOf(d))) ? without(mine, saved) : mine]);
-  return { all: join([...kept, weeks]), weeks, notes };
+  const newest = async f => {
+    try {
+      const file = path.join(dir, f); if (fs.existsSync(file)) return read(fs.readFileSync(file, 'utf8'));
+      if (online) { const res = await ask(`${online}api/${f}`, { tries: 2 }); if (res.ok && res.body) return read(res.body); }
+    } catch (e) { log(`the newest past prices are lost (${f}): ${e.message}`); }
+    return nothing();
+  };
+  const soFar = f => { const file = path.join(dir, 'backfill', f); try { return fs.existsSync(file) ? read(gunzipSync(fs.readFileSync(file)).toString()) : nothing(); } catch (e) { log(`${f} from the archive can’t be read: ${e.message}`); return nothing(); } };
+  const mine = await newest('weeks.txt'), days = join([await newest('days.txt'), soFar(SO_FAR.days)], byDay);
+  const saved = new Set(kept.flatMap(t => t.days.map(weekOf))), weeks = only(mine, d => !saved.has(weekOf(d)));
+  return { all: join([...kept, soFar(SO_FAR.weeks), weeks]), weeks, days, notes };
 }
-const without = ({ days, of }, gone) => { const stay = days.map((d, i) => i).filter(i => !gone.has(weekOf(days[i]))); return { days: stay.map(i => days[i]), of: new Map([...of].map(([id, v]) => [id, stay.map(i => v[i])])) }; };
+export const SO_FAR = { weeks: 'weeks-so-far.txt.gz', days: 'days-so-far.txt.gz' };
+// Some of a table's days, and the printings that had a price on one of them.
+const only = ({ days, of }, fits) => { const stay = days.map((d, i) => i).filter(i => fits(days[i])); return stay.length === days.length ? { days, of } : { days: stay.map(i => days[i]), of: new Map([...of].map(([id, v]) => [id, stay.map(i => v[i])]).filter(r => r[1].some(v => v !== null))) }; };
+const since = (table, days) => { const from = Date.parse(table.days.at(-1)) - days * DAY; return only(table, d => Date.parse(d) > from); };
 
-// Once a week, today's prices go in with the others: on Thursday, or on the first day after it with a good build. cache: from prices.js.
-export function addWeek({ past, cache, dir }) {
-  const day = cache.updated?.slice(0, 10), file = path.join(dir, 'weeks.txt');
-  if (day && weekOf(day) >= 0 && !past.all.days.some(d => weekOf(d) === weekOf(day))) {
+// Today's prices go in with the last month's, and once a week with all the others: on Thursday, or on the first day after it with a good build. cache: from prices.js.
+export function addToday({ past, cache, dir }) {
+  const day = cache.updated?.slice(0, 10), week = day && weekOf(day) >= 0 && !past.all.days.some(d => weekOf(d) === weekOf(day));
+  if (week || day && !past.days.days.includes(day)) {
     // Not the prices of a group that hasn't answered for a week.
     const rows = Object.values(cache.groups).filter(g => Date.parse(day) - Date.parse(g.asOf.slice(0, 10)) < FRESH * DAY).flatMap(g => g.rows);
-    if (rows.length) { const now = tableOf(day, rows); past = { ...past, weeks: join([past.weeks, now]), all: join([past.all, now]) }; }
+    if (rows.length) { const now = tableOf(day, rows); past = { ...past, days: join([past.days, now], byDay), ...(week && { weeks: join([past.weeks, now]), all: join([past.all, now]) }) }; }
   }
-  if (past.weeks.days.length) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, write(past.weeks)); } else fs.rmSync(file, { force: true });
+  past = { ...past, days: since(past.days, MONTH) }; fs.mkdirSync(dir, { recursive: true });
+  for (const f of ['weeks', 'days']) { const file = path.join(dir, `${f}.txt`); if (past[f].days.length) fs.writeFileSync(file, write(past[f])); else fs.rmSync(file, { force: true }); }
   return past;
 }
 
@@ -87,11 +97,11 @@ export function addWeek({ past, cache, dir }) {
 
 const lines = (days, rows) => ({ days, of: rows.map(([id, values]) => `${id} ${rowOf(values)}`).join('\n') });
 
-// data/past/<group>.json: what a card's details need, one for every group, also when there's nothing in it yet.
-// data/past/all-1.json to all-3.json: every card, for the worth of a large collection: the last half year, the half before it, and every fourth week of the time before that.
+// data/past/<group>.json: what a card's details need, one for every group, also when there's nothing in it yet. The last month has every day, the time before it one day a week.
+// data/past/all-0.json to all-3.json: every card, for the worth of a large collection: the last month day by day, the last half year, the half before it, and every fourth week of the time before that.
 // There a week without a price has the last one before it. In the groups' files it's a gap.
-export function pastFiles({ pockets, past: { days, of } }) {
-  const files = {}, groups = new Map(), every = [], seen = new Set();
+export function pastFiles({ pockets, past: { all: weeks, days: single = nothing() } }) {
+  const { days, of } = join([single, weeks], byDay), files = {}, groups = new Map(), every = [], seen = new Set();
   for (const p of pockets) {
     if (!groups.has(p.gid)) groups.set(p.gid, []);
     // A price that isn't TCGplayer's market price has no past here.
@@ -102,8 +112,8 @@ export function pastFiles({ pockets, past: { days, of } }) {
     const first = Math.min(...rows.map(r => r[1].findIndex(v => v !== null)));
     files[`data/past/${gid}.json`] = rows.length ? lines(days.slice(first), rows.map(([id, v]) => [id, v.slice(first)])) : lines([], []);
   }
-  const held = every.map(([id, values]) => { let last = null; return [id, values.map(v => last = v ?? last)]; }), all = days.map((_, i) => i);
-  const parts = [all.slice(-HALF), all.slice(-2 * HALF, -HALF), all.slice(0, -2 * HALF).filter(i => i % 4 === 0)];
-  parts.forEach((at, i) => { files[`data/past/all-${i + 1}.json`] = { ...lines(at.map(k => days[k]), held.map(([id, v]) => [id, at.map(k => v[k])]).filter(r => r[1].some(v => v !== null))), ...(i === 0 && { from: days[0] ?? null }) }; });
+  const held = every.map(([id, values]) => { let last = null; return [id, values.map(v => last = v ?? last)]; }), weekly = new Set(weeks.days), all = days.map((_, i) => i).filter(i => weekly.has(days[i])), recent = Date.parse(days.at(-1)) - RECENT * DAY;
+  const parts = [days.map((_, i) => i).filter(i => Date.parse(days[i]) > recent), all.slice(-HALF), all.slice(-2 * HALF, -HALF), all.slice(0, -2 * HALF).filter((_, i) => i % 4 === 0)];
+  parts.forEach((at, i) => { files[`data/past/all-${i}.json`] = { ...lines(at.map(k => days[k]), held.map(([id, v]) => [id, at.map(k => v[k])]).filter(r => r[1].some(v => v !== null))), ...(i === 1 && { from: days[0] ?? null }) }; });
   return files;
 }
