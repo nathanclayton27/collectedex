@@ -1,7 +1,7 @@
 // The page where someone puts a binder of their own together. One pocket is always the next one: a card that's tapped goes there. Cards can be dragged too, also from page to page.
 // What's in the binder is kept after every change (made.js); the site then opens it like any other binder.
 import { have, SESSION, store, wish } from './pages.js';
-import { $, $$, calm, clamp, count, esc, limit, picture, total, usd } from './app/base.js';
+import { $, $$, calm, clamp, copyText, count, esc, limit, picture, total, usd } from './app/base.js';
 import { byId, index, load, loadIndex, binderOf, pin } from './app/data.js';
 import { cardsOf, findCards } from './findcards.js';
 import { addPage, dropMade, dropPage, empty, keepMade, linkOf, madeOne, movePage, nameless, newId, perPage, pour, put, resize, whole } from './made.js';
@@ -127,7 +127,7 @@ $('#yes').addEventListener('click', () => { pin({ key: `made=${b.id}` }, false);
 $('#share').addEventListener('click', async () => {
   const home = JSON.parse($('#cloud')?.textContent || 'null')?.home ?? new URL('./', document.baseURI).href, url = `${home}#${linkOf({ ...b, name: b.name || nameless })}`;
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: b.name || nameless, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); say('Link copied. It opens a copy of this binder as it is now.'); } catch { say('The link couldn’t be copied here.'); }
+  say(await copyText(url) ? 'Link copied. It opens a copy of this binder as it is now.' : 'The link couldn’t be copied here.');
 });
 
 // ── start ──

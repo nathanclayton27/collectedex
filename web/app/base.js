@@ -1,6 +1,7 @@
 // Small things every part of the app uses: finding elements, text, money, saved settings, motion, and the shared state.
 import { kept } from '../pages.js';
 import { other } from '../pictures.js';
+import { alarm, coming, LATE, lateAfter } from '../late.js';
 
 export const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
 // The site's name, already escaped (settings.json, through the page's meta tag).
@@ -22,7 +23,7 @@ export const wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms))
 // Browsers can refuse localStorage; the page still works, it just forgets.
 export const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('binder-' + k)) ?? d; } catch { return d; } },
-  set(k, v) { const key = 'binder-' + k, t = JSON.stringify(v); try { if (localStorage.getItem(key) === t) return; localStorage.setItem(key, t); } catch { return; } kept(key); },
+  set(k, v) { const key = 'binder-' + k, t = JSON.stringify(v); try { if (localStorage.getItem(key) === t) return true; localStorage.setItem(key, t); } catch { return false; } kept(key); return true; }, // whether it was saved
 };
 
 // Someone's very first visit: nothing looked at, nothing ticked. They're offered the tour (tour.js), until they take it or come back.
@@ -30,23 +31,24 @@ const fresh = !store.get('last', null);
 export const offerTour = any => fresh && !any && !store.get('toured', false) ? '<button type="button" class="tourist" data-tour>New here? <b>Show me around</b></button>' : '';
 
 // A picture, loaded once: a promise for the image, or for null if it isn't there. One that's late or missing is asked for at its other address too,
-// and whichever comes first is taken. Late means: nothing at all came from its host for a while, so a slow connection doesn't load things twice.
+// and whichever comes first is taken. Late means: nothing at all came from its host for longer than this line needs for what's on its way (late.js), so a slow connection doesn't load things twice.
 // A host that was late or away three times in a row comes second for the rest of the visit.
-export const LATE = 900;
 const heard = new Map(); // host → when its last picture came
-export const quiet = url => performance.now() - (heard.get(host(url)) ?? 0) > LATE;
+const quiet = url => performance.now() - (heard.get(host(url)) ?? 0) > LATE;
 const host = url => new URL(url).host, slips = new Map(), tired = url => (slips.get(host(url)) ?? 0) >= 3;
 export const find = src => src.includes('#v=') ? stamped(src) : plain(src);
 // A version with a stamp on the scan of another one. If the drawing doesn't work out, the plain scan will do.
 async function stamped(src) { const at = src.indexOf('#v='), i = await picture(src.slice(0, at)); if (!i) return null; try { return await (await import('../stamps.js')).withStamp(i, src.slice(at + 3), picture); } catch { return i; } }
 const plain = src => new Promise(done => {
   const twin = other(src), swap = twin && tired(src) && !tired(twin), [a, b] = swap ? [twin, src] : [src, twin];
-  let open = b ? 2 : 1, late;
-  const next = failed => { if (!late) return; clearTimeout(late); if (!failed && !quiet(a)) { late = setTimeout(next, LATE / 2); return; } late = 0; slips.set(host(a), (slips.get(host(a)) ?? 0) + 1); ask(b); };
+  let open = b ? 2 : 1, late, second = false; const t0 = performance.now(), tries = [];
+  const next = failed => { if (!late) return; clearTimeout(late); if (!failed && (!quiet(a) || performance.now() - t0 < lateAfter())) { late = setTimeout(next, LATE / 2); return; } late = 0; second = !failed; slips.set(host(a), (slips.get(host(a)) ?? 0) + 1); ask(b); };
   const ask = url => {
-    const i = new Image(); i.crossOrigin = 'anonymous';
-    i.onload = () => { heard.set(host(url), performance.now()); if (url === a && late) { clearTimeout(late); late = 0; if (!swap) slips.delete(host(a)); } done(i); };
-    i.onerror = () => { if (!--open) done(null); else next(true); };
+    const i = new Image(); i.crossOrigin = 'anonymous'; tries.push([url, i]); coming.add(url);
+    i.onload = () => { coming.delete(url); heard.set(host(url), performance.now()); if (url === a && second) { alarm(); slips.delete(host(a)); }
+      for (const [u, x] of tries) if (x !== i && !x.complete) { x.onload = x.onerror = null; coming.delete(u); x.src = ''; } // the other one isn't needed any more
+      if (url === a && late) { clearTimeout(late); late = 0; if (!swap) slips.delete(host(a)); } done(i); };
+    i.onerror = () => { coming.delete(url); if (!--open) done(null); else next(true); };
     i.src = url;
   };
   if (b) late = setTimeout(next, LATE);
@@ -92,6 +94,10 @@ if (globalThis.addEventListener) { // the tests load this without a page
   const root = document.documentElement; root.dataset.hand = ''; addEventListener('pointerdown', () => { root.dataset.hand = ''; }, { passive: true, capture: true }); addEventListener('keydown', () => { delete root.dataset.hand; }, { capture: true });
   for (const ev of ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown', 'click', 'focusin']) addEventListener(ev, () => { touched = performance.now(); if (rest.on) doze(false); }, { passive: true, capture: true });
   setInterval(() => { if (performance.now() - touched > 45000) doze(true); }, 9000);
+}
+// Into the clipboard. Where the browser doesn't let a page do that, the old way: a text that's selected. host: the open window, or nothing in it can be selected.
+export async function copyText(text, host = document.body) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { const was = document.activeElement, t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; host.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); was?.focus?.({ preventScroll: true }); return ok; }
 }
 export const play = (el, frames, o) => el.animate(frames, { fill: 'both', easing: 'cubic-bezier(.2,.8,.2,1)', ...o, duration: calm.matches ? 0 : o.duration, delay: calm.matches ? 0 : o.delay ?? 0 });
 

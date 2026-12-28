@@ -4,8 +4,7 @@ import { layout } from '../calc.js';
 import { have, wish as wants } from '../pages.js';
 import { CONDITIONS, rel, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
-import { other } from '../pictures.js';
-import { $, $$, app, calm, clamp, count, dlg, esc, icon, limit, mix, offerTour, picture, play, S, signs, spring, store, tell, usd, total, whole, find, LATE, quiet } from './base.js';
+import { $, $$, app, calm, clamp, copyText, count, dlg, esc, icon, limit, mix, offerTour, picture, play, S, signs, spring, store, tell, usd, total, whole } from './base.js';
 import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, pinsAgain, search, setPrizes, slotPages, symbolOf, tagOn, titleOf, titlesReady, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
@@ -14,7 +13,7 @@ import { badge, legend, meaning, rarity, rarityOf, spelled, symbolsOf } from './
 
 import { rest } from './base.js';
 import { lean, listen } from './lean.js';
-import { frontTitle, hasDoor, keyIn, pathOf, PLACES } from '../share.js';
+import { FRONT_ABOUT, frontTitle, hasDoor, keyIn, pathOf, PLACES, tabTitle } from '../share.js';
 import { keepMade, newId } from '../made.js';
 import { copies, copiesOf, forget, MANY, remember, setCopies } from '../copies.js';
 let look;
@@ -136,7 +135,7 @@ function drawPlace() {
   const u = turning, all = spreads(b), on = scrub?.s ?? goal ?? (u ? u.waits ? clamp(u.next + queued, 0, all - 1) : mix(S.spread, u.next, clamp(u.t)) : S.spread), at = Math.round(on), k = sides(), n = pageCount(b), first = at * k + (k === 2 ? 0 : 1), nums = k === 2 ? [first, first + 1].filter(x => x >= 1 && x <= n) : [first];
   const text = b.cards.length ? `Page${nums.length > 1 ? 's' : ''} ${nums.join('–')} of ${n}` : b.filter.own === 'no' && b.whole?.length ? 'Nothing is missing' : 'No cards here';
   for (const el of $$('[data-pages]')) if (el.textContent !== text) el.textContent = text;
-  const sum = !u && $('[data-worth]', app); if (sum) { const w = worth(S.b), n = have.any() ? S.b.cards.filter(owned).length : 0; sum.textContent = !b.cards.length ? (b.filter.own === 'no' && b.whole?.length ? `You have all ${b.whole.length.toLocaleString('en-US')} ${w.what}` : '') : `${w.n.toLocaleString('en-US')} ${w.n === 1 ? w.what.replace(/s$/, '') : w.what} · ${total(w.total)}${n ? ` · you have ${n.toLocaleString('en-US')}` : ''}`; }
+  const sum = !u && $('[data-worth]', app); if (sum) { const w = worth(S.b), n = have.any() ? S.b.cards.filter(owned).length : 0; sum.innerHTML = !b.cards.length ? (b.filter.own === 'no' && b.whole?.length ? `You have all ${b.whole.length.toLocaleString('en-US')} ${w.what}` : '') : `${w.n.toLocaleString('en-US')} ${w.n === 1 ? w.what.replace(/s$/, '') : w.what} · ${total(w.total)}${n ? ` · <span>you have ${n.toLocaleString('en-US')}</span>` : ''}`; }
   bar.hidden = all < 2; bar.style.setProperty('--n', all); bar.style.setProperty('--at', all > 1 ? (on / (all - 1)).toFixed(4) : 0); bar.classList.toggle('by-hand', !!u && !u.waits && !scrub && goal === null);
   if (bar.now === at && bar.all === all) return; bar.now = at; bar.all = all;
   for (const [a, v] of [['valuemin', 1], ['valuemax', all], ['valuenow', at + 1], ['valuetext', text]]) bar.setAttribute('aria-' + a, v);
@@ -242,10 +241,10 @@ function drawLegend() {
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 // The tab's title, and for search engines the binder's own address and what's in it.
-const meta = q => document.querySelector(`meta[name=${q}]`), about = meta('description')?.content;
+const meta = q => document.querySelector(`meta[name=${q}]`), about = meta('description')?.content, begun = keyIn(location.pathname.slice(new URL('.', document.baseURI).pathname.length)); // the binder this page was made for, with its own description
 function named(b) {
-  const site = meta('site').content, domain = meta('domain')?.content; document.title = b ? `${titleOf(b)} · ${site}` : frontTitle(site);
-  if (meta('description')) meta('description').content = b ? `${titleOf(b)}: ${b.now?.count ?? b.count} Pokémon cards in ${b.now?.printings ?? b.printings} versions on binder pages, with today’s prices.` : about;
+  const site = meta('site').content, domain = meta('domain')?.content; document.title = b ? `${titleOf(b) === b.name && !b.ids ? tabTitle(b.key, b.name) : titleOf(b)} · ${site}` : frontTitle(site);
+  if (meta('description')) meta('description').content = b ? `${titleOf(b)}: ${b.now?.count ?? b.count} Pokémon cards in ${b.now?.printings ?? b.printings} versions on binder pages, with today’s prices.` : FRONT_ABOUT; if (b && b.key === begun && about) meta('description').content = about;
   if (domain) { let l = document.querySelector('link[rel=canonical]'); if (!l) { l = document.createElement('link'); l.rel = 'canonical'; document.head.append(l); } l.href = `https://${domain}/${b && !b.ids ? pathOf(b.key) : ''}`; }
   visit(b ? b.ids ? '/collection-as-binder' : `/${pathOf(b.key)}` : '/');
 }
@@ -402,9 +401,7 @@ const safely = p => Promise.resolve(p).catch(e => console.error(e));
 async function sendCard(c) {
   const set = index.sets.find(s => !s.mixed && s.groups.includes(c.gid)) ?? index.sets.find(s => s.groups.includes(c.gid)), at = new URL((S.b.ids || S.b.dex) && set ? pathOf(`set=${set.slug}`) : addressOf(S.b), document.baseURI), domain = meta('domain')?.content, url = domain && set && hasDoor(c) ? `https://${domain}/c/${set.slug}/${c.id}` : (at.searchParams.delete('own'), at.searchParams.set('card', c.id), at.href), title = `${c.name}${c.no ? ` ${c.no}` : ''}, ${c.set}`;
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); say('Link copied.'); } catch {
-    const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;opacity:0'; dlg.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); say(ok ? 'Link copied.' : url);
-  }
+  say(await copyText(url, dlg) ? 'Link copied.' : url);
 }
 let opening = 0;
 // card: [set, number] of a card to open right away.
@@ -445,6 +442,7 @@ function searching(on) {
   else searching.t = setTimeout(() => { if (S.view === 'home' && history.state?.search && !$('#q', app)?.value) { ignore++; history.back(); } }, 600); // emptied by hand
 }
 function endSearch() { const q = $('#q', app); if (q) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.blur(); } }
+const FEW = 12;
 export const searchHTML = () => '<form class="search" role="search"><label class="sr" for="q">Search Pokémon, sets, trainers, artists and kinds of card</label><input id="q" type="search" autocomplete="off" placeholder="Charizard, Delta Reign, Misty…"><div class="hits" hidden></div></form>';
 // The index of card titles comes when the search is first used, and adds to what's shown.
 const withTitles = q => { if (!titlesReady()) loadTitles().then(() => { if (q.isConnected && q.value) q.dispatchEvent(new Event('input', { bubbles: true })); }).catch(console.warn); };
@@ -454,20 +452,22 @@ app.addEventListener('input', e => {
   const box = $('.hits', app), typed = e.target.value, foreign = /\b(japan|jpn|jap\b|korea|chinese|german|french|ital|span)/i.test(typed) || /[\u0400-\u04ff\u3040-\u9fff\uac00-\ud7af]/.test(typed), r = search(typed) ?? (foreign ? { list: [] } : null);
   // The wheel moves along the results; at their end it scrolls the page again.
   box.onwheel = w => { if (Math.abs(w.deltaY) <= Math.abs(w.deltaX)) return; const was = box.scrollLeft; box.scrollLeft += w.deltaMode ? w.deltaY * 40 : w.deltaY; if (Math.abs(box.scrollLeft - was) > .5) w.preventDefault(); };
-  box.hidden = !r; searching(!!r); box.scrollLeft = 0; if (!r) { box.innerHTML = ''; return; }
-  const n = r.list.length;
-  box.innerHTML = `<p>${foreign ? 'Only English cards are here. ' : ''}${!n ? `${foreign ? '' : 'Nothing found. '}Try a Pokémon, a set, an artist, or a card such as Rare Candy.` : r.close ? 'Did you mean one of these?' : counted(r.list)}</p>`
-    + r.list.slice(0, 60).map(({ b, kind, name, n, card, set }) => card ? `<button type="button" class="one" data-open="${esc(b.key)}" data-in="${esc(set.slug)}" data-no="${esc(card.no)}"><span class="noimg"></span><b>${signs(name)}</b><small>${esc(set.name)}${card.no ? ` <span>· ${esc(card.no)}</span>` : ''}</small></button>` : `<button type="button" data-open="${esc(b.key)}"${kind ? ` data-kind="${esc(kind.slug)}"` : ''}>${b.src ? `<img crossorigin="anonymous" src="${esc(look.thumb(b))}" alt="">` : '<span class="noimg"></span>'}<b>${esc(name ?? b.name)}</b><small>${esc(b.type)} · ${n ? `${n.toLocaleString('en-US')} card${n === 1 ? '' : 's'}` : `${worth({ ...b, now: null }).n.toLocaleString('en-US')} ${worth({ ...b, now: null }).n === 1 ? worth(b).what.replace(/s$/, '') : worth(b).what}`}</small>${n ? '' : `<em>${total(worth({ ...b, now: null }).total)}</em>`}</button>`).join('');
+  clearTimeout(box.later); searching(!!r); if (!r) { box.hidden = true; box.innerHTML = ''; return; }
+  const n = r.list.length, head = `<p>${foreign ? 'Only English cards are here. ' : ''}${!n ? `${foreign ? '' : 'Nothing found. '}Try a Pokémon, a set, an artist, or a card such as Rare Candy.` : r.close ? 'Did you mean one of these?' : counted(r.list)}</p>`, made = l => l.map(({ b, kind, name, n, card, set }) => card ? `<button type="button" class="one" data-open="${esc(b.key)}" data-in="${esc(set.slug)}" data-no="${esc(card.no)}"><span class="noimg"></span><b>${signs(name)}</b><small>${esc(set.name)}${card.no ? ` <span>· ${esc(card.no)}</span>` : ''}</small></button>` : `<button type="button" data-open="${esc(b.key)}"${kind ? ` data-kind="${esc(kind.slug)}"` : ''}>${b.src ? `<img crossorigin="anonymous" src="${esc(look.thumb(b))}" alt="">` : '<span class="noimg"></span>'}<b>${esc(name ?? b.name)}</b><small>${esc(b.type)} · ${n ? `${n.toLocaleString('en-US')} card${n === 1 ? '' : 's'}` : `${worth({ ...b, now: null }).n.toLocaleString('en-US')} ${worth({ ...b, now: null }).n === 1 ? worth(b).what.replace(/s$/, '') : worth(b).what}`}</small>${n ? '' : `<em>${total(worth({ ...b, now: null }).total)}</em>`}</button>`).join('');
+  // The first ones at once; the others once the typing stops, or as soon as someone moves along the row. Sixty of them for every letter are too much for a phone.
+  const now = head + made(r.list.slice(0, FEW)), rest = () => { clearTimeout(box.later); if (box.rest !== rest) return; box.rest = null; box.insertAdjacentHTML('beforeend', made(r.list.slice(FEW, 60))); fillCards(box); };
+  box.rest = r.list.length > FEW ? rest : null; box.onscroll = () => { box.moved = box.scrollLeft > 0; box.rest?.(); }; if (box.rest) box.later = setTimeout(rest, 260);
+  box.innerHTML = now; box.hidden = false; if (box.moved) { box.scrollLeft = 0; box.moved = false; } // asking where it is costs a layout
   fillCards(box); tell(() => $('.hits p', app)?.textContent ?? '', 900);
 });
 const counted = list => { const c = list.filter(x => x.card).length, b = list.length - c, s = (n, w) => n ? `${n} ${w}${n > 1 ? 's' : ''}` : ''; return [s(b, 'binder'), s(c, 'card')].filter(Boolean).join(' and '); };
 // The search index has no pictures or prices of single cards: they come from the cards' own binder, once the typing stops.
 function fillCards(box) {
-  clearTimeout(fillCards.t); const all = $$('.one', box); if (!all.length) return;
+  clearTimeout(fillCards.t); const all = $$('.one:not(.told)', box); if (!all.length) return;
   fillCards.t = setTimeout(() => all.forEach(async el => {
     const b = binderOf(el.dataset.open); try { await load(b); } catch { return; }
     const c = cardIn(b, el.dataset.in, el.dataset.no, $('#q', app)?.value); if (!c || !el.isConnected) return; const s = c.nr && $('small span', el); if (s) s.textContent = `· ${c.nr}`; if (c.variant) $('small', el)?.insertAdjacentHTML('beforeend', ` <span>· ${esc(c.variant)}</span>`);
-    if (c.img) { const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => $('.noimg', el)?.replaceWith(i); i.src = c.img; }
+    el.classList.add('told'); if (c.img) { const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => $('.noimg', el)?.replaceWith(i); i.src = c.img; }
     if (c.price != null) el.insertAdjacentHTML('beforeend', `<em>${usd(c.price)}</em>`);
   }), 220);
 }
@@ -573,7 +573,7 @@ async function turnTo(next, dir) {
 }
 // The card leans towards the pointer or finger, and --mx/--my move the shine. Without one it sways slowly.
 let sway = null; rest.with(on => { if (!on) sway?.(); });
-dlg.addEventListener('scroll', () => dlg.classList.toggle('down', dlg.scrollTop > 30), { passive: true });
+dlg.addEventListener('scroll', () => { dlg.classList.toggle('down', dlg.scrollTop > 30); if (calm.matches) look.leaned?.(); }, { passive: true });
 function tilt(el) {
   listen(true);
   // A quick flick with the finger brings the next card. A slow finger moves the light.
@@ -638,7 +638,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-card]')) openCard(el.dataset.card, el);
   else if (el = at('[data-open]')) { e.preventDefault(); openBinder(el.dataset.open, el, el.dataset.kind ? { kind: el.dataset.kind, line: false, form: '' } : undefined, el.dataset.in && [el.dataset.in, el.dataset.no, $('#q', app)?.value]); }
   else if (at('[data-keep]')) { const b = S.b, id = newId(); if (keepMade({ id, name: b.name, size: b.size, slots: b.slots }) === false) say('There’s no room left in this browser.'); else { pin({ key: `made=${id}`, filter: {} }, true); location.href = `plan?b=${id}`; } }
-  else if (at('[data-pin]')) { const on = !pinned(S.b); if (on) S.b.filter.size = sizeName(S.cols, S.rows); pin(S.b, on); refresh(); say(on ? 'Pinned to the front page.' : 'Unpinned.'); }
+  else if (at('[data-pin]')) { const on = !pinned(S.b); if (on) S.b.filter.size = sizeName(S.cols, S.rows); const saved = pin(S.b, on); refresh(); say(!saved ? 'This browser isn’t saving your pins. They’ll be gone when you close this page.' : on ? 'Pinned to the front page.' : 'Unpinned.'); }
   else if (at('[data-home]')) { if (performance.now() - closed > 500) goHome(); }
   else if (el = at('[data-turn]')) turn(+el.dataset.turn);
   else if (dlg.open && at('#card') && !at('.pane, .big')) closeCard();
@@ -683,16 +683,8 @@ export function fromAccount(changed) {
   if (changed.includes('settings')) { const on = store.get('prints', true) !== false, prizes = store.get('prizes', false) === true; S.cond = store.get('cond', 'mp'); if (prizes !== S.prizes) setPrizes(prizes); if (on !== S.prints) { if (S.view === 'binder') redraw(() => { S.prints = on; S.spread = 0; }); else S.prints = on; } }
   cardsAgain();
 }
-// The pictures in the page get their second address too: at once when one is missing (pictures.js), and below after a moment when it's late.
-// And the stamps of their versions, once the scan is there.
+// The stamps of the versions on the pictures in the page, once the scan is there. Their second address comes from pictures.js, when one is missing or late.
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.src.includes('#v=')) return; const src = i.src; picture(src).then(x => { if (x && i.src === src && x.src !== src) i.src = x.src; }); }, true);
-const since = new WeakMap();
-setInterval(() => {
-  for (const i of document.images) {
-    if (i.complete || i.loading === 'lazy' || i.dataset.again || !other(i.src)) continue;
-    if (!since.has(i)) since.set(i, performance.now()); else if (performance.now() - since.get(i) > LATE && quiet(i.src)) { i.dataset.again = '1'; find(i.src).then(x => { if (x && !i.complete) i.src = x.src; }); }
-  }
-}, 300);
 // A picture that isn't there: the pocket shows the card's name instead.
 const blank = name => { const s = document.createElement('span'); s.className = 'noimg'; s.textContent = name; return s; };
 app.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const t = e.target.closest?.('.tile, .hits button, .list tr'); if (t && e.target.tagName === 'IMG') { e.target.replaceWith(blank($('b', t)?.textContent ?? '')); return; } const p = e.target.closest?.('.pocket'); if (!p) return; if (!p.dataset.card) { e.target.remove(); return; } const c = byId.get(p.dataset.card); c.failed = Date.now(); p.outerHTML = pocket(c); }, true);

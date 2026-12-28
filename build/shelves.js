@@ -2,6 +2,7 @@
 import { countable } from '../web/numbers.js'; // whether a set can be entered by number
 import { onePerCard } from '../web/calc.js';
 import { PRIZES, shardOf, SHARDS } from '../web/names.js';
+import { packProducts } from '../web/share.js';
 import { ERAS, eraOf, TAGS } from './tags.js';
 import { insideOf, setName } from './catalog.js';
 
@@ -217,6 +218,12 @@ export function everyCard(sets, pockets) {
   // The real sets first, so a card that's also in a collection counts for its set.
   const rows = new Map([...sets].sort((a, b) => !!a.mixed - !!b.mixed).map(s => [s.slug, pack(s.cards)])), rest = pack(pockets);
   return { sets: sets.map(s => [s.slug, rows.get(s.slug)]), rest };
+}
+
+// Which set each product is in, as everyCard says it, and nothing else: for someone's own cards (setsWith in web/share.js).
+export function productSets(sets) {
+  const seen = new Set(), own = cards => { const l = [...new Set(cards.map(c => c.pid))].filter(p => !seen.has(p)); for (const p of l) seen.add(p); return packProducts(l); };
+  const rows = new Map([...sets].sort((a, b) => !!a.mixed - !!b.mixed).map(s => [s.slug, own(s.cards)])); return { sets: sets.map(s => [s.slug, rows.get(s.slug)]) };
 }
 
 // One row per binder for the comparison page: [key, name, cards, versions, value of one each, value of all, first year, last year,

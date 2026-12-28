@@ -90,8 +90,9 @@ const setFit = (el, f) => { el.style.fontSize = f.size.toFixed(1) + 'px'; el.sty
 
 function fitBar(view = $('.view.binder', app)) {
   const h = view && $('.bar h1', view); if (!h) return;
-  h.style.fontStretch = h.style.width = ''; const size = parseFloat(getComputedStyle(h).fontSize), own = parseFloat(getComputedStyle(h).fontStretch), room = h.clientWidth;
+  h.classList.remove('long'); h.style.fontStretch = h.style.width = ''; const size = parseFloat(getComputedStyle(h).fontSize), own = parseFloat(getComputedStyle(h).fontStretch), room = h.clientWidth;
   if (h.scrollWidth > room) h.style.fontStretch = Math.min(own, fit(h.textContent, room * .97, size).axis).toFixed(1) + '%';
+  if (h.scrollWidth > room + 1 && app.clientWidth < 560) { h.style.fontStretch = ''; h.classList.add('long'); }
 }
 
 // ── the picture behind everything ──

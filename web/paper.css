@@ -68,3 +68,9 @@ body.papering{--panel:clamp(340px,28vw,400px)}
   #sheets .check p{margin:0;display:grid;grid-template-columns:5mm 13mm minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 27mm;gap:2mm;align-items:center;height:6.9mm;box-sizing:border-box;border-top:.12mm solid #999;font-size:3.1mm;white-space:nowrap}#sheets .check p>*{overflow:hidden;text-overflow:ellipsis}
   #sheets .check i{width:3.8mm;height:3.8mm;box-sizing:border-box;border:.3mm solid #000;border-radius:.8mm}#sheets .check .got i{background:#000}#sheets .check .got b{text-decoration:line-through}
 }
+/* Phones: the names under the looks at a readable size, and nothing half under the panel */
+@media(max-width:559px){
+  #paper .looks button{font-size:clamp(12px,3.34vw,13px);padding-inline:1px}
+  @media(max-height:800px){body.papering #app[data-look=art] .foot [data-worth]{display:none}}
+  @media(max-height:700px){body.papering #app[data-look=art] .foot .thread{display:none}}
+}

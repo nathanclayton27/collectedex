@@ -29,9 +29,13 @@ test('a binder’s address and its key belong together, both ways', () => {
 test('every binder gets a page with its own title, text and picture, and the app inside', () => {
   const all = pages({ binders: roomsOf(lists) }), at = all['set/aquapolis.html'], x = all['artist/x.html'];
   assert.deepEqual(Object.keys(all).filter(f => f.includes('/')), ['pokemon/mew.html', 'set/aquapolis.html', 'trainer/n.html', 'artist/x.html', 'kind/reverse.html', 'theme/gold.html']);
-  assert.match(at, /<base href="\.\.\/">/); assert.match(at, /<title>Aquapolis · /); assert.match(at, /og:description" content="186 Pokémon cards in 1,337 versions/); assert.match(at, /rel="preload"[^>]*href="data\/sets\/aquapolis\.json"/); assert.match(at, /main\.js"/); assert.doesNotMatch(at, /og:image/);
+  assert.match(at, /<base href="\.\.\/">/); assert.match(at, /<title>Aquapolis card list · /); assert.match(at, /og:description" content="186 Pokémon cards in 1,337 versions/); assert.match(at, /rel="preload"[^>]*href="data\/sets\/aquapolis\.json"/); assert.match(at, /main\.js"/); assert.match(at, /og:image" content="https:\/\/[^/]+\/web\/icons\/preview\.jpg"/); // without a cover: the site's own picture
   assert.match(all['pokemon/mew.html'], /og:image" content="https:\/\/assets\.tcgdex\.net\/en\/base\/basep\/9\/high\.jpg"/); assert.match(all['pokemon/mew.html'], /data\/lines\/151\.json/); assert.match(all['theme/gold.html'], /content="All that glitters\. 1 Pokémon card in 1 version /); assert.doesNotMatch(all['kind/reverse.html'], /data\/kinds/);
-  assert.match(x, /og:title" content="Cards by &#60;b&#62;&#34;\$&#38;"/); assert.ok(!x.includes('<b>"')); for (const html of Object.values(all)) assert.doesNotMatch(html, /\{\{|<!--(title|about|address|preview|data)-->/);
+  assert.match(x, /og:title" content="Every Pokémon card by &#60;b&#62;&#34;\$&#38;"/); assert.ok(!x.includes('<b>"')); for (const html of Object.values(all)) assert.doesNotMatch(html, /\{\{|<!--(title|about|address|preview|data)-->/);
   assert.match(all['index.html'], /<base href="\.\/">/); assert.match(all['404.html'], /"pokemon":"p"/);
+});
+test('the other pages say what they are when their link is posted', () => {
+  const all = pages(); for (const f of ['about', 'compare', 'trade', 'plan', 'want', 'privacy', 'collection']) { assert.match(all[`${f}.html`], /og:title" content="[^"]{4,}"/, f); assert.match(all[`${f}.html`], /og:description" content="[^"{]{20,}"/, f); assert.match(all[`${f}.html`], /og:image" content="https:/, f); assert.equal(all[`${f}.html`].match(/og:title/g).length, 1, f); }
+  assert.match(all['trade.html'], /og:title" content="Pokémon cards to trade"/);
 });
 test('no folder of binders has the name of a page or a folder of the site', () => { const taken = [...fs.readdirSync(new URL('../web/', import.meta.url)).map(f => f.replace(/\.html$/, '')), 'c', 'web', 'data', 'api']; for (const w of Object.values(PLACES)) assert.ok(!taken.includes(w), w); });

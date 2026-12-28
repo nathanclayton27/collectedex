@@ -20,13 +20,15 @@ import { maskFiles } from './masks.js';
 import { addToday, loadPast, pastFiles, write as pastText } from './past.js';
 import { findOutlines } from './outlines.js';
 import { address } from '../web/pictures.js';
-import { frontTitle, pathOf, PLACES } from '../web/share.js';
+import { FRONT_ABOUT, frontTitle, pathOf, PLACES } from '../web/share.js';
 import { Prices } from './prices.js';
-import { BIG, buildArtists, buildKinds, buildSets, buildTitles, buildTrainers, compareRows, everyCard, open, popularLists, shelfIndex, size, tagCounts } from './shelves.js';
+import { BIG, buildArtists, buildKinds, buildSets, buildTitles, buildTrainers, compareRows, everyCard, open, popularLists, productSets, shelfIndex, size, tagCounts } from './shelves.js';
 import { loadPictures, loadProducts, pictureCheck } from './sources.js';
 import { loadSpecies } from './species.js';
 import { addRarities, ERAS } from './tags.js';
 import { addTwins, codesOf, readTwins, secondJs } from './twins.js';
+import { writer } from './written.js';
+import { lastChanged, mark } from './changed.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DAY = 24 * 3_600_000;
@@ -101,20 +103,24 @@ function policy(html, { visits, cloud }) {
 }
 // The HTML pages, with what site/settings.json says. Nothing shows for a setting that's empty.
 // With binders: for each of them the front page once more, with an address, a title, a description and a picture of its own (doors.js).
-export function pages({ cloud = json('site/cloud.json'), base = '/', popular, binders = [] } = {}) {
+// words: from written.js, what's in each of them as text.
+export function pages({ cloud = json('site/cloud.json'), base = '/', popular, binders = [], words } = {}) {
   const { name, address: domain, repo, email, visits, tcgplayer, ebay } = json('site/settings.json');
   const own = { repo: repo || undefined, email: email || undefined, ...(tcgplayer.impact && tcgplayer.ad && { tcgplayer }), ...(ebay.campaign && { ebay }) }, script = data => JSON.stringify(data).replace(/</g, '\\u003c');
+  // A link to one of the other pages in a chat. Whoever opens a trade link is somebody else than who made it.
+  const SAID = { 'trade.html': ['Pokémon cards to trade', 'Spare cards and a wish list. Open it to see what the two of you could swap.'] };
+  const posted = f => { const h = read(`web/${f}`).replaceAll('{{site}}', escape(name)), one = r => h.match(r)?.[1] ?? '', [title, about] = SAID[f] ?? [one(/<title>([^<]*?)(?: · [^<]*)?<\/title>/), one(/name="description" content="([^"]*)/)]; return ['<meta property="og:type" content="website">', `<meta property="og:site_name" content="${escape(name)}">`, `<meta property="og:title" content="${title}">`, about && `<meta property="og:description" content="${about}">`, `<meta property="og:image" content="https://${domain}/web/icons/preview.jpg">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">'].filter(Boolean).join('\n'); };
   const slots = {
-    '{{title}}': f => f === ROOM.file ? ROOM.title : escape(frontTitle(name)), '{{about}}': f => f === ROOM.file ? ROOM.about : 'Every English Pokémon card on binder pages: by Pokémon, set, artist or kind of card. Mark the ones you have and see what the rest cost today.',
+    '{{title}}': f => f === ROOM.file ? ROOM.title : escape(frontTitle(name)), '{{about}}': f => f === ROOM.file ? ROOM.about : FRONT_ABOUT, '{{{written}}}': f => f === ROOM.file ? ROOM.body : words?.front().html ?? '',
     // Everything on the page is addressed from the folder of the site. So the front page's own address has to end in a slash, and a binder's page says that the folder is one up.
     '{{{folder}}}': f => f === ROOM.file ? '<base href="../">' : `<script>if (!/\\/$|\\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>\n<base href="./">`,
     '{{{places}}}': () => JSON.stringify(Object.fromEntries(Object.entries(PLACES).map(([key, word]) => [word, key]))),
     '{{site}}': () => escape(name), '{{base}}': () => base, '{{{settings}}}': () => script(own), '{{{cloud}}}': () => script(cloud.url ? { home: `https://${domain}/`, ...cloud } : null), '{{{ahead}}}': f => ahead(f === ROOM.file ? null : popular) + (f === ROOM.file ? ROOM.data : ''),
     // The app sets it too, for each binder that's opened (engine.js).
-    '{{{address}}}': f => f === ROOM.file ? ROOM.address : domain && f !== 'index.html' ? `<link rel="canonical" href="https://${domain}/${f.replace('.html', '')}">` : '',
+    '{{{address}}}': f => f === ROOM.file ? ROOM.address : domain && f !== 'index.html' ? `<link rel="canonical" href="https://${domain}/${f.replace('.html', '')}">\n${posted(f)}` : '',
     '{{{icons}}}': () => '<link rel="icon" href="web/icons/icon.svg?2" type="image/svg+xml">\n<link rel="icon" href="web/icons/icon-192.png?2" sizes="192x192">\n<link rel="apple-touch-icon" href="web/icons/apple.png?2">\n<link rel="manifest" href="site.webmanifest">',
     // What a link to the site looks like in a chat. The picture needs a full address.
-    '{{{preview}}}': f => f === ROOM.file ? ROOM.preview : `<meta property="og:type" content="website">\n<meta property="og:title" content="${escape(name)}">\n<meta property="og:description" content="Flip through every English Pokémon card, sorted into binders with today’s prices.">${domain ? `\n<meta property="og:url" content="https://${domain}/">\n<meta property="og:image" content="https://${domain}/web/icons/preview.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="domain" content="${domain}">` : ''}`,
+    '{{{preview}}}': f => f === ROOM.file ? ROOM.preview : (f === 'index.html' && words?.front().ld ? `${words.front().ld}\n` : '') + `<meta property="og:type" content="website">\n<meta property="og:title" content="${escape(name)}">\n<meta property="og:description" content="Flip through every English Pokémon card, sorted into binders with today’s prices.">${domain ? `\n<meta property="og:url" content="https://${domain}/">\n<meta property="og:image" content="https://${domain}/web/icons/preview.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="domain" content="${domain}">` : ''}`,
     '{{repo}}': () => escape(repo), '{{email}}': () => escape(email),
     // Counts visits without cookies and without knowing who. Only with an account of its own in the settings.
     // The front page counts by itself, since its binders open without loading a page (engine.js).
@@ -126,7 +132,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
   const chosen = html => { for (let was = ''; was !== html;) { was = html; html = html.replace(IF, (_, x, inner) => is[x] ? inner : ''); } return html; };
   const fill = f => Object.entries(slots).reduce((html, [slot, value]) => html.includes(slot) ? html.replaceAll(slot, () => value(f)) : html, chosen(read(`web/${f === ROOM.file ? 'index.html' : f}`)));
   const whole = f => { const html = fill(f); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
-  return Object.fromEntries([...['index.html', 'compare.html', 'collection.html', 'plan.html', 'trade.html', 'want.html', 'about.html', 'privacy.html', '404.html'].map(f => [f, whole(f)]), ...binders.map(b => [`${pathOf(b.key)}.html`, room(empty, b, { domain, name })])]);
+  return Object.fromEntries([...['index.html', 'compare.html', 'collection.html', 'plan.html', 'trade.html', 'want.html', 'about.html', 'privacy.html', '404.html'].map(f => [f, whole(f)]), ...binders.map(b => [`${pathOf(b.key)}.html`, room(empty, b, { domain, name, words: words?.of(b) })])]);
 }
 
 // The prices, refreshed if they can be. Otherwise the ones from before: the pages say what day they're from.
@@ -163,7 +169,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   };
 
   // The pages, once more when the first list on the front page is known.
-  const front = (popular, binders) => { for (const [f, html] of Object.entries(pages({ cloud, base, popular, binders }))) write(f, html); };
+  const front = (popular, binders, words) => { for (const [f, html] of Object.entries(pages({ cloud, base, popular, binders, words }))) write(f, html); };
   front();
   const { address: domain, name } = json('site/settings.json'); if (domain) write('CNAME', domain);
   // So phones can put the site on their home screen like an app.
@@ -245,20 +251,22 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     const now = measure({ pockets, shelves, index, facts });
     write('api/health.json', judge({ now, dir, before, accept, notes: [...remarks({ prices, dir, now, rarities: raritiesOf(pockets), seen: json('site/foils.json').rarities }), ...past.notes], asOf, log }));
     write('data/compare.json', { asOf, ...compareRows({ pokemon: index.pokemon, pockets, sets, kinds, artists, trainers, collections }) });
-    write('data/all.json', { asOf, ...everyCard(sets, pockets) });
+    write('data/all.json', { asOf, ...everyCard(sets, pockets) }); write('data/where.json', productSets(sets));
     // What TCGplayer calls its sets, for lists from other apps (web/importer.js).
     write('data/groups.json', prices.cache.sets.map(g => [g.name, (sets.find(s => !s.mixed && s.groups.includes(g.groupId)) ?? sets.find(s => s.groups.includes(g.groupId)))?.slug]).filter(g => g[1]));
     // For messengers: a page for each card worth sending to someone.
     for (const [file, html] of doors({ sets, domain, name, day: new Date(asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) })) write(file, html);
     // For search engines: every binder has an address and a page of its own.
-    const binders = roomsOf({ pokemon: index.pokemon, ...shelves });
-    write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /collection\n${domain ? `Sitemap: https://${domain}/sitemap.xml\n` : ''}`);
-    if (domain) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'compare', 'about', 'privacy', ...binders.map(b => pathOf(b.key))].map(u => `<url><loc>https://${domain}/${escape(u)}</loc></url>`).join('')}</urlset>\n`);
+    const binders = roomsOf({ pokemon: index.pokemon, ...shelves }), byKey = new Map([['set', sets], ['t', trainers], ['artist', artists], ['kind', kinds], ['c', collections]].flatMap(([what, l]) => l.map(x => [`${what}=${x.slug}`, x.cards]))), bySlug = new Map(species.map(s => [`p=${s.slug}`, s.id])), inIt = new Map([...bySlug.values()].map(id => [id, []])); for (const c of pockets) for (const id of c.sp) inIt.get(id)?.push(c);
+    const changed = await lastChanged({ marks: Object.fromEntries(binders.map(b => [b.key, mark(b, byKey.get(b.key) ?? inIt.get(bySlug.get(b.key)) ?? [])])), dir, online, log }); write('api/changed.json', changed);
+    write('robots.txt', `User-agent: *\nAllow: /\n${domain ? `Sitemap: https://${domain}/sitemap.xml\n` : ''}`);
+    if (domain) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...['', 'compare', 'about', 'privacy'].map(u => [u]), ...binders.map(b => [pathOf(b.key), changed[b.key]?.[1]])].map(([u, day]) => `<url><loc>https://${domain}/${escape(u)}</loc>${day ? `<lastmod>${day}</lastmod>` : ''}</url>`).join('')}</urlset>\n`);
     const titles = buildTitles({ pockets, species, trainers, sets });
     write('data/titles.json', { rows: titles.rows }); write('data/numbers.json', { sets: sets.map(s => s.slug), cards: titles.cards });
     titles.shards.forEach((s, i) => write(`data/titles/${i}.json`, s));
     const popular = await popularLists({ wanted: json('site/popular.json').lists.map(renamed), pockets, sets, kinds, artists, trainers, collections, species, loads });
-    write('data/home.json', { asOf, popular }); front(popular, binders);
+    const words = writer({ pockets, species, sets, kinds, artists, trainers, collections, facts, domain, name, about: FRONT_ABOUT, day: new Date(asOf).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) });
+    write('data/home.json', { asOf, popular }); front(popular, binders, words);
     for (const { slug, name, cards } of artists) write(`data/artists/${slug}.json`, { asOf, name, cards });
     for (const { slug, name, cards } of trainers) write(`data/trainers/${slug}.json`, { asOf, name, cards });
     for (const { slug, name, about, cards } of collections) write(`data/collections/${slug}.json`, { asOf, name, about, cards });

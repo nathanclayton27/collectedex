@@ -18,7 +18,7 @@ export const markBar = () => '<div class="marker" role="group" aria-label="Mark 
 export function drawMarker() {
   const bar = $('.marker', app); if (!bar) return;
   const here = S.mode === 'list' ? [] : api.open(), all = S.b.cards, some = l => l.length && l.every(owned), n = all.filter(owned).length, pages = $('[data-mark=pages]', bar), whole = $('[data-mark=all]', bar);
-  $('p', bar).innerHTML = `<b>${count(n)} of ${count(all.length)}</b> <span>${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'}${S.mode === 'list' ? '' : ' or drag across'} ${app.clientWidth < 480 ? 'your' : 'the'} cards${app.clientWidth < 480 ? '' : ' you own'}</span>`;
+  $('p', bar).innerHTML = `<b>${count(n)} of ${count(all.length)}</b> <span>${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'}${S.mode === 'list' ? '' : ' or drag across'} ${app.clientWidth < 380 ? '' : app.clientWidth < 480 ? 'your ' : 'the '}cards${app.clientWidth < 480 ? '' : ' you own'}</span>`;
   pages.hidden = !here.length; const one = app.clientWidth < 860; pages.textContent = some(here) ? (one ? 'Clear this page' : 'Clear these pages') : one ? 'This page' : 'These pages'; whole.textContent = some(all) ? 'Clear all' : `All ${count(all.length)}`;
   $('[data-mark=undo]', bar).setAttribute('aria-disabled', !steps.length); // not disabled, so it keeps the focus
 }

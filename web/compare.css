@@ -64,3 +64,10 @@ main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*,#charts{max-width
   .segs i,.legend i{forced-color-adjust:none;border:1px solid CanvasText}
   .more button,#found{border:1px solid ButtonText}
 }
+.by-touch{display:none}@media(pointer:coarse){.by-touch{display:inline}.by-mouse{display:none}}
+/* Phones: buttons as high as a fingertip, and the row of kinds fades out where it goes on */
+@media(max-width:599px){
+  .seg button{height:38px;border-radius:19px;position:relative}.seg button::after{content:'';position:absolute;inset:-3px -1px}
+  .choose .seg:first-child{padding-right:30px;mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}
+  .pick input{height:44px;border-radius:22px}#picked button{height:44px;border-radius:22px}
+}

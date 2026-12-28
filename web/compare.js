@@ -58,7 +58,7 @@ function chart(box, list, { sort, parts, value, tick, tip, max }) {
 // ── the page ──
 function draw() {
   const list = chosen(), what = state.one ? 'one of each card' : 'all versions';
-  for (const b of document.querySelectorAll('[data-of]')) b.setAttribute('aria-pressed', !state.pick.length && b.dataset.of === state.of);
+  for (const b of document.querySelectorAll('[data-of]')) { const on = !state.pick.length && b.dataset.of === state.of, row = b.parentElement; b.setAttribute('aria-pressed', on); if (on && row.scrollWidth > row.clientWidth + 1) row.scrollLeft = b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth) / 2; }
   for (const b of document.querySelectorAll('[data-one]')) b.setAttribute('aria-pressed', (b.dataset.one === '1') === state.one);
   $('picked').replaceChildren(...state.pick.map(k => { const b = el('button', { type: 'button', textContent: byKey.get(k).name, title: 'Remove' }); b.dataset.out = k; return b; }), ...(state.pick.length ? [el('button', { type: 'button', id: 'clear', className: 'clear', textContent: 'Clear' })] : []));
   document.querySelector('[data-of][aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });

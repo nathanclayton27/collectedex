@@ -24,7 +24,7 @@ let last = '';
 function draw() {
   const all = shown(), text = $('#q').value.trim(), l = text ? all.filter(c => fits(c, text)) : all; $('#find').hidden = all.length < 7; lead();
   const html = l.length ? bySet(l).map(s => `<section class="set"><h2>${esc(s.set)}<small>${some(s.cards.length, 'card')}</small></h2><ul>${s.cards.map(row).join('')}</ul></section>`).join('')
-    : `<p class="none">${text ? 'Nothing on your list fits that.' : wish.list().length ? fresh ? 'These cards aren’t in the list of cards any more.' : '' : 'It’s empty. Open a card you’re after and press “Add to my wish list”. Every card you do that with is here when you need it.'}</p>`;
+    : `<p class="none">${text ? 'Nothing on your list fits that.' : wish.list().length ? fresh ? 'These cards aren’t in the list of cards any more.' : '' : 'It’s empty. Open a card you’re after and press “Add to wish list”. Every card you do that with is here when you need it.'}</p>`;
   if (html === last) return; last = html; $('#list').innerHTML = html; for (const i of $$('img[data-v]')) { const src = i.dataset.v; delete i.dataset.v; find(src).then(p => { if (p && i.isConnected) i.src = p.src; }); }
 }
 $('#q').addEventListener('input', draw);

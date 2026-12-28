@@ -89,3 +89,15 @@ test('a single card by its title with a set or a number', () => {
   assert.deepEqual(got('mew 151'), ['p=mew 151 151/165']);
   assert.deepEqual(got('charizard'), []);
 });
+test('the corner of a card as a phone reads it', () => {
+  const sets = [{ name: '151', code: 'SV MEW', d: 202309 }, { name: 'Chilling Reign', code: 'SWSH06 CRE', d: 202106 }, { name: 'Scarlet & Violet Base Set', code: 'SV01 SVI', d: 202303 }, { name: 'Scarlet & Violet Promos', code: 'SVP', d: 202301 }, { name: 'Neo Genesis', code: 'N1', d: 200012 }];
+  const cards = makeCardSearch({ sets, titles: [{ key: 'n=charizard-ex', name: 'Charizard ex' }, { key: 'n=volcanion-v', name: 'Volcanion V' }, { key: 'p=toedscool', name: 'Toedscool' }, { key: 'p=pikachu', name: 'Pikachu' }, { key: 'p=lugia', name: 'Lugia' }, { key: 'p=typhlosion', name: 'Typhlosion' }], cards: ['0.199/165', '1.025/198', '2.25/198', '3.85', '4.9/111', '4.10/111'] });
+  const got = q => cards(q).map(c => `${c.name} ${c.no}`);
+  for (const q of ['MEW EN 199/165', '199/165 ★★', 'MEWEN 199/165', '©2023 Pokémon / Nintendo / Creatures 199/165', 'Charizard ex HP 330 MEW EN I99/165']) assert.deepEqual(got(q), ['Charizard ex 199/165'], q);
+  assert.deepEqual(got('025/198 C').sort(), ['Toedscool 25/198', 'Volcanion V 025/198']); // two sets of 198 cards: both
+  for (const q of ['SVI EN 025/198 ●', 'svi en O25/198', 'Toedscool 025/198 C']) assert.deepEqual(got(q), ['Toedscool 25/198'], q);
+  for (const q of ['SVP EN 085', 'SVPEN 085 ★', 'SVP 085 EN']) assert.deepEqual(got(q), ['Pikachu 85'], q);
+  assert.deepEqual(got('lugia 9/111'), ['Lugia 9/111']);
+  assert.deepEqual(got('lugia 10/111'), []); // another card's number: not what was meant
+  assert.deepEqual(got('999/999 ★'), []);
+});

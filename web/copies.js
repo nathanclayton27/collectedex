@@ -32,8 +32,8 @@ export function tradeLink({ spares, wishes, name }) {
   return `trade=${code}~${encode(wishes)}~${encodeURIComponent(tame(name))}${more.length ? `~${more.join('_')}` : ''}`;
 }
 export function fromTrade(text) {
-  const [a = '', b = '', name = '', more = ''] = String(text).split('~'), ids = a ? decode(a) : [], wishes = b ? decode(b) : [], n = new Map(more.split('_').map(x => x.split('.').map(y => parseInt(y, 36)))); if (!ids.length && !wishes.length) return null;
-  return { spares: ids.map((id, i) => [id, Math.min(MANY, Math.max(1, n.get(i) || 1))]), wishes, name: tame(name) };
+  const said = String(text).split('~'), [a = '', b = '', name = '', more = ''] = said, ids = a ? decode(a) : [], wishes = b ? decode(b) : [], n = new Map(more.split('_').map(x => x.split('.').map(y => parseInt(y, 36)))); if (!ids.length && !wishes.length) return null;
+  return { spares: ids.map((id, i) => [id, Math.min(MANY, Math.max(1, n.get(i) || 1))]), wishes, name: tame(name), ...(said.length < 3 && { cut: true }) }; // every link has three parts: one with fewer was cut off on its way
 }
 // What two people could swap: my spares they wish for, and theirs that I do. owned: what I have, for the rest of their lists.
 export function fit({ spares, wishes, owned }, them) {

@@ -6,7 +6,7 @@ import { address, large, marked } from '../pictures.js';
 import { foilClip, foilOf } from '../foil.js';
 import { KEY, makeCardSearch, makeSearch } from '../search.js';
 import { esc, S, store } from './base.js';
-import { decode } from '../share.js';
+import { decode, setsWith } from '../share.js';
 import { fromLink, madeOne, pagesOf as slotsOf, perPage, resize } from '../made.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -73,7 +73,7 @@ export const titlesReady = () => titlesBySlug.size > 0;
 export async function findBinder(key) { if (key?.startsWith('made=') && !madeOne(key.slice(5)) || key?.startsWith('mine=') && !have.list().length || key?.startsWith('wish=') && !wish.list().length) return null; if (key?.startsWith('n=')) await loadTitles().catch(() => {}); return key ? binderOf(key) : null; }
 
 // A kind of card as it's called on one card: "Gold Stars" → "Gold Star".
-export const tagOn = slug => (tagNames.get(slug) ?? slug).replace(/^All /, '').replace(/ies$/, 'y').replace(/(?<!s)s\b(?=$| past)/, '').replace(/^Trainer and Galarian Gallery$/, 'Gallery card');
+export const tagOn = slug => (tagNames.get(slug) ?? slug).replace(/^All /, '').replace(/(?<!spec|ser)ies$/i, 'y').replace(/(?<!s|specie)s\b(?=$| past)/i, '').replace(/^Trainer and Galarian Gallery$/, 'Gallery card');
 
 const make = (key, o) => { const [hero, heroDark] = tone(key); const b = { key, hero, heroDark, filter: {}, ...o }; known.set(key, b); return b; };
 const span = x => ({ first: x.first && Math.floor(x.first / 100), last: x.last && Math.floor(x.last / 100) });
@@ -109,11 +109,10 @@ const files = new Map(), file = url => {
 };
 // The cards with these ids, from as few files as they need. A card saved without its printing is found by its product.
 async function fetchIds(ids) {
-  const want = new Set(ids), { sets } = await file('data/all.json'), need = [];
-  for (const [slug, row] of sets) if (row.split(';').some(x => { const id = x.slice(0, x.indexOf('|')); return want.has(id) || want.has(id.split('-')[0]); })) need.push(slug);
-  const out = new Map(), left = [...need];
-  // Six at a time: a large collection is in a hundred sets.
-  await Promise.all(Array.from({ length: 6 }, async () => { while (left.length) for (const c of (await file(`data/sets/${left.shift()}.json`)).cards) if (want.has(c.id) || want.has(String(c.pid))) out.set(c.id, c); }));
+  const want = new Set(ids), need = setsWith(ids, (await file('data/where.json')).sets), out = new Map(), got = [];
+  // Many at a time: a large collection is in a hundred sets, and on a slow line waiting for each answer takes longer than the files do. Older browsers and servers take them six at a time by themselves.
+  let next = 0; await Promise.all(Array.from({ length: 24 }, async () => { while (next < need.length) { const i = next++; got[i] = (await file(`data/sets/${need[i]}.json`)).cards.filter(c => want.has(c.id) || want.has(String(c.pid))); } }));
+  for (const l of got) for (const c of l) out.set(c.id, c); // in the order of the sets, whichever came first
   return [...out.values()].sort((x, y) => x.d - y.d);
 }
 // The Pokédex binders have a pocket for each Pokémon, with the first card it got. Someone who has another card of it sees that one there: the dearest, and no card twice.
@@ -129,7 +128,7 @@ async function withOwn(b) {
   b.filled = { ids: now, cards }; return cards;
 }
 async function fetchCards(b, era) {
-  if (b.ids) return (await fetchIds(b.ids())).map(c => toCard(c, b));
+  if (b.ids) { const ids = b.ids(), key = ids.join(); if (b.got?.key !== key) b.got = { key, cards: fetchIds(ids) }; const mine = b.got; try { return (await mine.cards).map(c => toCard(c, b)); } catch (e) { if (b.got === mine) b.got = null; throw e; } } // it's opened twice when the page starts with it
   if (!b.large) { const f = await file(b.file), { cards, line } = b.part ? { cards: f[b.part] } : f; if (line) b.members = line; return cards.map(c => toCard(c, b)); }
   // Kinds with thousands of cards have no list of their own: they're put together from the sets of one era.
   const home = new Map(index.sets.filter(s => !s.mixed).flatMap(s => s.groups.map(g => [g, s.era]))), eraOf = c => home.get(c.gid) ?? index.eras.findLast(e => e.from <= c.d).slug;
@@ -180,7 +179,7 @@ export function narrow(b) {
   if (f.by && !Object.hasOwn(BY, f.by)) f.by = '';
   if (b.slots) b.choices = {}; // they stand where someone put them
   b.every = list; b.one = onePer(list);
-  const filtered = Object.entries(f).some(([k, v]) => v && k !== 'era' && k !== 'by') || b.large;
+  const filtered = Object.entries(f).some(([k, v]) => v && k !== 'era' && k !== 'by' && k !== 'size') || b.large;
   const sum = l => l.reduce((a, c) => a + (c.price ?? 0), 0);
   b.base = b.now = { count: b.one.length, printings: list.length, total: sum(firsts(list)), totalAll: sum(list), first: list.length ? Math.min(...list.map(c => c.year)) : 0, last: list.length ? Math.max(...list.map(c => c.year)) : 0, filtered };
   choose(b);
@@ -196,7 +195,7 @@ function inOrder(list, by) {
   const units = []; for (let i = 0; i < list.length; i++) units.push(list[i].pairStart && list[i + 1] ? [list[i], list[++i]] : [list[i]]);
   return kept[by] = (by === 'new' ? units.reverse() : units.sort(BY[by])).flat();
 }
-export function choose(b) { if (!b?.every) return; if (!S.prints) b.one = onePer(b.every); const l = S.prints || b.slots ? b.every : b.one, own = have.any() && b.filter.own; b.base ??= b.now; b.now = b.base; b.whole = own ? l : null; b.full = own === 'no' ? inOrder(l, b.filter.by) : null; /* where a missing card's pocket really is (paper.js) */ b.cards = inOrder(own ? l.filter(c => owned(c) === (own === 'yes')) : l, b.filter.by); if (own) { const sum = b.cards.reduce((a, c) => a + (c.price ?? 0), 0), y = b.cards.map(c => c.year); b.now = { ...b.base, count: new Set(b.cards.map(c => c.grp)).size, printings: b.cards.length, total: sum, totalAll: sum, first: y.length ? Math.min(...y) : 0, last: y.length ? Math.max(...y) : 0, filtered: true }; } }
+export function choose(b) { if (!b?.every) return; if (!S.prints) b.one = onePer(b.every); const l = S.prints || b.slots ? b.every : b.one, own = have.any() && b.filter.own; b.base ??= b.now; b.now = b.base; b.whole = own ? l : null; b.full = own === 'no' ? inOrder(l, b.filter.by) : null; /* where a missing card's pocket really is (paper.js) */ b.cards = inOrder(own ? l.filter(c => owned(c) === (own === 'yes')) : l, b.filter.by); if (own) { const sum = b.cards.reduce((a, c) => a + (c.price ?? 0), 0), y = b.cards.map(c => c.year), g = new Set(b.cards.map(c => c.grp)); b.now = { ...b.base, count: g.size, printings: S.prints || b.slots || b.dex ? b.cards.length : b.every.filter(c => g.has(c.grp)).length, total: sum, totalAll: sum, first: y.length ? Math.min(...y) : 0, last: y.length ? Math.max(...y) : 0, filtered: true }; } }
 // The pages of a binder with pockets of its own, for this many across and down. null: an empty pocket.
 export function slotPages(b, cols, rows) { const now = cols === rows ? String(cols) : `${cols}x${rows}`, by = new Map(b.every.map(c => [c.id, c])); return slotsOf(now === b.size ? b.slots : resize(b.slots, b.size, now), perPage(now)).map(p => p.map(id => by.get(id) ?? null)); }
 export const titleOf = b => b.title ?? b.name;
@@ -220,7 +219,7 @@ readPins();
 export const pinsAgain = () => { readPins(); return loadPins(); };
 const savePins = () => store.set('pins', pins);
 export const pinned = b => pins.some(p => p.key === b.key);
-export function pin(b, on) { readPins(); pins = pins.filter(p => p.key !== b.key); if (on) pins.unshift({ key: b.key, filter: { ...b.filter } }); savePins(); }
+export function pin(b, on) { readPins(); pins = pins.filter(p => p.key !== b.key); if (on) pins.unshift({ key: b.key, filter: { ...b.filter } }); return savePins(); }
 export function keepPin(b) { readPins(); const p = pins.find(x => x.key === b.key); if (p) { p.filter = { ...b.filter }; savePins(); } }
 // Their cards are needed for the front page. One that doesn't load, or no longer exists, is left out this time.
 export const loadPins = () => Promise.allSettled(pins.map(async p => { const b = await findBinder(p.key); if (!b) return; Object.assign(b.filter, p.filter); await load(b); }));
@@ -244,8 +243,10 @@ export function search(text) {
   let r = find?.(text); if (!r) return null;
   // "sm 5" and "swsh 7" are sets too, written apart.
   const joint = /^[a-z]{2,5}[ -]\d{1,3}$/i.test(text.trim()) && text.trim().replace(/[ -]/, ''), other = joint && find(joint); if (other && !other.close && other.sets.length) { r = other; text = joint; }
+  // A name written apart: "mew two", "snor lax". Only when nothing fits as it was typed.
+  const whole = r.close && /^\S+( \S+){1,2}$/.test(text.trim()) && text.trim().replace(/ /g, ''), one = whole && find(whole); if (one && !one.close && one.top.length) { r = one; text = whole; }
   // Single cards lead when a number was typed or nothing else fits, else they follow the binders.
-  const cards = (findCards?.(text) ?? []).map(x => ({ b: binderOf(x.key), card: x, name: x.name.replace(/ Star$/, ' ★'), set: index.sets.find(s => s.slug === cardSets[x.set]) })).filter(x => x.b && x.set), first = cards.length && (r.close || /\d/.test(text) && !/^[a-z]+\d+$/i.test(text.trim())), alone = first && r.close && /^[a-z]{0,5}[ -]?\d{1,3}[a-z]?(\/\w+)?$/i.test(text.trim());
+  const cards = (findCards?.(text) ?? []).map(x => ({ b: binderOf(x.key), card: x, name: x.name.replace(/ Star$/, ' ★'), set: index.sets.find(s => s.slug === cardSets[x.set]) })).filter(x => x.b && x.set), first = cards.length && (r.close || /\d/.test(text) && !/^[a-z]+\d+$/i.test(text.trim())), alone = first && r.close && (cards[0].card.read || /^[a-z]{0,5}[ -]?\d{1,3}[a-z]?(\/\w+)?$/i.test(text.trim()));
   const list = r.top.map(({ what, item, pair: p }) => { if (!p) return { b: binderOf(`${KEY[what]}=${item.slug}`) }; const base = binderOf(p.pokemon ? `p=${p.pokemon.slug}` : p.collection ? `c=${p.collection.slug}` : `set=${p.set.slug}`); return { b: base, kind: p.kind, name: `${base.name}: ${p.kind.name}`, n: p.cards }; }).filter(x => x.b);
   return { close: r.close && !cards.length, list: [...(first ? cards : []), ...(alone ? [] : list), ...(first ? [] : cards)] };
 }

@@ -29,7 +29,7 @@ const VERSION = new Set(['first', '1st', 'edition', 'shadowless', 'unlimited', '
 export function makeCardSearch({ titles, cards, sets }) {
   const about = sets.map(s => new Set([...words(s.name), ...words(s.code ?? ''), ...words((s.code ?? '').replace(/([A-Z])0+(\d)/g, '$1$2')), ...(s.parts ?? []).flatMap(words), String(Math.floor(s.d / 100))]));
   const list = titles.map((t, i) => ({ ...t, words: new Set(words(t.name)), i })), starts = (set, w) => { if (/^\d+$/.test(w)) return set.has(w); for (const x of set) if (x.startsWith(w)) return true; return false; };
-  return (text, most = 16) => {
+  const typed = (text, most) => {
     // The versions of a card are one click away once it's found, so the words for them don't count here.
     const wanted = split(said(text)).filter(w => !IGNORE.has(w) && !VERSION.has(w)).map(single), out = [], number = text.trim().match(/^([a-z]{0,4}\d{1,3})\/([a-z]{0,4}\d{1,3})$/i), code = text.trim().match(/^([a-z]{1,5})[ -]?0*(\d{1,3}[a-z]?)$/i);
     // "SWSH061", "TG05" or "SVP 85" alone, the way promos and gallery cards are numbered.
@@ -56,6 +56,24 @@ export function makeCardSearch({ titles, cards, sets }) {
     }
     return out.sort((a, b) => a.order - b.order).slice(0, most);
   };
+  // What a phone's text scan makes of a card's corner: "MEW EN 199/165", "O25/198 C", "SVP EN 085 ★", with whatever else stood around it. The number counts, then the set's letters and the title.
+  const bare = no => no.toUpperCase().replace(/(^|\/)([A-Z]*)0+(?=\d)/g, '$1$2'), digits = s => s.replace(/O/g, '0').replace(/[IL]/g, '1');
+  let known; // every word a card's title has
+  const scanned = (text, most) => {
+    const t = text.toUpperCase().replace(/EN\b(?=\s*[A-Z]{0,2}[\dO])/g, ' ').replace(/\b[OIL\d]{2,3}(?=\s*\/)/g, digits).replace(/(\/\s*)([OIL\d]{2,3})\b/g, (_, slash, n) => slash + digits(n)), of = t.match(/(?<![A-Z\d])([A-Z]{0,2}\d{1,3})\s*\/\s*([A-Z]{0,2}\d{1,3})(?!\d)/);
+    if (!of) { for (const [, letters, no] of t.matchAll(/(?<![A-Z\d])([A-Z]{2,5})\s*(\d{1,3})(?![\d/])/g)) { const l = `${letters} ${no}` === text.trim().toUpperCase() ? [] : typed(`${letters} ${no}`, most); if (l.length) return l; } return []; }
+    const no = bare(`${of[1]}/${of[2]}`), around = split(t.replace(of[0], ' ')), out = [];
+    for (const x of list) for (const c of cards[x.i].split(',')) {
+      const dot = c.indexOf('.'), set = +c.slice(0, dot); if (!dot || bare(c.slice(dot + 1)) !== no) continue;
+      const code = split(sets[set]?.code ?? ''); out.push({ key: x.key, name: x.name, set, no: c.slice(dot + 1), order: 0, title: split(x.name).filter(w => around.includes(w)).length / split(x.name).length, set1: code.length && around.includes(code.at(-1)) ? 1 : 0 });
+    }
+    // "Lugia 10/111", when that number is another card: not what was meant.
+    known ??= new Set(titles.flatMap(x => split(x.name))); const names = around.filter(w => w.length > 2 && known.has(w) && !out.some(c => c.set1 && split(sets[c.set].code).includes(w)));
+    if (names.length && names.length === around.filter(w => w.length > 2 && !out.some(c => c.set1 && split(sets[c.set].code).includes(w))).length && !out.some(c => c.title)) return [];
+    const best = Math.max(...out.map(c => c.set1 + c.title));
+    return out.filter(c => c.set1 + c.title === best).slice(0, most).map(({ title, set1, ...c }) => ({ ...c, read: true }));
+  };
+  return (text, most = 16) => { const l = typed(text, most); return l.length || !/\d/.test(text) ? l : scanned(text, most); };
 }
 
 // What a binder's address starts with

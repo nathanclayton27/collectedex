@@ -55,3 +55,5 @@ main{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(320px,27v
 @media(max-height:480px) and (min-width:600px){header{padding-block:4px}#name{height:42px}#tools{min-height:44px;padding-bottom:2px}#tray{padding-top:8px;gap:6px}#q{height:42px}.foot,.foot button{height:36px}.sheet{width:min(calc((100cqw - 14px*(var(--n) - 1))/var(--n)),calc((100cqh - 44px)*var(--ratio)))}}
 @media(max-width:599px) and (max-height:700px){#tools{min-height:42px}#cards{height:102px}.card{flex-basis:68px}.card span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:599px){#tools select{height:44px;border-radius:22px}#q{height:44px;border-radius:22px}#tools .soft,#all{padding-block:10px}}
+@media(max-width:379px){#name{font-size:18px;font-stretch:88%}.seg button{padding-inline:9px}#q{padding-inline:12px}}

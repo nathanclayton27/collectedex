@@ -14,6 +14,8 @@ html{background:#090b0f}
 #load.plain b{animation:load-pulse 1.6s ease-in-out infinite alternate}
 #load.open{background:none}#load.open canvas,#load.open p,#load.open b{display:none}
 #load i{position:absolute;top:0;bottom:0;width:50.1%;background:#05060a;visibility:hidden}#load i:first-of-type{left:0;box-shadow:2px 0 0 #fff,5px 0 26px 2px #9fd8ff,12px 0 70px 6px #b48bff80}#load i:last-of-type{right:0;box-shadow:-2px 0 0 #fff,-5px 0 26px 2px #ffd9a0,-12px 0 70px 6px #ff8fc880}#load.open i{visibility:visible}
+/* The page as text (build/written.js), until the app has started or when it can't. */
+@media(scripting:enabled){.written{display:none}}.written{max-width:46em;margin:0 auto;padding:24px 20px 60px;color:#fff;font:400 17px/1.5 'Hanken Grotesk',system-ui,sans-serif}.written a{color:#bfe3ff}.written h1{font-size:30px;line-height:1.15}.written h2{font-size:21px;margin:28px 0 8px}.written ol{list-style:none;margin:0;padding:0}.written li{margin:6px 0;overflow-wrap:anywhere}.written img{display:block;width:130px;height:auto;margin:16px 0 6px;border-radius:6px}
 @media(prefers-reduced-motion:reduce){#load.plain b{animation:none;opacity:.7}}
 @keyframes load-in{to{opacity:.75}}@keyframes load-pulse{from{opacity:.25}to{opacity:1}}
 </style>
@@ -35,7 +37,7 @@ html{background:#090b0f}
 {{{ahead}}}
 </head>
 <body>
-<main id="app" data-look="art" tabindex="-1"></main>
+<main id="app" data-look="art" tabindex="-1">{{{written}}}</main>
 <div id="load" role="status"><canvas aria-hidden="true"></canvas><b></b><i></i><i></i><p>Loading cards</p></div>
 <script>
 // Drawn by the graphics card, so it moves from the first moment and doesn't wait for anything. Without one: a line of light.
@@ -93,7 +95,7 @@ html{background:#090b0f}
 })();
 </script>
 <dialog id="card" data-look="art" aria-labelledby="card-name"></dialog>
-<noscript><p class="failed">This site needs JavaScript to show the binders. <a href="about">About</a> <a href="privacy">Privacy</a></p></noscript>
+<noscript><style>#load{display:none}.failed{padding:14px 20px!important;background:#1b2030}</style><p class="failed">Without JavaScript the binders are plain lists. Turning pages, the search and your collection need it. <a href="./">All binders</a> <a href="about">About</a></p></noscript>
 <script type="application/json" id="settings">{{{settings}}}</script>
 {{{visits}}}
 <script type="application/json" id="cloud">{{{cloud}}}</script>

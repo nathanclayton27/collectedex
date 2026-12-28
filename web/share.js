@@ -4,8 +4,13 @@ import { nowOf } from './moved.js';
 
 const CODES = ['', 'n', 'r', 'h', '1', 'u', '1h', 'uh'];
 
+// What a search engine shows under the front page's title.
+export const FRONT_ABOUT = 'Every English Pokémon card on binder pages: by Pokémon, set, artist or kind of card. Mark the ones you have and see what the rest cost today.';
 // The front page's title, in the tab and in search results: the name alone says nothing about what's here.
 export const frontTitle = site => `${site}: every Pokémon card in binders`;
+
+// A binder's title, in the tab, in search results and in a message: what people would type to find it.
+export const tabTitle = (key, name) => ({ p: `Every ${name} card`, t: `Every ${name} card`, set: `${name} card list`, artist: `Every Pokémon card by ${name}`, kind: `${name} in the Pokémon TCG: every card`, c: `Pokémon cards: ${name}` })[key.slice(0, key.indexOf('='))] ?? name;
 
 // Binders with a page of their own (build/doors.js): the word in the address for each kind of key. set=aquapolis is /set/aquapolis.
 // These addresses are out in the world: links, bookmarks, search engines. A word here never changes.
@@ -15,6 +20,13 @@ export const keyIn = path => { const [, word, slug] = path.match(/^([a-z]+)\/([\
 
 // Cards with a page of their own for messengers (build/doors.js), so a link to them shows the card.
 export const hasDoor = c => !!c.img && (c.price ?? 0) >= 10;
+
+// Which sets the cards with these ids are in. data/where.json has the TCGplayer products of each set, going up, as the steps between them in base 36 (packProducts).
+export const packProducts = pids => { let last = 0; return [...new Set(pids)].sort((a, b) => a - b).map(n => { const step = n - last; last = n; return step.toString(36); }).join(' '); };
+export function setsWith(ids, sets) {
+  const want = new Set(ids.map(id => parseInt(id))), has = row => { let n = 0; for (const step of row.split(' ')) if (want.has(n += parseInt(step, 36))) return true; return false; };
+  return sets.filter(([, row]) => row && has(row)).map(([slug]) => slug);
+}
 
 export function encode(ids) {
   const list = ids.map(id => id.match(/^(\d+)(?:-(\w+))?$/)).filter(m => m && CODES.includes(m[2] ?? '')).map(m => +m[1] * 8 + CODES.indexOf(m[2] ?? '')).sort((a, b) => a - b), bytes = [];
