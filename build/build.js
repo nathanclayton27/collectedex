@@ -151,9 +151,9 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
   const is = { visits, repo, email, both: repo && email, contact: repo || email, paid: own.tcgplayer || own.ebay, cloud: cloud.url }, IF = /<!--if (\w+)-->((?:(?!<!--if |<!--end-->)[\s\S])*)<!--end-->/g;
   const chosen = html => { for (let was = ''; was !== html;) { was = html; html = html.replace(IF, (_, x, inner) => is[x] ? inner : ''); } return html; };
   const fill = f => Object.entries(slots).reduce((html, [slot, value]) => html.includes(slot) ? html.replaceAll(slot, () => value(f)) : html, chosen(read(`web/${f === ROOM.file ? 'index.html' : f}`)));
-  // An address that begins with two slashes (somebody typed it) finds the page too, but all its links would keep them, and the browser doesn't let the app change such an address. So first of all: to the proper one.
+  // An address that begins with two slashes (somebody typed it) finds the page too, but all its links would keep them, and the browser doesn't let the app change such an address. So first of all: to the proper one. (404.html does it by itself.)
   const SLASHES = "<script>if (/^\\/\\//.test(location.pathname)) location.replace(location.pathname.replace(/^\\/+/, '/') + location.search + location.hash);</script>";
-  const whole = f => { const html = early(fill(f), f).replace('{{{policy}}}', () => `{{{policy}}}\n${SLASHES}`); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
+  const whole = f => { const html = early(fill(f), f).replace('{{{policy}}}', () => f === '404.html' ? '{{{policy}}}' : `{{{policy}}}\n${SLASHES}`); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
   return Object.fromEntries([...['index.html', 'compare.html', 'collection.html', 'plan.html', 'trade.html', 'want.html', 'case.html', 'wall.html', 'sets.html', 'foils.html', 'about.html', 'privacy.html', '404.html'].map(f => [f, whole(f)]), ...binders.map(b => [`${pathOf(b.key)}.html`, room(empty, b, { domain, name, words: words?.of(b) })])]);
 }
 
