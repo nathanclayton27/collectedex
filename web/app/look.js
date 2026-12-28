@@ -741,10 +741,10 @@ export const look = {
   },
 
   titlePage(b) {
-    const w = worth(b), x = b.now ?? b, all = b.whole ?? b.cards, what = b.dex ? 'Pokémon' : S.prints ? 'versions' : 'cards';
+    const w = worth(b), x = b.now ?? b, all = b.whole ?? b.cards, what = b.dex ? 'Pokémon' : S.prints && !b.slots ? 'versions' : 'cards';
     if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(only(b))} only</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
     return `<div class="plate">${plateName(b)}${only(b) ? `<p class="about">${esc(only(b))} only</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}
-      <dl>${b.dex ? `<div><dt>Pokémon</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
+      <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
       <p>You have <span data-count></span> of the ${count(all.length)} ${what} here.${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price and ${unpriced(b) === 1 ? 'isn’t' : 'aren’t'} counted.` : ''}</p></div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,

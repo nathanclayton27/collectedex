@@ -1,6 +1,7 @@
 // The shelf on "My collection": pinned binders as spines, as tall as their pages and as thick as they have many. The card art on a spine is gray and fills with color, card by card.
 // Two designs: each binder with its own art, or one picture across all of them, a card someone picks. What was chosen is kept as "own", or "one:<card>:<up or down, 0 to 100>".
 import { pathOf } from './share.js';
+import { made } from './made.js';
 
 const count = n => n.toLocaleString('en-US');
 const TALL = { 1: .62, 2: .74, 3: .88, 4: 1 }, GAP = 3;
@@ -39,10 +40,10 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   const best = b => { const all = (b.whole ?? b.cards).filter(c => c.img), rich = [...all].sort((x, y) => (y.price ?? 0) - (x.price ?? 0)); return rich.find(c => c.area) ?? rich[0]; };
 
   async function gather() {
-    const mine = pins(), keys = mine.length ? mine : spare().map(key => ({ key })); S.prints = prints();
+    const own = made().filter(m => m.slots.some(Boolean)).map(m => ({ key: `made=${m.id}` })), mine = [...own, ...pins().filter(p => !/^(made|plan)=/.test(p.key))], keys = mine.length ? mine : spare().map(key => ({ key })); S.prints = prints();
     const found = await Promise.allSettled(keys.slice(0, 40).map(async p => { const b = await data.findBinder(p.key); if (!b) return null; const { by, own, size, ...rest } = p.filter ?? {}; Object.assign(b.filter, { line: false, form: '', kind: '', by: '', own: '' }, rest); await data.load(b); return { b, size }; }));
     list = found.map(f => f.value).filter(x => x?.b.cards?.length).map(({ b, size }) => {
-      const all = b.whole ?? b.cards, got = all.filter(data.owned).length, [cols, rows] = sizes.sizeFrom(size ?? read('size', 3)), c = best(b); return c && { key: b.key, name: data.titleOf(b), got, all: all.length, p: got / all.length, cols, rows, pages: Math.ceil(all.length / cols / rows), card: c, hero: b.hero, dark: b.heroDark };
+      const all = b.whole ?? b.cards, got = all.filter(data.owned).length, [cols, rows] = sizes.sizeFrom(b.size ?? size ?? read('size', 3)), c = best(b); return c && { key: b.key, name: data.titleOf(b), got, all: all.length, p: got / all.length, cols, rows, pages: Math.ceil(all.length / cols / rows), card: c, hero: b.hero, dark: b.heroDark };
     }).filter(Boolean);
     return mine.length > 0;
   }
@@ -50,8 +51,8 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   function colorOf(i, c) { if (!shades.has(c.img)) { let two = null; try { const { l, t, r, b } = framed(c), k = Object.assign(document.createElement('canvas'), { width: 16, height: 12 }), x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(i, l * i.naturalWidth, t * i.naturalHeight, (r - l) * i.naturalWidth, (b - t) * i.naturalHeight, 0, 0, 16, 12); two = shade(x.getImageData(0, 0, 16, 12).data); } catch {} shades.set(c.img, two); } return shades.get(c.img); }
 
   async function draw() {
-    const turn = ++drawn, own = await gather(); if (turn !== drawn) return; box.hidden = !list.length; if (!list.length) { board.style.minHeight = ''; return; }
-    $('.note').textContent = own ? '' : 'These are the sets you have the most cards from. Pin a binder to choose what stands here.'; lay();
+    const turn = ++drawn, own = await gather(); if (turn !== drawn) return; $('.seg').hidden = !list.length; if (!list.length) { board.style.minHeight = ''; board.innerHTML = ''; $('#pick').hidden = true; $('.note').textContent = 'Pin a binder and it stands here. Or put one together yourself, with any cards in any order.'; return; }
+    $('.note').textContent = own ? '' : 'These are the sets you have the most cards from. Pin a binder or make your own to choose what stands here.'; lay();
   }
   function lay() {
     const { one, id, y } = saved(), W = board.clientWidth; if (!W || !list.length) return;
@@ -103,9 +104,8 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   }
   const first = () => offer(list.flatMap(s => { const b = data.binderOf(s.key); return [...(b.whole ?? b.cards)].filter(c => c.img && c.price).sort((x, y) => y.price - x.price).slice(0, 8); }).sort((x, y) => data.owned(y) - data.owned(x) || y.price - x.price));
   async function look() {
-    const text = field.value.trim(), turn = ++asked; if (!text) return first(); try { await data.loadTitles(); } catch { return offer([], 'The search didn’t load. Please try again.'); }
-    if (turn !== asked) return; const r = data.search(text)?.list.slice(0, 4) ?? [], got = await Promise.allSettled(r.map(async x => { await data.load(x.b); const one = x.card && data.cardIn(x.b, data.slugOfSet(x.card.set), x.card.no); return one ? [one] : x.b.all; })); if (turn !== asked) return;
-    offer(got.flatMap(g => g.value ?? []).sort((x, y) => wide(y) - wide(x) || (y.price ?? 0) - (x.price ?? 0)));
+    const text = field.value.trim(), turn = ++asked; if (!text) return first(); let l; try { l = await (await import('./findcards.js')).findCards(text); } catch { return offer([], 'The search didn’t load. Please try again.'); }
+    if (turn === asked) offer(l.sort((x, y) => wide(y) - wide(x)));
   }
   let later; field.addEventListener('input', () => { clearTimeout(later); later = setTimeout(look, 220); }); dlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(later); look(); });
   grid.addEventListener('click', e => { const b = e.target.closest('[data-art]'); if (!b) return; for (const x of grid.children) x.setAttribute('aria-pressed', x === b); slide.value = framed(cards[b.dataset.art]).at * 100; keep(cards[b.dataset.art], null); });

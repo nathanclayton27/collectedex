@@ -131,7 +131,7 @@ let crest; const mark = () => crest ??= fetch(new URL('./icons/icon.svg', import
 function openPages() { const list = api.pages(), k = api.sides(), first = S.spread * k - (k === 2 ? 1 : 0); return Array.from({ length: k }, (_, i) => first + i).filter(i => list[i]?.some(Boolean)).map(i => [i + 1, list[i]]); }
 const chosen = open => open.length < 2 || side === 'both' ? open : [open[side === 'left' ? 0 : 1]];
 function scene() {
-  const b = S.b, open = openPages(), on = chosen(open), every = b.whole ?? b.cards, list = !!b.ids, keeps = have.any(), cards = on.flatMap(([, l]) => l).filter(Boolean);
+  const b = S.b, open = openPages(), on = chosen(open), every = b.whole ?? b.cards, list = !!b.ids && !b.slots, keeps = have.any(), cards = on.flatMap(([, l]) => l).filter(Boolean);
   const what = list ? 'cards' : b.dex ? 'Pokémon' : S.prints && new Set(every.map(c => c.grp)).size < every.length ? 'versions' : 'cards';
   const said = progress({ all: every.length, mine: every.filter(owned).length, what, keeps, list, only: b.filter.own }), marks = keeps && !list && b.filter.own !== 'no' && b.filter.own !== 'yes';
   return { open, on, cards, title: titleOf(b), more: only({ ...b, filter: { ...b.filter, own: '' } }), said: said.text, part: said.part, marks, lacking: marks && cards.some(c => !owned(c)) };

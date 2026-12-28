@@ -7,6 +7,7 @@ import { foilClip, foilOf } from '../foil.js';
 import { KEY, makeCardSearch, makeSearch } from '../search.js';
 import { esc, S, store } from './base.js';
 import { decode } from '../share.js';
+import { fromLink, madeOne, pagesOf as slotsOf, perPage, resize } from '../made.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const when = d => d % 100 ? `${MONTHS[d % 100 - 1]} ${Math.floor(d / 100)}` : `${Math.floor(d / 100)}`;
@@ -66,7 +67,7 @@ export const loadTitles = () => titles ??= Promise.all([...['data/titles.json', 
 }).catch(e => { titles = null; throw e; });
 export const titlesReady = () => titlesBySlug.size > 0;
 // Like binderOf, for keys from an address or a saved list.
-export async function findBinder(key) { if (key?.startsWith('mine=') && !have.list().length || key?.startsWith('wish=') && !wish.list().length) return null; if (key?.startsWith('n=')) await loadTitles().catch(() => {}); return key ? binderOf(key) : null; }
+export async function findBinder(key) { if (key?.startsWith('made=') && !madeOne(key.slice(5)) || key?.startsWith('mine=') && !have.list().length || key?.startsWith('wish=') && !wish.list().length) return null; if (key?.startsWith('n=')) await loadTitles().catch(() => {}); return key ? binderOf(key) : null; }
 
 // A kind of card as it's called on one card: "Gold Stars" → "Gold Star".
 export const tagOn = slug => (tagNames.get(slug) ?? slug).replace(/^All /, '').replace(/ies$/, 'y').replace(/(?<!s)s\b(?=$| past)/, '').replace(/^Trainer and Galarian Gallery$/, 'Gallery card');
@@ -89,6 +90,9 @@ export function binderOf(key) {
   if (what === 'wish') return make(key, { type: 'Your wish list', slug, name: 'My wish list', ids: () => wish.list() });
   if (what === 'mine') return make(key, { type: 'Your cards', slug, name: 'My collection', ids: () => have.list() });
   if (what === 'cards') { const [code, from, wished] = slug.split('~'), its = wished ? 'wish list' : 'collection', ids = decode(code), who = (from ?? '').replace(/[^\p{L}\p{N} &.'’-]/gu, '').slice(0, 24).trim(); return ids.length ? make(key, { type: `Shared ${its}`, slug, name: who ? `${who}${/s$/i.test(who) ? '’' : '’s'} ${its}` : `Shared ${its}`, ids: () => ids }) : null; }
+  // Binders someone put together themselves (made.js), and one that came as a link. slots: the pockets, some of them empty.
+  if (what === 'made') { const x = madeOne(slug); return x ? make(key, { type: 'Your binder', slug, name: x.name, size: x.size, slots: x.slots, ids: () => known.get(key).slots.filter(Boolean) }) : null; }
+  if (what === 'plan') { const x = fromLink(slug); return x ? make(key, { type: 'Shared binder', slug, name: x.name, size: x.size, slots: x.slots, ids: () => x.slots.filter(Boolean) }) : null; }
   if (what === 'c') { const x = index.collections.find(c => c.slug === slug); return x ? make(key, { type: 'Collection', ...common(x), ...span(x), src: x.cover[0], about: x.about, dex: /^first-cards/.test(slug), file: `data/collections/${slug}.json` }) : null; }
   if (what === 'n') { const x = titlesBySlug.get(slug); return x ? make(key, { type: TITLE_KINDS[x.kind], ...common(x), ...span(x), src: address(x.img) || null, file: `data/titles/${shardOf(slug)}.json`, part: slug }) : null; }
   return null;
@@ -134,6 +138,7 @@ async function fetchCards(b, era) {
 export async function load(b) {
   if (b.large) { b.eraList = index.eras.filter(e => b.eras[e.slug]); if (!b.eraList.some(e => e.slug === b.filter.era)) b.filter.era = b.eraList.at(-1).slug; const era = b.filter.era; if (b.loadedEra !== era) { const all = await fetchCards(b, era); if (b.filter.era !== era) return load(b); b.all = all; b.loadedEra = era; } }
   else if (b.slug === 'all' && b.ids) b.all = await fetchCards(b); // one's own cards change all the time
+  else if (b.slots) { const x = b.key.startsWith('made=') && madeOne(b.slug); if (x) Object.assign(b, { name: x.name, size: x.size, slots: x.slots }); const all = await fetchCards(b), got = new Map([...all.map(c => [c.pid, c]), ...all.map(c => [c.id, c])]); b.slots = b.slots.map(id => got.get(id)?.id ?? id); b.all = b.slots.map(id => got.get(id)).filter(Boolean); } // one saved before it had a price is found by its product
   else b.all ??= await fetchCards(b);
   if (b.dex) b.all = await withOwn(b);
   for (const c of b.all) byId.set(c.id, c); // another binder may have brought its own copy of a card since
@@ -145,7 +150,7 @@ export async function load(b) {
 const unnamed = forms => forms.some(f => /^.$|Cloak$| Sea$|^(Land|Sky) Forme$/.test(f)) ? 'Not labeled' : 'Regular';
 // Applies the filters (evolution line, form, kind of card) and works out which ones to offer.
 export function narrow(b) {
-  const f = b.filter; let list = b.all;
+  const f = b.filter; let list = b.all; if (b.slots) Object.assign(f, { by: '', kind: '' });
   // Prize and staff cards that are left out, unless they're asked for or someone has them. A binder of nothing else shows them.
   b.left = 0;
   const hide = !S.prizes && !b.ids && !PRIZES.has(b.slug) && !PRIZES.has(f.kind) && list.some(c => !c.tags.includes('prize') || owned(c)) ? c => c.tags.includes('prize') && !owned(c) : null, everything = list;
@@ -170,6 +175,7 @@ export function narrow(b) {
   if (f.kind) list = list.filter(c => c.tags.includes(f.kind));
   if (list.length > 9) b.choices.by = [['', b.dex ? 'Pokédex order' : b.byNumber ? 'By number' : 'Oldest first'], ['new', b.dex ? 'Last ones first' : b.byNumber ? 'Highest number first' : 'Newest first'], ['dear', 'Most expensive first'], ['name', 'A to Z']];
   if (f.by && !Object.hasOwn(BY, f.by)) f.by = '';
+  if (b.slots) b.choices = {}; // they stand where someone put them
   b.every = list; b.one = onePer(list);
   const filtered = Object.entries(f).some(([k, v]) => v && k !== 'era' && k !== 'by') || b.large;
   const sum = l => l.reduce((a, c) => a + (c.price ?? 0), 0);
@@ -187,7 +193,9 @@ function inOrder(list, by) {
   const units = []; for (let i = 0; i < list.length; i++) units.push(list[i].pairStart && list[i + 1] ? [list[i], list[++i]] : [list[i]]);
   return kept[by] = (by === 'new' ? units.reverse() : units.sort(BY[by])).flat();
 }
-export function choose(b) { if (!b?.every) return; if (!S.prints) b.one = onePer(b.every); const l = S.prints ? b.every : b.one, own = have.any() && b.filter.own; b.base ??= b.now; b.now = b.base; b.whole = own ? l : null; b.full = own === 'no' ? inOrder(l, b.filter.by) : null; /* where a missing card's pocket really is (paper.js) */ b.cards = inOrder(own ? l.filter(c => owned(c) === (own === 'yes')) : l, b.filter.by); if (own) { const sum = b.cards.reduce((a, c) => a + (c.price ?? 0), 0), y = b.cards.map(c => c.year); b.now = { ...b.base, count: new Set(b.cards.map(c => c.grp)).size, printings: b.cards.length, total: sum, totalAll: sum, first: y.length ? Math.min(...y) : 0, last: y.length ? Math.max(...y) : 0, filtered: true }; } }
+export function choose(b) { if (!b?.every) return; if (!S.prints) b.one = onePer(b.every); const l = S.prints || b.slots ? b.every : b.one, own = have.any() && b.filter.own; b.base ??= b.now; b.now = b.base; b.whole = own ? l : null; b.full = own === 'no' ? inOrder(l, b.filter.by) : null; /* where a missing card's pocket really is (paper.js) */ b.cards = inOrder(own ? l.filter(c => owned(c) === (own === 'yes')) : l, b.filter.by); if (own) { const sum = b.cards.reduce((a, c) => a + (c.price ?? 0), 0), y = b.cards.map(c => c.year); b.now = { ...b.base, count: new Set(b.cards.map(c => c.grp)).size, printings: b.cards.length, total: sum, totalAll: sum, first: y.length ? Math.min(...y) : 0, last: y.length ? Math.max(...y) : 0, filtered: true }; } }
+// The pages of a binder with pockets of its own, for this many across and down. null: an empty pocket.
+export function slotPages(b, cols, rows) { const now = cols === rows ? String(cols) : `${cols}x${rows}`, by = new Map(b.every.map(c => [c.id, c])); return slotsOf(now === b.size ? b.slots : resize(b.slots, b.size, now), perPage(now)).map(p => p.map(id => by.get(id) ?? null)); }
 export const titleOf = b => b.title ?? b.name;
 // The symbol of a set, as it's printed on its cards, on a white disc: some are black, some white, all can be read on it.
 export const emblem = (url, cls = '') => url ? `<i class="emblem${cls}"><img crossorigin="anonymous" src="${esc(address(url))}" alt="" loading="lazy" decoding="async"></i>` : '';
@@ -196,6 +204,7 @@ export const symbolOf = c => (index.sets.find(s => !s.mixed && s.groups.includes
 export function worth(b) {
   const x = b.now ?? b;
   if (b.dex) return { n: x.printings, what: 'Pokémon', total: x.totalAll ?? x.total, label: 'for one card of each' };
+  if (b.slots) return { n: x.printings, what: 'cards', total: x.totalAll ?? x.total, label: 'for all of them' };
   return S.prints ? { n: x.printings, what: 'versions', total: x.totalAll ?? x.total, label: 'for all versions' } : { n: x.count, what: 'cards', total: x.total, label: 'for one of each card' };
 }
 export const years = b => { const x = b.now ?? b; return !x.first ? '' : x.first === x.last ? `${x.first}` : `${x.first}–${x.last}`; };

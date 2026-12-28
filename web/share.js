@@ -33,3 +33,23 @@ export function decode(text) {
   }
   return [...new Set(nowOf(ids))];
 }
+
+// The same for cards in an order of their own, with empty pockets between them (made.js). Each step goes up or down, so it's written as 2 × step, or 2 × step + 1 for down; it's never 0, because no card is in there twice. A 0 stands for empty pockets, and how many follows.
+export function ordered(slots) {
+  const bytes = [], put = n => { while (n > 127) { bytes.push(n % 128 + 128); n = Math.floor(n / 128); } bytes.push(n); }, end = slots.findLastIndex(Boolean) + 1; let last = 0, gap = 0;
+  for (const id of slots.slice(0, end)) {
+    const m = id && id.match(/^(\d+)(?:-(\w+))?$/), code = m ? CODES.indexOf(m[2] ?? '') : -1; if (code < 0) { gap++; continue; }
+    if (gap) { put(0); put(gap); gap = 0; } const n = m[1] * 8 + code, step = n - last; last = n; put(step > 0 ? step * 2 : -step * 2 + 1);
+  }
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export function inOrder(text, most) {
+  let raw; try { raw = atob(String(text).replace(/[^\w-]+$/, '').replace(/-/g, '+').replace(/_/g, '/')); } catch { return []; }
+  const out = []; let at = 0, n = 0, by = 1, gap = false;
+  for (const ch of raw) {
+    const b = ch.charCodeAt(0); n += (b % 128) * by; by *= 128; if (b > 127) { if (by > 2 ** 42) return []; continue; }
+    if (gap) { for (let i = 0; i < n && out.length < most; i++) out.push(''); gap = false; } else if (!n) gap = true; else { at += n % 2 ? -(n - 1) / 2 : n / 2; if (at <= 0) return []; out.push(`${Math.floor(at / 8)}${CODES[at % 8] ? `-${CODES[at % 8]}` : ''}`); }
+    n = 0; by = 1; if (out.length >= most) break;
+  }
+  return nowOf(out);
+}

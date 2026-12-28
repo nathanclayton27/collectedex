@@ -6,6 +6,7 @@ import { matchList, readList } from './importer.js';
 import { encode, pathOf } from './share.js';
 import { collect, totalsOf, since } from './tally.js';
 import { numbers } from './numbers.js';
+import { addMade, made } from './made.js';
 
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], count = n => n.toLocaleString('en-US'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: v < 100 ? 2 : 0 }), some = (n, one, more = one + 's') => `${count(n)} ${n === 1 ? one : more}`;
@@ -18,8 +19,9 @@ let someone; // who's signed in
 let near = read('near', 'set'), long = false, now = null;
 async function draw() {
   const ids = have.list(), wants = wish.list(); $('.hero').classList.toggle('full', ids.length > 0);
-  for (const id of ['worth', 'near', 'series', 'acts']) show(id, ids.length); show('share', ids.length || wants.length); show('wished', wants.length); show('none', !ids.length && !wants.length); show('which', ids.length && wants.length); for (const id of ['sheet', 'clear']) document.getElementById(id).disabled = !ids.length; $('#save').disabled = !ids.length && !wants.length;
+  for (const id of ['worth', 'near', 'series', 'acts']) show(id, ids.length); show('share', ids.length || wants.length); show('wished', wants.length); show('none', !ids.length && !wants.length); show('which', ids.length && wants.length); for (const id of ['sheet', 'clear']) document.getElementById(id).disabled = !ids.length; $('#save').disabled = !ids.length && !wants.length && !made().length;
   if (wants.length) wishes(wants).catch(() => {});
+  const chosen = made().length > 0 || read('pins', []).length > 0; if (chosen || !ids.length) stand(); // otherwise it shows the sets with the most cards, which come with the figures
   if (!ids.length) { $('#sum').textContent = 'The cards you have, all in one place.'; $('#fan').innerHTML = ''; fanned = ''; now = null; return; }
   let all, shelves, dex; try { [all, shelves, dex] = await Promise.all(['data/all.json', 'data/shelves.json', 'data/pokemon.json'].map(file)); } catch { $('#sum').textContent = 'The prices didn’t load. Your cards are still saved here. Please reload the page.'; return; }
   now = collect({ all, sets: shelves.sets, eras: shelves.eras, pokemon: dex.pokemon, ids, prizes: read('prizes', false) === true });
@@ -27,7 +29,7 @@ async function draw() {
   $('#sum').innerHTML = `<b>${usd(t.value)}</b>for ${some(t.versions, 'card')}${t.versions > t.cards ? `, ${count(t.cards)} of them different` : ''}<small>TCGplayer market prices as of ${day}${t.unpriced ? `, ${some(t.unpriced, 'card')} without a price` : ''}</small>`;
   const then = since(read('past', []), all.asOf.slice(0, 10), now.best); write('past', then.past);
   if (then.from && Math.abs(then.change) >= .01) $('#sum').insertAdjacentHTML('beforeend', `<small>${then.change > 0 ? 'Up' : 'Down'} ${usd(Math.abs(then.change))} since ${new Date(`${then.from}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small>`);
-  tiles(); eras(); fan(); stand(); earlier(all.asOf.slice(0, 10), shelves.sets);
+  tiles(); eras(); fan(); if (!chosen) stand(); earlier(all.asOf.slice(0, 10), shelves.sets);
 }
 // The pinned binders on their shelf (shelf.js), or the sets with the most of someone's cards while nothing is pinned.
 let standing;
@@ -35,7 +37,7 @@ function stand() {
   const box = $('#shelf'), pins = () => { const l = read('pins', []); return Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; };
   if (standing) { standing.then(s => s?.draw()).catch(e => console.warn(e)); return; }
   // Its place is kept free until it's there, so nothing below it jumps.
-  const n = Math.min(40, pins().length || Math.min(10, now?.sets.length ?? 0)); if (n) { box.hidden = false; const b = $('.boards', box), wide = b.clientWidth; b.style.minHeight = `${Math.ceil(n * 68 / wide) * (wide < 560 ? 300 : 440)}px`; }
+  const n = Math.min(40, made().filter(m => m.slots.some(Boolean)).length + pins().filter(p => !p.key.startsWith('made=')).length || Math.min(10, now?.sets.length ?? 0)); if (n) { const b = $('.boards', box), wide = b.clientWidth; b.style.minHeight = `${Math.ceil(n * 68 / wide) * (wide < 560 ? 300 : 440)}px`; }
   standing = import('./shelf.js').then(m => m.shelf(box, { read, write, esc, pins, prints: () => read('prints', true) !== false, spare: () => (now?.sets ?? []).toSorted((a, b) => b.have - a.have).slice(0, 10).map(s => s.key) })).catch(e => { standing = null; box.hidden = true; console.warn(e); });
 }
 // The same cards on earlier days (past.js). It loads their prices when its place on the page is near.
@@ -119,7 +121,7 @@ const kept = text => { $('#kept').textContent = text; }, done = text => kept(hav
 // Safari, on iPhones, iPads and Macs. Added to the home screen the site isn't part of Safari anymore.
 { const ua = navigator.userAgent; $('#safari').hidden = !/Safari/.test(ua) || !/iPhone|iPad|Macintosh/.test(ua) || /Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\//.test(ua) || navigator.standalone === true; }
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
-$('#save').addEventListener('click', () => { const cards = have.list(); download(`my-binders-${today()}.json`, JSON.stringify({ kind: 'binder-collection', version: 1, saved: new Date().toISOString(), cards, wishes: wish.list(), pins: read('pins', []) }), 'application/json'); kept(`Saved ${some(cards.length, 'card')}${wish.list().length ? ` and a wish list of ${count(wish.list().length)}` : ''} to your downloads.`); });
+$('#save').addEventListener('click', () => { const cards = have.list(); download(`my-binders-${today()}.json`, JSON.stringify({ kind: 'binder-collection', version: 1, saved: new Date().toISOString(), cards, wishes: wish.list(), pins: read('pins', []), made: made() }), 'application/json'); kept(`Saved ${some(cards.length, 'card')}${wish.list().length ? ` and a wish list of ${count(wish.list().length)}` : ''} to your downloads.`); });
 $('#sheet').addEventListener('click', async e => {
   const b = e.currentTarget; b.disabled = true; kept('Making the spreadsheet…');
   try {
@@ -138,8 +140,9 @@ function ask(text, answers, box = $('#ask'), field = $('#file')) {
 $('#file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; let data; try { if (f.size > 5e6) throw 0; data = JSON.parse(await f.text()); } catch { kept('That file isn’t a copy from this site.'); return; }
   const ids = list => [...new Set((Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && /^\d+(-\w{1,3})?$/.test(x)))], cards = ids(Array.isArray(data) ? data : data?.cards), wants = ids(data?.wishes), mine = have.list();
-  const addPins = () => { if (!Array.isArray(data?.pins)) return; const l = read('pins', []), here = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; write('pins', [...here, ...data.pins.filter(p => typeof p?.key === 'string' && !here.some(x => x.key === p.key)).map(p => ({ key: p.key, filter: p.filter && typeof p.filter === 'object' ? p.filter : {} }))]); };
+  const own = addMade(data?.made, true), addPins = () => { if (own) addMade(data.made); if (!Array.isArray(data?.pins)) return; const l = read('pins', []), here = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; write('pins', [...here, ...data.pins.filter(p => typeof p?.key === 'string' && !here.some(x => x.key === p.key)).map(p => ({ key: p.key, filter: p.filter && typeof p.filter === 'object' ? p.filter : {} }))]); };
   if (!cards.length && wants.length) { wish.replace([...new Set([...wish.list(), ...wants])]); addPins(); done(`Done. ${some(wants.length, 'card')} from the file added to your wish list.`); draw(); return; }
+  if (!cards.length && own) { addPins(); kept(`Done. ${some(own, 'binder')} of your own from the file added.`); draw(); return; }
   if (!cards.length) { kept('There are no cards in that file.'); return; }
   const put = list => { have.replace(list); if (wants.length) wish.replace([...new Set([...wish.list(), ...wants])].filter(id => !list.includes(id))); addPins(); done(`Done. You have ${some(list.length, 'card')} here now${wish.list().length ? ` and ${count(wish.list().length)} on your wish list` : ''}.`); draw(); };
   const fresh = cards.filter(id => !mine.includes(id)).length;
@@ -187,11 +190,11 @@ if (cloud) {
     someone = user?.email; enter.hidden = !!user; out.hidden = !user; show('leave', user); $('#safari').hidden = safari || !!user;
     $('#only').textContent = user ? 'Your cards are also saved in your account. A copy of your own is still good to have.' : only;
     if (!user) { $('#whose').hidden = true; answer?.(); }
-    me.textContent = user ? `${user.email}: ${{ getting: 'getting your cards…', waiting: 'one question first.', saving: 'saving…', saved: crowded ? 'everything but your pins is saved to your account. There are too many of them.' : 'everything is saved to your account.', failed: 'your account can’t be reached right now. Your cards are still saved in this browser.' }[state]}`
-      : problem ? problem === 'cancelled' ? 'You’re not signed in.' : 'Signing in didn’t work. Please try again.' : 'Have the same cards, wish list and pins on all your devices. The site works without an account too.';
+    me.textContent = user ? `${user.email}: ${{ getting: 'getting your cards…', waiting: 'one question first.', saving: 'saving…', saved: crowded?.length ? `everything but your ${crowded.map(k => k === 'own' ? 'own binders' : 'pins').join(' and ')} is saved to your account. There are too many of them.` : 'everything is saved to your account.', failed: 'your account can’t be reached right now. Your cards are still saved in this browser.' }[state]}`
+      : problem ? problem === 'cancelled' ? 'You’re not signed in.' : 'Signing in didn’t work. Please try again.' : 'Have the same cards, wish list and binders on all your devices. The site works without an account too.';
   };
   // Cards of another account, or of someone else, are in this browser.
-  const whose = ({ cards, pins }, email) => new Promise(ok => { const one = cards + pins === 1; answer = ok; ask(`${[cards && some(cards, 'card'), pins && some(pins, 'pin')].filter(Boolean).join(' and ')} in this browser ${one ? 'isn’t' : 'aren’t'} in the account ${email}. ${one ? 'Is it' : 'Are they'} yours? If not, ${one ? 'it comes' : 'they come'} back when you sign out.`, [['Yes, add to my account', () => ok(true)], ['No, show only my account', () => ok(false), true]], $('#whose'), out); });
+  const whose = ({ cards, pins, own }, email) => new Promise(ok => { const one = cards + pins + own === 1; answer = ok; ask(`${[cards && some(cards, 'card'), pins && some(pins, 'pin'), own && some(own, 'binder')].filter(Boolean).join(' and ').replace(' and ', cards && pins && own ? ', ' : ' and ')} in this browser ${one ? 'isn’t' : 'aren’t'} in the account ${email}. ${one ? 'Is it' : 'Are they'} yours? If not, ${one ? 'it comes' : 'they come'} back when you sign out.`, [['Yes, add to my account', () => ok(true)], ['No, show only my account', () => ok(false), true]], $('#whose'), out); });
   const start = () => sync ??= import('./account.js').then(m => m.account({ cloud, ask: whose, tell, redraw() { settings(); draw(); byNumber.draw(); } })).catch(e => { console.warn(e); sync = null; tell({ state: 'out', problem: 'failed' }); });
   const busy = async (b, f) => { b.disabled = true; try { return await f(await start()); } catch (e) { return e.message; } finally { b.disabled = false; } };
   tell({ state: 'out' });
