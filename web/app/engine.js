@@ -214,7 +214,8 @@ export const viewSwitch = b => `<div class="views" role="group" aria-label="Show
 const PIN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300z"/><path d="M12 14.500V21"/></svg>';
 export const pinIcon = PIN;
 const PRINTER = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.500v-5h10v5M7 17H4.500a1 1 0 0 1-1-1v-6.500a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H17M7 14h10v6.500H7z"/></svg>';
-export const pinSwitch = () => `<div class="acts">${markSwitch()}<button class="pin" data-pin aria-pressed="false">${PIN}<span></span></button><button class="pin print-it" data-paper aria-pressed="${!!S.paper}" title="Print paper cards for the empty pockets">${PRINTER}<span>Print</span></button></div>`;
+const CAMERA = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.500L9.500 4h5L16 6.500h3.500a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="12.500" r="3.600"/></svg>';
+export const pinSwitch = () => `<div class="acts">${markSwitch()}<button class="pin" data-pin aria-pressed="false">${PIN}<span></span></button><button class="pin print-it" data-paper aria-pressed="${!!S.paper}" title="Print paper cards for the empty pockets">${PRINTER}<span>Print</span></button><button class="pin pic-it" data-poster aria-pressed="${!!S.poster}" title="Make a picture of this page to post">${CAMERA}<span>Picture</span></button></div>`;
 // The size of a page. A choice made during a turn waits for its end.
 export function setSize(cols, rows) {
   if (cols === S.cols && rows === S.rows) return;
@@ -229,7 +230,7 @@ export const filterRow = b => Object.entries({ ...b.choices, ...(have.any() && !
   ? `<div class="views" role="group" aria-label="${FILTER[k]}">${list.map(([v, t]) => `<button data-filter="line" data-value="${v}" aria-pressed="${(b.filter.line ? '1' : '') === v}">${esc(t)}</button>`).join('')}</div>`
   : `<label class="pick"><span class="sr">${FILTER[k]}</span><select data-filter="${k}">${list.map(([v, t]) => `<option value="${esc(v)}"${(b.filter[k] || '') === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`).join('');
 // Only the symbols on the open pages are explained. The line keeps its height, so nothing jumps when it's empty.
-export const legendRow = () => S.marking ? markBar() : `<div class="under"><ul class="legend" aria-label="What the symbols mean"></ul>${S.b?.filter.own === 'no' && S.b.cards?.length ? '<button class="left" data-wish-all></button>' : ''}${S.b?.left ? `<a class="left" href="collection#settings">${S.b.left}<span> prize and staff card${S.b.left > 1 ? 's' : ''}</span> hidden</a>` : ''}</div>`;
+export const legendRow = () => S.marking ? markBar() : `<div class="under"><ul class="legend" aria-label="What the symbols mean"></ul><button class="pic-it low" data-poster aria-label="Picture of this page to post">${CAMERA}<span aria-hidden="true">Picture</span></button>${S.b?.filter.own === 'no' && S.b.cards?.length ? '<button class="left" data-wish-all></button>' : ''}${S.b?.left ? `<a class="left" href="collection#settings">${S.b.left}<span> prize and staff card${S.b.left > 1 ? 's' : ''}</span> hidden</a>` : ''}</div>`;
 function drawLegend() {
   const el = $('.legend', app); if (!el || turning) return;
   const html = legend($$('.book .spread .pocket[data-card]:not(.paper)', app).map(p => byId.get(p.dataset.card)), S.prints);
@@ -261,7 +262,7 @@ const sizeIcons = book => { S.cell = book.clientWidth / sides() / S.cols * .82; 
 export function draw() {
   S.busy = false; turning = null; queued = 0; goal = null; scrub = null; look.leave();
   app.dataset.view = S.view; app.dataset.mode = S.view === 'binder' ? S.mode : ''; app.scrollTop = 0;
-  if (S.view === 'home') { closeSizes(); S.marking = false; } if (S.paper && (S.view === 'home' || S.mode === 'list')) leavePaper();
+  if (S.view === 'home') { closeSizes(); S.marking = false; } if (panelNow() && (S.view === 'home' || S.mode === 'list')) leavePanel();
   const v = document.createElement('div'); v.className = 'view ' + S.view; app.replaceChildren(v);
   if (S.view === 'home') { v.innerHTML = look.home(); look.homeReady(v); named(); }
   else {
@@ -299,21 +300,25 @@ export function refresh() {
     const all = $('[data-wish-all]', app); if (all) { const n = toWish().length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key; all.textContent = !lacking ? '' : n ? n === lacking ? 'Add all to my wish list' : `Add the other ${n.toLocaleString('en-US')} to my wish list` : mine ? 'All on my wish list. Undo' : 'All on my wish list'; all.disabled = !n && !mine; }
   }
   if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = on ? 'In my collection' : 'Add to my collection'; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
-  look.refresh(); S.paper?.refresh();
+  look.refresh(); (S.paper ?? S.poster)?.refresh();
 }
-// ── paper cards ── The binder makes room for the panel, and its empty pockets fill with paper. The module comes when it's first asked for.
-// The panel has an entry of its own in the history, so Back closes it. popped: the browser has gone there already.
-let papers, coming = false, shut = false, closed = -1e4; const stepOut = () => { if (history.state?.paper) { ignore++; shut = true; history.back(); } };
-const leavePaper = () => { papers.close(); document.body.classList.remove('papering'); across = null; };
-export async function setPaper(on, popped) {
-  if (on === !!S.paper || coming) return;
-  if (!on) { closed = performance.now(); if (!popped) stepOut(); await redraw(() => { leavePaper(); keepSides(); }); if (document.activeElement === document.body) $('.print-it', app)?.focus({ preventScroll: true }); return; }
-  const b = S.b; coming = true;
-  try { papers ??= await import('../paper.js'); await papers.ready(); } catch (e) { console.error(e); papers = null; say('That didn’t load. Please try again.'); return; } finally { coming = false; }
+// ── a panel beside the binder ── Print, where the empty pockets fill with paper (paper.js), or a picture of the open page (poster.js). Each module comes when it's first asked for.
+// The panel has an entry of its own in the history, so Back closes it; its `paper` is true for Print, else the panel's name. popped: the browser has gone there already.
+const PANELS = { paper: { load: () => import('../paper.js'), cls: 'papering', button: '.print-it' }, poster: { load: () => import('../poster.js'), cls: 'postering', button: '.pic-it' } };
+const panelNow = () => S.paper ? 'paper' : S.poster ? 'poster' : null, panelIn = state => !state?.paper ? null : state.paper === true ? 'paper' : state.paper, besides = (panel = panelNow()) => panel && { paper: panel === 'paper' || panel };
+let coming = false, shut = false, closed = -1e4; const stepOut = () => { if (history.state?.paper) { ignore++; shut = true; history.back(); } };
+const leavePanel = () => { const { mod, cls } = PANELS[panelNow()]; mod.close(); document.body.classList.remove(cls); across = null; };
+export async function setPanel(panel, popped) {
+  const now = panelNow(); if (panel === now || coming) return;
+  // One that lies over the whole binder leaves the pages as they are.
+  const swap = change => PANELS[panel ?? now].mod.covers?.() && !S.marking && !S.busy && !turning && (!now || !panel) ? (change(), refresh()) : redraw(change);
+  if (!panel) { closed = performance.now(); if (!popped) stepOut(); await swap(() => { leavePanel(); keepSides(); }); if (document.activeElement === document.body) $$(PANELS[now].button, app).find(x => x.offsetParent)?.focus({ preventScroll: true }); return; }
+  const b = S.b, it = PANELS[panel]; coming = true;
+  try { it.mod ??= await it.load(); await it.mod.ready(); } catch (e) { console.error(e); it.mod = null; say('That didn’t load. Please try again.'); return; } finally { coming = false; }
   if (S.view !== 'binder' || S.b !== b || S.mode === 'list' || dlg.open) return;
-  if (!popped) history.pushState({ ...history.state, paper: true }, '');
-  await redraw(() => { if (S.paper) return; S.marking = false; document.body.classList.add('papering'); across = null; papers.open({ pages: () => pagesOf(S.b.full ? { cards: S.b.full } : S.b), redraw: () => redraw(() => {}), say }); keepSides(); });
-  $('#paper .shut')?.focus({ preventScroll: true });
+  if (!popped) history[now ? 'replaceState' : 'pushState']({ ...history.state, ...besides(panel) }, '');
+  await swap(() => { if (panelNow() === panel) return; if (panelNow()) leavePanel(); S.marking = false; document.body.classList.add(it.cls); across = null; it.mod.open({ pages: () => pagesOf(panel === 'paper' && S.b.full ? { cards: S.b.full } : S.b), sides, redraw: () => redraw(() => {}), say }); keepSides(); });
+  $(`#${panel} .shut`)?.focus({ preventScroll: true });
 }
 // The binder is narrower or wider now: it may show one page instead of two, but the same cards.
 function keepSides() { const k = sides(); if (k !== was) { was = k; S.spread = spreadOfFirst(first); } }
@@ -343,7 +348,7 @@ function addressOf(b) {
   if (f.line) q.set('line', '1'); if (f.form) q.set('form', f.form); if (f.era && b.large) q.set('era', f.era); if (f.kind && what !== 'kind') q.set('kind', f.kind); if (f.by) q.set('by', f.by); if (f.own) q.set('own', f.own);
   const rest = String(q); return what === 'cards' ? `${ROOT}#${rest}` : `${ROOT}${own ? pathOf(b.key) : ''}${rest && `?${rest}`}`; // no q.size: Safari 16 hasn't got it
 }
-function route(replace) { const to = addressOf(S.b), now = location.pathname + location.search + location.hash; if (new URL(to, location.href).href === location.href) return; history[replace ? 'replaceState' : 'pushState']({ from: now, ...(replace && history.state?.paper && { paper: true }) }, '', to); }
+function route(replace) { const to = addressOf(S.b), now = location.pathname + location.search + location.hash; if (new URL(to, location.href).href === location.href) return; history[replace ? 'replaceState' : 'pushState']({ from: now, ...(replace && history.state?.paper && { paper: history.state.paper }) }, '', to); }
 // The cards the address asks for, before anything is drawn.
 export async function getReady() { const q = query(), key = keyFrom(q), b = await findBinder(key); if (!b) return false; Object.assign(b.filter, filtersFrom(q, key)); await load(b).catch(() => {}); if (b.cards) choose(b); return b; }
 export async function fromAddress() {
@@ -385,7 +390,7 @@ export async function openBinder(key, tile, filter, card, first) {
   try { await load(b); } catch (e) { console.error(e); if (mine === opening) { S.busy = loading = false; say('The cards didn’t load. Please try again.'); } return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
   if (mine !== opening) return; loading = false;
   const c = card && cardIn(b, ...card);
-  const show = () => { if (S.paper) leavePaper(); S.view = 'binder'; S.b = b; const at = c && (b.cards.includes(c) ? c : b.cards.find(x => x.grp === c.grp)); S.spread = at ? spreadOf(b, at) : first ? spreadOfFirst(first) : 0; draw(); S.busy = true; route(); return $('.view', app); };
+  const show = () => { if (panelNow()) leavePanel(); S.view = 'binder'; S.b = b; const at = c && (b.cards.includes(c) ? c : b.cards.find(x => x.grp === c.grp)); S.spread = at ? spreadOf(b, at) : first ? spreadOfFirst(first) : 0; draw(); S.busy = true; route(); return $('.view', app); };
   if (!calm.matches) await safely(look.enter({ b, tile, show })); else show();
   S.busy = false; $('.bar h1', app)?.focus({ preventScroll: true }); look.settled?.();
   if (mine === opening) keepSpread();
@@ -471,6 +476,7 @@ function fillCard(c) {
     <button class="close" data-close aria-label="Close">${icon.close}</button><button class="prev" data-step="-1" aria-label="Previous card">${icon.prev}</button><button class="next" data-step="1" aria-label="Next card">${icon.next}</button>
     <div class="layout"><div class="big" data-foil="${c.foil}" style="--foil-clip:${c.clip}"><div class="face">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="${esc(c.name)}"><img crossorigin="anonymous" src="${esc(c.big)}" alt="">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>No picture of this one yet</span>`}<i class="foil"></i><i class="glare"></i></div></div><section class="pane">${look.pane(c)}</section></div>`;
   dlg.scrollTop = 0; tilt($('.big', dlg)); refresh();
+  import('../past.js').then(m => S.card === c.id && m.cardPast($('.past', dlg), c, index.home.asOf.slice(0, 10))).catch(e => console.warn(e)); // the line of its past prices
   // Artist, flavor text and today's listings come from a file of their own.
   if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); } });
 }
@@ -484,7 +490,7 @@ async function openCard(id, src) {
   S.busy = true;
   const c = byId.get(id), pic = src?.querySelector('img,.nopic'), rect = pic?.getBoundingClientRect();
   await Promise.race([factsOf(c), limit(120)]);
-  fillCard(c); dlg.showModal(); enter({ card: true, ...(S.paper && { paper: true }) }); /* so that going back closes it */ $('.close', dlg).focus({ preventScroll: true }); dlg.scrollTop = 0;
+  fillCard(c); dlg.showModal(); enter({ card: true, ...besides() }); /* so that going back closes it */ $('.close', dlg).focus({ preventScroll: true }); dlg.scrollTop = 0;
   src?.classList.add('away');
   if (!calm.matches && rect) await safely(look.open({ c, big: $('.big', dlg), pane: $('.pane', dlg), rect }));
   S.busy = false;
@@ -559,14 +565,15 @@ document.addEventListener('click', e => {
   const at = q => e.target.closest?.(q); let el;
   if ((e.ctrlKey || e.metaKey || e.shiftKey) && at('a[data-open]')) return; // a new tab or window
   if (at('[data-unjoin]')) unjoin();
-  else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el, () => enter({ card: true, joined: true, ...(S.paper && { paper: true }) }));
+  else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el, () => enter({ card: true, joined: true, ...besides() }));
   else if (el = at('[data-frames]')) showFrames(el.dataset.frames === '1');
   // From the picture to one of its cards: the open card closes first.
   else if (el = at('.joined [data-open]')) { const { open: key, in: set, no } = el.dataset, here = S.b.cards.find(c => c.no === no && index.sets.find(s => s.slug === set)?.groups.includes(c.gid)); if (here) { unjoin(); turnTo(here, S.b.cards.indexOf(here) > S.b.cards.findIndex(c => c.id === S.card) ? 1 : -1); } else closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' }, [set, no])); }
   else if (el = at('.pane [data-open]')) { const key = el.dataset.open; closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' })); }
   else if (at('[data-close]')) closeCard();
   else if (el = at('[data-step]')) stepCard(+el.dataset.step);
-  else if (at('button[data-paper]:not(.pocket)')) setPaper(!S.paper);
+  else if (at('button[data-paper]:not(.pocket)')) setPanel(S.paper ? null : 'paper');
+  else if (at('button[data-poster]')) setPanel(S.poster ? null : 'poster');
   else if (at('[data-marking]')) setMarking(!S.marking);
   else if (el = at('[data-mark]')) markMany(el.dataset.mark);
   else if (S.marking && (el = at('.list tr.row')) && !at('a')) markOne(byId.get($('[data-tick]', el).dataset.tick), e.shiftKey);
@@ -580,7 +587,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-wish]')) { const c = byId.get(S.card), on = !wants.has(c); wants.mark(c, on); warn(); refresh(); if (on && !calm.matches) $('svg', el).animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.35)', offset: .45 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
   else if (at('[data-have]')) { const c = byId.get(S.card), on = !owned(c); mark(c, on); look.got(dlg, on); }
   else if (el = at('[data-tick]')) { const c = byId.get(el.dataset.tick); mark(c, !owned(c)); }
-  else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) { const paper = !!S.paper; redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }).then(() => { if (paper) stepOut(); }); } }
+  else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) { const panel = panelNow(); redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }).then(() => { if (panel) stepOut(); }); } }
   else if (el = at('[data-prints]')) { const on = el.dataset.prints === '1'; if (on !== S.prints) redraw(() => { S.prints = on; store.set('prints', on); S.spread = 0; }); }
   else if (el = at('[data-sort]')) redraw(() => { const by = el.dataset.sort, again = S.sort.by === by && !(by === 'date' && S.b.filter.by); S.sort = { by, dir: again ? -S.sort.dir : by === 'price' ? -1 : 1 }; S.b.filter.by = ''; });
   else if (el = at('button[data-filter]')) redraw(() => { S.b.filter[el.dataset.filter] = el.dataset.value === '1'; S.b.filter.form = ''; S.spread = 0; narrow(S.b); });
@@ -601,15 +608,15 @@ document.addEventListener('keydown', e => {
   if (dlg.open) { if (arrow && !joinedOpen()) { e.preventDefault(); stepCard(arrow); } return; }
   if (e.target.id === 'q' && e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; e.target.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.matches?.('input,select')) return;
-  if (S.view === 'binder') { if (arrow) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else if (S.paper) setPaper(false); else goHome(); } }
+  if (S.view === 'binder') { if (arrow) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else if (panelNow()) setPanel(null); else goHome(); } }
   else look.key(e);
 });
 dlg.addEventListener('cancel', e => { e.preventDefault(); if (joinedOpen()) unjoin(); else closeCard(); });
 function agree() {
   if (S.busy) { soon(agree); return; }
   if (dlg.open) { if (!history.state?.card) closeCard(true).then(agree); return; }
-  const q = query(), key = keyFrom(q), paper = history.state?.paper;
-  if (S.view === 'binder' && key === S.b.key && !paper !== !S.paper && !history.state?.card) { setPaper(!!paper, true); return; }
+  const q = query(), key = keyFrom(q), panel = panelIn(history.state);
+  if (S.view === 'binder' && key === S.b.key && panel !== panelNow() && !history.state?.card) { setPanel(panel, true); return; }
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }

@@ -31,6 +31,8 @@ Before publishing, the build counts cards, sets, pictures and prices. If there a
 
 **The issue** opens when the site has stood still for a day and a half, or a source has been silent for days. It says what's wrong and closes itself.
 
+**Once a week** (on Thursday, or the first good build after it) today's prices also join the past ones, for the lines in a card's details and on “My collection”. See “Past prices”.
+
 **Once a month** the build saves what it has learned to the project (a commit named "Learned this month"). GitHub switches off the timer of a public project in which nothing happens for 60 days, and this keeps the project going.
 
 ## What needs a person
@@ -86,6 +88,23 @@ Where on a card the foil is follows from set, rarity and printing (`web/foil.js`
 3. If it's new: a row in `foilkinds.js`, an entry in `foils.json`, and if no pattern fits, one in `foilart.js`.
 4. Add the rarity to `rarities` in `foils.json`. The issue closes with the next build.
 5. `npm test` checks that the files agree and that real cards of every other kind still have the foil they had (`test/foils.sample.json`).
+
+## Past prices
+
+One market price a week for every printing. They're in `site/prices/`, compressed text; `zcat site/prices/2026.txt.gz | head` shows how it's written.
+
+- `2024.txt.gz`, `2025.txt.gz`…: the years before this was built, made once from tcgcsv.com's archive.
+- `2027-01.txt.gz`…: one small file a month (about 0.3 MB), added by the monthly commit. No file is ever changed afterwards.
+- Weeks that aren't in a file yet are in the cache, and at `api/weeks.txt` on the site, so a build that has lost its cache gets them back.
+
+A missing week or a file that can't be read leaves a gap. The site is published all the same, and an issue says which file it is.
+
+**Fetching the past, once:** Actions → past → Run workflow.
+
+1. A try: *most* 3, *commit* off. The run's summary should say 3 weeks are there.
+2. All of it: *most* 200, *commit* on. It takes about 15 minutes and makes the commit “Prices of the past”. The site shows them after the next build (Actions → site → Run workflow, or wait a day).
+
+tcgcsv.com gives its archive away and asks that no file is fetched twice. So don't delete the workflow's cache between runs: it has everything fetched so far, and a run that broke off goes on from there. Once the years are in the project, the workflow does nothing but say so.
 
 ## Running a build by hand
 

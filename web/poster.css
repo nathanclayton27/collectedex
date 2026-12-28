@@ -1,0 +1,45 @@
+/* The panel for a picture of the open page (poster.js). Beside the binder where there's room, else over all of it. */
+body.postering{--panel:clamp(340px,32vw,540px)}
+#poster{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;gap:12px;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#14171e;color:#fff;font:400 16px/1.4 'Hanken Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff40 #0000;animation:poster-in .42s cubic-bezier(.16,.9,.24,1)}
+@keyframes poster-in{from{transform:translateY(70px);opacity:0}}
+#poster header{display:flex;align-items:center;gap:8px;margin-left:-8px}
+#poster h2{margin:0;font:650 22px/1.1 Anybody,'Arial Black',sans-serif}
+#poster .shut{width:44px;height:44px;display:grid;place-items:center;flex:none}
+/* The picture is as large as its room lets it be. */
+#poster .stage{flex:1 1 0;min-height:180px;container-type:size;display:grid;place-items:center}
+#poster .stage>div{position:relative;width:min(100cqw,100cqh*var(--ratio,.8));aspect-ratio:var(--ratio,.8);border-radius:10px;overflow:hidden;background:#0a0c11;box-shadow:0 0 0 1px #ffffff26,0 18px 40px -12px #000c}
+#poster .stage :is(canvas,img){position:absolute;inset:0;width:100%;height:100%;display:block}#poster .stage img[hidden]{display:none}
+#poster .stage>div::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(105deg,#fff0 38%,#ffffff70 50%,#fff0 62%) 120% 0/260% 100%}
+#poster[data-busy] .stage>div::after{opacity:1;animation:poster-wait 1.5s .35s ease-in-out infinite}
+@keyframes poster-wait{to{background-position:-60% 0}}
+#poster .sets{display:grid;gap:10px;container-type:inline-size}#poster .sets>*{display:flex;align-items:center;justify-content:space-between;gap:10px}#poster .sets>[hidden]{display:none}
+#poster b{font-weight:600;white-space:nowrap}
+#poster .views{border-radius:22px;max-width:100%}#poster .views button{height:40px;border-radius:20px;padding:0 13px;display:flex;align-items:center;justify-content:center;gap:7px}
+#poster .backs{display:flex;gap:2px}
+#poster .backs button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+#poster .backs canvas{width:32px;height:32px;border-radius:50%;background:#0a0c11;box-shadow:0 0 0 1.5px #ffffff73;transition:box-shadow .2s,transform .2s cubic-bezier(.2,.9,.3,1.4)}
+#poster .backs button:hover canvas{transform:scale(1.08)}#poster .backs [aria-pressed=true] canvas{box-shadow:0 0 0 2.5px #14171e,0 0 0 5px #fff}
+#poster .note{display:flex;align-items:center;gap:12px;min-height:22px;font-size:15px;line-height:1.35;color:#c3c8d4}#poster .note p{margin:0;flex:1;text-wrap:pretty}
+#poster .note button{flex:none;min-height:44px;margin:-11px 0;padding:0 4px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px}#poster .note button[hidden]{display:none}
+#poster .does{display:flex;gap:10px}
+#poster .does button{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:26px;background:#ffffff24;font-weight:700;font-size:17px;transition:transform .2s,background .2s}
+#poster .does button:first-child{background:#fff;color:#0a0c11}
+#poster .does button:hover:enabled{transform:scale(1.02)}#poster .does button:disabled{opacity:.4;cursor:default}
+#poster :focus-visible{outline:2px solid #fff;outline-offset:3px}
+@container (max-width:372px){#poster .shape .views svg{display:none}#poster .views button{padding:0 11px}}@container (max-width:326px){#poster .views button{padding:0 10px}#poster .lack b span{display:none}}
+/* Beside the binder. */
+@media (min-width:860px) and (min-height:521px),(orientation:landscape) and (min-width:640px) and (min-height:521px){
+  body.postering{padding-right:var(--panel)}
+  #poster{inset:0 0 0 auto;width:var(--panel);padding:18px clamp(18px,1.9vw,30px) 24px;gap:clamp(12px,2vh,20px);box-shadow:inset 1px 0 0 #ffffff2e}
+  #poster h2{font-size:24px}
+  @keyframes poster-in{from{transform:translateX(60px);opacity:0}}
+}
+/* A phone held sideways: the picture on the left, everything else beside it. */
+@media (max-height:520px) and (min-width:560px){
+  #poster{display:grid;grid-template:auto auto auto 1fr/minmax(0,1fr) minmax(300px,360px);gap:8px 20px;padding:10px 16px;align-items:start}
+  #poster header{grid-area:1/2;margin-left:0}#poster .shut{position:absolute;left:8px;top:8px}
+  #poster .stage{grid-area:1/1/-1/2;height:calc(100vh - 20px);min-height:0;margin-left:44px}#poster .sets{grid-area:2/2}#poster .note{grid-area:3/2}#poster .does{grid-area:4/2;align-self:end}#poster .does button{min-height:46px}
+}
+@media (prefers-reduced-motion:reduce){#poster{animation:none}#poster[data-busy] .stage>div::after{animation:none;opacity:0}}
+@media (forced-colors:active){#poster [aria-pressed=true]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}#poster .does button{border:2px solid ButtonText}}
+@media print{body.postering{padding:0!important}#poster{display:none}}

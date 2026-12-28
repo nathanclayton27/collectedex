@@ -5,6 +5,7 @@ import { address, marked } from './pictures.js';
 import { matchList, readList } from './importer.js';
 import { encode, pathOf } from './share.js';
 import { collect, totalsOf, since } from './tally.js';
+import { numbers } from './numbers.js';
 
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], count = n => n.toLocaleString('en-US'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: v < 100 ? 2 : 0 }), some = (n, one, more = one + 's') => `${count(n)} ${n === 1 ? one : more}`;
@@ -17,7 +18,7 @@ let someone; // who's signed in
 let near = read('near', 'set'), long = false, now = null;
 async function draw() {
   const ids = have.list(), wants = wish.list();
-  for (const id of ['near', 'series', 'acts']) show(id, ids.length); show('share', ids.length || wants.length); show('wished', wants.length); show('none', !ids.length && !wants.length); show('which', ids.length && wants.length); for (const id of ['sheet', 'clear']) document.getElementById(id).disabled = !ids.length; $('#save').disabled = !ids.length && !wants.length;
+  for (const id of ['worth', 'near', 'series', 'acts']) show(id, ids.length); show('share', ids.length || wants.length); show('wished', wants.length); show('none', !ids.length && !wants.length); show('which', ids.length && wants.length); for (const id of ['sheet', 'clear']) document.getElementById(id).disabled = !ids.length; $('#save').disabled = !ids.length && !wants.length;
   if (wants.length) wishes(wants).catch(() => {});
   if (!ids.length) { $('#sum').textContent = 'The cards you have, all in one place.'; $('#fan').innerHTML = ''; fanned = ''; now = null; return; }
   let all, shelves, dex; try { [all, shelves, dex] = await Promise.all(['data/all.json', 'data/shelves.json', 'data/pokemon.json'].map(file)); } catch { $('#sum').textContent = 'The prices didn’t load. Your cards are still saved here. Please reload the page.'; return; }
@@ -26,7 +27,13 @@ async function draw() {
   $('#sum').innerHTML = `<b>${usd(t.value)}</b>for ${some(t.versions, 'card')}${t.versions > t.cards ? `, ${count(t.cards)} of them different` : ''}<small>TCGplayer market prices as of ${day}${t.unpriced ? `, ${some(t.unpriced, 'card')} without a price` : ''}</small>`;
   const then = since(read('past', []), all.asOf.slice(0, 10), now.best); write('past', then.past);
   if (then.from && Math.abs(then.change) >= .01) $('#sum').insertAdjacentHTML('beforeend', `<small>${then.change > 0 ? 'Up' : 'Down'} ${usd(Math.abs(then.change))} since ${new Date(`${then.from}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small>`);
-  tiles(); eras(); fan();
+  tiles(); eras(); fan(); earlier(all.asOf.slice(0, 10), shelves.sets);
+}
+// The same cards on earlier days (past.js). It loads their prices when its place on the page is near.
+let line;
+function earlier(day, sets) {
+  const list = now.best, groups = list.every(b => b.set) ? [...new Set(sets.filter(s => now.in.includes(s.slug)).flatMap(s => s.groups))] : null;
+  line ??= import('./past.js').then(m => m.allPast($('#worth .past'))); line.then(l => { if (now?.best === list) l.set(list, groups, day); }).catch(e => { line = null; console.warn(e); });
 }
 // The dearest wishes, in a row to push along.
 async function wishes(ids) {
@@ -158,7 +165,8 @@ document.addEventListener('click', e => {
   else if (el = at('#which [data-list]')) { sharing = el.dataset.list; which(); show('made', false); }
   else if (el = at('[data-to]')) { sharing = el.dataset.list ?? 'have'; which(); document.getElementById(el.dataset.to).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); $('#who').focus({ preventScroll: true }); }
 });
-have.watch(() => { settings(); draw(); }); wish.watch(draw);
+const byNumber = numbers($('#numbers'), { file, some, usd, esc, have, wish, store, changed: draw });
+have.watch(() => { settings(); draw(); byNumber.draw(); }); wish.watch(draw);
 settings(); which(); draw();
 
 // ── an account ── Only when site/cloud.json names a project. Nothing of it is loaded for someone who never signs in.
@@ -175,7 +183,7 @@ if (cloud) {
   };
   // Cards of another account, or of someone else, are in this browser.
   const whose = ({ cards, pins }, email) => new Promise(ok => { const one = cards + pins === 1; answer = ok; ask(`${[cards && some(cards, 'card'), pins && some(pins, 'pin')].filter(Boolean).join(' and ')} in this browser ${one ? 'isn’t' : 'aren’t'} in the account ${email}. ${one ? 'Is it' : 'Are they'} yours? If not, ${one ? 'it comes' : 'they come'} back when you sign out.`, [['Yes, add to my account', () => ok(true)], ['No, show only my account', () => ok(false), true]], $('#whose'), out); });
-  const start = () => sync ??= import('./account.js').then(m => m.account({ cloud, ask: whose, tell, redraw() { settings(); draw(); } })).catch(e => { console.warn(e); sync = null; tell({ state: 'out', problem: 'failed' }); });
+  const start = () => sync ??= import('./account.js').then(m => m.account({ cloud, ask: whose, tell, redraw() { settings(); draw(); byNumber.draw(); } })).catch(e => { console.warn(e); sync = null; tell({ state: 'out', problem: 'failed' }); });
   const busy = async (b, f) => { b.disabled = true; try { return await f(await start()); } catch (e) { return e.message; } finally { b.disabled = false; } };
   tell({ state: 'out' });
   if (store.get(SESSION) || /[#&](id_token|error)=/.test(location.hash)) { enter.hidden = true; me.textContent = 'Opening your account…'; start(); }

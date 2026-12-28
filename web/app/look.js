@@ -21,7 +21,7 @@ const lightOf = (b, s) => {
   return !s ? artOf(b) : cardsOn(b, s).sort((x, y) => (y.price ?? 0) - (x.price ?? 0)).find(c => c.img) ?? artOf(b);
 };
 // Cards whose picture runs to the edges, also when only their upper part shines.
-const borderless = c => c.grade === 2 || (c.year >= 2012 && (/^(V|VMAX|VSTAR|GX|EX|ex)$/.test(c.rarity) || / (V|GX|ex)$|-(EX|GX)\b/.test(c.name)));
+export const borderless = c => c.grade === 2 || (c.year >= 2012 && (/^(V|VMAX|VSTAR|GX|EX|ex)$/.test(c.rarity) || / (V|GX|ex)$|-(EX|GX)\b/.test(c.name)));
 
 // Where a card shines: its whole face, down to the text, or the picture window (old cards have a taller one).
 const frameOf = c => borderless(c) ? 'open' : c.year < 2003 ? 'old' : 'window';
@@ -99,7 +99,7 @@ function blurRow(d, tmp, n, step, start, r) {
     for (let i = 0; i < n; i++) d[start + i * step + ch] = tmp[i];
   }
 }
-function soften(img, full) {
+export function soften(img, full) {
   const w = img.naturalWidth, h = img.naturalHeight;
   const [x, y, cw, ch] = full ? [w * .05, h * .04, w * .9, h * .6] : [w * .1, h * .115, w * .8, h * .345];
   const Y = Math.round(W * ch / cw), c = Object.assign(document.createElement('canvas'), { width: W, height: Y }), g = c.getContext('2d', { willReadFrequently: true, alpha: false });
@@ -152,7 +152,7 @@ const grain = (() => {
 document.head.append(Object.assign(document.createElement('style'), { textContent: `#app .glit,#card .glit{background-image:${made}!important}` })); }, { timeout: 4000 });
 
 // Beams of light, painted once; they turn slowly behind the cards.
-const beams = (() => {
+export const beams = (() => {
   const n = innerWidth > 900 ? 1536 : 900, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = n;
   if (!g.createConicGradient) return c;
   const cone = g.createConicGradient(0, n / 2, n / 2), fall = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
@@ -796,7 +796,7 @@ export const look = {
   },
 
   scenery(c) { queueMicrotask(() => S.card === c.id && dress(c)); return ''; },
-  repane(c) { const p = $('.pane', dlg), top = p.scrollTop, kept = ['.have-it', '.wish-it'].map(q => $(q, p)); p.innerHTML = look.pane(c); for (const k of kept) if (k) $(`.${k.className.split(' ')[0]}`, p)?.replaceWith(k); p.scrollTop = top; fitPane(); },
+  repane(c) { const p = $('.pane', dlg), top = p.scrollTop, kept = ['.have-it', '.wish-it', '.past'].map(q => $(q, p)); p.innerHTML = look.pane(c); for (const k of kept) if (k) $(`.${k.className.split(' ')[0]}`, p)?.replaceWith(k); p.scrollTop = top; fitPane(); },
   pane: c => `<h2 id="card-name" class="nm" data-name="${esc(c.name)}">${signs(c.name)}</h2>
     ${part.set(c)}
     ${part.version(c)}${part.like(c)}
@@ -804,6 +804,7 @@ export const look = {
     ${part.bars(c)}${part.odd(c)}
     <div class="does">${part.have()}${part.wish()}${part.send()}${joinedButton(c)}</div>
     ${part.others(c)}
+    <div class="past"></div>
     ${part.flavor(c)}
     <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a></li>`).join('')}</ul>${underShops(c)}
     ${part.tags(c)}

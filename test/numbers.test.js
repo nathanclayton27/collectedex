@@ -1,0 +1,21 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { byNumber, readNumbers } from '../web/numbers.js';
+
+const c = (id, no, variant = '', more) => ({ id, no, variant, ...more });
+const SET = [c('1-r', '1/165', 'Reverse Holo'), c('1-n', '1/165', 'Normal'), c('2-h', '2/165', 'Poké Ball pattern'), c('3-h', '2/165', 'Master Ball pattern'), c('4-n', '2/165', 'Normal'), c('5-h', '25/165', 'Holo'), c('5-r', '25/165', 'Reverse Holo'),
+  ...[173, 174, 175, 176].map(n => c(`${n}-h`, `${n}/165`)), c('90-h', 'TG05/TG30'), c('91-h', 'TG06/TG30'), c('70-h', '67a/111'), c('71-n', '67/111', 'Normal'), c('80-n', '', 'Normal')], map = byNumber(SET), ids = t => readNumbers(t, map).cards.map(x => x.id).join(' ');
+
+test('a number means the ordinary version, whatever stands between the numbers', () => {
+  assert.equal(ids('1 25,173'), '1-n 5-h 173-h'); assert.equal(ids('#1; 025/165\n173'), '1-n 5-h 173-h'); assert.equal(ids('2'), '4-n'); assert.equal(ids('1 1'), '1-n'); assert.equal(map.has(''), false);
+});
+test('letters choose a version', () => {
+  assert.equal(ids('1r 25R 2p 2m'), '1-r 5-r 2-h 3-h'); assert.equal(ids('1 1r'), '1-n 1-r'); assert.deepEqual(readNumbers('173r ', map).none, [['173', 'R']]); assert.equal(ids('25h'), '5-h');
+});
+test('from and to', () => {
+  assert.equal(ids('173-176'), '173-h 174-h 175-h 176-h'); assert.equal(ids('173 to 175'), '173-h 174-h 175-h'); assert.equal(ids('tg5–tg6'), '90-h 91-h'); assert.equal(ids('1-2r'), '1-r'); assert.deepEqual(readNumbers('174 to 190 ', map).unknown, []);
+  assert.equal(ids('176-173'), '176-h 173-h', 'the wrong way round it’s two numbers'); assert.deepEqual(readNumbers('1-99999999 ', map).cards.map(x => x.id), ['1-n'], 'too far is not a range');
+});
+test('numbers with letters of their own', () => { assert.equal(ids('67 67a TG05 tg6'), '71-n 70-h 90-h 91-h'); });
+test('an unknown number is only called unknown once it’s finished', () => {
+  assert.deepEqual(readNumbers('1 17', map).unknown, []); assert.deepEqual(readNumbers('1 17 ', map).unknown, ['17']); assert.deepEqual(readNumbers('17 1', map).unknown, ['17']); assert.equal(readNumbers('1 173', map).last, '173'); assert.deepEqual(readNumbers('', map), { cards: [], last: null, unknown: [], none: [] });
+});

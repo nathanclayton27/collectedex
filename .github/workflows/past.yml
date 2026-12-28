@@ -1,0 +1,84 @@
+name: past
+# Once, by hand: fetches one old price list a week from tcgcsv.com's archive (since February 2024) and adds them to the project as site/prices/<year>.txt.gz.
+# About 150 downloads of 2 to 4 MB, one at a time. None is fetched twice: what was taken from them is kept between runs. docs/UPDATES.md says more.
+# When it's done and the files are in the project, this workflow and build/backfill.js have nothing left to do.
+on:
+  workflow_dispatch:
+    inputs:
+      most:
+        description: The most archives to fetch in this run (3 for a try)
+        type: number
+        default: 200
+      commit:
+        description: Add the finished files to the project
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: past
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      done: ${{ steps.fetch.outputs.done }}
+      day: ${{ steps.fetch.outputs.day }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        continue-on-error: true
+        with:
+          node-version: 24
+      - run: command -v 7z || { sudo apt-get update && sudo apt-get install -y p7zip-full; }
+      - uses: actions/cache/restore@v6
+        with:
+          path: cache/backfill
+          key: past-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: past-
+      - id: fetch
+        run: node build/backfill.js "$MOST"
+        env:
+          MOST: ${{ inputs.most }}
+      # Also when it broke off: what's here is never fetched again.
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: cache/backfill
+          key: past-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: steps.fetch.outputs.done == 'true'
+        run: npm test
+
+  # Makes the files once more from what was kept, without fetching anything.
+  commit:
+    needs: fetch
+    if: inputs.commit && needs.fetch.outputs.done == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: cache/backfill
+          key: past-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: past-
+          fail-on-cache-miss: true
+      - run: node build/backfill.js 0
+        env:
+          DAY: ${{ needs.fetch.outputs.day }} # the same weeks, also after midnight
+      - run: npm test
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site/prices
+          git commit -m "Prices of the past, one a week since February 2024"
+          git pull --rebase && git push

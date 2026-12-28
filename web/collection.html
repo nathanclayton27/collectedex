@@ -41,8 +41,23 @@
 <main class="wrap">
  <section id="none" hidden>
   <h2>No cards yet</h2>
-  <p>Open a card and choose “Add to my collection”, or press “Mark owned” in a binder to add many at once. Have a list in another app? <a href="#bring">Add it here</a>. This page then shows what you have, what it’s worth and which binders are closest to complete.</p>
+  <p>Type their numbers below, open a card and choose “Add to my collection”, or press “Mark owned” in a binder to add many at once. Have a list in another app? <a href="#bring">Add it here</a>. This page then shows what you have, what it’s worth and which binders are closest to complete.</p>
   <p><a class="big" href="./">Find your first binder</a></p>
+ </section>
+ <section id="numbers" class="card">
+  <h2>Add cards by number</h2>
+  <p class="sub">Opened some packs? Pick the set and type the numbers on your cards. For a reverse holo, put an r after the number.</p>
+  <form><label class="pickset"><span class="sr">Set</span><select disabled><option>Loading…</option></select></label>
+   <input id="nos" placeholder="25 173 25r 175 to 178" aria-label="Card numbers" aria-describedby="lit" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+   <button class="big" id="add" disabled>Add cards</button></form>
+  <p id="litrow"><span id="lit" role="status"></span> <button type="button" class="soft" id="unadd" hidden>Undo</button></p>
+  <div id="versions" role="group" hidden></div>
+  <div id="set" role="group" aria-label="The cards of this set" hidden></div>
+ </section>
+ <section id="worth" class="card" hidden>
+  <h2>Worth over time</h2>
+  <p class="sub">What the cards you have today would have been worth.</p>
+  <div class="past"></div>
  </section>
  <section id="near" class="card" hidden>
   <div class="row"><h2>Closest to complete</h2>

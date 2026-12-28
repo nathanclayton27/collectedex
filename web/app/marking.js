@@ -13,12 +13,12 @@ function change(list, on, into) {
 }
 const icon = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const markSwitch = () => `<button class="pin" data-marking aria-pressed="${!!S.marking}" title="Mark many cards as owned">${icon('M3 12.5l4.200 4.200L15 8M12.500 16.200l.6.6L21 8')}<span>${S.marking ? 'Done' : 'Mark owned'}</span></button>`;
-export const markBar = () => '<div class="marker" role="group" aria-label="Mark many cards"><p role="status"></p><button data-mark="pages"></button><button data-mark="all"></button><button data-mark="undo">Undo</button><button class="done" data-marking>Done</button></div>';
+export const markBar = () => '<div class="marker" role="group" aria-label="Mark many cards"><p role="status"></p><button data-mark="pages"></button><button data-mark="all"></button><button data-mark="undo">Undo</button>' + (S.b?.key?.startsWith('set=') ? `<a href="collection?${S.b.key}#numbers">By number</a>` : '') + '<button class="done" data-marking>Done</button></div>';
 // What the buttons do depends on what's marked already.
 export function drawMarker() {
   const bar = $('.marker', app); if (!bar) return;
   const here = S.mode === 'list' ? [] : api.open(), all = S.b.cards, some = l => l.length && l.every(owned), n = all.filter(owned).length, pages = $('[data-mark=pages]', bar), whole = $('[data-mark=all]', bar);
-  $('p', bar).innerHTML = `<b>${count(n)} of ${count(all.length)}</b> <span>${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'}${S.mode === 'list' ? '' : ' or drag across'} the cards you own</span>`;
+  $('p', bar).innerHTML = `<b>${count(n)} of ${count(all.length)}</b> <span>${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'}${S.mode === 'list' ? '' : ' or drag across'} ${app.clientWidth < 480 ? 'your' : 'the'} cards${app.clientWidth < 480 ? '' : ' you own'}</span>`;
   pages.hidden = !here.length; const one = app.clientWidth < 860; pages.textContent = some(here) ? (one ? 'Clear this page' : 'Clear these pages') : one ? 'This page' : 'These pages'; whole.textContent = some(all) ? 'Clear all' : `All ${count(all.length)}`;
   $('[data-mark=undo]', bar).setAttribute('aria-disabled', !steps.length); // not disabled, so it keeps the focus
 }

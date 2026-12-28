@@ -188,6 +188,7 @@ function worldsIn(titles) {
 const deckOnly = finish => `${finish === 'Normal' ? 'Non-holo' : finish} (deck exclusive)`;
 const RANK = { Normal: 0, Unlimited: 0, 'Unlimited Holofoil': 0, Holofoil: 1, '1st Edition': 3, '1st Edition Holofoil': 3, 'Reverse Holofoil': 4 };
 export const CODE = { Normal: 'n', Unlimited: 'u', 'Unlimited Holofoil': 'uh', Holofoil: 'h', '1st Edition': '1', '1st Edition Holofoil': '1h', 'Reverse Holofoil': 'r' };
+export const codeOf = subType => CODE[subType] ?? plain(subType).replace(/ /g, '');
 
 // groups: [{ id, name, date: 'yyyy-mm-dd', products: [{ id, name, ext: { Number, Rarity, 'Card Type', Stage, HP } }] }]
 // prices: productId → { subType → { low, mid, market } }
@@ -344,7 +345,7 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
         const ref = refs.find(m => pickType(prices.get(c.pid) ?? {}, m.subTypes, m.ref) === subType), market = absurd(p) ? null : p.market, odd = market ? contradicted(p) : null;
         const saved = ref?.pin ? 'pinned' : odd && ref && independent(ref) ? 'doubtful' : null;
         pockets.push({
-          id: `${c.pid}${subType ? '-' + (CODE[subType] ?? plain(subType).replace(/ /g, '')) : ''}`, sp: main.ids, gid: c.group.id, grp, vo, name, no: main.number, ...(main.printed && { pn: main.printed }), set: IN[main.pid] ?? setName(main.group.name), d: when.d, ...(when.about && { about: 1 }),
+          id: `${c.pid}${subType ? '-' + codeOf(subType) : ''}`, sp: main.ids, gid: c.group.id, grp, vo, name, no: main.number, ...(main.printed && { pn: main.printed }), set: IN[main.pid] ?? setName(main.group.name), d: when.d, ...(when.about && { about: 1 }),
           type: main.rarity, variant, forms, pid: c.pid, img: mine, tags: tagsOf({ ...card, version: { pid: c.pid, rarity: c.rarity, group: c.group.name }, printing: subType ?? '', variant }), ...(!own && { stamp: 1 }), ...(/LEGEND/i.test(title) && /top/i.test(main.tags.join()) && { pairStart: true }),
           price: saved ? ref.ref : market ?? null, ...(saved ? { saved } : odd && { odd, ...(odd === 'low' && lonely(p) && { alone: 1 }), near: odd === 'low' ? p.low : p.mid }),
         });

@@ -4,11 +4,14 @@
 //   site/twins.json    where new scans have a twin at Scrydex
 //   site/masks.json    outlines found for the foil of new cards
 //   site/history.json  what each set cost at that time
+//   site/prices/       what every card cost, one price a week (past.js)
 // daily.js puts the new files together after a build (learned). In a job of its own, which may write to the project, node build/keep.js puts them in their place and the workflow commits them.
 // That's also what tells GitHub this project is alive: it switches off the timer of a public project in which nothing has happened for 60 days.
 import fs from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { load, save } from './net.js';
+import { read as readPast } from './past.js';
 import { twinsFile } from './twins.js';
 
 const FACTS = ['artist', 'flavor', 'hp', 'types', 'sub'];
@@ -58,6 +61,13 @@ export function learned({ root, dir = path.join(root, 'cache'), dist = path.join
   months[month(now)] = { asOf: asOf.slice(0, 10), sets: Object.fromEntries(sets.filter(s => !s.mixed).map(s => [s.groups[0], Math.round(s.total)])) };
   write('history.json', `{\n"about":${JSON.stringify(about)},\n"months":${lines(months)}\n}`);
   said.push(`what the sets cost in ${month(now)}`);
+
+  // The weeks since the last time, in a file of their own. Written once and never changed, so the project doesn't grow by copies of it.
+  const waiting = path.join(dir, 'weeks.txt'), name = `prices/${month(now)}.txt.gz`;
+  if (fs.existsSync(waiting) && !fs.existsSync(path.join(root, 'site', name))) {
+    const text = fs.readFileSync(waiting, 'utf8'), n = readPast(text).days.length;
+    write(name, text); said.push(`card prices of ${n} ${n === 1 ? 'week' : 'weeks'}`);
+  }
   return { files, said: said.join(', ') };
 }
 
@@ -65,6 +75,7 @@ if (process.argv[1] === import.meta.filename) {
   const root = path.resolve(import.meta.dirname, '..'), { files, said } = load(path.join(root, 'cache/learned.json'));
   for (const [f, text] of Object.entries(files)) {
     // Only what's meant to change, and only if it can be read back.
+    if (/^site\/prices\/\d{4}-\d\d\.txt\.gz$/.test(f) && !fs.existsSync(path.join(root, f))) { readPast(text); fs.mkdirSync(path.join(root, 'site/prices'), { recursive: true }); fs.writeFileSync(path.join(root, f), gzipSync(text, { level: 9 })); continue; }
     if (!/^site\/(facts\/\w+|species|twins|masks|history)\.json$/.test(f)) throw new Error(`not a file to write: ${f}`);
     JSON.parse(text);
     save(path.join(root, f), `${text}\n`);

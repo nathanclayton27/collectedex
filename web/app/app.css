@@ -489,11 +489,11 @@ body:has(#card[open]) #fx{visibility:hidden}
   @media(hover:hover){&[data-view=home]{scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.4) #0000}}
   .up{position:sticky;bottom:18px;z-index:3;display:flex;align-items:center;gap:9px;width:max-content;height:46px;margin:34px 0 0 auto;padding:0 18px 0 14px;border-radius:23px;background:#fff;color:#0a0c11;font-weight:600;box-shadow:0 8px 24px rgb(0 0 0/.5);transition:transform .3s cubic-bezier(.2,.9,.3,1.3);&:hover{transform:translateY(-3px)}}
   .pin{display:flex;align-items:center;gap:7px;padding:0 6px;font-weight:600;font-size:15px;color:rgb(255 255 255/.86);& svg{transition:transform .35s cubic-bezier(.2,.9,.3,1.5);transform:rotate(38deg)}&:hover{color:#fff}&[aria-pressed=true] svg{transform:none;fill:#fff}&[aria-pressed=true]{color:#fff}}
-  .acts{display:flex;align-items:center;gap:10px;& :is([data-marking],.print-it) svg{transform:none!important;fill:none!important}} &[data-mode=list] .print-it{display:none}
+  .acts{display:flex;align-items:center;gap:10px;& :is([data-marking],.print-it,.pic-it) svg{transform:none!important;fill:none!important}} &[data-mode=list] :is(.print-it,.pic-it){display:none} .low{display:none}
   /* Marking many cards */
   .marking{--more:26px;& .book{touch-action:none;cursor:cell} & .pocket[data-card]{cursor:cell} & .list tr.row{cursor:pointer}}
   .marker{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding-top:4px;& p{margin-right:10px;color:var(--dim);& b{color:#fff;font-variant-numeric:tabular-nums;margin-right:.35em}}
-    & button{height:40px;padding:0 15px;border-radius:20px;background:rgb(255 255 255/.15);font-weight:600;font-size:15px;white-space:nowrap;transition:background .2s;&:hover{background:rgb(255 255 255/.26)}&[aria-disabled=true]{opacity:.4;cursor:default}&.done{background:#fff;color:#0a0c11}}}
+    & button{height:40px;padding:0 15px;border-radius:20px;background:rgb(255 255 255/.15);font-weight:600;font-size:15px;white-space:nowrap;transition:background .2s;&:hover{background:rgb(255 255 255/.26)}&[aria-disabled=true]{opacity:.4;cursor:default}&.done{background:#fff;color:#0a0c11}}& a{display:inline-flex;align-items:center;height:40px;padding:0 15px;border-radius:20px;background:rgb(255 255 255/.15);color:#fff;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;&:hover{background:rgb(255 255 255/.26)}}}
   .index button{display:inline-flex;align-items:center;gap:6px;& svg{fill:#fff;width:16px;height:16px;flex:none}}
 
   .browse{position:relative;z-index:1;min-height:100cqh;padding:26px 3.4cqw 90px}
@@ -547,6 +547,7 @@ body:has(#card[open]) #fx{visibility:hidden}
   .which{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;& .ver{margin:0;font-size:16px;gap:9px} & i{width:26px;height:26px}}
   .like{margin-top:9px;font-size:15px;color:var(--dim)}
   .price span{padding-bottom:3px}
+  .past:empty{min-height:285px;@media(max-width:430px){min-height:315px}} /* the place of the line, until it's there (past.css) */
   .bars{display:grid;gap:9px;margin-top:20px;& li{display:grid;grid-template-columns:8em minmax(0,1fr) 5.6em;align-items:center;gap:12px;font-size:16px;color:var(--dim)} & b{text-align:right;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
     & i{height:8px;transform:skewX(-14deg);background:rgb(255 255 255/.2);overflow:hidden;position:relative;&::after{content:'';position:absolute;inset:0;transform-origin:0 0;transform:scaleX(var(--n));background:#fff}} & .now i::after{background:linear-gradient(90deg,#ff9ecf,#ffe08a 28%,#9dffc4 52%,#8fd3ff 76%,#d5b3ff)}}
   .odd{margin-top:14px;padding:11px 15px;border-radius:12px;background:#ffd54a1f;color:#ffe59a;box-shadow:inset 0 0 0 1px #ffd54a66;font-weight:500;font-size:16px;line-height:1.4}
@@ -571,7 +572,8 @@ body:has(#card[open]) #fx{visibility:hidden}
   .index{height:48px} .figs{bottom:104px;font-size:15px;gap:12px;& p{line-height:1.25}& .sort{display:none}} .huge{--foot:164px}
   .bar .back{grid-area:1/1;z-index:1} .bar h1{grid-area:1/1/2/3;margin-left:58px;max-width:calc(100% - 58px - 126px)}
   .bar .views{justify-self:start} .bar .views+.views{justify-self:end;grid-column:2/-1;max-width:100%;overflow-x:auto;scrollbar-width:none;& button{flex:none}} .views button{padding:0 10px;font-size:14px}
-  .marking{--more:66px} .marker{gap:7px;& p{flex:0 0 100%;margin:0;text-align:center;font-size:15px}& button{padding:0 12px;height:38px}} &[data-mode=list] .marking .list{max-height:calc(100cqh - 280px)}
+  .marking{--more:66px} .marker{gap:7px;& p{flex:0 0 100%;margin:0;text-align:center;font-size:15px}& :is(button,a){padding:0 12px;height:38px}}
+  @container app (max-width:479px){.marker:has(a){& p{flex:1 1 calc(100% - 90px);order:-2;text-align:left}& .done{order:-1}}} &[data-mode=list] .marking .list{max-height:calc(100cqh - 280px)}
   .legend{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;max-width:100%;scrollbar-width:none;white-space:nowrap}
   .grid-tiles{gap:20px 14px} .narrow{gap:10px;& .chips{flex:0 0 calc(100% + 14px);padding-left:14px;scroll-padding-left:14px}& .pick{flex:0 1 auto}} .filters{flex-wrap:nowrap;justify-content:flex-start;padding-inline:14px;overflow-x:auto;scrollbar-width:none;& > *{flex:none} & select{max-width:60cqw}}
   .book{--chrome:236px} .binder:has(.filters) .book{--chrome:290px}
@@ -753,3 +755,10 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 #app .emblem img,#card .emblem img{all:unset;display:block;width:72%;height:62%;object-fit:contain}
 .emblem.large{width:76px;height:76px;margin:0;font:600 14px/1 var(--text);transition:transform .3s cubic-bezier(.2,.9,.3,1.3)}
 @media(hover:hover){.by-sign:hover .emblem{transform:scale(1.1)}}
+/* The button for a picture of the page: only its icon where the bar has no room for the word. Where the name would have to make room for it, on phones and in narrow windows, it's below the page instead, by the symbols. */
+@container app (max-width:1339px){#app[data-look=art] .acts .pic-it{width:40px;justify-content:center;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}
+@container app (min-width:560px) and (max-width:739px){#app[data-look=art] .bar h1{max-width:calc(100% - 162px)}}
+@container app (min-width:740px) and (max-width:859px) and (min-height:521px){#app[data-look=art] .bar h1{max-width:calc(100% - 324px)}}
+@container app (min-width:860px) and (max-width:1099px) and (min-height:521px){#app[data-look=art] .bar h1{max-width:calc(100% - 352px)}}
+@container app (max-width:559px) or (max-height:520px) or ((min-width:1100px) and (max-width:1279px)){#app[data-look=art]{.acts .pic-it{display:none}.low{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;height:44px;margin-block:-6px;font-weight:600;font-size:15px;color:#fff}}}
+@container app (max-width:559px){#app[data-look=art]{.under{gap:0 6px}.under .legend{max-width:calc(100% - 50px)}.low{margin-right:-8px;& span{display:none}}}}

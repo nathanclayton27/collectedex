@@ -16,6 +16,7 @@ import { drawings, fillPictures, loadOpenList } from './newsets.js';
 import { joinPictures } from './joined.js';
 import { doors, room, ROOM, roomsOf } from './doors.js';
 import { maskFiles } from './masks.js';
+import { addWeek, loadPast, pastFiles, write as pastText } from './past.js';
 import { findOutlines } from './outlines.js';
 import { address } from '../web/pictures.js';
 import { frontTitle, pathOf, PLACES } from '../web/share.js';
@@ -151,6 +152,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   const prices = new Prices({ map, dir, live, log });
   const before = live ? await lastGood({ dir, live: online, log }) : null;
   if (live) await refreshed(prices, log);
+  const past = live && addWeek({ past: await loadPast({ root: ROOT, dir, online, log }), cache: prices.cache, dir });
 
   fs.rmSync(out, { recursive: true, force: true });
   const write = (file, data) => {
@@ -227,6 +229,9 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
       if (row?.low || row?.mid) (x.lm ??= {})[code] = [row.low ?? null, row.mid ?? null];
     }
     for (const [gid, cards] of Object.entries(facts)) write(`data/facts/${gid}.json`, cards);
+    // What the cards cost on earlier days, one small file per set, and the weeks that aren't in the project yet for a build that has lost them.
+    for (const [file, data] of Object.entries(pastFiles({ pockets, past: past.all }))) write(file, data);
+    write('api/weeks.txt', past.weeks.days.length ? pastText(past.weeks) : '');
     const artists = buildArtists(pockets, facts), trainers = buildTrainers(pockets), collections = buildCollections({ pockets, species, sets, facts });
     const joined = pockets.filter(p => p.join !== undefined).sort((a, b) => a.join - b.join || a.d - b.d || String(a.no).localeCompare(String(b.no), 'en', { numeric: true }) || a.vo - b.vo);
     if (joined.length) collections.push({ slug: 'connecting-art', name: 'Connecting art', group: 'In the picture', words: 'connecting connected connect joined join art puzzle panorama combined illustration stitched', about: 'Cards whose artwork continues onto the next card. Open one to see the whole picture.', cards: joined });
@@ -237,7 +242,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     write('data/shelves.json', { ...shelves, nicknames: undefined, sets: bare(shelves.sets) });
     // Stops here if it's clearly worse than what's online.
     const now = measure({ pockets, shelves, index, facts });
-    write('api/health.json', judge({ now, dir, before, accept, notes: remarks({ prices, dir, now, rarities: raritiesOf(pockets), seen: json('site/foils.json').rarities }), asOf, log }));
+    write('api/health.json', judge({ now, dir, before, accept, notes: [...remarks({ prices, dir, now, rarities: raritiesOf(pockets), seen: json('site/foils.json').rarities }), ...past.notes], asOf, log }));
     write('data/compare.json', { asOf, ...compareRows({ pokemon: index.pokemon, pockets, sets, kinds, artists, trainers, collections }) });
     write('data/all.json', { asOf, ...everyCard(sets, pockets) });
     // What TCGplayer calls its sets, for lists from other apps (web/importer.js).
@@ -261,6 +266,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     loads.save();
     for (const [line, data] of Object.entries(files)) write(`data/lines/${line}.json`, data);
     write('data/pokemon.json', { ...index, pokemon: bare(index.pokemon) });
+    log(`past prices: ${past.all.days.length} days${past.all.days.length ? `, ${past.all.days[0]} to ${past.all.days.at(-1)}` : ''}, ${past.weeks.days.length} of them not in the project yet`);
     log(`all cards: ${pockets.length} pockets in ${Object.keys(files).length} lines, ${sets.length} sets, ${kinds.length} kinds, ${artists.length} artists and ${trainers.length} trainers`);
   }
 
