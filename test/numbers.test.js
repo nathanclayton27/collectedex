@@ -17,5 +17,11 @@ test('from and to', () => {
 });
 test('numbers with letters of their own', () => { assert.equal(ids('67 67a TG05 tg6'), '71-n 70-h 90-h 91-h'); });
 test('an unknown number is only called unknown once it’s finished', () => {
-  assert.deepEqual(readNumbers('1 17', map).unknown, []); assert.deepEqual(readNumbers('1 17 ', map).unknown, ['17']); assert.deepEqual(readNumbers('17 1', map).unknown, ['17']); assert.equal(readNumbers('1 173', map).last, '173'); assert.deepEqual(readNumbers('', map), { cards: [], last: null, unknown: [], none: [] });
+  assert.deepEqual(readNumbers('1 17', map).unknown, []); assert.deepEqual(readNumbers('1 17 ', map).unknown, ['17']); assert.deepEqual(readNumbers('17 1', map).unknown, ['17']); assert.equal(readNumbers('1 173', map).last, '173'); assert.deepEqual(readNumbers('', map), { cards: [], times: new Map(), last: null, unknown: [], none: [] });
+});
+
+test('a number typed more than once is that many copies', () => {
+  const times = t => [...readNumbers(t, map).times].map(([c, n]) => `${c.id}:${n}`).join(' ');
+  assert.equal(times('1 173 1 1r 1'), '1-n:3 173-h:1 1-r:1'); assert.equal(times('173x3'), '173-h:3'); assert.equal(times('173 x 3, 1rx2 tg5×4'), '173-h:3 1-r:2 90-h:4'); assert.equal(times('173 175-176 175'), '173-h:1 175-h:2 176-h:1'); assert.equal(times('173x0 173x1'), '173-h:2'); assert.equal(times('173x99 173x99'), '173-h:99');
+  assert.deepEqual(readNumbers('173x', map).unknown, [], 'not finished yet'); assert.deepEqual(readNumbers('999x2 1', map).unknown, ['999']);
 });
