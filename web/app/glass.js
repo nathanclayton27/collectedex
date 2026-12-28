@@ -6,12 +6,13 @@ import { bendAt } from './bend.js';
 import { byId } from './data.js';
 import { badgePicture, symbolsOf } from './symbols.js';
 import { cardsOn, faceOf, sides, turning } from './engine.js';
+import { fullOf, pacer } from './pace.js';
 import { AREA, FOILFX, foilUniforms, GLOSS, maskedAs, maskOf, signSheet } from './foilfx.js';
 
 import { rest } from './base.js';
 const THREE_URL = new URL('../vendor/three-r128.min.js', import.meta.url).href, DEPTH = 1700;
-let T, gl, cam, scene, pivot, root, W = 0, H = 0, bx = 0, by = 0, hinge = 0, ratio = 1, loading, failed = false, off = store.get('3d', true) === false;
-let pages = [], jobs = [], on = false, call = 0, view = null, last = 0, slow = 0, slowFor = 0, ticket = 0, stale = 2, drawn = 0, drew = false; // stale: how many frames have to be drawn, whatever happens
+let T, gl, cam, scene, pivot, root, W = 0, H = 0, bx = 0, by = 0, hinge = 0, ratio = 1, pace = pacer(1), loading, failed = false, off = store.get('3d', true) === false;
+let pages = [], jobs = [], on = false, call = 0, view = null, last = 0, moved = 0, posed = '', ticket = 0, stale = 2, drawn = 0, drew = false; // stale: how many frames have to be drawn, whatever happens
 const near = { x: 0, y: 0, tx: 0, ty: 0, t: -1e9 }, share = { light: { value: null }, eye: { value: null } };
 
 // ── shaders ──
@@ -154,7 +155,7 @@ function pageOf(el, right) {
       m.tick = flat(['tick'], box.x + box.w * .96 - icon - 3 * unit);
     }
     m.pocket = s; m.got = small.there; m.ready = small.ready.then(ok => { m.got = ok; });
-    if (r.w * ratio > 270 && !gap && !paper) m.big = c.big;
+    if (r.w * pace.full > 270 && !gap && !paper) m.big = c.big;
     return m;
   });
   g.right = right; g.bend = (a, k) => { for (const m of g.children) { m.material.uniforms.th0.value = a; m.material.uniforms.kap.value = k; } };
@@ -174,52 +175,55 @@ function measure() {
   stale = 2; const a = boxOf(view), r = straight(book => { pages.forEach(drop); pages = pagesOf($('.spread', book)); return boxOf(book); });
   W = a.w; H = a.h; bx = r.x + r.w / 2 - a.x; by = r.y + r.h / 2 - a.y;
   hinge = sides() === 2 ? 0 : -r.w / 2;
-  gl.setPixelRatio(ratio); gl.setSize(W, H, false);
+  const full = fullOf(devicePixelRatio, W, H); if (full !== pace.full) pace = pacer(full); resize(pace.full);
   const n = 300, k = n / DEPTH; // a camera straight over the middle of the book, that sees the whole app
   cam.position.set(0, 0, DEPTH); cam.projectionMatrix.makePerspective(-bx * k, (W - bx) * k, by * k, (by - H) * k, n, DEPTH + 1600); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   share.eye.value.set(0, 0, DEPTH);
 }
+const resize = to => { ratio = to; gl.setPixelRatio(ratio); gl.setSize(W, H, false); };
 function frame(now) {
   ticket = 0; if (!on) return;
   if (rest.on && !turning && !stale && !jobs.length) return; // the next touch goes on from here
   ticket = requestAnimationFrame(frame);
-  const dt = Math.min(.1, (now - last) / 1000); last = now; if (drew) watch(dt, now); if (!on) return;
-  const t = now / 1000, idle = now - near.t > 2600 && !calm.matches && !turning;
+  const dt = Math.min(.1, (now - last) / 1000); last = now; if (drew) watch(dt, now);
+  const t = now / 1000, idle = now - near.t > 2600 && !calm.matches && !turning && !pace.weak;
   if (idle) { near.tx = bx + Math.sin(t * .55) * W * .33; near.ty = by + Math.cos(t * .41) * H * .3; }
   const e = calm.matches ? 1 : 1 - Math.exp(-dt * (idle ? 1.3 : 10)); near.x += (near.tx - near.x) * e; near.y += (near.ty - near.y) * e;
   share.light.value.set(near.x - bx, by - near.y, 260);
   // The same lean as the elements on top (pose() in look.js).
   const p = Glass.lean?.(), give = p?.give ?? 0, x = p?.x ?? 0, y = p?.y ?? 0, sway = p?.sway ?? 0;
   pivot.position.set(give, 0, -Math.abs(sway) * 70); pivot.rotation.set(y * 7 * Math.PI / 180, (x * 9 + sway * 13) * Math.PI / 180, 0); root.position.x = hinge;
-  let seen = `${near.x.toFixed(1)} ${near.y.toFixed(1)} ${give} ${x} ${y} ${sway} `;
+  // Fewer pixels while something moves, if it has to be. As soon as it lies still, all of them.
+  const pose = `${give} ${x} ${y} ${sway}`; if (turning || pose !== posed || now - near.t < 160) moved = now; posed = pose; moving = now - moved < 260;
+  { const to = pace.ratio(moving); if (to !== ratio) { resize(to); stale = Math.max(stale, 1); } }
+  let seen = `${near.x.toFixed(1)} ${near.y.toFixed(1)} ${pose} `;
   for (const g of pages) for (const m of g.cards) { const f = m.material.uniforms.ready; if (m.got && f.value < 1 || !m.got && f.value) stale = Math.max(stale, 1); f.value = m.got ? Math.min(1, f.value + dt * 5) : 0; m.visible = !m.pocket.matches('.lifted,.due'); seen += m.visible ? m.pocket.className.length : '-'; if (m.tick) { const on = m.visible, k = m.pocket.classList; if (m.dash) m.dash.visible = on && k.contains('lack'); m.tick.visible = on && k.contains('have'); if (m.sym) m.sym.visible = on; } }
   // Drawn only when something is different. The light that wanders by itself is slow: 30 pictures a second are enough for it.
   drew = !!turning || stale > 0 || (seen !== shown && !(idle && now - drawn < 28));
   if (drew) { gl.render(scene, cam); shown = seen; drawn = now; if (stale) stale--; }
   if (!turning && !complete() && jobs.length) { jobs.shift()(); stale = 2; }
 }
-let shown = '';
+let shown = '', moving = false;
 rest.with(resting => { if (!resting && on && !ticket) { last = performance.now(); drew = false; ticket = requestAnimationFrame(frame); } });
 
-// ── when it's slow, or not there ── Fewer pixels first; if that isn't enough, the switch at the bottom of the page comes up.
+// ── when it's slow, or not there ── Fewer pixels while it moves (pace.js); if that isn't enough, the switch at the bottom of the page comes up.
 function watch(dt, now) {
-  slow = mix(slow, dt, .05);
-  if (slow > (ratio > 1.5 ? .026 : .030) && ratio > 1 && now > 4000) { ratio = Math.max(1, ratio - .5); slow = .016; stale = 2; gl.setPixelRatio(ratio); gl.setSize(W, H, false); return; }
-  slowFor = slow > .036 && ratio <= 1 && now > 5000 ? slowFor + dt : Math.max(0, slowFor - dt);
-  if (slowFor > 2.5 && !store.get('slow', false)) { store.set('slow', true); bar(); }
+  if (now < 4000 || now - began < 1200) return; // everything is still arriving
+  pace.saw(dt, moving); if (pace.hopeless && !store.get('strained', false)) { store.set('strained', true); bar(); }
 }
+let began = 0;
+try { localStorage.removeItem('binder-slow'); } catch {} // an older verdict, reached too easily
 function bar() {
   let el = $('#fx');
-  if (failed || !(off || store.get('slow', false))) { el?.remove(); return; }
+  if (failed || !(off || store.get('strained', false))) { el?.remove(); return; }
   if (!el) {
     el = document.createElement('div'); el.id = 'fx'; el.innerHTML = '<span></span><button type="button" role="switch">3D pages <i aria-hidden="true"></i></button>'; app.after(el);
-    el.querySelector('button').addEventListener('click', () => { off = !off; store.set('3d', !off); slow = .016; slowFor = 0; if (off) Glass.hide(); else Glass.show(); bar(); });
+    el.querySelector('button').addEventListener('click', () => { off = !off; store.set('3d', !off); pace = pacer(pace.full); if (off) Glass.hide(); else Glass.show(); bar(); });
   }
   el.querySelector('span').textContent = off ? '' : 'Running slowly?'; el.querySelector('button').setAttribute('aria-checked', !off);
 }
 function setup() {
   T = window.THREE; const cv = document.createElement('canvas'); cv.className = 'glass-pages'; cv.setAttribute('aria-hidden', 'true');
-  ratio = Math.min(devicePixelRatio || 1, 2);
   gl = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); gl.outputEncoding = T.LinearEncoding; gl.setClearColor(0, 0);
   cam = new T.PerspectiveCamera(); scene = new T.Scene(); pivot = new T.Group(); root = new T.Group(); scene.add(pivot); pivot.add(root);
   share.light.value = new T.Vector3(); share.eye.value = new T.Vector3();
@@ -256,7 +260,7 @@ export const Glass = {
     while (fine() && complete()) await new Promise(r => requestAnimationFrame(r)); // one a frame, behind the plain pages
     if (!fine()) return;
     if (view.clientWidth !== Math.round(W) || view.clientHeight !== Math.round(H)) measure();
-    view.prepend(gl.domElement); on = true; last = performance.now(); stale = 3; drew = false;
+    view.prepend(gl.domElement); on = true; began = last = performance.now(); stale = 3; drew = false;
     if (near.t < 0) { near.x = near.tx = bx; near.y = near.ty = by; }
     cancelAnimationFrame(ticket); // of the view before, or it would go on next to this one
     ticket = requestAnimationFrame(t => { frame(t); if (on) view.classList.add('glass'); });
