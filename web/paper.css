@@ -1,0 +1,68 @@
+/* The panel for printing paper cards (paper.js), and the sheets themselves. */
+body.papering{--panel:clamp(340px,28vw,400px)}
+@media (min-width:860px),(orientation:landscape) and (min-width:640px){
+  body.papering{padding-right:var(--panel)}
+  #paper{position:fixed;inset:0 0 0 auto;width:var(--panel);padding:18px clamp(18px,1.9vw,28px) 24px;box-shadow:inset 1px 0 0 #ffffff2e;align-content:start;gap:clamp(12px,2.2vh,20px)}
+}
+#paper{z-index:4;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff40 #0000;background:#14171e;color:#fff;font:400 16px/1.4 'Hanken Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;animation:paper-in .42s cubic-bezier(.16,.9,.24,1)}
+@keyframes paper-in{from{transform:translateX(60px);opacity:0}}
+@media (max-width:859px) and (orientation:portrait){@keyframes paper-in{from{transform:translateY(70px);opacity:0}}}
+@media (prefers-reduced-motion:reduce){#paper{animation:none}}
+#paper header{display:flex;align-items:center;gap:8px;margin-left:-10px}
+#paper h2{margin:0;font:650 24px/1.1 Anybody,'Arial Black',sans-serif}
+#paper .shut{width:44px;height:44px;display:grid;place-items:center;flex:none}
+#paper b{font-weight:600}#paper p{margin:0;font-size:15px;color:#c3c8d4}
+#paper :is(.which,.looks,.strip){display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#paper .views{width:max-content;max-width:100%;border-radius:22px}
+#paper .views button{height:40px;border-radius:20px}
+#paper .looks [role=group]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+#paper .looks button{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:6px;padding:6px 5px 8px;border-radius:12px;font-weight:600;font-size:13px;line-height:1.15;text-align:center;transition:background .2s,color .2s}
+#paper .looks button:hover{background:#ffffff14}#paper .looks [aria-pressed=true]{background:#fff;color:#0a0c11}
+#paper .looks button{font-size:clamp(11.5px,calc(var(--panel,400px)*.034),13px)}
+#paper canvas{display:block;width:100%;aspect-ratio:63/88}
+#paper .strip{min-height:112px;align-content:start}#paper .strip div{display:flex;gap:8px;overflow:hidden}#paper .strip canvas{flex:none;aspect-ratio:auto;box-shadow:0 4px 14px #0008}
+#paper .more-set{display:flex;align-items:center;gap:18px}
+#paper .pick{position:relative;display:inline-flex;align-items:center;height:44px;border-radius:22px;box-shadow:inset 0 0 0 1px #ffffff8c}
+#paper select{appearance:none;height:100%;padding:0 38px 0 17px;font:600 16px/1 'Hanken Grotesk',system-ui,sans-serif;color:#fff;background:none;border:0;border-radius:22px;cursor:pointer}#paper option{color:#000}
+#paper .pick::after{content:"";position:absolute;right:17px;width:8px;height:8px;margin-top:-4px;border:solid;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);pointer-events:none}
+#paper .tick-it{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+#paper .tick-it i{width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 2px #fff}
+#paper .tick-it[aria-checked=true] i{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0c11' stroke-width='3'%3E%3Cpath d='M6 12.500l4 4L18 8'/%3E%3C/svg%3E") center/cover}
+#paper .go-print{min-height:52px;border-radius:26px;background:#fff;color:#0a0c11;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;transition:transform .2s}
+#paper .go-print:hover:enabled{transform:scale(1.015)}#paper .go-print:disabled{background:#ffffff2b;color:#ffffffb0;cursor:default}#paper .go-print[data-busy]{background:#ffffffcc;cursor:progress}
+#paper .hint{font-size:14px}
+#paper :focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(forced-colors:active){#paper [aria-pressed=true]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}#paper .tick-it i{border:2px solid ButtonText}#paper [aria-checked=true] i{forced-color-adjust:none;background-color:Highlight}#paper .go-print{border:2px solid ButtonText}}
+
+@media (max-width:859px) and (orientation:portrait),(max-width:639px){
+  #paper{flex:none;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));gap:12px;border-radius:22px 22px 0 0;margin-top:-22px;box-shadow:inset 0 1px 0 #ffffff2e,0 -14px 34px #0009;max-height:62vh}
+  #paper :is(h2,.strip,.which b,.looks b,.tip,.hint){display:none}
+  #paper header{position:fixed;left:10px;top:10px;z-index:5}#paper .shut{border-radius:50%;background:#14171ee6}
+  #paper .views{width:100%}#paper .views button{flex:1;padding:0 6px}
+  #paper .looks [role=group]{gap:4px}#paper .more-set{justify-content:space-between}
+  /* the pages get the room of the bars above and below them */
+  body.papering #app[data-look=art] .binder :is(.bar,.filters,.under){display:none}
+  body.papering #app[data-look=art] .view.binder{grid-template:12px 0 1fr auto/1fr auto 1fr;padding-bottom:26px}
+  body.papering #app[data-look=art] .binder .book{--chrome:112px;--pads:26px;--pw:max(190px*min(1,var(--ratio)/.75),min((100cqw - var(--pads))/var(--sides),(100cqh - var(--chrome) - var(--more,0px))*var(--ratio)))}
+}
+
+/* On paper: every measure is a real one. */
+#sheets{display:none}
+@media print{
+  body{padding:0!important}#paper{display:none}
+  body.sheeted{display:block!important;padding:0!important;margin:0!important;overflow:visible!important}
+  body.sheeted>:not(#sheets){display:none!important}
+  body.sheeted #sheets{display:block;color:#000;font:400 3mm/1.2 'Hanken Grotesk',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #sheets .sheet{position:relative;overflow:hidden;break-after:page;break-inside:avoid;background:#fff}#sheets .sheet:last-child{break-after:auto}
+  #sheets .sheet>*{position:absolute}
+  #sheets .sheet .pc{width:63mm;height:88mm;outline:.12mm solid #9a9a9a;outline-offset:-.06mm}
+  #sheets .pc img{position:absolute;left:0;top:0;width:63mm;height:88mm;max-width:none}#sheets .pc img.part{height:51.04mm}
+  #sheets .pc svg{position:absolute;left:0;top:0;width:63mm;height:88mm;display:block}
+  #sheets .sheet .gone{width:62mm;height:87mm;margin:.5mm;border:.15mm dotted #aaa}
+  #sheets .sheet>b{font-size:2.7mm;font-weight:700;line-height:1;white-space:nowrap}#sheets .sheet>.turned{writing-mode:vertical-rl;transform:rotate(180deg);height:88mm;text-align:right}
+  #sheets .sheet .rule{width:63mm;height:1.7mm;box-sizing:border-box;border:solid #000;border-width:0 .2mm;background:linear-gradient(#000,#000) center/100% .2mm no-repeat}#sheets .sheet .rule-says{font-size:2.3mm;white-space:nowrap}
+  #sheets .sheet.check>*{position:static}#sheets .sheet.check{padding:13mm 14mm;box-sizing:border-box}
+  #sheets .check h3{margin:0 0 4mm;height:10mm;display:flex;justify-content:space-between;align-items:baseline;gap:6mm;font:650 7mm/1.2 Anybody,'Arial Black',sans-serif;white-space:nowrap;overflow:hidden}#sheets .check h3 span{font:500 3.6mm 'Hanken Grotesk',Arial,sans-serif}
+  #sheets .check p{margin:0;display:grid;grid-template-columns:5mm 13mm minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 27mm;gap:2mm;align-items:center;height:6.9mm;box-sizing:border-box;border-top:.12mm solid #999;font-size:3.1mm;white-space:nowrap}#sheets .check p>*{overflow:hidden;text-overflow:ellipsis}
+  #sheets .check i{width:3.8mm;height:3.8mm;box-sizing:border-box;border:.3mm solid #000;border-radius:.8mm}#sheets .check .got i{background:#000}#sheets .check .got b{text-decoration:line-through}
+}

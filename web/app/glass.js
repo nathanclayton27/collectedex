@@ -5,7 +5,7 @@ import { $, $$, app, calm, clamp, dlg, limit, mix, picture, S, store } from './b
 import { bendAt } from './bend.js';
 import { byId } from './data.js';
 import { badgePicture, symbolsOf } from './symbols.js';
-import { cardsOn, sides, turning } from './engine.js';
+import { cardsOn, faceOf, sides, turning } from './engine.js';
 import { AREA, FOILFX, foilUniforms, GLOSS, maskedAs, maskOf, signSheet } from './foilfx.js';
 
 import { rest } from './base.js';
@@ -143,18 +143,18 @@ function pageOf(el, right) {
   const cells = { grid: v4(one ? [one.x - P.x, one.y - P.y, one.w, one.h] : [0, 0, 0, 0]), pitch: new T.Vector2(across > 1 ? slots[1].x - one.x : (one?.w ?? 0) + 8, slots[across] ? slots[across].y - one.y : (one?.h ?? 0) + 8), cells: new T.Vector2(across, across ? slots.length / across : 0) };
   const add = (m, order) => { m.frustumCulled = false; m.renderOrder = order; g.add(m); return m; };
   g.sheet = add(new T.Mesh(quad(40), material(SHEET, { ...own, ...cells, pair: 0, hole: clamp(app.clientWidth * .02, 9, 13), size: new T.Vector2(P.w, P.h), rect: v4([0, 0, P.w, P.h]), lift: .3 })), 0); g.sheet.material.depthWrite = false; // plastic never hides a card
-  g.cards = $$('.pocket[data-card],.pocket.gap', el).filter(s => byId.get(s.dataset.card ?? s.dataset.behind)?.img).map(s => {
-    const r = fit(boxOf(s)), gap = !s.dataset.card, c = byId.get(s.dataset.card ?? s.dataset.behind), small = texture(c.img), m = add(new T.Mesh(quad(12), material(CARD, { ...own, map: small.map, ready: small.there ? 1 : 0, size: new T.Vector2(r.w, r.h), rect: v4([r.x - P.x, r.y - P.y, r.w, r.h]), lift: 1.8, ...foilOf(c), ghost: gap ? 1 : 0, ...((gap || !made.get(patternOf(c))) && { defines: { FX: 0 } }) })), 1), u = m.material.uniforms; if (!gap && !made.get(patternOf(c))) m.wants = c;
-    if (!gap) outline(u, c);
-    if (!gap) { const k = 6; m.dash = add(new T.Mesh(quad(14), material(DASH, { ...own, room: k, size: new T.Vector2(r.w + k * 2, r.h + k * 2), rect: v4([r.x - P.x - k, r.y - P.y - k, r.w + k * 2, r.h + k * 2]), lift: 2 })), 2); m.dash.visible = false; }
+  g.cards = $$('.pocket[data-card],.pocket.gap', el).filter(s => s.dataset.paper || byId.get(s.dataset.card ?? s.dataset.behind)?.img).map(s => {
+    const r = fit(boxOf(s)), gap = !s.dataset.card, c = byId.get(s.dataset.card ?? s.dataset.behind), paper = s.dataset.paper, small = texture(paper ?? c.img), m = add(new T.Mesh(quad(12), material(CARD, { ...own, map: small.map, ready: small.there ? 1 : 0, size: new T.Vector2(r.w, r.h), rect: v4([r.x - P.x, r.y - P.y, r.w, r.h]), lift: 1.8, ...foilOf(c), ghost: gap ? 1 : 0, ...((gap || paper || !made.get(patternOf(c))) && { defines: { FX: 0 } }) })), 1), u = m.material.uniforms; if (!gap && !paper && !made.get(patternOf(c))) m.wants = c;
+    if (!gap && !paper) outline(u, c);
+    if (!gap && !paper) { const k = 6; m.dash = add(new T.Mesh(quad(14), material(DASH, { ...own, room: k, size: new T.Vector2(r.w + k * 2, r.h + k * 2), rect: v4([r.x - P.x - k, r.y - P.y - k, r.w + k * 2, r.h + k * 2]), lift: 2 })), 2); m.dash.visible = false; }
     if (!gap) {
       const box = boxOf(s), icon = parseFloat(getComputedStyle(s).getPropertyValue('--icon')) || 20, unit = icon / 26, top = box.y + box.h * .97 - icon - 3 * unit - P.y;
       const flat = (keys, x) => { const f = add(new T.Mesh(quad(4), material(FLAT, { ...own, map: mark(keys), rect: v4([x - P.x, top, (keys.length * 29 + 3) * unit, 32 * unit]), lift: 2.6 })), 3); f.visible = false; return f; };
-      const keys = S.prints ? symbolsOf(c.variant) : []; if (keys.length) m.sym = flat(keys, box.x + box.w * .04 - 3 * unit);
+      const keys = S.prints && !paper ? symbolsOf(c.variant) : []; if (keys.length) m.sym = flat(keys, box.x + box.w * .04 - 3 * unit);
       m.tick = flat(['tick'], box.x + box.w * .96 - icon - 3 * unit);
     }
     m.pocket = s; m.got = small.there; m.ready = small.ready.then(ok => { m.got = ok; });
-    if (r.w * ratio > 270 && !gap) m.big = c.big;
+    if (r.w * ratio > 270 && !gap && !paper) m.big = c.big;
     return m;
   });
   g.right = right; g.bend = (a, k) => { for (const m of g.children) { m.material.uniforms.th0.value = a; m.material.uniforms.kap.value = k; } };
@@ -192,7 +192,7 @@ function frame(now) {
   const p = Glass.lean?.(), give = p?.give ?? 0, x = p?.x ?? 0, y = p?.y ?? 0, sway = p?.sway ?? 0;
   pivot.position.set(give, 0, -Math.abs(sway) * 70); pivot.rotation.set(y * 7 * Math.PI / 180, (x * 9 + sway * 13) * Math.PI / 180, 0); root.position.x = hinge;
   let seen = `${near.x.toFixed(1)} ${near.y.toFixed(1)} ${give} ${x} ${y} ${sway} `;
-  for (const g of pages) for (const m of g.cards) { const f = m.material.uniforms.ready; if (m.got && f.value < 1 || !m.got && f.value) stale = Math.max(stale, 1); f.value = m.got ? Math.min(1, f.value + dt * 5) : 0; m.visible = !m.pocket.matches('.lifted,.due'); seen += m.visible ? m.pocket.className.length : '-'; if (m.dash) { const on = m.visible, k = m.pocket.classList; m.dash.visible = on && k.contains('lack'); m.tick.visible = on && k.contains('have'); if (m.sym) m.sym.visible = on; } }
+  for (const g of pages) for (const m of g.cards) { const f = m.material.uniforms.ready; if (m.got && f.value < 1 || !m.got && f.value) stale = Math.max(stale, 1); f.value = m.got ? Math.min(1, f.value + dt * 5) : 0; m.visible = !m.pocket.matches('.lifted,.due'); seen += m.visible ? m.pocket.className.length : '-'; if (m.tick) { const on = m.visible, k = m.pocket.classList; if (m.dash) m.dash.visible = on && k.contains('lack'); m.tick.visible = on && k.contains('have'); if (m.sym) m.sym.visible = on; } }
   // Drawn only when something is different. The light that wanders by itself is slow: 30 pictures a second are enough for it.
   drew = !!turning || stale > 0 || (seen !== shown && !(idle && now - drawn < 28));
   if (drew) { gl.render(scene, cam); shown = seen; drawn = now; if (stale) stale--; }
@@ -262,13 +262,15 @@ export const Glass = {
     ticket = requestAnimationFrame(t => { frame(t); if (on) view.classList.add('glass'); });
     sharpen(); if (pages.every(g => g.cards.every(m => m.material.uniforms.ready.value))) Glass.warm();
   },
+  // Paper cards got another look (paper.js): the new pictures take the place of the old ones as they come.
+  relook() { for (const g of pages) for (const m of g.cards) { const key = m.pocket.dataset.paper; if (key) load(key, map => { if (m.pocket.dataset.paper === key) { m.material.uniforms.map.value = map; m.got = true; } }); } Glass.warm(); },
   // Away from the binders only the last pictures stay in the graphics memory.
   trim(most = 20e6) { let sum = 0; for (const [k, t] of [...tex].reverse()) { sum += t.bytes ?? 0; if (sum > most && t.there) { t.map.dispose(); tex.delete(k); } } },
   // The pictures of the pages around the open ones, ready before anyone turns to them.
   warm() {
     if (!on || turning) return;
     for (const c of cardsOn(S.b, S.spread)) if (c.img) ahead(c); // keeps their programs too
-    for (const s of [1, -1, 2]) for (const c of cardsOn(S.b, S.spread + s)) if (c.img) { ahead(c); if (!tex.get(c.img)?.asked) { load(c.img); tex.get(c.img).asked = true; } }
+    for (const s of [1, -1, 2]) for (const c of cardsOn(S.b, S.spread + s)) if (c.img) { const face = faceOf(c); if (face === c.img) ahead(c); if (!tex.get(face)?.asked) { load(face); tex.get(face).asked = true; } }
   },
   hide() {
     call++; on = false; if (!view) return;

@@ -42,10 +42,13 @@ export const spreads = b => leaves(b).length / sides();
 
 // Marks what's missing, for someone who keeps track: from their first tick on, in every binder.
 const lacks = c => have.any() && !owned(c);
+// What a pocket shows: the card's picture, or while Print is open a paper card for one that's missing (paper.js).
+export const faceOf = c => S.paper?.keyOf(c) ?? c.img;
 const wordsOf = c => [c.name, c.no, c.set, rarityOf(c)?.[1], c.variant, usd(c.price), owned(c) ? 'you have it' : lacks(c) ? 'you don’t have it yet' : ''].filter(Boolean).join(', ');
 function pocket(c, behind) {
   // A free slot, at the end of the binder or before a stitched picture: the card behind it shows through, faintly. It's not a button.
   if (!c) return behind?.img ? `<span class="pocket empty gap" data-behind="${esc(behind.id)}" aria-hidden="true"><img crossorigin="anonymous" src="${esc(behind.img)}" alt="" draggable="false"></span>` : '<span class="pocket empty"></span>';
+  const sheet = S.paper?.keyOf(c); if (sheet) return `<button class="pocket paper${owned(c) ? ' have' : ''}" data-card="${esc(c.id)}" data-paper="${esc(sheet)}" aria-label="${esc(wordsOf(c))}, prints as a paper card"><img alt="" draggable="false"><i class="tick" aria-hidden="true"></i></button>`;
   const there = c.img && !(Date.now() - c.failed < 20000), src = there && look.flat?.() && c.big ? c.big : c.img;
   return `<button class="pocket${owned(c) ? ' have' : lacks(c) ? ' lack' : ''}" data-card="${esc(c.id)}" data-foil="${c.foil}" style="--foil-clip:${c.clip}" aria-label="${esc(wordsOf(c))}">${there ? `<img crossorigin="anonymous" src="${esc(src)}" alt="" draggable="false">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}${c.no ? `<br>${esc(c.no)}` : ''}</span>`}<i class="tick" aria-hidden="true"></i>${badge(c, S.prints)}</button>`;
 }
@@ -64,7 +67,7 @@ export function spreadEl(b, s) {
   const el = document.createElement('div'), k = sides();
   el.className = 'spread'; el.innerHTML = leaves(b).slice(s * k, s * k + k).map(p => pageHTML(b, p)).join('');
   for (const n of $$('[data-count]', el)) n.textContent = (b.whole ?? b.cards).filter(owned).length.toLocaleString('en-US');
-  return el;
+  S.paper?.fill(el); return el;
 }
 
 // ── turning ── `set(t)` of a turn runs 0 → 1, driven by a spring or by the finger.
@@ -140,7 +143,7 @@ function follow(e) {
   if (s === scrub.s) return; scrub.s = s; drawPlace();
   // Fetch what's there while passing by, and turn once the finger rests.
   clearTimeout(scrub.rest); scrub.rest = setTimeout(() => goTo(s), 170);
-  clearTimeout(scrub.fetch); scrub.fetch = setTimeout(() => { for (const c of cardsOn(S.b, s)) if (c.img) picture(c.img); }, 40);
+  clearTimeout(scrub.fetch); scrub.fetch = setTimeout(() => { for (const c of cardsOn(S.b, s)) if (c.img) picture(faceOf(c)); }, 40);
 }
 app.addEventListener('pointerdown', e => { const bar = e.target.closest?.('.thread'); if (!bar || e.button || S.busy) return; bar.setPointerCapture(e.pointerId); bar.classList.add('held-bar'); scrub = { bar, id: e.pointerId, s: -1 }; follow(e); });
 app.addEventListener('pointermove', e => { if (scrub?.id === e.pointerId) follow(e); });
@@ -210,7 +213,8 @@ export const viewSwitch = b => `<div class="views" role="group" aria-label="Show
   <div class="views" role="group" aria-label="Which cards"><button data-prints="1">Every version</button><button data-prints="0">One per card</button></div>`}`;
 const PIN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300z"/><path d="M12 14.500V21"/></svg>';
 export const pinIcon = PIN;
-export const pinSwitch = () => `<div class="acts">${markSwitch()}<button class="pin" data-pin aria-pressed="false">${PIN}<span></span></button></div>`;
+const PRINTER = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.500v-5h10v5M7 17H4.500a1 1 0 0 1-1-1v-6.500a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H17M7 14h10v6.500H7z"/></svg>';
+export const pinSwitch = () => `<div class="acts">${markSwitch()}<button class="pin" data-pin aria-pressed="false">${PIN}<span></span></button><button class="pin print-it" data-paper aria-pressed="${!!S.paper}" title="Print paper cards for the empty pockets">${PRINTER}<span>Print</span></button></div>`;
 // The size of a page. A choice made during a turn waits for its end.
 export function setSize(cols, rows) {
   if (cols === S.cols && rows === S.rows) return;
@@ -228,7 +232,7 @@ export const filterRow = b => Object.entries({ ...b.choices, ...(have.any() && !
 export const legendRow = () => S.marking ? markBar() : `<div class="under"><ul class="legend" aria-label="What the symbols mean"></ul>${S.b?.filter.own === 'no' && S.b.cards?.length ? '<button class="left" data-wish-all></button>' : ''}${S.b?.left ? `<a class="left" href="collection#settings">${S.b.left}<span> prize and staff card${S.b.left > 1 ? 's' : ''}</span> hidden</a>` : ''}</div>`;
 function drawLegend() {
   const el = $('.legend', app); if (!el || turning) return;
-  const html = legend($$('.book .spread .pocket[data-card]', app).map(p => byId.get(p.dataset.card)), S.prints);
+  const html = legend($$('.book .spread .pocket[data-card]:not(.paper)', app).map(p => byId.get(p.dataset.card)), S.prints);
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 // The tab's title, and for search engines the binder's own address and what's in it.
@@ -257,7 +261,7 @@ const sizeIcons = book => { S.cell = book.clientWidth / sides() / S.cols * .82; 
 export function draw() {
   S.busy = false; turning = null; queued = 0; goal = null; scrub = null; look.leave();
   app.dataset.view = S.view; app.dataset.mode = S.view === 'binder' ? S.mode : ''; app.scrollTop = 0;
-  if (S.view === 'home') { closeSizes(); S.marking = false; }
+  if (S.view === 'home') { closeSizes(); S.marking = false; } if (S.paper && (S.view === 'home' || S.mode === 'list')) leavePaper();
   const v = document.createElement('div'); v.className = 'view ' + S.view; app.replaceChildren(v);
   if (S.view === 'home') { v.innerHTML = look.home(); look.homeReady(v); named(); }
   else {
@@ -282,7 +286,7 @@ function wishAll() {
 export function refresh() {
   const b = S.b;
   for (const el of $$('[data-count]')) el.textContent = (b.whole ?? b.cards).filter(owned).length.toLocaleString('en-US');
-  for (const el of $$('.pocket[data-card]')) { const c = byId.get(el.dataset.card); el.classList.toggle('have', owned(c)); el.classList.toggle('lack', lacks(c)); el.setAttribute('aria-label', wordsOf(c)); if (S.marking) el.setAttribute('aria-pressed', owned(c)); }
+  for (const el of $$('.pocket[data-card]')) { const c = byId.get(el.dataset.card); el.classList.toggle('have', owned(c)); el.classList.toggle('lack', !el.dataset.paper && lacks(c)); el.setAttribute('aria-label', wordsOf(c) + (el.dataset.paper ? ', prints as a paper card' : '')); if (S.marking) el.setAttribute('aria-pressed', owned(c)); }
   for (const el of $$('button[data-mode]')) el.setAttribute('aria-pressed', el.dataset.mode === S.mode);
   for (const el of $$('[data-pin]')) { const on = pinned(b); el.setAttribute('aria-pressed', on); $('span', el).textContent = on ? 'Pinned' : 'Pin'; el.title = on ? 'Pinned to the front page. Click to unpin.' : 'Pin to the front page'; }
   for (const el of $$('[data-prints]')) el.setAttribute('aria-pressed', el.dataset.prints === String(+S.prints));
@@ -294,8 +298,24 @@ export function refresh() {
     const all = $('[data-wish-all]', app); if (all) { const n = toWish().length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key; all.textContent = !lacking ? '' : n ? n === lacking ? 'Add all to my wish list' : `Add the other ${n.toLocaleString('en-US')} to my wish list` : mine ? 'All on my wish list. Undo' : 'All on my wish list'; all.disabled = !n && !mine; }
   }
   if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = on ? 'In my collection' : 'Add to my collection'; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
-  look.refresh();
+  look.refresh(); S.paper?.refresh();
 }
+// ── paper cards ── The binder makes room for the panel, and its empty pockets fill with paper. The module comes when it's first asked for.
+// The panel has an entry of its own in the history, so Back closes it. popped: the browser has gone there already.
+let papers, coming = false;
+const leavePaper = () => { papers.close(); document.body.classList.remove('papering'); across = null; };
+export async function setPaper(on, popped) {
+  if (on === !!S.paper || coming) return;
+  if (!on) { if (!popped) { ignore++; history.back(); } await redraw(() => { leavePaper(); keepSides(); }); if (document.activeElement === document.body) $('.print-it', app)?.focus({ preventScroll: true }); return; }
+  const b = S.b; coming = true;
+  try { papers ??= await import('../paper.js'); await papers.ready; } catch (e) { console.error(e); papers = null; say('That didn’t load. Please try again.'); return; } finally { coming = false; }
+  if (S.view !== 'binder' || S.b !== b || S.mode === 'list' || dlg.open) return;
+  if (!popped) history.pushState({ ...history.state, paper: true }, '');
+  await redraw(() => { if (S.paper) return; S.marking = false; document.body.classList.add('papering'); across = null; papers.open({ pages: () => pagesOf(S.b), redraw: () => redraw(() => {}), say }); keepSides(); });
+  $('#paper .shut')?.focus({ preventScroll: true });
+}
+// The binder is narrower or wider now: it may show one page instead of two, but the same cards.
+function keepSides() { const k = sides(); if (k !== was) { was = k; S.spread = spreadOfFirst(first); } }
 // A card or its tick changed.
 const full = () => S.b?.cards.length > 4 && !S.b.ids && !S.b.now?.filtered && S.b.cards.every(owned);
 function celebrate() { if (dlg.open) say(`Complete: you have all ${S.b.cards.length.toLocaleString('en-US')} ${S.prints ? 'versions' : 'cards'} of ${titleOf(S.b)}!`); else { say(`Complete: you have all ${S.b.cards.length.toLocaleString('en-US')} ${S.prints ? 'versions' : 'cards'} of ${titleOf(S.b)}!`); } look.party?.(); }
@@ -463,7 +483,7 @@ async function openCard(id, src) {
   S.busy = true;
   const c = byId.get(id), pic = src?.querySelector('img,.nopic'), rect = pic?.getBoundingClientRect();
   await Promise.race([factsOf(c), limit(120)]);
-  fillCard(c); dlg.showModal(); enter({ card: true }); /* so that going back closes it */ $('.close', dlg).focus({ preventScroll: true }); dlg.scrollTop = 0;
+  fillCard(c); dlg.showModal(); enter({ card: true, ...(S.paper && { paper: true }) }); /* so that going back closes it */ $('.close', dlg).focus({ preventScroll: true }); dlg.scrollTop = 0;
   src?.classList.add('away');
   if (!calm.matches && rect) await safely(look.open({ c, big: $('.big', dlg), pane: $('.pane', dlg), rect }));
   S.busy = false;
@@ -538,13 +558,14 @@ document.addEventListener('click', e => {
   const at = q => e.target.closest?.(q); let el;
   if ((e.ctrlKey || e.metaKey || e.shiftKey) && at('a[data-open]')) return; // a new tab or window
   if (at('[data-unjoin]')) unjoin();
-  else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el, () => enter({ card: true, joined: true }));
+  else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el, () => enter({ card: true, joined: true, ...(S.paper && { paper: true }) }));
   else if (el = at('[data-frames]')) showFrames(el.dataset.frames === '1');
   // From the picture to one of its cards: the open card closes first.
   else if (el = at('.joined [data-open]')) { const { open: key, in: set, no } = el.dataset, here = S.b.cards.find(c => c.no === no && index.sets.find(s => s.slug === set)?.groups.includes(c.gid)); if (here) { unjoin(); turnTo(here, S.b.cards.indexOf(here) > S.b.cards.findIndex(c => c.id === S.card) ? 1 : -1); } else closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' }, [set, no])); }
   else if (el = at('.pane [data-open]')) { const key = el.dataset.open; closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' })); }
   else if (at('[data-close]')) closeCard();
   else if (el = at('[data-step]')) stepCard(+el.dataset.step);
+  else if (at('button[data-paper]:not(.pocket)')) setPaper(!S.paper);
   else if (at('[data-marking]')) setMarking(!S.marking);
   else if (el = at('[data-mark]')) markMany(el.dataset.mark);
   else if (S.marking && (el = at('.list tr.row')) && !at('a')) markOne(byId.get($('[data-tick]', el).dataset.tick), e.shiftKey);
@@ -558,7 +579,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-wish]')) { const c = byId.get(S.card), on = !wants.has(c); wants.mark(c, on); warn(); refresh(); if (on && !calm.matches) $('svg', el).animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.35)', offset: .45 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
   else if (at('[data-have]')) { const c = byId.get(S.card), on = !owned(c); mark(c, on); look.got(dlg, on); }
   else if (el = at('[data-tick]')) { const c = byId.get(el.dataset.tick); mark(c, !owned(c)); }
-  else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }); }
+  else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) { const paper = !!S.paper; redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }).then(() => { if (paper) { ignore++; history.back(); } }); } }
   else if (el = at('[data-prints]')) { const on = el.dataset.prints === '1'; if (on !== S.prints) redraw(() => { S.prints = on; store.set('prints', on); S.spread = 0; }); }
   else if (el = at('[data-sort]')) redraw(() => { const by = el.dataset.sort, again = S.sort.by === by && !(by === 'date' && S.b.filter.by); S.sort = { by, dir: again ? -S.sort.dir : by === 'price' ? -1 : 1 }; S.b.filter.by = ''; });
   else if (el = at('button[data-filter]')) redraw(() => { S.b.filter[el.dataset.filter] = el.dataset.value === '1'; S.b.filter.form = ''; S.spread = 0; narrow(S.b); });
@@ -579,7 +600,7 @@ document.addEventListener('keydown', e => {
   if (dlg.open) { if (arrow && !joinedOpen()) { e.preventDefault(); stepCard(arrow); } return; }
   if (e.target.id === 'q' && e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; e.target.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.matches?.('input,select')) return;
-  if (S.view === 'binder') { if (arrow) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else goHome(); } }
+  if (S.view === 'binder') { if (arrow) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else if (S.paper) setPaper(false); else goHome(); } }
   else look.key(e);
 });
 dlg.addEventListener('cancel', e => { e.preventDefault(); if (joinedOpen()) unjoin(); else closeCard(); });
@@ -590,9 +611,9 @@ function agree() {
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
-addEventListener('popstate', () => { if (ignore) { ignore--; return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = history.state?.joined ? 2 : history.state?.card ? 1 : 0; if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } drop(); agree(); });
-// Reloaded with a card open: its entry leads nowhere now.
-if (history.state?.card) goBack(ours = history.state.joined ? 2 : 1);
+addEventListener('popstate', () => { if (ignore) { ignore--; return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = history.state?.joined ? 2 : history.state?.card ? 1 : 0; if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } drop(); if (S.paper && !history.state?.paper) setPaper(false, true); else if (!S.paper && history.state?.paper && !history.state.card && S.view === 'binder' && !dlg.open) setPaper(true, true); agree(); });
+// Reloaded with a card or the print panel open: their entries lead nowhere now.
+{ const s = history.state, n = (s?.joined ? 2 : s?.card ? 1 : 0) + (s?.paper ? 1 : 0); if (n) goBack(ours = n); }
 // A reload keeps the place too.
 addEventListener('pagehide', () => { if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, ''); });
 have.list(); wants.list();

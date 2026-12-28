@@ -6,7 +6,7 @@ import { rel } from '../shops.js';
 import { browseHTML, browseReady } from './browse.js';
 import { binderOf, fillPins, front, index, load, owned, pinned, titleOf, worth, years } from './data.js';
 import { joinedButton } from './joined.js';
-import { cardsOn, filterRow, home, legendRow, part, pinIcon, pinSwitch, searchHTML, shops, sides, underShops, turning, viewSwitch } from './engine.js';
+import { cardsOn, faceOf, filterRow, home, legendRow, part, pinIcon, pinSwitch, searchHTML, shops, sides, underShops, turning, viewSwitch } from './engine.js';
 import { foilOn } from './foilfx.js';
 import { sizeSwitch } from './sizes.js';
 import { Glass } from './glass.js';
@@ -476,7 +476,7 @@ function float(view, book) {
   view.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || S.busy || turning || dlg.open) return;
     aim(e.clientX / me.w - .5, (e.clientY - app.offsetTop) / me.h - .5);
-    const p = S.marking ? null : e.target.closest?.('.pocket[data-card]');
+    const p = S.marking ? null : e.target.closest?.('.pocket[data-card]:not(.paper)');
     for (const [q, h] of held) if (q !== p) h.to = 0;
     if (!p || e.buttons) return;
     hold(p);
@@ -751,7 +751,7 @@ export const look = {
   // In 3D the pages bend. Without it, or while it isn’t there yet, they turn the same way as stiff sheets.
   turn(o) {
     for (const x of $$('.deal', app)) x.remove(); for (const x of $$('.due', app)) x.classList.remove('due'); // cards still on their way
-    const next = cardsOn(o.binder, o.next).filter(c => c.img).map(c => picture(c.img)), ready = Promise.all(Glass.on ? next : next.map(p => p.then(i => i?.decode()).catch(() => {})));
+    const next = cardsOn(o.binder, o.next).filter(c => c.img).map(c => picture(faceOf(c))), ready = Promise.all(Glass.on ? next : next.map(p => p.then(i => i?.decode()).catch(() => {})));
     letGo(); const a = lightOf(o.binder, S.spread), b = lightOf(o.binder, o.next);
     return (Glass.on ? Glass.turn : sheet)({ ...o, ready, along(t, over) { bd.mix(a, b, t); if (P) { P.sway = over ? 0 : -o.dir * Math.sin(t * Math.PI) * .32; P.sweep = over ? null : mix(lampX(S.spread), lampX(o.next), t); pose(); } } });
   },

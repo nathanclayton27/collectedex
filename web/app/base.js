@@ -48,13 +48,14 @@ export const find = src => new Promise(done => {
 const loaded = new Map();
 // The last few hundred are kept; older ones are in the browser's own cache.
 export const picture = src => {
+  if (src?.startsWith('paper:')) return S.paper?.picture(src) ?? Promise.resolve(null); // a paper card (paper.js)
   let p = loaded.get(src); if (p) loaded.delete(src); else p = find(src).then(i => { if (!i && loaded.get(src) === p) loaded.delete(src); return i; });
   loaded.set(src, p); if (loaded.size > 400) loaded.delete(loaded.keys().next().value); return p;
 };
 
 export const app = $('#app'), dlg = $('#card');
 // view: home or binder. b: the open binder. spread: which pages of it. cols, rows: pockets on a page. prints: every version of a card, or one per card.
-export const S = { view: 'home', b: null, spread: 0, cols: 3, rows: 3, prints: store.get('prints', true) !== false, prizes: store.get('prizes', false) === true, cond: ['nm', 'lp', 'any'].find(c => c === store.get('cond', 'mp')) ?? 'mp', mode: store.get('mode', 'pages') === 'list' ? 'list' : 'pages', sort: { by: 'date', dir: 1 }, card: null, busy: false };
+export const S = { view: 'home', b: null, spread: 0, cols: 3, rows: 3, prints: store.get('prints', true) !== false, prizes: store.get('prizes', false) === true, cond: ['nm', 'lp', 'any'].find(c => c === store.get('cond', 'mp')) ?? 'mp', mode: store.get('mode', 'pages') === 'list' ? 'list' : 'pages', sort: { by: 'date', dir: 1 }, card: null, busy: false, paper: null };
 
 // A spring from a to b. set(x) runs each frame; the promise resolves when it has settled. stop() ends it early.
 export function spring(a, b, set, { k = 170, d = 26, v = 0, eps = .0015 } = {}) {
