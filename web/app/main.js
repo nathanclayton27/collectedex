@@ -1,5 +1,5 @@
 // Starts the app: loads the index, then shows what the address asks for.
-import { SESSION, store as raw } from '../pages.js';
+import { lost, SESSION, store as raw } from '../pages.js';
 import { $, app, limit, S, store } from './base.js';
 import { loadIndex, loadPins } from './data.js';
 import { fromAddress, fromAccount, getReady, openBinder, useLook } from './engine.js';
@@ -8,7 +8,7 @@ import { look } from './look.js';
 useLook(look);
 async function start() {
   try { await loadIndex(); } catch (e) {
-    console.error(e); $('#load')?.remove(); app.innerHTML = '<p class="failed">The cards didn’t load. Please reload the page to try again.</p>';
+    console.error(e); $('#load')?.remove(); app.innerHTML = `<p class="failed">${lost('The cards didn’t load. Please reload the page to try again.')}</p>`;
     return;
   }
   // Someone's own binders come first, so the front page waits for them a little.

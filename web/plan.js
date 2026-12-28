@@ -1,6 +1,6 @@
 // The page where someone puts a binder of their own together. One pocket is always the next one: a card that's tapped goes there. Cards can be dragged too, also from page to page.
 // What's in the binder is kept after every change (made.js); the site then opens it like any other binder.
-import { have, SESSION, store, wish } from './pages.js';
+import { have, lost, SESSION, store, wish } from './pages.js';
 import { $, $$, calm, clamp, copyText, count, esc, limit, picture, total, usd } from './app/base.js';
 import { byId, index, load, loadIndex, binderOf, pin } from './app/data.js';
 import { cardsOf, findCards } from './findcards.js';
@@ -138,6 +138,6 @@ function again() { const now = !fresh && madeOne(b.id); if (now && JSON.stringif
 addEventListener('storage', e => { if (e.key === 'binder-made') again(); }); addEventListener('pageshow', e => { if (e.persisted) again(); });
 async function fetchCards() { const x = !fresh && filled().some(id => !byId.has(id)) && binderOf(`made=${b.id}`); if (!x) return; await load(x); if (x.slots.some((id, i) => id !== b.slots[i])) b = { ...b, slots: x.slots }; }
 if (asked && !kept) { say('That binder isn’t saved in this browser. This is a new one.', 6000); history.replaceState(null, '', 'plan'); }
-draw(); try { await loadIndex(); await fetchCards(); at = nextEmpty(); draw(); } catch (e) { console.error(e); say('The cards didn’t load. Please reload the page.', 20000); }
+draw(); try { await loadIndex(); await fetchCards(); at = nextEmpty(); draw(); } catch (e) { console.error(e); say(lost('The cards didn’t load. Please reload the page.'), 20000); }
 gather();
 const cloud = JSON.parse($('#cloud')?.textContent || 'null'); if (cloud && store.get(SESSION)) import('./account.js').then(m => m.account({ cloud, redraw: again })).catch(console.warn);

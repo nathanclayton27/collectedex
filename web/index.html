@@ -102,7 +102,7 @@ html{background:#090b0f}
 <script>
 (function () {
   function say(text) { var l = document.getElementById('load'), p = document.createElement('p'); if (l) l.remove(); p.className = 'failed'; p.textContent = text; document.getElementById('app').replaceChildren(p); }
-  var sorry = function () { say('The site didn’t load completely. Please reload the page.'); };
+  var sorry = function () { say('The site didn’t load completely. Please reload the page.'); ['online', 'pageshow'].forEach(function (on) { addEventListener(on, function (e) { if (on === 'online' || e.persisted) location.reload(); }); }); };
   addEventListener('error', function (e) {
     if (e.target && e.target.tagName === 'SCRIPT') return sorry();
     // Just after an update one of the files can still be the old one from the browser's cache: then all of them are fetched again, once.

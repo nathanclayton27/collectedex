@@ -1,6 +1,6 @@
 // The comparison page: any binders side by side. It starts with all of them. Every chart shows its ten longest bars; the rest is drawn only when asked for.
 import { shortMoney } from './calc.js';
-import { getJson, store } from './pages.js';
+import { getJson, lost, store } from './pages.js';
 import { pathOf } from './share.js';
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {} // the scripts fit together (compare.html)
 
@@ -102,4 +102,4 @@ try {
   $('asof').textContent = `TCGplayer market prices as of ${new Date(asOf).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.`;
   fromAddress(); draw(); addEventListener('popstate', () => { fromAddress(); draw(); });
   let width = innerWidth; addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
-} catch (e) { console.error(e); $('asof').textContent = 'The comparison didn’t load. Please reload the page to try again.'; }
+} catch (e) { console.error(e); $('asof').textContent = lost('The comparison didn’t load. Please reload the page to try again.'); }

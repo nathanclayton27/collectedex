@@ -1,5 +1,5 @@
 // Trades: one's own spares with a link for others, and with someone else's link what the two could swap. Nothing is sent anywhere: the other list is in the link (copies.js).
-import { have, SESSION, store, wish } from './pages.js';
+import { have, lost, SESSION, store, wish } from './pages.js';
 import { $, $$, copyText, count, esc, picture, usd } from './app/base.js';
 import { byId } from './app/data.js';
 import { cardsWith } from './findcards.js';
@@ -51,7 +51,7 @@ let turn = 0;
 async function start() {
   const me = ++turn; have.list(); copies(); their = them(); if (/^#trade=/.test(location.hash) && !their) $('#said').textContent = 'That link is incomplete. Ask for it again.';
   const mine = spares(), wishes = wish.list(), owned = have.list(); match = their && fit({ spares: mine, wishes, owned }, their); if (match) on = new Set([...match.give, ...match.take].map(x => x[0]));
-  try { await cardsWith([...mine.map(x => x[0]), ...(their ? [...their.spares.map(x => x[0]), ...match.only] : [])]); } catch (e) { console.error(e); if (me === turn) $('#lead').textContent = 'The cards didn’t load. Please reload the page.'; return; } if (me !== turn) return;
+  try { await cardsWith([...mine.map(x => x[0]), ...(their ? [...their.spares.map(x => x[0]), ...match.only] : [])]); } catch (e) { console.error(e); if (me === turn) $('#lead').textContent = lost('The cards didn’t load. Please reload the page.'); return; } if (me !== turn) return;
   $('#both').hidden = !their; $('#mine').hidden = false; if (their) { $('#t-mine').textContent = `Send ${their.name || 'them'} your list`; two(); } own(); $('#spares').hidden = !!their; lead();
 }
 addEventListener('hashchange', start); addEventListener('pageshow', e => { if (e.persisted) start(); }); addEventListener('storage', e => { if (/^binder-(have|wish|copies)$/.test(e.key)) start(); });

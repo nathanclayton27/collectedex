@@ -1,6 +1,6 @@
 // "My collection": what someone has, what it's worth and how far each binder is, plus the settings, a copy to keep and a link to share.
 import { shortMoney } from './calc.js';
-import { getJson, have, SESSION, store, wish } from './pages.js';
+import { getJson, have, lost, SESSION, store, wish } from './pages.js';
 import { address, marked } from './pictures.js';
 import { matchList, readList } from './importer.js';
 import { encode, pathOf } from './share.js';
@@ -25,7 +25,7 @@ async function draw() {
   if (wants.length) wishes(wants).catch(() => {}); if (ids.length) extra().catch(e => console.warn(e));
   const chosen = made().length > 0 || read('pins', []).length > 0; if (chosen || !ids.length) stand(); // otherwise it shows the sets with the most cards, which come with the figures
   if (!ids.length) { $('#sum').textContent = 'The cards you have, all in one place.'; $('#fan').innerHTML = ''; fanned = ''; now = null; return; }
-  let all, shelves, dex; try { [all, shelves, dex] = await Promise.all(['data/all.json', 'data/shelves.json', 'data/pokemon.json'].map(file)); } catch { $('#sum').textContent = 'The prices didn’t load. Your cards are still saved here. Please reload the page.'; return; }
+  let all, shelves, dex; try { [all, shelves, dex] = await Promise.all(['data/all.json', 'data/shelves.json', 'data/pokemon.json'].map(file)); } catch { $('#sum').textContent = lost('The prices didn’t load. Your cards are still saved here. Please reload the page.'); return; }
   now = collect({ all, sets: shelves.sets, eras: shelves.eras, pokemon: dex.pokemon, ids, prizes: read('prizes', false) === true });
   const t = totalsOf(now), day = new Date(all.asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   $('#sum').innerHTML = `<b>${usd(t.value)}</b>for ${some(t.versions, 'card')}${t.versions > t.cards ? `, ${count(t.cards)} of them different` : ''}<small>TCGplayer market prices as of ${day}${t.unpriced ? `, ${some(t.unpriced, 'card')} without a price` : ''}</small>`;

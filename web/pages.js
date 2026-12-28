@@ -18,6 +18,13 @@ export const getJson = async (url, ms = 30_000) => {
   return res.json();
 };
 
+// What a page says when its data didn't come. It loads again by itself once there's internet, and when someone comes back with Back to a page they left while it was loading. Not while they're typing.
+let waits = false;
+export function lost(text) {
+  if (!waits) for (const on of ['online', 'pageshow']) addEventListener(on, e => { if ((on === 'online' || e.persisted) && !document.activeElement?.matches('input,textarea') && !document.querySelector('dialog[open]')) location.reload(); });
+  waits = true; return navigator.onLine === false ? 'There’s no internet. This page loads again by itself when it’s back.' : text;
+}
+
 // The cards someone has, and the ones they wish for, by their id in the full card list. One list each for the whole site: a card ticked on one page is ticked wherever else it shows.
 // A card TCGplayer hadn't priced yet was saved without its printing.
 const saved = c => [c.mark ?? c.id, c.pid && String(c.pid)];
