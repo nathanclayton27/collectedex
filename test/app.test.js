@@ -21,6 +21,7 @@ const files = {
     cards: [card('1', 4), card('2', 6, { price: 100 }), card('2-1', 6, { vo: 1, variant: '1st Edition', price: 900, tags: ['first-edition'] }), card('3', 6, { tags: ['gold'], price: 50, d: 202101 })],
   },
 };
+files['data/kinds/gold.json'] = { name: 'Gold cards', cards: [card('3', 6, { tags: ['gold'], price: 50, d: 202101 }), card('4', 6, { rim: 1, price: 7, d: 201405 })] };
 globalThis.fetch = async url => files[url] ? { ok: true, json: async () => structuredClone(files[url]) } : { ok: false, status: 404 };
 
 test('a family is named after its most valuable member', () => {
@@ -61,6 +62,11 @@ test('every version has a symbol, at most two, and the legend only explains thos
   assert.deepEqual([...legend([{ variant: 'Reverse Holofoil' }, { variant: '1st Edition' }, { variant: '1st Edition' }]).matchAll(/<\/i>([^<]+)/g)].map(m => m[1]), ['1st Edition', 'Reverse holo']);
 });
 
+test('gold-framed cards are among the gold ones only when someone wants them', async () => {
+  const b = data.binderOf('kind=gold'); Object.assign(b.filter, { frame: false }); await data.load(b); assert.deepEqual(b.cards.map(c => c.id), ['3']); assert.deepEqual(b.choices.frame, [['1', 'Gold-framed cards too (1)']]);
+  b.filter.frame = true; data.narrow(b); assert.deepEqual(b.cards.map(c => c.id).sort(), ['3', '4']); assert.ok(b.now.filtered);
+});
+
 test('every rarity has a symbol, and the special look counts before the printed rarity', () => {
   const of = (rarity, ...tags) => rarityOf({ rarity, tags })?.[0];
   assert.deepEqual([of('Common'), of('Uncommon'), of('Rare'), of('Holo Rare'), of('Double Rare'), of('Ultra Rare'), of('Secret Rare'), of('Promo'), of('Hyper Rare')], ['common', 'uncommon', 'rare', 'holorare', 'double', 'ultra', 'secret', 'promo', 'gold']);
@@ -71,6 +77,13 @@ test('a turning page never cuts a card: all of it passes upright at the same mom
   const { bendAt } = await import('../web/app/bend.js'), up = Math.PI / 2;
   for (let u = 0; u <= 1; u += .001) { if (Math.abs(u - .5) < .0005) continue; const [a, z] = bendAt(u); assert.ok(a < up === z < up, `at ${u.toFixed(3)} one part lies on each side: ${a.toFixed(2)} and ${z.toFixed(2)}`); }
   assert.ok(Math.abs(bendAt(.25)[1] - bendAt(.25)[0]) > .5, 'and it still bends');
+});
+
+test('how far a turning page covers the ones under it', async () => {
+  const { bendAt, covers } = await import('../web/app/bend.js'), at = u => covers(...bendAt(u), 460, 0, 1700).map(Math.round);
+  assert.deepEqual([at(0)[0], at(1)[1]], [0, 0], 'only the side it lies on'); assert.ok(at(0)[1] >= 459 && at(1)[0] >= 459, 'and there all of the page'); assert.ok(at(.5)[0] < 12 && at(.5)[1] < 12, `upright it covers next to nothing: ${at(.5)}`);
+  let was = 0; for (let u = .5; u <= .86; u += .02) { const [l, r] = at(u); assert.ok(l >= was && !r, `going down on the left it covers more and more: ${u.toFixed(2)} ${l} ${r}`); was = l; }
+  assert.deepEqual(at(.7), at(.3).reverse(), 'the same on both sides'); const [far] = covers(Math.PI * .75, Math.PI * .75, 100, 0, 1700); assert.ok(Math.abs(far - 100 * Math.SQRT1_2 * 1700 / (1700 - 100 * Math.SQRT1_2)) < .5, 'a stiff sheet covers as far as its free edge, seen from the eye');
 });
 
 test('tilting a phone moves the light from how it was held', async () => {

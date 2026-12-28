@@ -2,33 +2,35 @@
 // It draws only the open pages, on a canvas between the backdrop and the page's own elements, which stay on top as click targets.
 // One unit is one pixel, and the camera looks the way CSS perspective does, so both line up exactly.
 import { $, $$, app, calm, clamp, dlg, limit, mix, picture, S, store } from './base.js';
-import { bendAt } from './bend.js';
+import { bendAt, covers } from './bend.js';
 import { byId } from './data.js';
 import { badgePicture, symbolsOf } from './symbols.js';
 import { cardsOn, faceOf, sides, turning } from './engine.js';
 import { fullOf, pacer } from './pace.js';
+import { under } from './under.js';
 import { AREA, FOILFX, foilUniforms, GLOSS, maskedAs, maskOf, signSheet } from './foilfx.js';
 
 import { rest } from './base.js';
 const THREE_URL = new URL('../vendor/three-r128.min.js', import.meta.url).href, DEPTH = 1700;
 let T, gl, cam, scene, pivot, root, W = 0, H = 0, bx = 0, by = 0, hinge = 0, ratio = 1, pace = pacer(1), loading, failed = false, off = store.get('3d', true) === false;
-let pages = [], jobs = [], on = false, call = 0, view = null, last = 0, moved = 0, posed = '', ticket = 0, stale = 2, drawn = 0, drew = false; // stale: how many frames have to be drawn, whatever happens
+let cover = null, pages = [], jobs = [], on = false, call = 0, view = null, last = 0, moved = 0, posed = '', ticket = 0, stale = 2, drawn = 0, drew = false; // stale: how many frames have to be drawn, whatever happens
 const near = { x: 0, y: 0, tx: 0, ty: 0, t: -1e9 }, share = { light: { value: null }, eye: { value: null } };
 
 // ── shaders ──
 const HEAD = `
   precision highp float;
-  uniform vec3 light, eye; varying vec2 vUv; varying vec3 vP, vN, vT;
+  uniform vec3 light, eye; uniform float veil, pair; varying vec2 vUv; varying vec3 vP, vN, vT; varying float vS;
+  bool rear(){ return dot(vN, eye - vP) < 0.; } // pair: a page with another one on its back, which shows what's seen from there
   float down(float a, float b, float x){ return 1. - smoothstep(b, a, x); }
   float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   vec3 hue(float h, float s, float l){ vec3 k = clamp(abs(mod(h * 6. + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.); return l + s * (k - .5) * (1. - abs(2. * l - 1.)); }
   float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`;
 // A page is a strip fixed at the spine: th0 is its angle there, kap how much it bends on the way out, gap the distance from the spine.
 const BEND = `
-  uniform float th0, kap, W, gap, pageH, back, lift, turned; uniform vec4 rect; varying vec2 vUv; varying vec3 vP, vN, vT; varying float vY;
+  uniform float th0, kap, W, gap, pageH, back, lift, turned; uniform vec4 rect; varying vec2 vUv; varying vec3 vP, vN, vT; varying float vY, vS;
   void main(){
     vec2 off = (vec2(uv.x, 1. - uv.y) - .5) * rect.zw, cs = vec2(cos(turned), sin(turned)), at = rect.xy + rect.zw * .5 + vec2(off.x * cs.x - off.y * cs.y, off.x * cs.y + off.y * cs.x); vY = at.y; // turned: for a card that doesn't lie straight
-    vUv = uv; float side = back > .5 ? -1. : 1., xv = at.x, s = (back > .5 ? W - xv : xv) + gap, th = th0 + kap * s / (W + gap);
+    vUv = uv; float side = back > .5 ? -1. : 1., xv = at.x, s = vS = (back > .5 ? W - xv : xv) + gap, th = th0 + kap * s / (W + gap);
     vec3 p = abs(kap) < .002 ? vec3(s * cos(th0), 0., s * sin(th0)) : vec3((W + gap) / kap * (sin(th) - sin(th0)), 0., (W + gap) / kap * (cos(th0) - cos(th)));
     p.y = pageH * .5 - at.y;
     vec3 n = vec3(-sin(th), 0., cos(th)) * side, t = vec3(cos(th), 0., sin(th)) * side * cs.x - vec3(0., cs.y, 0.);
@@ -39,7 +41,7 @@ const BEND = `
 const CARD = HEAD + FOILFX + AREA + GLOSS + `
   uniform sampler2D map; uniform float ready, ghost, tuck; uniform vec2 size; varying float vY;
   void main(){
-    if (tuck > 0. && vY > tuck) discard; // the rest is tucked in
+    if (vS < veil || tuck > 0. && vY > tuck || pair > .5 && rear()) discard; // under the page that turns; tucked in
     vec2 s = vec2(vUv.x, 1. - vUv.y), p = s * size; float r = size.x * .046, d = box(p - size * .5, size * .5, r), px = fwidth(d) + .001, a = 1. - smoothstep(-px, px * .2, d); fxK = clamp(1. / fwidth(p.x), .3, 3.);
     if (a < .02) discard;
     vec3 N = normalize(vN), Tn = normalize(vT), V = normalize(eye - vP); bool front = dot(N, V) > 0.; if (!front) { N = -N; Tn = -Tn; }
@@ -58,7 +60,7 @@ const CARD = HEAD + FOILFX + AREA + GLOSS + `
 const DASH = HEAD + `
   uniform vec2 size; uniform float room;
   void main(){
-    vec2 p = vUv * size, c = p - size * .5, b = size * .5 - room; float d = box(c, b, (size.x - room * 2.) * .046), px = fwidth(d) + .001, on = 1. - smoothstep(.55, .55 + px * 1.3, abs(d - 2.2));
+    if (vS < veil || pair > .5 && rear()) discard; vec2 p = vUv * size, c = p - size * .5, b = size * .5 - room; float d = box(c, b, (size.x - room * 2.) * .046), px = fwidth(d) + .001, on = 1. - smoothstep(.55, .55 + px * 1.3, abs(d - 2.2));
     vec2 q = abs(c) - b; float along = q.x > q.y ? c.y : c.x, w = fwidth(along) / 7.5, f = abs(fract(along / 7.5) - .5); on *= 1. - smoothstep(.29 - w, .29 + w, f);
     if (on < .02) discard; gl_FragColor = vec4(1., 1., 1., on * .86);
   }`;
@@ -66,15 +68,15 @@ const DASH = HEAD + `
 const CAST = HEAD + `
   uniform vec2 size; uniform float room, tuck, ready; varying float vY;
   void main(){
-    if (vY > tuck) discard; float d = box((vUv - .5) * size, size * .5 - room, (size.x - room * 2.) * .046), a = 1. - smoothstep(-room * .3, room, d);
+    if (vS < veil || vY > tuck) discard; float d = box((vUv - .5) * size, size * .5 - room, (size.x - room * 2.) * .046), a = 1. - smoothstep(-room * .3, room, d);
     if (a < .01) discard; gl_FragColor = vec4(0., 0., 0., a * a * .62);
   }`;
 const FLAT = HEAD + `
-  uniform sampler2D map; void main(){ vec4 c = texture2D(map, vUv); if (c.a < .01) discard; gl_FragColor = c; }`;
+  uniform sampler2D map; void main(){ vec4 c = texture2D(map, vUv); if (vS < veil || c.a < .01 || rear()) discard; gl_FragColor = c; }`;
 const SHEET = HEAD + `
-  uniform float back, hole, pair; uniform vec2 size, pitch, cells; uniform vec4 grid;
+  uniform float back, hole; uniform vec2 size, pitch, cells; uniform vec4 grid;
   void main(){
-    vec2 p = vec2(vUv.x, 1. - vUv.y) * size; float e = box(p - size * .5, size * .5, 7.); if (e > .5) discard;
+    vec2 p = vec2(vUv.x, 1. - vUv.y) * size; float e = box(p - size * .5, size * .5, 7.); if (e > .5 || vS < veil) discard;
     float hx = size.x * .024 + hole * .5; hx = back > .5 ? size.x - hx : hx; // three holes along the spine
     float h = min(min(length(p - vec2(hx, size.y * .14)), length(p - vec2(hx, size.y * .5))), length(p - vec2(hx, size.y * .86))) - hole * .5;
     vec3 N = normalize(vN), V = normalize(eye - vP); if (dot(N, V) < 0.) { if (pair > .5) discard; N = -N; } // the other side of the same page draws it
@@ -93,7 +95,7 @@ const SHEET = HEAD + `
 // ── pages ──
 const quads = {}, tex = new Map(), quad = n => quads[n] ??= new T.PlaneGeometry(1, 1, n, 1), v4 = x => new T.Vector4(...x);
 function material(frag, { defines, ...own }) {
-  const uniforms = { ...share, turned: { value: 0 }, tuck: { value: 0 } }; for (const k in own) uniforms[k] = { value: own[k] };
+  const uniforms = { ...share, turned: { value: 0 }, tuck: { value: 0 }, veil: { value: 0 }, pair: { value: 0 } }; for (const k in own) uniforms[k] = { value: own[k] };
   return new T.ShaderMaterial({ ...(defines && { defines }), uniforms, vertexShader: BEND, fragmentShader: frag, transparent: true, side: T.DoubleSide, extensions: { derivatives: true } });
 }
 // Pictures go to the graphics chip one per frame, or a few while nothing moves. Nine at once, as a page has, would hold up a turn.
@@ -210,6 +212,7 @@ function frame(now) {
   // The same lean as the elements on top (pose() in look.js).
   const p = Glass.lean?.(), give = p?.give ?? 0, x = p?.x ?? 0, y = p?.y ?? 0, sway = p?.sway ?? 0;
   pivot.position.set(give, 0, -Math.abs(sway) * 70); pivot.rotation.set(y * 7 * Math.PI / 180, (x * 9 + sway * 13) * Math.PI / 180, 0); root.position.x = hinge;
+  cover?.set();
   // Fewer pixels while something moves, if it has to be. As soon as it lies still, all of them.
   const pose = `${give} ${x} ${y} ${sway}`; if (turning || pose !== posed || now - near.t < 160) moved = now; posed = pose; moving = now - moved < 260;
   { const to = pace.ratio(moving); if (to !== ratio) { resize(to); stale = Math.max(stale, 1); } }
@@ -294,25 +297,33 @@ export const Glass = {
     for (const s of [1, -1, 2]) for (const c of cardsOn(S.b, S.spread + s)) if (c.img) { const face = faceOf(c); if (face === c.img) ahead(c); if (!tex.get(face)?.asked) { load(face); tex.get(face).asked = true; } }
   },
   hide() {
-    call++; on = false; if (!view) return;
+    cover?.lose(); call++; on = false; if (!view) return;
     view.classList.remove('glass', 'turning'); gl?.domElement.remove(); pages.forEach(drop); pages = []; jobs = []; for (const [k, m] of made) if (!m) made.delete(k); view = null;
   },
   // The page turn: the leaf leads with its free edge and lands with it last. along(t, over): what else moves with it.
-  turn({ to, dir, along, ready }) {
+  turn({ from, to, dir, along, ready }) {
     const old = pages, next = straight(() => pagesOf(to)), two = sides() === 2, R = a => a.find(g => g.right), L = a => a.find(g => !g.right), box = view;
     const leaf = (dir > 0 ? [R(old), two ? L(next) : null] : [two ? L(old) : null, R(next)]).filter(Boolean);
-    for (const g of leaf) { for (const m of g.children) m.renderOrder += 4; g.sheet.material.uniforms.pair.value = leaf.length > 1 ? 1 : 0; }
+    for (const g of leaf) { for (const m of g.children) { m.renderOrder += 4; m.material.uniforms.pair.value = leaf.length > 1 ? 1 : 0; } }
     pages = [...old, ...next]; box.classList.add('turning');
+    // What lies under the leaf is hidden as far as the leaf reaches over it (under.js).
+    const shut = pages.filter(g => !leaf.includes(g)).flatMap(g => g.children.map(m => [m.material, g.right ? 1 : 0])), texts = straight(() => under({ from, to, dir, gap: two ? 7 : 0 })), long = leaf[0].sheet.material.uniforms, at = new T.Vector3(); let bends = [0, 0];
+    const mine = cover = {
+      set() { root.updateWorldMatrix(true, false); root.worldToLocal(at.copy(share.eye.value)); const far = covers(...bends, long.W.value + long.gap.value, at.x, at.z); for (const [m, side] of shut) m.uniforms.veil.value = far[side]; texts.set(far); },
+      end() { for (const [m] of shut) m.uniforms.veil.value = 0; texts.end(); if (cover === mine) cover = null; from.style.visibility = ''; },
+      // 3D goes away in the middle of the turn: the plain pages are on top of each other then, so only the new ones stay.
+      lose() { mine.end(); from.style.visibility = 'hidden'; },
+    };
     return {
       ready,
       set(t) {
-        const [a, z] = bendAt(dir > 0 ? t : 1 - t);
+        const [a, z] = bends = bendAt(dir > 0 ? t : 1 - t);
         for (const g of leaf) g.bend(a, z - a);
         along?.(clamp(t), false);
       },
       end(done) {
-        for (const g of done ? old : next) drop(g); pages = done ? next : old;
-        for (const g of pages) { g.sheet.material.uniforms.pair.value = 0; g.bend(g.right ? 0 : Math.PI, 0); for (const m of g.children) m.renderOrder %= 4; }
+        mine.end(); for (const g of done ? old : next) drop(g); pages = done ? next : old;
+        for (const g of pages) { g.bend(g.right ? 0 : Math.PI, 0); for (const m of g.children) { m.renderOrder %= 4; m.material.uniforms.pair.value = 0; } }
         along?.(done ? 1 : 0, true); box.classList.remove('turning'); stale = 3; sharpen();
       },
     };

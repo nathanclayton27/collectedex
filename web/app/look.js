@@ -9,7 +9,9 @@ import { joinedButton } from './joined.js';
 import { cardsOn, faceOf, filterRow, home, legendRow, part, pinIcon, pinSwitch, searchHTML, shops, sides, underShops, turning, viewSwitch } from './engine.js';
 import { foilOn } from './foilfx.js';
 import { sizeSwitch } from './sizes.js';
+import { covers } from './bend.js';
 import { Glass } from './glass.js';
+import { under } from './under.js';
 
 import { rest } from './base.js';
 import { store as kept } from './base.js';
@@ -39,7 +41,7 @@ const down = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke
 const nameOf = b => pinned(b) && b.cards ? titleOf(b) : b.name;
 // The binder someone had open last (engine.js keeps it).
 const again = () => { const l = kept.get('last', null); return l?.key && l.name && binderOf(l.key) ? `<button type="button" class="again" data-last>Continue: <b>${esc(l.name)}</b></button>` : ''; };
-const figures = b => { const mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${only(b) ? `<span class="sort">${esc(only(b))} only · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p><b>${total(w.total)}</b> ${mine && b.filter.own === 'no' ? 'for the missing ones' : w.label}</p>`; };
+const figures = b => { const mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${onlyThose(b) ? `<span class="sort">${esc(onlyThose(b))} · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p><b>${total(w.total)}</b> ${mine && b.filter.own === 'no' ? 'for the missing ones' : w.label}</p>`; };
 const brief = b => { const w = worth(pinned(b) && b.cards ? b : { ...b, now: null }); return `${count(w.n)} ${w.what}, ${total(w.total)}`; }; // for screen readers, which don't get the scene
 const make = (cls, html = '', tag = 'div') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 const soft = 'cubic-bezier(.3,.1,.2,1)', out = 'cubic-bezier(.16,.9,.24,1)';
@@ -82,6 +84,8 @@ function plateFit(text, most = 3, part = 1) {
   return best;
 }
 export const only = b => ['own', 'form', 'kind', 'era'].map(k => k === 'own' ? { no: 'Missing cards', yes: 'Cards you have' }[b.filter.own] : b.filter[k] && (k !== 'era' || b.large) && b.choices?.[k]?.find(x => x[0] === b.filter[k])?.[1].replace(/ \([\d,]+\)$/, '')).filter(Boolean).join(', ');
+// The same as a line of its own: "Missing cards only, with gold-framed cards".
+const onlyThose = b => [only(b) && `${only(b)} only`, b.filter.frame && b.choices?.frame && 'With gold-framed cards'].filter(Boolean).join(' · ');
 const unpriced = b => w_(b) ? b.cards.filter(c => c.price == null).length : 0, w_ = b => b.cards?.some(c => c.price != null);
 const below = line => /[gjpqy]/.test(line) ? .24 : /[Q,;]/.test(line) ? .14 : 0; // how far the letters reach under the line, for one of their size
 const HEART = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z"/></svg>';
@@ -457,6 +461,8 @@ function hold(pocket) {
   const lean = +pocket.dataset.lean, el = h.el = make('held' + (owned(c) ? ' have' : ''), `<div class="face"><img crossorigin="anonymous" src="${esc(c.img)}" alt="">${shine}<i class="tick"></i></div>`);
   let x = 0, y = 0;
   for (let n = pocket; n && n !== P.book; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  // The three on a first page are fanned out by a transform, which the offsets don't know of. low: how much of the card is tucked under the figures.
+  let low = 0; if (pocket.dataset.lean) { const m = new DOMMatrix(getComputedStyle(pocket).transform), tray = pocket.offsetParent; low = pocket.offsetTop + m.f + pocket.offsetHeight - tray.offsetHeight; x += m.e; y += m.f; }
   const w = pocket.dataset.lean ? pocket.offsetWidth : Math.min(pocket.offsetWidth * .94, pocket.offsetHeight * .96 * 63 / 88), h1 = w * 88 / 63;
   Object.assign(el.style, { left: x + (pocket.offsetWidth - w) / 2 + 'px', top: y + (pocket.offsetHeight - h1) / 2 + 'px', width: w + 'px', height: h1 + 'px' });
   Object.assign(el.dataset, { foil: c.foil, frame: frameOf(c) }); el.style.setProperty('--foil-clip', c.clip);
@@ -467,8 +473,8 @@ function hold(pocket) {
     if (held.get(pocket) !== h || !el.isConnected) return;
     v = v * .72 + (h.to - h.up) * .13; h.up += v; h.x = mix(h.x, h.tx, .2); h.y = mix(h.y, h.ty, .2);
     if (!h.to && h.up < .015) return h.drop();
-    face.style.transform = `${pocket.dataset.lean ? `translateY(${(-h.up * 15).toFixed(2)}%) rotate(${(lean * (1 - clamp(h.up))).toFixed(2)}deg) ` : ''}translateZ(${(h.up * 150).toFixed(1)}px) rotateX(${((.5 - h.y) * 34 * h.up).toFixed(2)}deg) rotateY(${((h.x - .5) * 38 * h.up).toFixed(2)}deg)`;
-    el.style.setProperty('--mx', h.x.toFixed(3)); el.style.setProperty('--my', h.y.toFixed(3)); el.style.setProperty('--up', clamp(h.up).toFixed(3));
+    face.style.transform = `${pocket.dataset.lean ? `rotate(${(lean * (1 - .3 * clamp(h.up))).toFixed(2)}deg) translateY(${(-h.up * 15).toFixed(2)}%) ` : ''}translateZ(${(h.up * 150).toFixed(1)}px) rotateX(${((.5 - h.y) * 34 * h.up).toFixed(2)}deg) rotateY(${((h.x - .5) * 38 * h.up).toFixed(2)}deg)`;
+    el.style.setProperty('--mx', h.x.toFixed(3)); el.style.setProperty('--my', h.y.toFixed(3)); el.style.setProperty('--up', clamp(h.up).toFixed(3)); if (pocket.dataset.lean) el.style.clipPath = `inset(-60% -60% ${mix(low, -.6 * h1, clamp(h.up)).toFixed(1)}px)`;
     requestAnimationFrame(step);
   };
   step();
@@ -514,16 +520,16 @@ function sheet({ book, from, to, dir, ready, along }) {
   };
   leaf.append(side(right, false), left ? side(left, true) : make('leaf-side rear blank'));
   board.append(leaf); book.append(board); for (const p of moving) p.style.visibility = 'hidden';
-  const sheens = $$('.sheen', leaf);
+  const sheens = $$('.sheen', leaf), low = under({ from, to, dir, gap: two ? hinge - from.firstElementChild.getBoundingClientRect().right : 0, whole: true }), long = r.right - hinge;
   return {
     ready,
     set(t) {
       const x = clamp(t), u = dir > 0 ? x : 1 - x;
-      leaf.style.transform = `perspective(1700px) rotateY(${(-180 * u).toFixed(2)}deg)`;
+      leaf.style.transform = `perspective(1700px) rotateY(${(-180 * u).toFixed(2)}deg)`; low.set(covers(u * Math.PI, u * Math.PI, long, 0, 1700));
       for (const s of sheens) s.style.opacity = (Math.sin(u * Math.PI) * .5).toFixed(3);
       along(x, false);
     },
-    end(done) { board.remove(); for (const p of moving) p.style.visibility = ''; along(done ? 1 : 0, true); },
+    end(done) { low.end(); board.remove(); for (const p of moving) p.style.visibility = ''; along(done ? 1 : 0, true); },
   };
 }
 
@@ -755,8 +761,8 @@ export const look = {
 
   titlePage(b) {
     const w = worth(b), x = b.now ?? b, all = b.whole ?? b.cards, what = b.dex ? 'Pokémon' : S.prints && !b.slots ? 'versions' : 'cards';
-    if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(only(b))} only</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
-    return `<div class="plate">${plateName(b)}${only(b) ? `<p class="about">${esc(only(b))} only</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}${fanned(b)}
+    if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(onlyThose(b))}</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
+    return `<div class="plate">${plateName(b)}${onlyThose(b) ? `<p class="about">${esc(onlyThose(b))}</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}${fanned(b)}
       <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
       <p${b.ids ? '' : ' class="mine"'}><span><span data-count="${what}"></span>${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price yet.` : ''}</span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}</div>`;
   },
@@ -786,7 +792,7 @@ export const look = {
     const spares = s.cards.map((c, j) => { const q = $('.fl', c).getBoundingClientRect(); return { card: s.list[j].img, src: $('img', c).src, x: q.left + q.width / 2, y: q.top + q.height / 2, w: H.cw, lean: (j - (s.cards.length - 1) / 2) * 5.6 }; }), hero = spares[spares.length >> 1] ?? spares[0];
     const view = show(), book = $('.book', view), cards = await dealOut(view, book, hero, [hero, ...spares.filter(x => x !== hero)]);
     const up = (el, px, ms, delay) => play(el, [{ transform: `translateY(${px}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms, delay, easing: out });
-    tidy([play(book, [{ transform: 'perspective(1500px) translateY(120px) rotateX(48deg) scale(.82)', opacity: 0 }, { opacity: 1, offset: .5 }, { transform: 'perspective(1500px) translateY(0) rotateX(0) scale(1)', opacity: 1 }], { duration: 720, easing: out }), ...$$('.plate > h2, .plate dl > div, .plate > p, .plate > a', book).map((x, k) => up(x, 40, 560, 240 + k * 55)), ...$$('.bar, .filters, .foot, .side, .list', view).map(x => up(x, 0, 500, 350))]);
+    tidy([play(book, [{ transform: 'perspective(1500px) translateY(120px) rotateX(48deg) scale(.82)', opacity: 0 }, { opacity: 1, offset: .5 }, { transform: 'perspective(1500px) translateY(0) rotateX(0) scale(1)', opacity: 1 }], { duration: 720, easing: out }), ...$$('.plate > h2, .plate > .trio, .plate dl > div, .plate > p, .plate > a', book).map((x, k) => up(x, 40, 560, 240 + k * 55)), ...$$('.bar, .filters, .foot, .side, .list', view).map(x => up(x, 0, 500, 350))]);
     // The lamp flares up behind the pile and then moves in behind the sheets.
     const c = { x: hero.x, y: hero.y - app.offsetTop };
     bd.at(c.x, c.y, 1, 1); bd.burst(.8);

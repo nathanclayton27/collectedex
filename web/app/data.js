@@ -26,7 +26,7 @@ function toCard(p, binder) {
   const c = {
     id: p.id, mark: p.mark ?? p.id, pid: p.pid && String(p.pid), gid: p.gid, grp: p.grp ?? p.id, vo: p.vo ?? 0, sp: p.sp, forms: p.forms, name: name.replace(/ Prism Star$/, ' ◇').replace(/ Star$/, ' ★').replace(/ Star δ$/, ' ★ δ'),
     no: (hand ? p.name.match(/[A-Z]{0,5}\d+[a-z]?(\/[A-Z]{0,3}\d+)?(?=$| \()/)?.[0] : p.no) ?? '', nr: p.pn, set: p.set, d: p.d, date: hand ? p.date : `${p.about ? 'about ' : ''}${when(p.d)}`, year: Math.floor(p.d / 100), lang: p.lang ?? 'EN',
-    rarity: p.type || '', variant: (p.variant || '').replace('Reverse Holo', 'Reverse holo'), price: p.price ?? null, odd: p.odd ?? p.review, alone: p.alone, kept: /^(pinned|doubtful)$/.test(p.saved ?? p.status), said: /^(pinned|doubtful)$/.test(p.saved ?? p.status) ? `PriceCharting, ${REF}` : priceLabel({ status: p.status }), like: p.like, stage: p.stage, tera: p.tera, paradox: p.paradox, join: p.join, tags: p.tags ?? [], note: p.note, pairStart: p.pairStart,
+    rarity: p.type || '', variant: (p.variant || '').replace('Reverse Holo', 'Reverse holo'), price: p.price ?? null, odd: p.odd ?? p.review, alone: p.alone, kept: /^(pinned|doubtful)$/.test(p.saved ?? p.status), said: /^(pinned|doubtful)$/.test(p.saved ?? p.status) ? `PriceCharting, ${REF}` : priceLabel({ status: p.status }), like: p.like, stage: p.stage, rim: p.rim, tera: p.tera, paradox: p.paradox, join: p.join, tags: p.tags ?? [], note: p.note, pairStart: p.pairStart,
     url: p.url || `https://www.tcgplayer.com/product/${p.pid}`, img: marked(address(p.img), p.st) || null, big: marked(large(p.img), p.st) || null, area: f, clip: foilClip(f), foil: f.kind === 'none' ? 0 : 2,
     grade: f.kind === 'full' || FULL.test(p.type) ? 2 : f.kind === 'none' ? 0 : 1, facts: old?.facts, binder,
   };
@@ -158,6 +158,8 @@ export function narrow(b) {
   const hide = !S.prizes && !b.ids && !PRIZES.has(b.slug) && !PRIZES.has(f.kind) && list.some(c => !c.tags.includes('prize') || owned(c)) ? c => c.tags.includes('prize') && !owned(c) : null, everything = list;
   if (hide) list = list.filter(c => !hide(c));
   b.choices = {};
+  // Cards that only belong here if someone says so.
+  if (b.key === 'kind=gold') { const rims = list.filter(c => c.rim && !c.tags.includes('gold')).length; if (rims) b.choices.frame = [['1', `Gold-framed cards too (${rims})`]]; if (!f.frame) list = list.filter(c => !c.rim || c.tags.includes('gold')); }
   if (b.members) {
     const me = b.members.find(m => m.slug === b.slug) ?? b.members[0], who = f.line ? b.members : [me], formsOf = c => who.filter(s => c.sp.includes(s.id)).map(s => c.forms[c.sp.indexOf(s.id)]);
     list = list.filter(c => formsOf(c).length);

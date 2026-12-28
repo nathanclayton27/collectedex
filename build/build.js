@@ -22,7 +22,7 @@ import { findOutlines } from './outlines.js';
 import { address } from '../web/pictures.js';
 import { FRONT_ABOUT, frontTitle, pathOf, PLACES } from '../web/share.js';
 import { Prices } from './prices.js';
-import { BIG, buildArtists, buildKinds, buildSets, buildTitles, buildTrainers, compareRows, everyCard, open, popularLists, productSets, shelfIndex, size, tagCounts } from './shelves.js';
+import { BIG, buildArtists, withRims, buildKinds, buildSets, buildTitles, buildTrainers, compareRows, everyCard, open, popularLists, productSets, shelfIndex, size, tagCounts } from './shelves.js';
 import { loadPictures, loadProducts, pictureCheck } from './sources.js';
 import { loadSpecies } from './species.js';
 import { addRarities, ERAS } from './tags.js';
@@ -285,7 +285,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     for (const { slug, name, cards } of trainers) write(`data/trainers/${slug}.json`, { asOf, name, cards });
     for (const { slug, name, about, cards } of collections) write(`data/collections/${slug}.json`, { asOf, name, about, cards });
     for (const { slug, name, cards } of sets) write(`data/sets/${slug}.json`, { asOf, name, cards });
-    for (const { slug, name, cards } of kinds) if (cards.length <= BIG) write(`data/kinds/${slug}.json`, { asOf, name, cards });
+    for (const { slug, name, cards } of kinds) if (cards.length <= BIG) write(`data/kinds/${slug}.json`, { asOf, name, cards: withRims(slug, cards, pockets) });
     loads.save();
     for (const [line, data] of Object.entries(files)) write(`data/lines/${line}.json`, data);
     write('data/pokemon.json', { ...index, pokemon: bare(index.pokemon) });

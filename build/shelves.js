@@ -67,6 +67,8 @@ export function buildSets(pockets, groups, seriesOf = () => undefined) {
   return sets.sort((a, b) => a.d - b.d);
 }
 
+// What a kind's binder can show besides its own cards, when someone asks for it (narrow in data.js): secret rares with a golden frame among the gold cards.
+export const withRims = (slug, cards, pockets) => slug === 'gold' ? [...cards, ...pockets.filter(p => p.rim && !p.tags.includes('gold'))].sort(byDate) : cards;
 export function buildKinds(pockets) {
   // The four pieces of a V-UNION next to each other, the sets of four behind them.
   const num = c => +(c.no ?? '').replace(/\D/g, '') || 9999, who = c => c.name.split(' V-UNION')[0], first = new Map();

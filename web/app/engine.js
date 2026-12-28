@@ -230,7 +230,8 @@ export function setSize(cols, rows) {
 onSize(setSize); [S.cols, S.rows] = sizeFrom(store.get('size', 3));
 const FILTER = { by: 'Order', line: 'Which Pokémon', form: 'Form', era: 'Era', kind: 'Kind of card', own: 'Have or missing' };
 const OWN = [['', 'Have and missing'], ['no', 'Missing only'], ['yes', 'Have only']];
-export const filterRow = b => Object.entries({ ...b.choices, ...(have.any() && !b.ids && { own: OWN }) }).map(([k, list]) => k === 'line'
+export const filterRow = b => Object.entries({ ...b.choices, ...(have.any() && !b.ids && { own: OWN }) }).map(([k, list]) => k === 'frame'
+  ? `<button type="button" role="switch" class="sw" data-frame aria-checked="${!!b.filter.frame}">${esc(list[0][1])} <i aria-hidden="true"></i></button>` : k === 'line'
   ? `<div class="views" role="group" aria-label="${FILTER[k]}">${list.map(([v, t]) => `<button data-filter="line" data-value="${v}" aria-pressed="${(b.filter.line ? '1' : '') === v}">${esc(t)}</button>`).join('')}</div>`
   : `<label class="pick"><span class="sr">${FILTER[k]}</span><select data-filter="${k}">${list.map(([v, t]) => `<option value="${esc(v)}"${(b.filter[k] || '') === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`).join('');
 // Only the symbols on the open pages are explained. The line keeps its height, so nothing jumps when it's empty.
@@ -253,7 +254,7 @@ const visit = path => window.visit?.(path);
 async function redraw(change) {
   if (S.busy) { soon(() => S.view === 'binder' && redraw(change)); return; }
   if (turning && !landNow()) return;
-  const top = app.scrollTop, a = document.activeElement?.closest?.('[data-mode],[data-prints],[data-sort],[data-filter],[data-sizes],[data-marking]')?.dataset, was = a && Object.entries(a).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
+  const top = app.scrollTop, a = document.activeElement?.closest?.('[data-mode],[data-prints],[data-sort],[data-filter],[data-frame],[data-sizes],[data-marking]')?.dataset, was = a && Object.entries(a).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
   const b = S.b, view = S.view; await change(); if (S.b !== b || S.view !== view) return; // someone left while it was loading
   draw(); app.scrollTop = top; route(true); keepSpread(); if (S.b) keepPin(S.b);
   if (was) $(was, app)?.focus({ preventScroll: true });
@@ -364,7 +365,7 @@ const setMarking = on => { if (S.busy) return; redraw(() => { S.marking = on; st
 // ── routes ── ?p=charizard&line=1&kind=gold, ?set=delta-reign, ?kind=gold-star, ?t=misty, ?artist=…
 const KEYS = ['p', 'set', 'artist', 't', 'c', 'n', 'mine', 'wish', 'cards', 'made', 'plan', 'kind']; // kind last: next to one of the others it's a filter
 function keyFrom(q) { const what = KEYS.find(k => q.has(k)); return what ? `${what}=${q.get(what)}` : null; }
-const filtersFrom = (q, key) => ({ line: q.get('line') === '1', form: q.get('form') ?? '', era: q.get('era') ?? '', kind: key.startsWith('kind=') ? '' : q.get('kind') ?? '', by: q.get('by') ?? '', own: { no: 'no', yes: 'yes' }[q.get('own')] ?? '' });
+const filtersFrom = (q, key) => ({ line: q.get('line') === '1', form: q.get('form') ?? '', era: q.get('era') ?? '', kind: key.startsWith('kind=') ? '' : q.get('kind') ?? '', by: q.get('by') ?? '', own: { no: 'no', yes: 'yes' }[q.get('own')] ?? '', frame: q.get('frame') === '1' });
 // What the address asks for: /set/aquapolis?by=dear. Shared cards stand behind #, where no server sees them.
 const ROOT = new URL('.', document.baseURI).pathname;
 function query() {
@@ -375,7 +376,7 @@ function query() {
 function addressOf(b) {
   if (S.view === 'home') return ROOT;
   const [what, slug] = b.key.split('='), own = Object.hasOwn(PLACES, what), q = new URLSearchParams(own ? {} : { [what]: slug }), f = b.filter;
-  if (f.line) q.set('line', '1'); if (f.form) q.set('form', f.form); if (f.era && b.large) q.set('era', f.era); if (f.kind && what !== 'kind') q.set('kind', f.kind); if (f.by) q.set('by', f.by); if (f.own) q.set('own', f.own);
+  if (f.line) q.set('line', '1'); if (f.form) q.set('form', f.form); if (f.era && b.large) q.set('era', f.era); if (f.kind && what !== 'kind') q.set('kind', f.kind); if (f.by) q.set('by', f.by); if (f.own) q.set('own', f.own); if (f.frame && b.choices?.frame) q.set('frame', '1');
   const rest = String(q); return what === 'cards' || what === 'plan' ? `${ROOT}#${rest}` : `${ROOT}${own ? pathOf(b.key) : ''}${rest && `?${rest}`}`; // no q.size: Safari 16 hasn't got it
 }
 function route(replace) { const to = addressOf(S.b), now = location.pathname + location.search + location.hash; if (new URL(to, location.href).href === location.href) return; history[replace ? 'replaceState' : 'pushState']({ from: now, ...(replace && history.state?.paper && { paper: history.state.paper }) }, '', to); }
@@ -413,7 +414,7 @@ export async function openBinder(key, tile, filter, card, first) {
   if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, '');
   const b = binderOf(key);
   // A pinned binder opens the way it was left, any other one with all its cards.
-  if (filter || !pinned(b)) Object.assign(b.filter, { by: '', own: '' }, filter ?? { line: false, form: '', kind: '' });
+  if (filter || !pinned(b)) Object.assign(b.filter, { by: '', own: '', frame: false }, filter ?? { line: false, form: '', kind: '' });
   const slow = setTimeout(() => tile?.classList.add('waiting'), 250);
   try { await load(b); } catch (e) { console.error(e); if (mine === opening) { S.busy = loading = false; say('The cards didn’t load. Please try again.'); } return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
   if (mine !== opening) return; loading = false; [S.cols, S.rows] = sizeFrom(b.size || pinned(b) && b.filter.size || store.get('size', 3));
@@ -634,6 +635,7 @@ document.addEventListener('click', e => {
   else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) { const panel = panelNow(); redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }).then(() => { if (panel) stepOut(); }); } }
   else if (el = at('[data-prints]')) { const on = el.dataset.prints === '1'; if (on !== S.prints) redraw(() => { S.prints = on; store.set('prints', on); S.spread = 0; }); }
   else if (el = at('[data-sort]')) redraw(() => { const by = el.dataset.sort, again = S.sort.by === by && !(by === 'date' && S.b.filter.by); S.sort = { by, dir: again ? -S.sort.dir : by === 'price' ? -1 : 1 }; S.b.filter.by = ''; });
+  else if (at('[data-frame]')) redraw(() => { S.b.filter.frame = !S.b.filter.frame; S.spread = 0; narrow(S.b); });
   else if (el = at('button[data-filter]')) redraw(() => { S.b.filter[el.dataset.filter] = el.dataset.value === '1'; S.b.filter.form = ''; S.spread = 0; narrow(S.b); });
   // On a page that's still turning: it lands, and the card that is there then opens.
   else if (turning && at('.book')) { if (landNow()) { const p = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pocket[data-card]'); if (p) openCard(p.dataset.card, p); } }

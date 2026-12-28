@@ -199,7 +199,7 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
   const find = speciesFinder(species), names = new Map(species.map(s => [s.id, s.name]));
   const finish = Object.fromEntries(['gold', 'rainbow', 'metal', 'full', 'alt', 'shiny'].map(k => [k, new Set(fixed.finish?.[k])]));
   // Where TCGplayer has the rarity, the kind of Trainer or Energy, or the Pokémon's type wrong.
-  const cosmos = new Set(fixed.finish?.cosmos), backs = new Set(fixed.finish?.reverseCosmos); // versions whose title doesn't say it
+  const rims = new Set(fixed.finish?.goldFrame), cosmos = new Set(fixed.finish?.cosmos), backs = new Set(fixed.finish?.reverseCosmos); // versions whose title doesn't say it
   const wrong = k => new Map(Object.entries(fixed.finish?.[k] ?? {}).flatMap(([what, pids]) => pids.map(pid => [pid, what]))), rarities = wrong('rarities'), kinds = wrong('kinds'), kindTypes = wrong('types');
   const typeOf = c => kinds.has(c.pid) ? { kind: kinds.get(c.pid), types: [] } : kindTypes.has(c.pid) ? { kind: 'Pokémon', types: kindTypes.get(c.pid).split('/') } : readType(c.type, c.base);
   const kindsOf = groupKinds(groups), isVersions = g => VERSIONS.test(g.name) || kindsOf.versions.has(g.id), isReprints = g => REPRINTS.test(g.name) || kindsOf.reprints.has(g.id);
@@ -352,7 +352,7 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
         const saved = !ref || (market && !odd) ? null : ref.pin ? 'pinned' : odd && independent(ref) ? 'doubtful' : null;
         pockets.push({
           id: `${c.pid}${subType ? '-' + codeOf(subType) : ''}`, sp: main.ids, gid: c.group.id, grp, vo, name, no: main.number, ...(main.printed && { pn: main.printed }), set: IN[main.pid] ?? setName(main.group.name), d: when.d, ...(when.about && { about: 1 }),
-          type: main.rarity, variant, forms, pid: c.pid, img: mine, tags: tagsOf({ ...card, version: { pid: c.pid, rarity: c.rarity, group: c.group.name }, printing: subType ?? '', variant }), ...(!own && { stamp: 1 }), ...(/LEGEND/i.test(title) && /top/i.test(main.tags.join()) && { pairStart: true }),
+          type: main.rarity, variant, forms, pid: c.pid, img: mine, tags: tagsOf({ ...card, version: { pid: c.pid, rarity: c.rarity, group: c.group.name }, printing: subType ?? '', variant }), ...(!own && { stamp: 1 }), ...(rims.has(c.pid) && { rim: 1 }), ...(/LEGEND/i.test(title) && /top/i.test(main.tags.join()) && { pairStart: true }),
           price: saved ? ref.ref : market ?? null, ...(saved ? { saved } : odd && { odd, ...(odd === 'low' && lonely(p) && { alone: 1 }), near: odd === 'low' ? p.low : p.mid }),
         });
       }
