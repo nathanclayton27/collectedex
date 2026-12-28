@@ -662,7 +662,10 @@ body:has(#card[open]) #fx{visibility:hidden}
 @media(max-height:560px){#card[data-look=art]{& .big{width:min(42vw,calc((100vh - 40px)*.716))}& :is(.prev,.next){background:rgb(var(--night)/.72);border-radius:50%}}}
 [data-look=art] .figs{display:grid;grid-template-columns:1fr auto 1fr;& > :nth-child(2){justify-self:center}& > :last-child{justify-self:end;text-align:right}}
 @container app (max-width:559px){[data-look=art] .filters .pick:has([data-filter=kind]){order:-1}.list .sums{font-size:14px}}
-[data-look=art] .plate .logo{display:block;flex:0 1 26%;padding-block:0 11px;min-height:0;margin:auto;max-width:70%;object-fit:contain;filter:drop-shadow(0 6px 18px rgb(0 0 0/.55))}[data-look=art] .plate .logo + dl{margin-top:0}
+/* The name's box ends .534 of its size under the line the letters stand on. The logo takes the middle between the letters and the figures. */
+#app[data-look=art] .plate h2:has(+ .logo){margin-bottom:calc((var(--low,.24) - .534)*1em)}
+#app[data-look=art] .plate .logo + dl{margin-top:0}
+[data-look=art] .plate .logo{display:block;flex:0 1 28%;padding-block:max(11px,2.6cqw);min-height:0;margin:auto;max-width:70%;object-fit:contain;filter:drop-shadow(0 6px 18px rgb(0 0 0/.55))}[data-look=art] .plate .logo + dl{margin-top:0}
 /* Tablets: the filters stay in one row and in line with the bar above. */
 @container app (min-width:560px) and (max-width:1099px){#app[data-look=art] .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-left:14px;& > *{flex:none}& select{max-width:232px}}}
 @container app (min-width:860px) and (max-width:1099px){#app[data-look=art] .filters{padding-left:3.4cqw}}
@@ -765,4 +768,22 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 @container app (max-width:559px) or (max-height:520px) or ((min-width:1100px) and (max-width:1279px)){#app[data-look=art]{.acts .pic-it{display:none}.low{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;height:44px;margin-block:-6px;font-weight:600;font-size:15px;color:#fff}}}
 @container app (max-width:559px){#app[data-look=art]{.under{gap:0 6px}.under .legend{max-width:calc(100% - 50px)}.low{margin-right:-8px;& span{display:none}}}}
 /* From a set's first page to its cards by number */
+#app[data-look=art] .plate .mine{display:flex;align-items:center;justify-content:space-between;gap:10px;& .enter{margin-top:0;align-self:center;gap:7px;white-space:nowrap;font-family:inherit;border:0;cursor:pointer;&[hidden]{display:none}& svg{flex:none;width:1.15em;height:1.15em}&.full svg{fill:currentColor}&:disabled{cursor:default;background:none;padding-inline:0}}}
 #app[data-look=art] .plate .enter{--u:calc(1cqw*min(1,var(--rows)/var(--cols)));flex:none;align-self:flex-start;display:flex;align-items:center;min-height:clamp(36px,9.5*var(--u),44px);margin-top:calc(3*var(--u));padding:0 clamp(14px,4*var(--u),20px);border-radius:22px;background:rgb(255 255 255/.16);color:#fff;font-size:clamp(13px,3.5*var(--u),16px);font-weight:600;line-height:1.2;text-decoration:none;pointer-events:auto;transition:background .2s;&:hover{background:rgb(255 255 255/.28)}}
+
+/* the prize and staff cards a binder leaves out, in a window over it (hidden.js) */
+#hidden{--face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;width:min(calc(var(--n)*172px + (var(--n) - 1)*22px + 60px),calc(100vw - 48px));max-width:none;max-height:min(86dvh,940px);margin:auto;padding:0 30px 26px;border:1px solid rgb(255 255 255/.16);border-radius:26px;background:linear-gradient(160deg,#1b1f2af2,#0d0f15fa 60%);color:#fff;font-family:var(--text);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#fff5 #0000;box-shadow:0 50px 110px -20px #000;outline:0;
+  &::backdrop{background:rgb(4 5 8/.66);backdrop-filter:blur(7px)}
+  & header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;margin:0 -30px;padding:16px 30px 12px 18px;background:linear-gradient(#181c26 72%,#181c2600)}
+  & h2{margin:0;font:650 clamp(20px,2.2vw,26px)/1.15 var(--face);font-stretch:112%}
+  & .shut{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;&:hover{background:rgb(255 255 255/.14)}}
+  & > p{margin:2px 0 22px;max-width:62ch;font-size:16px;line-height:1.45;color:rgb(255 255 255/.78)}
+  & .rares{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:26px 22px}
+  & .rare{display:grid;align-content:start;gap:3px;padding:0;border:0;background:none;color:#fff;font:15px/1.35 var(--text);text-align:left;cursor:pointer;
+    & b{margin-top:10px;font-size:16px;font-weight:650;overflow-wrap:anywhere} & small{font-size:14px;color:rgb(255 255 255/.72)} & .ver{margin-left:0} & em{font-style:normal;font-weight:650;font-variant-numeric:tabular-nums}}
+  & .pic{position:relative;display:block;aspect-ratio:63/88;border-radius:4.6%/3.3%;background:rgb(255 255 255/.08);transition:transform .35s cubic-bezier(.2,.9,.3,1.3),box-shadow .35s;& img{display:block;width:100%;height:100%;border-radius:inherit}& .nopic{display:grid;place-content:center;height:100%;padding:12px;text-align:center;font-size:14px}}
+  & .tick{display:none} & .got .tick{display:block;position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%230a0c11' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9.400l2.700 2.700L13 6.600'/%3E%3C/svg%3E")}
+  & footer{margin-top:28px} & .enter{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:rgb(255 255 255/.16);color:#fff;font:600 16px/1.2 var(--text);cursor:pointer;&:hover{background:rgb(255 255 255/.28)}}
+  & :focus-visible{outline:2px solid #fff;outline-offset:3px}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){#hidden .rare:hover .pic{transform:translateY(-6px) scale(1.03);box-shadow:0 24px 36px -10px #000c}}
+@media(max-width:620px){#hidden{width:100vw;max-height:88dvh;margin:auto 0 0;padding:0 18px calc(22px + env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:24px 24px 0 0;& header{margin:0 -18px;padding:12px 18px 10px 8px}& .rares{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}}}

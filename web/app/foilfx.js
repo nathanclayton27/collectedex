@@ -285,13 +285,14 @@ export const FOILFX = `
   }
   // The golden border of the 30th Celebration's reprints; on the e-Reader card it reaches far in on the left and at the bottom.
   float fxRim(vec2 u){ return fxa.x > .5 ? max(max(step(u.x, .122), step(.953, u.x)), max(step(u.y, .0475), step(1.264, u.y))) : step(min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y)), .040); }
-${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = '0.', last = '' }], i) => `  #${i ? 'el' : ''}if FX == ${i + 1} // ${key}
+${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = '0.', last = '', rest = .85 }], i) => `  #${i ? 'el' : ''}if FX == ${i + 1} // ${key}
   const float GRIT = ${grit.toFixed(2)}, TINT = ${tint.toFixed(2)}, WORDS = ${words.toFixed(1)};
   float fxOver(){ return ${over}; }
+  float fxRest(){ return ${typeof rest === 'number' ? rest.toFixed(2) : rest}; }
   vec4 fxFoil(vec2 u, vec2 H){ vec3 F = vec3(0.); float tone = 1.;${draw}return vec4(F, tone); }
   void fxLast(vec3 c, vec2 u, vec3 F, inout vec3 lit, inout float m){${last}}
 `).join('')}  #else // no foil
-  const float GRIT = 0., TINT = .5, WORDS = 0.; float fxOver(){ return 0.; } vec4 fxFoil(vec2 u, vec2 H){ return vec4(0., 0., 0., 1.); } void fxLast(vec3 c, vec2 u, vec3 F, inout vec3 lit, inout float m){}
+  const float GRIT = 0., TINT = .5, WORDS = 0.; float fxOver(){ return 0.; } float fxRest(){ return 1.; } vec4 fxFoil(vec2 u, vec2 H){ return vec4(0., 0., 0., 1.); } void fxLast(vec3 c, vec2 u, vec3 F, inout vec3 lit, inout float m){}
   #endif
   vec3 fxDodge(vec3 c, vec3 f){ return min(vec3(1.), c / max(vec3(.07), 1. - f)); }
 
@@ -320,7 +321,8 @@ ${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = 
     words *= 1. - .85 * fxHalf * step(.11, u.y); // not on the HP
     #endif
     F *= mix(.55 + .45 * smoothstep(.16, .50, ink), .12 + .72 * smoothstep(.32, .80, ink), words); top = max(F.r, max(F.g, F.b));
-    vec3 base = c * mix(1., .84, L) * mix(1., f.a, .8), lit = fxDodge(base, F * (1. - .42 * L)) * (1. - (top - F) * white * TINT);
+    // Between the lights a holo is as bright as the print, on average over the card: tone only says where it's brighter and where it's darker than that.
+    vec3 base = c * mix(1., .93, L) * (.97 + .8 * (f.a - fxRest())), lit = fxDodge(base, F * (1. - .42 * L)) * (1. - (top - F) * white * TINT);
     // The printing over foil is thin: also where it's dark, some light comes back. Most where only the Pokémon is foil: scans show it black, but in the hand it lights up.
     lit += F * (masked > 1.995 ? .42 : .17 * (1. - words)) * (1. - lit) * (1. - .6 * L);
     fxLast(c, u, F, lit, m);

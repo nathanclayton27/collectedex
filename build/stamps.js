@@ -48,6 +48,7 @@ export function stampFor(p, { differs = '', logos = new Map() } = {}) {
   else if (/^Asia promo/i.test(v)) put('asia', 'r', .957, b + .044, .155);
   else if (store && !(/^DESTINY/.test(store) && year > 2005)) put('word', 'r', R - .008, b - .006, store.split('~')[0].length < 5 ? .2 : .31, store);
   else if (/Pokémon Center/i.test(t)) whole ? put('center', 'r', .975, .838, .32) : put('center', 'l', L - .062, B + .012, .325);
+  else if (/^European promo/i.test(v) && logos.get(p.set)) logo(p.set); // Temporal Forces: in the lower right corner of the picture (Bulbapedia, and a shop's "European Promo, Expansion Stamp"); Paradox Rift: "Paradox Rift stamp", Europe
   else if (/Best Buy/i.test(v) && logos.get(p.set)) d >= 202403 ? logo(p.set) : put('logo', 'r', .984, B + .01, .18, logos.get(p.set));
   else if (/Burger King/i.test(v)) { const name = /the (.+?) logo/.exec(differs)?.[1] ?? 'Platinum'; if (folder(name)) put('logo', 'r', R - .02, B - .036, .235, folder(name)); else put('word', 'r', R - .015, B - .036, .24, name.toUpperCase()); }
   else if (STAMPED.test(p.img) && event && (event === 'NORTH AMERICA' || !/121a/.test(p.img))) right = true;

@@ -5,10 +5,11 @@ import { have, wish as wants } from '../pages.js';
 import { CONDITIONS, rel, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
 import { other } from '../pictures.js';
-import { $, $$, app, calm, clamp, dlg, esc, icon, limit, mix, picture, play, S, signs, spring, store, tell, usd, total, whole, find, LATE, quiet } from './base.js';
+import { $, $$, app, calm, clamp, count, dlg, esc, icon, limit, mix, picture, play, S, signs, spring, store, tell, usd, total, whole, find, LATE, quiet } from './base.js';
 import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, pinsAgain, search, setPrizes, slotPages, symbolOf, tagOn, titleOf, titlesReady, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
+import { hiddenOpen, isHidden, openHidden, refreshHidden, shutHidden, tileOf } from './hidden.js';
 import { badge, legend, meaning, rarity, rarityOf, spelled, symbolsOf } from './symbols.js';
 
 import { rest } from './base.js';
@@ -234,7 +235,7 @@ export const filterRow = b => Object.entries({ ...b.choices, ...(have.any() && !
   ? `<div class="views" role="group" aria-label="${FILTER[k]}">${list.map(([v, t]) => `<button data-filter="line" data-value="${v}" aria-pressed="${(b.filter.line ? '1' : '') === v}">${esc(t)}</button>`).join('')}</div>`
   : `<label class="pick"><span class="sr">${FILTER[k]}</span><select data-filter="${k}">${list.map(([v, t]) => `<option value="${esc(v)}"${(b.filter[k] || '') === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`).join('');
 // Only the symbols on the open pages are explained. The line keeps its height, so nothing jumps when it's empty.
-export const legendRow = () => S.marking ? markBar() : `<div class="under"><ul class="legend" aria-label="What the symbols mean"></ul><button class="pic-it low" data-poster aria-label="Picture of this page to post">${CAMERA}<span aria-hidden="true">Picture</span></button>${S.b?.filter.own === 'no' && S.b.cards?.length ? '<button class="left" data-wish-all></button>' : ''}${S.b?.left ? `<a class="left" href="collection#settings">${S.b.left}<span> prize and staff card${S.b.left > 1 ? 's' : ''}</span> hidden</a>` : ''}</div>`;
+export const legendRow = () => S.marking ? markBar() : `<div class="under"><ul class="legend" aria-label="What the symbols mean"></ul><button class="pic-it low" data-poster aria-label="Picture of this page to post">${CAMERA}<span aria-hidden="true">Picture</span></button>${(S.b?.filter.own === 'no' || sides() === 1 && S.mode === 'pages') && !S.b.ids && S.b.cards?.length ? '<button type="button" class="left" data-wish-all></button>' : ''}${S.b?.hidden?.length ? `<button type="button" class="left" data-hidden aria-haspopup="dialog">${count(S.b.hidden.length)}<span> prize and staff card${S.b.hidden.length > 1 ? 's' : ''}</span> hidden</button>` : ''}</div>`;
 function drawLegend() {
   const el = $('.legend', app); if (!el || turning) return;
   const html = legend($$('.book .spread .pocket[data-card]:not(.paper)', app).map(p => byId.get(p.dataset.card)), S.prints);
@@ -264,7 +265,7 @@ async function redraw(change) {
 // The symbols on a pocket grow with it.
 const sizeIcons = book => { S.cell = book.clientWidth / sides() / S.cols * .82; book.style.setProperty('--icon', clamp(S.cell * .2, 14, 26).toFixed(1) + 'px'); };
 export function draw() {
-  S.busy = false; turning = null; queued = 0; goal = null; scrub = null; look.leave();
+  shutHidden(); S.busy = false; turning = null; queued = 0; goal = null; scrub = null; look.leave();
   app.dataset.view = S.view; app.dataset.mode = S.view === 'binder' ? S.mode : ''; app.scrollTop = 0;
   if (S.view === 'home') { closeSizes(); S.marking = false; } if (panelNow() && (S.view === 'home' || S.mode === 'list')) leavePanel();
   const v = document.createElement('div'); v.className = 'view ' + S.view; app.replaceChildren(v);
@@ -301,10 +302,16 @@ export function refresh() {
     const row = $('.filters', app); if (row && have.any() && !b.ids && !$('[data-filter=own]', row) && !row.contains(document.activeElement)) row.innerHTML = filterRow(b);
     for (const el of $$('[data-turn]')) { const off = !(S.spread + +el.dataset.turn >= 0 && S.spread + +el.dataset.turn < spreads(b)); if (off && el === document.activeElement) $('.thread', app)?.focus({ preventScroll: true }); el.disabled = off; }
     if (S.mode === 'list') drawSums(b); else drawLegend();
-    const all = $('[data-wish-all]', app); if (all) { const n = toWish().length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key; all.textContent = !lacking ? '' : n ? n === lacking ? 'Add all to my wish list' : `Add the other ${n.toLocaleString('en-US')} to my wish list` : mine ? 'All on my wish list. Undo' : 'All on my wish list'; all.disabled = !n && !mine; }
+    const all = $$('[data-wish-all]', app); if (all.length) { const n = toWish().length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key, missing = b.filter.own === 'no', some = n.toLocaleString('en-US'), whole = missing || lacking === b.cards.length;
+      for (const el of all) {
+        el.hidden = !lacking; el.disabled = !n && !mine;
+        if (!el.matches('.enter')) { el.textContent = !lacking ? '' : n ? n < lacking ? `Add the other ${some} to my wish list` : whole ? 'Add all to my wish list' : 'Add the rest to my wish list' : mine ? 'All on my wish list. Undo' : 'All on my wish list'; continue; }
+        $('span', el).textContent = n ? `Wish list ${n < lacking ? `the other ${some}` : whole ? 'them all' : 'the rest'}` : mine ? 'Undo' : 'All wish listed'; el.classList.toggle('full', !n);
+        el.setAttribute('aria-label', n ? `Add the ${some} you don’t have to my wish list` : mine ? 'Take them off my wish list again' : 'Everything you don’t have is on your wish list');
+      } }
   }
   if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = on ? 'In my collection' : 'Add to my collection'; } const m = $('.many', dlg); if (m) { const n = copiesOf(c); m.hidden = !on; $('b', m).textContent = n === 1 ? '1 copy' : `${n} copies`; $('[data-copies="-1"]', m).disabled = n < 2; $('[data-copies="1"]', m).disabled = n >= MANY; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
-  look.refresh(); (S.paper ?? S.poster)?.refresh();
+  refreshHidden(); look.refresh(); (S.paper ?? S.poster)?.refresh();
 }
 // ── a panel beside the binder ── Print, where the empty pockets fill with paper (paper.js), or a picture of the open page (poster.js). Each module comes when it's first asked for.
 // The panel has an entry of its own in the history, so Back closes it; its `paper` is true for Print, else the panel's name. popped: the browser has gone there already.
@@ -473,7 +480,7 @@ export const underShops = c => `<p class="cond">${shops(c).some(s => s.paid) ? '
 // What's strange about a price.
 const oddly = c => c.odd === 'low' ? c.alone ? 'The only copy for sale costs far more than recent sales.' : 'Copies for sale cost much more than this. It rarely sells, so this price may be out of date.' : 'Copies for sale cost much less than this. It rarely sells, so this price may be too high.';
 // Every version of this card in the binder, one click apart.
-const versions = c => { const l = (S.b?.every ?? []).filter(x => x.grp === c.grp); return l.length > 1 && l.some(x => x.id === c.id) ? l : []; };
+const versions = c => { const l = [...(S.b?.every ?? []), ...(hiddenOpen() ? S.b.hidden : [])].filter(x => x.grp === c.grp); return l.length > 1 && l.some(x => x.id === c.id) ? l : []; };
 export const part = {
   others: c => { const l = versions(c); return l.length ? `<div class="others" role="group" aria-label="Versions of this card">${l.map(x => `<button data-version="${esc(x.id)}"${x.id === c.id ? ' aria-current="true"' : ''}>${x.variant ? spelled(x.variant) : '<span class="ver">Regular</span>'}<em>${x.price == null ? 'No price' : usd(x.price)}</em></button>`).join('')}</div>` : ''; },
   send: () => `<button class="send-it" data-send><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18"/></svg><span>Share</span></button>`,
@@ -503,7 +510,7 @@ function fillCard(c) {
   if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); } });
 }
 // The place the card came from, if it's in view.
-export const home = id => $$('.pocket[data-card],.list [data-card]', app).find(p => p.dataset.card === id && p.offsetParent);
+export const home = id => hiddenOpen() ? tileOf(id) : $$('.pocket[data-card],.list [data-card]', app).find(p => p.dataset.card === id && p.offsetParent);
 
 async function openCard(id, src) {
   if (loading) drop(); // the latest tap counts here too
@@ -519,13 +526,19 @@ async function openCard(id, src) {
 }
 // ignore: how many steps back are on their way that the page asked for itself. The opened card has an entry in the history, the whole picture over it another one.
 // ours: how many of these two are in the history now. Counted here, since history.state lags behind while a step back is on its way.
-let ignore = 0, ours = 0; const goBack = steps => { if (!steps) return; ours -= steps; ignore++; history.go(-steps); }, enter = state => { ours = state.joined ? 2 : 1; history.pushState({ ...state, first }, ''); };
+let ignore = 0, ours = 0; const goBack = steps => { if (!steps) return; ours -= steps; ignore++; history.go(-steps); }, enter = state => { ours = state.joined ? 2 : 1; history.pushState({ ...state, first, ...(hiddenOpen() && { hidden: true }) }, ''); };
+// The window with the hidden cards has an entry in the history too, under the card's. popped: the browser has gone back already.
+function showHidden(source) { if (S.busy || !S.b?.hidden?.length || hiddenOpen() || turning && !landNow()) return; openHidden(S.b, source); history.pushState({ ...history.state, hidden: true }, ''); }
+function leaveHidden(popped, all) {
+  if (!hiddenOpen()) return; const got = shutHidden(); if (!popped) { ignore++; history.back(); }
+  if (all) { redraw(() => setPrizes(true)); say('They’re in your binders now. My collection has the setting to hide them again.', 7000); } else if (got) redraw(() => narrow(S.b)); // one that's someone's own now has its pocket
+}
 const unjoin = () => { if (joinedOpen()) { closeJoined(); goBack(ours - 1); } };
 async function closeCard(popped) {
   if (!dlg.open) return; closeJoined(); if (S.busy) return new Promise(done => soon(() => closeCard(popped).then(done))); S.busy = true;
   if (!popped) goBack(ours);
   const c = byId.get(S.card); if (!c) { dlg.close(); S.card = null; S.busy = false; return; }
-  const p = home(c.id), rect = p?.querySelector('img,.nopic')?.getBoundingClientRect();
+  const p = home(c.id); if (hiddenOpen()) p?.scrollIntoView({ block: 'nearest' }); const rect = p?.querySelector('img,.nopic')?.getBoundingClientRect();
   for (const q of $$('.away')) if (q !== p) q.classList.remove('away');
   p?.classList.add('away'); dlg.scrollTop = 0;
   if (!calm.matches) await safely(look.close({ c, big: $('.big', dlg), pane: $('.pane', dlg), rect }));
@@ -535,7 +548,7 @@ async function closeCard(popped) {
 dlg.addEventListener('close', () => listen(false));
 dlg.addEventListener('close', () => { if (!S.card || dlg.open) return; S.card = null; S.busy = false; for (const p of $$('.away')) p.classList.remove('away'); goBack(ours); refresh(); look.settled?.(); if (due) setTimeout(moment, 160); });
 function stepCard(dir) {
-  const list = S.mode === 'list' ? sorted(S.b) : S.b.cards, at = list.findIndex(x => x.id === S.card);
+  const list = hiddenOpen() ? S.b.hidden : S.mode === 'list' ? sorted(S.b) : S.b.cards, at = list.findIndex(x => x.id === S.card);
   // Another version of a card may not be in the binder itself: go on from where its card is.
   const from = at < 0 ? list.findIndex(x => x.grp === byId.get(S.card)?.grp) : at;
   return turnTo(list[(Math.max(from, dir < 0 ? 0 : -1) + dir + list.length) % list.length], dir);
@@ -593,6 +606,9 @@ document.addEventListener('click', e => {
   else if (el = at('.joined [data-open]')) { const { open: key, in: set, no } = el.dataset, here = S.b.cards.find(c => c.no === no && index.sets.find(s => s.slug === set)?.groups.includes(c.gid)); if (here) { unjoin(); turnTo(here, S.b.cards.indexOf(here) > S.b.cards.findIndex(c => c.id === S.card) ? 1 : -1); } else closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' }, [set, no])); }
   else if (el = at('.pane [data-open]')) { const key = el.dataset.open; closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' })); }
   else if (at('[data-close]')) closeCard();
+  else if (el = at('[data-hidden]')) showHidden(el);
+  else if (el = at('[data-unhide]')) leaveHidden(false, el.dataset.unhide === 'all');
+  else if (isHidden(e.target)) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) leaveHidden(); } // beside it
   else if (el = at('[data-step]')) stepCard(+el.dataset.step);
   else if (at('button[data-paper]:not(.pocket)')) setPanel(S.paper ? null : 'paper');
   else if (at('button[data-poster]')) setPanel(S.poster ? null : 'poster');
@@ -630,15 +646,18 @@ document.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const arrow = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
   if (dlg.open) { if (arrow && !joinedOpen()) { e.preventDefault(); stepCard(arrow); } return; }
+  if (hiddenOpen()) return;
   if (e.target.id === 'q' && e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; e.target.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.matches?.('input,select')) return;
   if (S.view === 'binder') { if (arrow) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else if (panelNow()) setPanel(null); else goHome(); } }
   else look.key(e);
 });
+document.addEventListener('cancel', e => { if (isHidden(e.target)) { e.preventDefault(); leaveHidden(); } }, true);
 dlg.addEventListener('cancel', e => { e.preventDefault(); if (joinedOpen()) unjoin(); else closeCard(); });
 function agree() {
   if (S.busy) { soon(agree); return; }
   if (dlg.open) { if (!history.state?.card) closeCard(true).then(agree); return; }
+  if (!history.state?.hidden) leaveHidden(true);
   const q = query(), key = keyFrom(q), panel = panelIn(history.state);
   if (S.view === 'binder' && key === S.b.key && panel !== panelNow() && !history.state?.card) { setPanel(panel, true); return; }
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
@@ -646,7 +665,7 @@ function agree() {
 }
 addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = history.state?.joined ? 2 : history.state?.card ? 1 : 0; if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } drop(); agree(); });
 // Reloaded with a card or the print panel open: their entries lead nowhere now.
-{ const s = history.state, n = (s?.joined ? 2 : s?.card ? 1 : 0) + (s?.paper ? 1 : 0); if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }
+{ const s = history.state, n = (s?.joined ? 2 : s?.card ? 1 : 0) + (s?.paper ? 1 : 0) + (s?.hidden ? 1 : 0); if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }
 // A reload keeps the place too.
 addEventListener('pagehide', () => { if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, ''); });
 have.list(); wants.list();

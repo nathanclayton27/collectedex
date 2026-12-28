@@ -76,7 +76,9 @@ function plateFit(text, most = 3, part = 1) {
 }
 export const only = b => ['own', 'form', 'kind', 'era'].map(k => k === 'own' ? { no: 'Missing cards', yes: 'Cards you have' }[b.filter.own] : b.filter[k] && (k !== 'era' || b.large) && b.choices?.[k]?.find(x => x[0] === b.filter[k])?.[1].replace(/ \([\d,]+\)$/, '')).filter(Boolean).join(', ');
 const unpriced = b => w_(b) ? b.cards.filter(c => c.price == null).length : 0, w_ = b => b.cards?.some(c => c.price != null);
-const plateName = b => { const text = titleOf(b), f = plateFit(text, b.logo && text.length < 26 ? 1 : b.about ? 2 : 3, b.nums && b.logo ? .74 : 1); return `<h2 style="font-size:${(f.size / 4.8).toFixed(2)}cqw;font-stretch:${f.axis.toFixed(1)}%">${f.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</h2>`; };
+const below = line => /[gjpqy]/.test(line) ? .24 : /[Q,;]/.test(line) ? .14 : 0; // how far the letters reach under the line, for one of their size
+const HEART = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z"/></svg>';
+const plateName = b => { const text = titleOf(b), f = plateFit(text, b.logo && text.length < 26 ? 1 : b.about ? 2 : 3, b.nums && b.logo ? .74 : 1); return `<h2 style="font-size:${(f.size / 4.8).toFixed(2)}cqw;font-stretch:${f.axis.toFixed(1)}%;--low:${below(f.lines.at(-1))}">${f.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</h2>`; };
 const setFit = (el, f) => { el.style.fontSize = f.size.toFixed(1) + 'px'; el.style.fontStretch = f.axis.toFixed(1) + '%'; };
 
 function fitBar(view = $('.view.binder', app)) {
@@ -745,7 +747,7 @@ export const look = {
     if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(only(b))} only</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
     return `<div class="plate">${plateName(b)}${only(b) ? `<p class="about">${esc(only(b))} only</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}
       <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
-      <p>You have <span data-count></span> of the ${count(all.length)} ${what} here.${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price and ${unpriced(b) === 1 ? 'isn’t' : 'aren’t'} counted.` : ''}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}</div>`;
+      <p${b.ids ? '' : ' class="mine"'}><span>You have <span data-count></span> of the ${count(all.length)} ${what} here.${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price and ${unpriced(b) === 1 ? 'isn’t' : 'aren’t'} counted.` : ''}</span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}</div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,
 

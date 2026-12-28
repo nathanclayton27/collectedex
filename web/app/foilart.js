@@ -7,12 +7,13 @@
 // Settings, all optional:
 //   grit     fine sparkle on top of it, 0 to 1                 tint   how much color white paper takes on (.50)
 //   words    1: letters stay dark everywhere, not only where the text is     over   how far it runs over what's flat, as a piece of shader
+//   rest     the average of tone over a card, so the foil ends up as bright as the print (.85); a number or a piece of shader. GL=1 node bright.mjs measures it
 //   through  how solid the flat part is: 1.04, or more if some of the foil shows through     last   a piece of shader just before the foil (lit) goes onto the card (c) where there is some (m)
 //
 // Only the piece a card needs is compiled, so they can't get in each other's way: change one, and no other card changes. A new one goes at the end.
 export const ART = {
   // stars with eight points, and some with four and a hole, over soft streaks of fine lines: upright on one sheet, level on the next, the other way fainter. Sizes from scans of Base Set and Legendary Collection
-  starlight: { name: 'Starlight', draw: `
+  starlight: { name: 'Starlight', rest: 0.94, draw: `
       float px = 1. / fxW, side = step(.5, fract(fxa.w * 7.3)); vec2 w = u + vec2(fxa.w * 5.3, fxa.w * 2.7);
       for (int i = 0; i < 3; i++) { // the streaks
         float n = float(i), lie = abs(side - step(1.5, n)); vec2 k = lie > .5 ? w : w.yx, K = lie > .5 ? H : H.yx, size = n < .5 ? vec2(.068, .0150) : n < 1.5 ? vec2(.044, .0105) : vec2(.050, .0085), g = k / size + n * 4.3; float row = floor(g.y); g.x += fxH(vec2(row, n + 2.)) * 7.; vec2 id = floor(g), f = fract(g) - .5; float a = fxH(id + 3. + n), b = fxH(id + 8. + n);
@@ -32,7 +33,7 @@ export const ART = {
 
   // specks, diamonds, discs, stars of eight points, planets and spiral galaxies. Until 2013 (fxa.y 0) all of them are made of little squares; then (1) discs are round, larger and fewer, without stars, and the galaxy is a line. Since fall 2023 (-1) there are squares again, on a border that stays dark away from the light.
   // From an Ancient Mew without its white layer, an uncut sheet (elitefourum.com, topic 48804) and the comparison of old and new cosmos (topic 44165)
-  cosmos: { name: 'Cosmos', draw: `
+  cosmos: { name: 'Cosmos', rest: 'fxa.y < -.5 ? .65 : .94', draw: `
       float neo = step(.5, fxa.y) * step(fxa.y, 1.5), now = step(fxa.y, -.5), px = .75 / fxW, sq = .0029; vec2 w = u + vec2(fxa.w * 3.1, fract(fxa.w * 17.3) * 2.3), z = neo > .5 || fxW * sq < 1.4 ? w : (floor(w / sq) + .5) * sq; float base = dot(H, vec2(.62, .50)) + .08;
       for (int i = 0; i < 4; i++) { // two sizes of grid for the specks, one for small shapes, one for discs and stars. Turned, so that no rows show
         float n = float(i), pitch = n < .5 ? .0205 - .0070 * now : n < 1.5 ? .0265 - .0085 * now : n < 2.5 ? .062 : .150; mat2 T = fxTurn(.5 + n * 1.3); vec2 g = T * z / pitch + n * 7.7, id = floor(g); float a = fxH(id + 1.3 + n * 13.), b = fxH(id + 4.7 + n), c = fxH(id + 8.1 + n);
@@ -51,8 +52,8 @@ export const ART = {
         F = max(F, (neo > .5 ? max(arm * .8, grain * step(.80, k)) : max(grain * step(k, .10 + .85 * arm), fxDown(.0085 + px, .0085 - px, r) * .8)) * (.22 + .95 * light) * mix(vec3(1.), fxSpec(base + s * 3. + h * .2), .55));
       }
       F = F * 1.1 + (.09 - .05 * now) * fxSpec(base + .07); tone = .93 - .30 * now;
-    `, last: ` if (fxa.y < -.5) { float rim = fxDown(.041, .036, min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y))), dots = max(F.r, max(F.g, F.b)); lit = mix(lit, c * vec3(.40, .42, .45) * (1. - .5 * dots) + max(F - .03, 0.) * 1.15, rim * .88);
-        lit = mix(lit * mix(vec3(1.), vec3(.60, .54, .55) + F * .4, fxHalf), c, fxHalf * (1. - rim) * smoothstep(.72, .92, min(c.r, min(c.g, c.b)))); // bare foil is darker than paper, but the letters keep their white edge
+    `, last: ` if (fxa.y < -.5) { float rim = fxDown(.041, .036, min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y))), dots = max(F.r, max(F.g, F.b)); lit = mix(lit, c * vec3(.54, .56, .59) * (1. - .4 * dots) + max(F - .03, 0.) * 1.15, rim * .88);
+        lit = mix(lit * mix(vec3(1.), vec3(.74, .69, .70) + F * .4, fxHalf), c, fxHalf * (1. - rim) * smoothstep(.72, .92, min(c.r, min(c.g, c.b)))); // bare foil is darker than paper, but the letters keep their white edge
       } // slate, with bright dots
       lit += F * .42 * (1. - lit) * fxDown(.80, .70, u.y); // the dots are bright where the print is dark, too
       if (fxa.x > .1) m *= smoothstep(-.004, .004, length(u - vec2(.5, .744 + .4545 * fxa.x)) - fxa.x); // the flat ball on Energy
@@ -64,7 +65,7 @@ export const ART = {
     ` },
 
   // fireworks: bursts nearly half a card wide that meet each other, made of short bright fibers; the whole reverse holo of Legendary Collection is silver, also the border. From slabs of Dratini, Omastar and others (elitefourum.com, topic 55186)
-  firework: { name: 'Fireworks', draw: `
+  firework: { name: 'Fireworks', rest: 0.77, draw: `
       vec2 w = u + vec2(fxa.w * 4.1, fxa.w * 1.7), size = vec2(.405, .385), g = w / size - .5, id = floor(g), d = vec2(9.), k = vec2(0.); float px = .7 / fxW;
       for (int i = 0; i < 4; i++) { vec2 c = id + vec2(mod(float(i), 2.), step(1.5, float(i))), e = (g - c - (vec2(fxH(c + 3.), fxH(c + 9.)) - .5) * .30) * size; if (dot(e, e) < dot(d, d)) { d = e; k = c; } } // the burst it's in
       float r = length(d) + .0005, a = fxH(k + 1.7), b = fxH(k + 6.1), turn = 6.2832 * (b + .40 * dot(H + d, vec2(-.8, .6))); vec2 q = d / r, C = H + d; // C: from its middle to the light, so that it lights up as one
@@ -85,7 +86,7 @@ export const ART = {
 
   // plain foil: broad soft fields of all colors, strong, finely brushed across. fxa.z: how strong it is under the text
   // From photos of Slaking, Arcanine, Squirtle, Raichu, Ludicolo and others of 2003 to 2007 (elitefourum.com, topic 58382)
-  rainbow: { name: 'Plain rainbow foil', grit: .30, tint: .72, draw: `
+  rainbow: { name: 'Plain rainbow foil', rest: 0.86, grit: .30, tint: .72, draw: `
       float n = fxNoise(u * vec2(2.2, 2.9) + fxa.w * 9.), b = mix(fxNoise(vec2(u.x * 22., u.y * 210.)), .5, clamp(210. / fxW * 1.1 - .3, 0., 1.)), x = dot(H, vec2(.46, .92)) + .34 * n + .035 * (b - .5) + .06 * sin(u.x * 5. + u.y * 3.);
       F = fxSpec(x * 1.12 + .05) * (.42 + .34 * fxLit(x * .9 + .25 + .3 * n, 1.)) * (.84 + .32 * b); tone = .86;
       if (fxa.y > .5 && fxa.y < 1.5) { // Neo Destiny's Shining Pokémon: tiny sparks in it (scan of Charizard)
@@ -140,16 +141,16 @@ export const ART = {
     ` },
 
   // mirror foil: soft upright bands of silver and shadow, and near the light narrow streaks through all colors (photos of reverse holos of 2007 to 2010: Piplup and Scyther of Majestic Dawn, Munchlax, Duskull SH2)
-  mirror: { name: 'Mirror', last: `
-      lit *= fxDeep(c, .40); lit = mix(lit, max(lit, F), .45 * smoothstep(.45, .90, max(F.r, max(F.g, F.b)))); m *= 1. - (fxa.y > .5 ? fxBall(c, u) : .85 * fxFlat(c, u)); // a[1]: basic Energy
+  mirror: { name: 'Mirror', rest: 0.82, last: `
+      lit *= fxDeep(c, .26); lit = mix(lit, max(lit, F), .45 * smoothstep(.45, .90, max(F.r, max(F.g, F.b)))); m *= 1. - (fxa.y > .5 ? fxBall(c, u) : .85 * fxFlat(c, u)); // a[1]: basic Energy
     `, draw: `
       float x = H.x + .014 * sin(u.y * 4.3 + 1.) - .05 * H.y, n = fxNoise(vec2(x * 7.5 + 31., 2.)), b = smoothstep(.28, .92, n + .22 * fxNoise(vec2(x * 23. + 9., 5.)) - .06);
       F = vec3(.10 + .50 * b) * (.72 + .28 * fxLit(H.y * .3 + .5, 1.)) * mix(vec3(1.), fxSpec(x * 1.9 + H.y * .12 + .52), .40) + fxSoft(x * 2.9 + 40.45, .27) * .95 * exp(-H.y * H.y * .8) * (.75 + .40 * fxNoise(u * vec2(26., 9.))); tone = mix(.64, 1., b);
     ` },
 
   // the card's type. Since 2017 in rows beside a large one. From 2011 to 2016 like stickers on each other, each with a dark outline, large, middle and small (photo of Articuno, Roaring Skies 16; places and sizes measured there)
-  symbols: { name: 'Type symbols', last: `
-      lit *= fxDeep(c, .42); lit = mix(lit, max(lit, F), .45 * smoothstep(.45, .90, max(F.r, max(F.g, F.b)))); m *= 1. - .85 * fxFlat(c, u);
+  symbols: { name: 'Type symbols', rest: 0.78, last: `
+      lit *= fxDeep(c, .28); lit = mix(lit, max(lit, F), .45 * smoothstep(.45, .90, max(F.r, max(F.g, F.b)))); m *= 1. - .85 * fxFlat(c, u);
     `, draw: `
       float x = H.x + .014 * sin(u.y * 4.3 + 1.) - .07 * H.y, n = fxNoise(vec2(x * 7.5 + 31., 2.)), band = smoothstep(.28, .92, n + .22 * fxNoise(vec2(x * 23. + 9., 5.)) - .06), m = 0., big = 0.; vec3 B = fxSoft(x * 2.9 + 40.45, .27) * 1.15 * exp(-H.y * H.y * 1.2) * (.70 + .50 * fxNoise(u * vec2(26., 9.)));
       if (fxa.y > .5) { vec2 g = vec2(u.x / .100, u.y / .094); g.x += .5 * mod(floor(g.y), 2.); m = fxSign((fract(g) - .5) / .92, fxa.x, .092 * fxW); big = fxSign((u - vec2(.66, 1.02)) / .74, fxa.x, .74 * fxW); m = mix(m, 1. - m, big);
@@ -162,7 +163,7 @@ export const ART = {
     ` },
 
   // tiles that point up, each with the type
-  chevron: { name: 'Chevron tiles', draw: `
+  chevron: { name: 'Chevron tiles', rest: 0.84, draw: `
       // measured on scans of two Litwick (Rebel Clash and Lost Origin, the same to the tile): columns .1243 wide from .065 on, a roof every .1625, every other column .067 lower
       float x = (u.x - .065) / .1243, col = floor(x), dx = (fract(x) - .5) * .1243, y = u.y - .103 - .067 * mod(col, 2.) - abs(dx) * .60, row = floor(y / .1625), t = fxH(vec2(col, row) + 4.), t2 = fxH(vec2(row, col) + 9.), roof = fract(y / .1625) * .1625, px = 1. / fxW;
       float side = .06215 - abs(dx), line = max(fxDown(.0035 + px, max(.0015, .0035 - px), side), fxDown(.0050 + px, max(.002, .0050 - px), min(roof, .1625 - roof))) * clamp(1.5 - 2.6 * px / .005 * .25, .35, 1.), m = fxSign(vec2(dx, roof + abs(dx) * .60 - .095) / .080, fxa.x, .080 * fxW);
@@ -172,7 +173,7 @@ export const ART = {
     ` },
 
   // pebbles with the type here and there, and a large one in a ring
-  tiles: { name: 'Pebble tiles', tint: .55, last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); m *= 1. - fxBar(u);', draw: `
+  tiles: { name: 'Pebble tiles', rest: 0.82, tint: .55, last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); m *= 1. - fxBar(u);', draw: `
       vec2 q = u.y > .70 ? u : vec2(1. - u.x, u.y + .66); vec2 T = texture2D(signs, vec2((q.x - .03) / .94, .5 - (q.y - .70) / 1.34)).rg; float stone = T.r, light = T.g, px = 1. / fxW;
       // the wheel: ten spokes, a ring with ten spikes
       vec2 w = q - vec2(.719, .954); float r = length(w), an = atan(w.x, -w.y) * 1.59155, near = abs(fract(an + .5) - .5) / 1.59155 * r, wheel = fxDown(.189 + px, .189, r), spike = fxDown(px, -px, near - (.226 - r) * .62) * step(.18, r);
@@ -196,8 +197,8 @@ export const ART = {
     ` },
 
   // like brushed metal: fine level scratches as wide as the picture, some of them bright for a while; the rainbow runs across it (photos of Snivy, Dratini, Dragonair and Salamence of Dragon Vault)
-  tinsel: { name: 'Tinsel', last: `
-      { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.66 * (1. - k) + F * 1.40) + F * F * .55 * (1. - c), .75); } // ink on metal: the streaks are bright on light colors too
+  tinsel: { name: 'Tinsel', rest: 0.9, last: `
+      { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.90 * (1. - k) + F * 1.40) + F * F * .55 * (1. - c), .75); } // ink on metal: the streaks are bright on light colors too
     `, draw: `
       float h = H.x * .95 + H.y * .42 + .10 * fxNoise(u * vec2(2.1, 5.) + 3.), zone = .42 + .58 * fxLit(H.x * .42 + H.y * .22 + .12 * fxNoise(u * 2.3 + 7.) + .02, 1.);
       for (int k = 0; k < 3; k++) { float f = float(k), n = k == 0 ? 74. : k == 1 ? 131. : 236., y = u.y * n + f * .37, j = floor(y), a = fxH(vec2(j, 1.7 + f)), v = u.x * mix(.9, 4.2, a * a) + fxH(vec2(j, 9.3 + f)) * 7., e = fract(v), s = fxH(vec2(floor(v) + 3., j + f * 31.)), far = clamp(n / fxW * 1.7 - .35, 0., 1.);
@@ -213,7 +214,7 @@ export const ART = {
 
   // sheen. On holos of XY a broad band that falls to the right, brushed (photos of Jirachi and Swellow, Roaring Skies; Bulbapedia: "from bottom right to top left"). 1: on Pokémon-EX many narrow upright beams, and the
   // field with the text and the name are printed flat (photos of Leafeon-EX, Pikachu-EX XY84 and XY174). 2: rising, on Pokémon-V; 3: the same twice as broad and soft.
-  sheen: { name: 'Sheen', grit: .5, tint: .80, last: `
+  sheen: { name: 'Sheen', rest: 0.92, grit: .5, tint: .80, last: `
       if (fxa.y > .5 && fxa.y < 1.5) m *= 1. - .93 * fxPanel(u) * step(1.5, fxa.z);
     `, draw: `
       if (fxa.y > .5 && fxa.y < 1.5) { float x = H.x + .012 * sin(u.y * 4. + 1.) + .03 * H.y, g = fxH(vec2(floor(u.x * 150.), 3.)), zone = .40 + .60 * fxLit(H.x * .85 + .16 * fxNoise(vec2(u.y * 3., x * 5.)) + .06, .9);
@@ -225,19 +226,19 @@ export const ART = {
     ` },
 
   // like sheen, but level: soft bands that move up and down
-  mirage: { name: 'Mirage', grit: .35, tint: .80, draw: `
+  mirage: { name: 'Mirage', rest: 0.81, grit: .35, tint: .80, draw: `
       F = fxLevels(u, H, .62) * .95 + .03; tone = .80 - .16 * fxEdge(u);
     ` },
 
   // water web: bands like light on the ground of a pool, rising steeply to the right, in loops and with ragged edges, a whole rainbow across each. Between them the print is plain and a little darker
   // (photos of Uxie, Unified Minds; Espeon-GX, Sun & Moon; Solgaleo & Lunala-GX, Cosmic Eclipse; scan of Popplio, Sun & Moon 39)
-  web: { name: 'Water web', grit: .4, tint: .80, draw: `
+  web: { name: 'Water web', rest: 0.91, grit: .4, tint: .80, draw: `
       F = fxPool(u, H) * (fxa.y > .5 ? .60 : .98) + .045; tone = .88; // 1: Cosmic Eclipse's Pokémon with their Trainers, quieter
     ` },
 
   // cracked ice: splinters with sharp corners, from small ones to a sixth of the card, each brushed its own way. A few flash white and yellow, most stay dim (photos of Frost Rotom RT2, Ninetales 7, Cobalion)
-  ice: { name: 'Cracked ice', through: 1.22, last: `
-      { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.50 * (1. - k) + F * 1.45) + F * .30 * (1. - c), .80); } // the print is thin ink on metal: on white the splinters show their own color, and it's dim where none shines
+  ice: { name: 'Cracked ice', rest: 0.75, through: 1.22, last: `
+      { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.90 * (1. - k) + F * 1.45) + F * .30 * (1. - c), .80); } // the print is thin ink on metal: on white the splinters show their own color
     `, draw: `
       vec2 v = u + .010 * sin(u.yx * 19. + vec2(0., 2.)); vec3 a = vec3(dot(v, vec2(.93, .37)) * 10.5, dot(v, vec2(-.28, .96)) * 9.3, dot(v, vec2(.76, -.65)) * 7.7) + vec3(.3, .7, .1), i = floor(a), q = floor(a + .5), d = abs(a - q);
       vec3 on = step(.40, vec3(fxH(vec2(i.x, 1.7)), fxH(vec2(i.y, 4.1)), fxH(vec2(i.z, 8.3)))); i -= 1. - on; // four in ten lines are left out, so the pieces differ in size
@@ -247,8 +248,8 @@ export const ART = {
     ` },
 
   // crosshatch: a square grid of tiny dots, standing on its corner. Single rows of dots light up, falling ones in some patches and rising ones in others, in one color after the other, and it's dark between them (photos of Scyther, Leafeon, Jolteon and the league's Energy cards)
-  crosshatch: { name: 'Crosshatch', last: `
-      { float k = max(F.r, max(F.g, F.b)); lit = mix(lit * fxDeep(c, .35), c * (.70 * (1. - k) + F * 1.45) + F * .30 * (1. - c), .55); } m *= 1. - (fxa.y > .5 ? fxBall(c, u) : .85 * fxFlat(c, u)); // a[1]: basic Energy
+  crosshatch: { name: 'Crosshatch', rest: 0.85, last: `
+      { float k = max(F.r, max(F.g, F.b)); lit = mix(lit * fxDeep(c, .25), c * (.92 * (1. - k) + F * 1.45) + F * .30 * (1. - c), .55); } m *= 1. - (fxa.y > .5 ? fxBall(c, u) : .85 * fxFlat(c, u)); // a[1]: basic Energy
     `, draw: `
       vec2 w = vec2(u.x + u.y, u.x - u.y) * .7071, h = vec2(H.x + H.y, H.x - H.y) * .7071; float n1 = fxNoise(w * vec2(4.2, 5.4) + 3.), n2 = fxNoise(w.yx * vec2(4.2, 5.4) + 17.), tiny = 1. / (.0050 * fxW), fine = 1. - smoothstep(.45, .90, tiny); float hue = h.y * 1.15 + h.x * .50 + .75 * n1; F = vec3(0.);
       vec2 lit2 = vec2(fxLit(h.x * .62 + n1 * .95 + .02, 1.), fxLit(h.y * .62 + n2 * .95 + .36, 1.));
@@ -259,7 +260,7 @@ export const ART = {
     ` },
 
   // confetti: small angular scraps close together, dull gray most of them, every third or fourth in a bright color of its own (photo of Pikachu, McDonald's 2018). 1: finer
-  confetti: { name: 'Confetti', through: 1.10, draw: `
+  confetti: { name: 'Confetti', rest: 0.98, through: 1.10, draw: `
       for (int i = 0; i < 2; i++) { float k = float(i), pitch = (.0300 - k * .0065) * (1. - .45 * step(.5, fxa.y)), px = 1. / (pitch * fxW); vec2 g = fxTurn(k * .7 + .15) * u / pitch + k * 7.5, id = floor(g); float a = fxH(id + 3.), b = fxH(id + 8.), c = fxH(id + 1.);
         vec2 q = fxTurn((a - .5) * 2.4) * (fract(g) - .5 - (vec2(b, c) - .5) * .26); q.x += q.y * (c - .5) * .9; float s = .30 + .15 * b, m2 = 1. - smoothstep(s - px * .5, s + px * .5, max(abs(q.x), abs(q.y) * (1. + .7 * a))), l = fxLit(a * 5. + dot(H, vec2(b, c) * 3.4 - 1.7), .46);
         F = mix(F, (.03 + .12 * c + .97 * l * (.60 + .40 * b)) * mix(vec3(1.), fxSpec(b * 1.3 + a + dot(H, vec2(.4, .3))), .45 + .52 * l), m2 * (1. - .25 * k)); }
@@ -267,7 +268,7 @@ export const ART = {
     ` },
 
   // balls or symbols: in rows, or one large one
-  parallel: { name: 'Ball and symbol pattern', over: 'fxa.y < .5 ? .38 : 0.', last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); if (fxa.y > .5) { float big = fxa.x < 9.5 ? .421 : fxa.y > 1.5 ? .470 : .484; vec2 q = u - vec2(.5, fxa.y > 1.5 ? .945 : .949); m *= (1. - fxBar(u)) * (1. - .94 * fxDown(.2215, .2190, length(q)) * (1. - fxSign(q / big, fxa.x, big * fxW))); }', draw: `
+  parallel: { name: 'Ball and symbol pattern', rest: 'fxa.y > 1.5 ? .73 : fxa.y > .5 ? .60 : .85', over: 'fxa.y < .5 ? .38 : 0.', last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); if (fxa.y > .5) { float big = fxa.x < 9.5 ? .421 : fxa.y > 1.5 ? .470 : .484; vec2 q = u - vec2(.5, fxa.y > 1.5 ? .945 : .949); m *= (1. - fxBar(u)) * (1. - .94 * fxDown(.2215, .2190, length(q)) * (1. - fxSign(q / big, fxa.x, big * fxW))); }', draw: `
       float m, top = 0., l; vec3 hu = fxSpec(H.y * .8 + H.x * .5);
       if (fxa.y < .5) { float y = (u.y - .803) / .1967 + .5, row = floor(y), x = (u.x - .204) / .1985 + .5, col = floor(x), s = mod(col + row, 2.) > .5 ? 1. : .59; vec2 q = (vec2(fract(x), fract(y)) - .5) * vec2(.1985, .1967) / (.185 * s); m = fxSign(q, fxa.x, .185 * s * fxW); float r = length(q); top = fxDown(.45, .43, r) * step(q.y, -.09) * step(.24, r); l = fxLit(col * .13 + H.x * .5 + H.y * .4, 1.);
         F = m * (.30 + .65 * l) * mix(vec3(1.), hu, .5) + top * (fxDots(u, H, .012, 1., .8, .2, .5, .1) * .9 + .15) + .07; tone = mix(.80, 1., max(m, top)); }
@@ -277,13 +278,13 @@ export const ART = {
     ` },
 
   // etched, with the stripes of its time on top
-  etched: { name: 'Etched', grit: .75, draw: `
+  etched: { name: 'Etched', rest: 'fxa.y > 1.5 ? .86 : .96', grit: .75, draw: `
       if (fxa.y > 1.5) { float g = fxRidges(u); F = fxRise(u, H + vec2(.02, .02) * (g - .5)) * (.74 + .34 * g) + .018 * g; tone = .84; } // 2020 to 2023: the bands of Pokémon-V over fine ridges
       else { vec4 e = fxGrain(u, H); vec3 B = fxa.y > .5 ? fxColumns(u, H, 330.) * .85 : fxBeams(dot(H, vec2(.6, -.8)) * 2.6 + 40.4, .6) * .34; F = e.rgb + B * (.55 + .45 * e.w); tone = .90 + .10 * e.w; }
     ` },
 
   // etched gold: grooves full of fine glitter. 2: 2017 to 2019, deep amber, sandy glitter that flares up near the light (photos of Full Face Guard and Crystal Cave, Evolving Skies, which are made alike). 1: the ones from before 2017, a gold frame with slanting grooves, over the whole card narrow upright beams, and a large pale ball behind the text (photo of VS Seeker, Roaring Skies)
-  gold: { name: 'Etched gold', grit: .75, words: 1, draw: `
+  gold: { name: 'Etched gold', rest: 'fxa.y > 1.5 ? .81 : fxa.y > .5 ? .85 : .93', grit: .75, words: 1, draw: `
       if (fxa.y > .5 && fxa.y < 1.5) {
         float px = clamp(105. / fxW * 2.6 - .35, 0., 1.), rim = step(min(min(u.x, 1. - u.x), min(u.y, 1.397 - u.y)), .045), k = rim > .5 ? (u.x * .62 + u.y * .78) * 105. : u.y * 78. + .4 * fxH(vec2(floor(u.y * 78.), 3.)), line = mix(.5 + .5 * cos(6.2832 * k), .5, px), white = 1. - smoothstep(.70, .74, abs(u.y - 1.02) / .44) ;
         float r = length(u - vec2(.5, 1.02)), ball = u.y > .74 ? (fxDown(.255, .250, r) - fxDown(.105, .100, r) + fxDown(.060, .056, r)) * step(.02, abs(u.y - 1.02) + step(r, .10)) : 0., x = H.x + .006 * sin(u.y * 5.);
@@ -297,7 +298,7 @@ export const ART = {
     ` },
 
   // rainbow rare: the colors are printed on silver foil, and deep fine grooves run over all of it, in bows and zigzags. What moves is a silver light on the grooves, coarse sparkle, and a pale rainbow (photo of Charizard-GX, Burning Shadows 150)
-  prism: { name: 'Rainbow rare', grit: .75, words: 1, tint: .35, draw: `
+  prism: { name: 'Rainbow rare', rest: 0.85, grit: .75, words: 1, tint: .35, draw: `
       vec2 e = fxCarve(u, 1.); float dust = fxH(floor(u * min(260., fxW * .5)) + 5.); dust *= dust; dust *= dust; dust = mix(.16, dust, smoothstep(170., 460., fxW)); float lie = fxLit(e.y * 1.3 + dot(H, vec2(.62, .55)), .75), x = dot(H, vec2(.45, .62)) + e.y * .25;
       F = (.05 + .50 * lie * e.x + .16 * e.x) * mix(vec3(1.), fxSpec(x), .42) + dust * (.22 + .60 * fxLit(x * 1.2 + .1, .8)) * mix(vec3(1.), fxSpec(x + .2), .4); tone = mix(.70, .97, e.x);
     ` },
@@ -323,7 +324,7 @@ export const ART = {
     ` },
 
   // Poké Balls in rings with six corners
-  chains: { name: 'Poké Balls in chains', tint: .55, last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); m *= 1. - fxBar(u);', draw: `
+  chains: { name: 'Poké Balls in chains', rest: 0.64, tint: .55, last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); m *= 1. - fxBar(u);', draw: `
       // six-cornered links close together, each a double line around a ball, pressed into the foil
       vec2 g = (u - vec2(.110, 1.111)) / .1916, s = vec2(1., 1.732), a = mod(g + s * .5, s) - s * .5, b = mod(g, s) - s * .5, h = dot(a, a) < dot(b, b) ? a : b, id = floor((g - h) * 2. + .5), k = abs(h); float px = 1. / (.1916 * fxW), d = max(k.x, dot(k, vec2(.5, .866))), r = length(h), w = .013 + px * .5;
       float line = fxDown(w + px, w - px * .5, abs(d - .452)) + .8 * fxDown(w + px, w - px * .5, abs(d - .385)) + fxDown(w + px, w - px * .5, abs(r - .300)) + fxDown(w + px, w - px * .5, abs(r - .118)) + .8 * fxDown(w + px, w - px * .5, abs(r - .062)) + fxDown(w + px, w - px * .5, abs(k.y - .024)) * step(.118, r) * step(r, .30); line = min(line, 1.);
@@ -331,7 +332,7 @@ export const ART = {
     ` },
 
   // confetti: small flakes close together, each area in a color of its own that moves with the light, and a few stars among them. The gold between them is dark.
-  glitter: { name: 'Confetti and gold', last: `
+  glitter: { name: 'Confetti and gold', rest: 'fxa.y > 2.5 ? .50 : .80', last: `
       if (fxa.y > 1.5 && fxa.y < 2.5) m *= 1. - smoothstep(.42, .62, min(c.r, c.g) - c.b) * (1. - fxRim(u)); // the flat yellow frame of a TAG TEAM card
       lit += F * mix(.26, .58, fxRim(u)) * (1. - lit); // the flakes keep their own color, on the gold too
     `, draw: `
@@ -344,14 +345,14 @@ export const ART = {
     ` },
 
   // glitter as fine as dust, every grain in its own color: the secret rares and shiny Pokémon-V of Sword & Shield
-  dust: { name: 'Fine glitter', words: 1, draw: `
+  dust: { name: 'Fine glitter', rest: 0.87, words: 1, draw: `
       float n = min(235., fxW * .62), g = fxRidges(u); vec2 id = floor(u * n); float a = fxH(id), b = fxH(id + 3.7), c = fxH(id + 8.3), wide = fxNoise(u * 2.2 + H * 1.1 + 4.), near = exp(-dot(H, H) * 1.5);
       float l = fxLit(a * 5. + dot(H, vec2(b, c) * 9. - 4.5), .42); vec3 hu = fxSpec(dot(H, vec2(.42, .62)) + .30 * wide + (c - .5) * .42 + .58);
       F = mix(vec3(1.), hu, .52) * (.04 + .10 * near + .05 * g + (.26 + .56 * near) * l * (.30 + .70 * b)); tone = .80 + .10 * a;
     ` },
 
   // the same glitter in gold, over fine ridges: the gold cards of Sword & Shield, and the black ones with gold lines
-  golddust: { name: 'Gold glitter', words: 1, draw: `
+  golddust: { name: 'Gold glitter', rest: 0.86, words: 1, draw: `
       float n = min(235., fxW * .62), g = fxRidges(u); vec2 id = floor(u * n); float a = fxH(id), b = fxH(id + 3.7), c = fxH(id + 8.3), near = exp(-dot(H, H) * 1.5), l = fxLit(a * 5. + dot(H, vec2(b, c) * 9. - 4.5), .42);
       F = mix(vec3(1., .80, .38), fxSpec(c * .5 + dot(H, vec2(.4, .6))), .16 + .14 * l) * (.07 + .17 * near + (.10 + .10 * near) * g + (.28 + .60 * near) * l * (.35 + .65 * b)); tone = .78 + .12 * a;
     ` },
@@ -372,56 +373,56 @@ export const ART = {
     ` },
 
   // round flakes that lie over one another and cover everything; a few of them flash at a time: the Classic Collection of Celebrations
-  beads: { name: 'Round confetti', words: 1, draw: `
+  beads: { name: 'Round confetti', rest: 0.87, words: 1, draw: `
       vec2 g = u / .0148, i = floor(g), f = fract(g); float best = -1., r = 0.; vec2 who = i; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = vec2(float(x), float(y)); float a = fxH(i + o + 3.), b = fxH(i + o + 7.), d = length(f - o - .5 - (vec2(a, b) - .5) * .7); if (d < .62 && a > best) { best = a; who = i + o; r = d; } }
       float b = fxH(who + 11.), c = fxH(who + 5.), l = fxLit(best * 4. + dot(H, vec2(b, c) * 5. - 2.5), .50), far = clamp(68. / fxW * 1.4 - .3, 0., 1.), rim = fxDown(.62, .50, r); l = mix(l * (.80 + .20 * rim), .30, far);
       F = mix(vec3(1.), fxSpec(dot(H, vec2(.45, .55)) + .25 * fxNoise(u * 3. + 2.) + (c - .5) * .30 + .1), .62) * (.09 + .86 * l); tone = mix(.80, 1., l);
     ` },
 
   // speckles: fine square glitter all over, in broad fields of color. The first Ancient Mew of 1999, from photos (elitefourum.com, topic 40111)
-  speckle: { name: 'Speckles', draw: `
+  speckle: { name: 'Speckles', rest: 0.88, draw: `
       vec2 g = u / .0048, id = floor(g + vec2(floor(fxH(vec2(floor(g.y), 3.)) * 3.) * .33, 0.)); float a = fxH(id + 1.), b = fxH(id + 5.), far = fxDown(2.6, 1.2, .0048 * fxW), l = mix(fxLit(a * 3. + dot(H, vec2(b, a) * 2.4 - 1.2), .75), .5, far), n = fxNoise(u * 3.1);
       F = (.22 + .72 * l * mix(step(.18, b), .82, far)) * mix(vec3(1.), fxSpec(dot(H, vec2(.55, .6)) + n * .4 + (b - .5) * .10), .72); tone = mix(.74 + .26 * l, .86, far);
     `, last: ` lit += F * .30 * (1. - lit);
     ` },
 
   // level sheen under a coat of fine glitter, with fine grooves: Tera Pokémon ex and Mega Evolution Pokémon ex
-  tera: { name: 'Level sheen and glitter', tint: .70, last: 'lit = fxLetters(c, lit, u);', draw: `
+  tera: { name: 'Level sheen and glitter', rest: 0.86, tint: .70, last: 'lit = fxLetters(c, lit, u);', draw: `
       float e = fxGroove(u, 135.); vec3 dust = fxDust(u, H, 185.) + .7 * fxDust(u + 3.3, H, 270.); F = fxLevels(u, H, .60) * .58 * (.84 + .28 * e) + dust * .58 + .03; fxTop = dust * .22; tone = .84;
     ` },
 
   // sheen in bands that rise to the right: Illustration Rares and Shiny Rares
-  slant: { name: 'Sheen, rising', tint: .75, last: 'lit = fxLetters(c, lit, u);', draw: `
+  slant: { name: 'Sheen, rising', rest: 'fxa.y > .5 ? .89 : .65', tint: .75, last: 'lit = fxLetters(c, lit, u);', draw: `
       float x = dot(H, vec2(.72, .69)), b = fxH(vec2(floor((u.x * .72 + u.y * .69) * 110.), 2.)); F = fxSlats(x, .130, .080, .45, .55) * (.68 + .24 * b) + .07 * fxSpec(x * .8 + .2) + .03; tone = fxa.y > .5 ? .87 : .60;
     ` },
 
   // fine wavy grooves. 0: over bands of sheen that rise to the right, 1: over level sheen, with glitter
-  grooves: { name: 'Grooves', tint: .70, last: 'lit = fxLetters(c, lit, u);', draw: `
+  grooves: { name: 'Grooves', rest: 0.84, tint: .70, last: 'lit = fxLetters(c, lit, u);', draw: `
       float e = fxGroove(u, 135.); float x = dot(H, vec2(.72, .69)); vec3 dust = fxDust(u, H, 170.);
       F = fxa.y < .5 ? fxBeams(x * 3.0 + 40.4, .52) * (.42 + .80 * e) + .05 * e + .03 : fxLevels(u, H, .60) * (.62 + .36 * e) * .80 + dust * .42 + .03; tone = .80 + .08 * e - .14 * fxEdge(u);
     ` },
 
   // gold: grooves and fine glitter, and the level sheen seen through gold ink
-  gilt: { name: 'Gold with glitter', tint: .50, draw: `
+  gilt: { name: 'Gold with glitter', rest: 0.91, tint: .50, draw: `
       float e = fxGroove(u, 135.); vec3 dust = fxDust(u, H, 160.) + .6 * fxDust(u + 5.1, H, 240.);
       F = (fxLevels(u, H, .66) * (.66 + .30 * e) * (fxa.y > .5 ? .34 : .74) + .10 + .10 * e * fxLit(dot(H, vec2(.5, .6)) + .1, .9)) * vec3(1., .84, .40) + dust * vec3(1., .95, .70) * .70; tone = .84 + .10 * e;
     ` },
 
   // broad bands crossing each other, made of fine upright lines: ACE SPEC cards
-  lattice: { name: 'Lattice', tint: .70, last: 'lit = fxLetters(c, lit, u);', draw: `
+  lattice: { name: 'Lattice', rest: 0.92, tint: .70, last: 'lit = fxLetters(c, lit, u);', draw: `
       float v = mix(.72 + .28 * sin(u.x * 6.2832 * 150.), .72, clamp(150. / fxW * 1.8 - .4, 0., 1.)), L = 0., n = fxNoise(u * 2.1 + 3.);
       for (int i = 0; i < 2; i++) { float k = float(i), t = (k < .5 ? u.x + u.y * .96 : u.x - u.y * .96) / .147 + k * .37, j = floor(t), r = fxH(vec2(j, k + 4.)), d = abs(fract(t) - .5 - (r - .5) * .22), w = .055 + .055 * fxH(vec2(j, k + 9.)); L += fxDown(w + .04, w - .03, d) * (.30 + .70 * fxLit(r * 3. + H.x * .9 + (k - .5) * H.y * 1.1, 1.)); }
       F = (fxSpec(u.x * .55 + n * .35 + H.x * .75 + H.y * .25) * (.16 + .20 * fxLit(H.x * .8 + H.y * .3 + n * .5, 1.)) + min(L, 1.4) * .46 * mix(vec3(1.), fxSpec(u.x * .5 + H.x * .8 + .3), .30)) * v; tone = .90;
     ` },
 
   // engraved all over: patches of fine lines, each running its own way, under a pale rainbow and glitter. Futuristic Rares and the red, green and blue Mew
-  future: { name: 'Engraved lines', tint: .60, draw: `
+  future: { name: 'Engraved lines', rest: 0.82, tint: .60, draw: `
       vec2 g = (u + .07 * vec2(fxNoise(u * 4.), fxNoise(u * 4. + 7.))) / .19, id = floor(g), d = (fract(g) - .5) * .19; float a = fxH(id + 2.) * 3.1416, ring = step(fxH(id + 6.), .35), far = clamp(135. / fxW * 1.8 - .4, 0., 1.), line = mix(.5 + .5 * cos(6.2832 * 135. * mix(dot(u, vec2(cos(a), sin(a))), length(d), ring)), .5, far), l = fxLit(a * .32 + dot(H, vec2(cos(a), sin(a))) * .8, 1.);
       F = mix(vec3(1.), fxSpec(H.y * -.75 + H.x * .2 + .06 * l), .32) * (.08 + .16 * l) * (.25 + 1.25 * line) + fxLevels(u, H, .62) * .17 * (.5 + line) + fxDust(u, H, 190.) * .40; tone = .74 + .12 * line;
     ` },
 
   // plain mirror in the color of the print: bright and dark in broad level bands, hardly any rainbow. Reverse holos since Mega Evolution
-  plain: { name: 'Plain mirror', tint: .55, last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); m *= 1. - fxBar(u);', draw: `
+  plain: { name: 'Plain mirror', rest: 0.7, tint: .55, last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); m *= 1. - fxBar(u);', draw: `
       float x = H.y * .85 + H.x * .22, l = .5 + .5 * sin(x * 7.4 + .6), m2 = .5 + .5 * sin(x * 17. + 2.); F = (.06 + .40 * l * l + .10 * l * m2) * mix(vec3(1.), fxSpec(x * .9 + .2), .24); tone = .70;
     ` },
 
@@ -439,7 +440,7 @@ export const ART = {
     ` },
 
   // small round flakes close together, all over the card: the Radiant Collection of Legendary Treasures (photos of Growlithe RC4, Pikachu RC7, Mew EX RC24)
-  flakes: { name: 'Confetti', draw: `
+  flakes: { name: 'Confetti', rest: 0.95, draw: `
       float h = dot(H, vec2(.55, .70)) + .30 * fxNoise(u * 2.6 + 5.), zone = .25 + .75 * fxLit(H.x * .30 + H.y * .75 + .22 * fxNoise(u * 3.1 + 9.) + .05, 1.);
       for (int k = 0; k < 2; k++) { float f = float(k), pitch = k == 0 ? .0165 : .0215, px = 1. / (pitch * fxW), seen = 1. - .8 * smoothstep(.40, 1., px); vec2 g = fxTurn(f * .7 + .3) * u / pitch + f * 7.3, i = floor(g); float a = fxH(i + 1.7 + f), b = fxH(i + 4.1), s = fxH(i + 9.3); vec2 q = fract(g) - .5 - (vec2(b, s) - .5) * .30;
         float r = .30 + .12 * s, disc = 1. - smoothstep(r - px * .6, r + px * .6, length(q)), l = fxLit(a * 5. + dot(H, (vec2(b, s) - .5) * 5.), .75); F += seen * disc * mix(fxSpec(h + (b - .5) * .34), vec3(1.), .18 + .45 * l * l * step(.7, s)) * (.10 + .90 * l * zone) * (k == 0 ? .80 : .60); }
@@ -458,8 +459,8 @@ export const ART = {
     ` },
 
   // smooth foil: one broad upright column of light, white and gold in the middle, orange and violet at its sides (Zekrom 114 in English, elitefourum.com 57483; the blister cards of Dragon Vault)
-  column: { name: 'Plain foil', last: `
-      { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.80 * (1. - k) + F * 1.45) + F * .26 * (1. - c), .80); } // ink on metal
+  column: { name: 'Plain foil', rest: 0.94, last: `
+      { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.93 * (1. - k) + F * 1.45) + F * .26 * (1. - c), .80); } // ink on metal
     `, draw: `
       float x = H.x + .010 * sin(u.y * 4.7) - .03 * H.y; for (int k = 0; k < 3; k++) { float a = abs(k == 0 ? x : k == 1 ? (x - .47) * 1.7 : (x + .53) * 1.5) / .19; F += mix(vec3(1., .94, .78), fxSpec(.15 - .36 * min(a, 1.4)), smoothstep(.25, .85, a)) * exp(-a * a * 1.5) * (k == 0 ? .86 : .34); }
       F = F * (.90 + .10 * fxH(floor(u * 210.))) + .03; tone = .93;
@@ -467,7 +468,7 @@ export const ART = {
 
   // Reverse holos of 2017 to 2019: one large sign as an outline, a little left of the middle, and around it slanting rows of small solid ones. Bands of light rise to the right; the signs are darker than the ground, or
   // flash when it doesn't. The bars with number, weakness and retreat are printed flat (places and sizes measured on photos of Pikachu, Burning Shadows 40, Shining Legends 28 and Unbroken Bonds 54, and Charmander, Burning Shadows 18)
-  bigsign: { name: 'Type symbols', last: `
+  bigsign: { name: 'Type symbols', rest: 0.79, last: `
       float bars = max(step(1.180, u.y) * step(u.y, 1.262), max(step(.648, u.y) * step(u.y, .716) * step(abs(u.x - .5), .420), step(u.y, .118) * step(u.x, .185))); m *= 1. - .93 * bars * step(fxa.x, 10.5) * smoothstep(.62, .80, min(c.r, min(c.g, c.b)));
     `, draw: `
       float bolt = step(2.5, fxa.x) * step(fxa.x, 3.5), S = mix(1.12, 1.32, bolt), rs = floor(fxa.x / 8. + .01), v = (u.y + .16 * u.x) / .108, row = floor(v), x = u.x / .127 + .47 * row, dx = (fract(x) - .5) * .127, dy = (fract(v) - .5) * .108 - .16 * dx, unit = mix(.126, .160, bolt);
@@ -479,7 +480,7 @@ export const ART = {
 
   // Upright bands through all colors, brushed, over the whole picture: Generations' stamped cards and the full art promos of 2015 and 2016 (photo of the Toys R Us Pikachu, scans of Mew XY110, Dialga XY77 and
   // Jirachi XY67a). 1: Generations' Radiant Collection, smooth, only a soft glow (photo of Sylveon-EX RC32, scan of Flareon-EX RC6)
-  upright: { name: 'Upright sheen', grit: .5, tint: .80, draw: `
+  upright: { name: 'Upright sheen', rest: 0.96, grit: .5, tint: .80, draw: `
       if (fxa.y > .5) { float n = fxNoise(u * vec2(2.6, 1.6) + H * .9); F = mix(vec3(1.), fxSpec(H.x * .9 + H.y * .3 + n * .4), .45) * (.05 + .42 * fxLit(H.x * .6 + H.y * .35 + n * .35 + .05, .9)); tone = .94; }
       else { float x = H.x + .010 * sin(u.y * 4. + 2.), g = fxH(vec2(floor(u.x * 120.), 3.)), n = fxNoise(vec2(x * 15. + 5., 2.)), n2 = fxNoise(vec2(x * 5.2 + 7., 7.)), zone = .34 + .66 * fxLit(H.x * .62 + .12 * fxNoise(vec2(u.y * 3., x * 5.)) + .04, .95);
         F = fxSpec(x * 1.7 + .25 + .22 * n2 + .12 * u.y) * smoothstep(.22, .82, n * .45 + n2 * .60) * zone * (.84 + .16 * g) + .035; tone = .88; }
@@ -496,7 +497,7 @@ export const ART = {
   // Full art of 2014 to 2019: fine grooves over the whole card, in bows and in facets, the frame slanting. 0, Pokémon-GX and Supporters since 2017: the light of water web on it. 1, Pokémon-EX and Supporters before: narrow upright beams
   // from top to bottom. 2, shiny Pokémon on silver: soft and pale (photos of Gengar & Mimikyu 164, Vileplume 211, Guzma 143; Shaymin 106, Umbreon 119, Winona 108; Charizard SV49 and Eevee SV41)
   // 3: Shining Pokémon of 2017, straight grooves that fall to the right (photo of Shining Mew)
-  carved: { name: 'Full art texture', grit: .6, tint: .62, words: 1, last: `
+  carved: { name: 'Full art texture', rest: 0.93, grit: .6, tint: .62, words: 1, last: `
       lit += F * 2.2 * (1. - smoothstep(.10, .45, max(c.r, max(c.g, c.b)))) * (1. - lit) * step(fxa.y, 1.5) * fxDown(.80, .68, u.y); // above the text dark print shines too (scan of Gengar & Mimikyu 165)
     `, draw: `
       vec2 e = fxCarve(u, fxa.y < .5 ? 0. : 2.); if (fxa.y > 2.5) { float g = (u.x + u.y) * .707 * 92., far = clamp(92. / fxW * 2.6 - .35, 0., 1.); e = vec2(mix(.5 + .5 * cos(6.2832 * g), .5, far), .3 + fxNoise(u * 4.)); } float lie = fxLit(e.y * 1.2 + dot(H, vec2(.60, .55)), .55), x = H.x + .008 * sin(u.y * 5.);

@@ -155,7 +155,7 @@ const unnamed = forms => forms.some(f => /^.$|Cloak$| Sea$|^(Land|Sky) Forme$/.t
 export function narrow(b) {
   const f = b.filter; let list = b.all; if (b.slots) Object.assign(f, { by: '', kind: '' });
   // Prize and staff cards that are left out, unless they're asked for or someone has them. A binder of nothing else shows them.
-  b.left = 0;
+  b.hidden = [];
   const hide = !S.prizes && !b.ids && !PRIZES.has(b.slug) && !PRIZES.has(f.kind) && list.some(c => !c.tags.includes('prize') || owned(c)) ? c => c.tags.includes('prize') && !owned(c) : null, everything = list;
   if (hide) list = list.filter(c => !hide(c));
   b.choices = {};
@@ -167,9 +167,9 @@ export function narrow(b) {
     if (forms.size > 1) b.choices.form = [['', 'All forms'], ...(forms.has('') ? [['-', unnamed(named)]] : []), ...named.map(x => [x, x])];
     if (f.form && !b.choices.form?.some(x => x[0] === f.form)) f.form = '';
     if (f.form) list = list.filter(c => formsOf(c).includes(f.form === '-' ? '' : f.form));
-    if (hide) b.left = everything.filter(c => hide(c) && formsOf(c).length && (!f.form || formsOf(c).includes(f.form === '-' ? '' : f.form)) && (!f.kind || c.tags.includes(f.kind))).length;
+    if (hide) b.hidden = everything.filter(c => hide(c) && formsOf(c).length && (!f.form || formsOf(c).includes(f.form === '-' ? '' : f.form)) && (!f.kind || c.tags.includes(f.kind)));
     b.title = f.line ? familyOf(b.members) : me.name;
-  } else if (hide) b.left = everything.filter(c => hide(c) && (!f.kind || c.tags.includes(f.kind))).length;
+  } else if (hide) b.hidden = everything.filter(c => hide(c) && (!f.kind || c.tags.includes(f.kind)));
   if (b.eraList?.length > 1) b.choices.era = b.eraList.map(e => [e.slug, `${e.name} (${b.eras[e.slug].toLocaleString('en-US')})`]);
   const tally = new Map(); for (const c of list) for (const t of c.tags) tally.set(t, (tally.get(t) ?? 0) + 1);
   const kinds = index.kinds.filter(k => k.slug !== b.slug && tally.get(k.slug) && tally.get(k.slug) < list.length);
