@@ -11,7 +11,7 @@ export async function findCards(text, most = 4) {
   }));
   // Single cards in the order they were found, then the binders' cards, the dearest first.
   const found = got.map((g, i) => ({ one: !!list[i].card, cards: g.value ?? [] })), dear = l => [...l].sort((x, y) => (y.price ?? 0) - (x.price ?? 0));
-  return once([...found.filter(f => f.one).flatMap(f => f.cards), ...found.filter(f => !f.one).flatMap(f => dear(f.cards))]);
+  const first = found.filter(f => f.one).flatMap(f => f.cards); return Object.assign(once([...first, ...found.filter(f => !f.one).flatMap(f => dear(f.cards))]), { exact: once(first).length }); // exact: how many at the start are the very cards that were typed
 }
 // The cards with these ids.
 export async function cardsWith(ids) { if (!ids.length) return []; await needIndex(); const b = { key: '', slug: 'all', filter: {}, ids: () => ids }; await load(b); return b.all; }

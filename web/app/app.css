@@ -685,6 +685,8 @@ body:has(#card[open]) #fx{visibility:hidden}
   #card[data-look=art] .bars i{border:1px solid CanvasText;&::after{forced-color-adjust:none;background:Highlight}}
   #app[data-look=art] .thread{&::before{background:GrayText}& i{forced-color-adjust:none;background:Highlight}}
   #sizes,#say{border:1px solid CanvasText}
+  /* what's drawn behind everything stays dark in a light theme, and arrows and icons get the theme's dark ink */
+  .bd > *,.lamp{display:none!important}
 }
 
 /* F4 phones and tablets: page number and total don't run under the arrows */

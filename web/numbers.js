@@ -25,6 +25,11 @@ export function byNumber(cards) {
   return out;
 }
 const short = key => key.split('|')[0]; // as it's printed
+// What someone could type for this set, with numbers it has: "5 12r 25 31 to 34".
+export function example(numbers) {
+  const all = [...numbers.keys()].filter(k => /^\d+$/.test(k)).map(Number).sort((a, b) => a - b); if (all.length < 10) return [...numbers.keys()].slice(0, 3).map(short).join(' '); const at = p => all[Math.floor((all.length - 1) * p)];
+  const r = all.filter(n => numbers.get(String(n)).some(LETTERS.R)), last = all.findLast(n => n <= at(.7) && [1, 2, 3].every(k => numbers.has(String(n + k)))); return [at(.1), r.length ? `${r[Math.floor(r.length * .3)]}r` : at(.3), at(.45), last ? `${last} to ${last + 3}` : at(.7)].join(' ');
+}
 export const alike = (n, numbers) => [...numbers].filter(([k]) => k.startsWith(`${n}/`) || k.startsWith(`${n}|`)); // the other cards with this number
 // Whether a set can be entered by number: most cards have one, and it nearly always means one card. Not so in a trainer kit, where both half decks start at 1.
 export function countable(cards) { const keys = [...byNumber(cards).keys()], n = keys.filter(k => !/[/|]/.test(k)).length; return n >= 10 && keys.length - n <= n / 2 && cards.filter(c => !bare(c.no)).length <= cards.length / 4; }
@@ -32,7 +37,7 @@ export function countable(cards) { const keys = [...byNumber(cards).keys()], n =
 export function readNumbers(text, numbers) {
   const times = new Map(), unknown = [], none = []; let last = null, at = null;
   // What's behind the slash only matters for a number that isn't the only one of its kind. Before one there can be letters and a space (Trading Card Game Classic: CLB 1).
-  const flat = ` ${text.toUpperCase().replace(/\b([A-Z]{2,})\s+(\d+)/g, (all, l, n) => numbers.has(bare(l + n)) ? l + n : all)} `.replace(/([A-Z]*\d+[A-Z]?)\s*\/\s*([A-Z]*\d+)([RPMH]?)(?![\dA-WYZ])/g, (_, n, of, v) => ` ${numbers.has(`${bare(n)}/${of}`) ? `${bare(n)}/${of}` : n}${v} `).replace(/(\d)\s+([RPMH])(?![\dA-Z])/g, (all, n, v) => numbers.has(v) ? all : n + v).replace(/(?<![A-Z\d])([A-Z]*)(\d+)\s*(?:-|–|—|\bTO\b)\s*(?:\1)?(\d+)([RPMH]?)(?![\dA-Z])/g, (all, pre, a, b, v) => +b >= +a && b - a < 500 ? ` ${Array.from({ length: b - a + 1 }, (_, i) => `~${pre}${+a + i}${v}`).join(' ')} ` : all)
+  const flat = ` ${text.toUpperCase().replace(/\b([A-Z]{2,})\s+(\d+)/g, (all, l, n) => numbers.has(bare(l + n)) ? l + n : all)} `.replace(/([A-Z]*\d+[A-Z]?)\s*\/\s*([A-Z]*\d+)([RPMH]?)(?![\dA-WYZ])/g, (_, n, of, v) => ` ${numbers.has(`${bare(n)}/${of}`) ? `${bare(n)}/${of}` : n}${v} `).replace(/(\d)\s+([RPMH])(?![\dA-Z])/g, (all, n, v) => numbers.has(v) ? all : n + v).replace(/(?<![A-Z\d])([A-Z]*)(\d+)\s*(?:-|–|—|\bTO\b)\s*(?:\1)?(\d+)([RPMH]?)(?:\s*[X×*]\s*(\d{1,2}))?(?![\dA-Z])/g, (all, pre, a, b, v, times) => +b >= +a && b - a < 1000 ? ` ${Array.from({ length: b - a + 1 }, (_, i) => Array(Math.max(1, +(times ?? 1))).fill(`~${pre}${+a + i}${v}`).join(' ')).join(' ')} ` : all)
     .replace(/((?:[A-Z]*\d+\/)?[A-Z]*\d+[RPMH]?)\s*[X×*]\s*(\d{1,2})(?![\dA-Z])/g, (_, w, n) => ` ${Array(Math.max(1, +n)).fill(w).join(' ')} `);
   const words = flat.split(/[^A-Z\d~!?/]+/).filter(w => w && w !== '/'), open = /[A-Z\d]\s$/.test(flat) && !/\s$/.test(text);
   words.forEach((w, i) => {
@@ -63,7 +68,7 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
   async function load() {
     await sets; const slug = pick.value, me = ++asked; if (shown === slug) return; shown = slug; store.set('binder-numbers', slug); chosen.clear(); typed.clear(); sub.hidden = true; $('#inbinder').href = pathOf(`set=${slug}`); $('#inbinder').hidden = false; grid.hidden = false; grid.setAttribute('aria-busy', true);
     try { const { cards } = await file(`data/sets/${slug}.json`); if (me !== asked) return; map = byNumber(cards); } catch { if (me === asked) { shown = null; say.textContent = 'That set didn’t load. Please try again.'; } return; } finally { if (me === asked) grid.removeAttribute('aria-busy'); }
-    grid.scrollTop = 0; lay(); read();
+    grid.scrollTop = 0; field.placeholder = example(map); lay(); read();
   }
   // The pictures: one for each version, or one for all of a card's. What's chosen stays chosen, and the same cards stay in sight.
   function lay() {

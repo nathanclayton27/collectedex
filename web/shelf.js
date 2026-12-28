@@ -99,13 +99,13 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   const setOf = c => data.index.sets.find(s => !s.mixed && s.groups.includes(c.gid))?.slug ?? data.index.sets.find(s => s.groups.includes(c.gid))?.slug;
   const keep = (c, y) => { write('shelf', `one:${c ? `${c.id}@${setOf(c) ?? ''}` : saved().id}:${y === null ? '' : Math.round(y * 100)}`); lay(); };
   function offer(l, words) {
-    const seen = new Set(); cards = l.filter(c => c?.img && !seen.has(c.img) && seen.add(c.img)).slice(0, 72); const now = saved().id.split('@')[0];
+    const seen = new Set(); const plain = c => c.img.split('#')[0]; cards = l.filter(c => c?.img && !seen.has(plain(c)) && seen.add(plain(c))).slice(0, 72); const now = saved().id.split('@')[0];
     dlg.querySelector('.found').textContent = words ?? (cards.length ? '' : 'No cards with a picture found.'); grid.innerHTML = cards.map((c, i) => `<button type="button" data-art="${i}" aria-pressed="${c.id === now}" aria-label="${esc([c.name, c.no, c.set].filter(Boolean).join(', '))}"><img crossorigin="anonymous" loading="lazy" src="${esc(c.img.split('#')[0])}" alt=""></button>`).join('');
   }
   const first = () => offer(list.flatMap(s => { const b = data.binderOf(s.key); return [...(b.whole ?? b.cards)].filter(c => c.img && c.price).sort((x, y) => y.price - x.price).slice(0, 8); }).sort((x, y) => data.owned(y) - data.owned(x) || y.price - x.price));
   async function look() {
     const text = field.value.trim(), turn = ++asked; if (!text) return first(); let l; try { l = await (await import('./findcards.js')).findCards(text); } catch { return offer([], 'The search didn’t load. Please try again.'); }
-    if (turn === asked) offer(l.sort((x, y) => wide(y) - wide(x)));
+    if (turn === asked) offer([...l.slice(0, l.exact), ...l.slice(l.exact).sort((x, y) => wide(y) - wide(x))]);
   }
   let later; field.addEventListener('input', () => { clearTimeout(later); later = setTimeout(look, 220); }); dlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(later); look(); });
   grid.addEventListener('click', e => { const b = e.target.closest('[data-art]'); if (!b) return; for (const x of grid.children) x.setAttribute('aria-pressed', x === b); slide.value = framed(cards[b.dataset.art]).at * 100; keep(cards[b.dataset.art], null); });

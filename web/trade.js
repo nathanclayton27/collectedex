@@ -13,7 +13,7 @@ const pic = c => c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc
 function pictures(box) { for (const i of $$('img[data-v]', box)) { const src = i.dataset.v; delete i.dataset.v; picture(src).then(p => { if (p && i.isConnected) i.src = p.src; }); } }
 
 // ── two lists ── What fits is chosen from the start; a tap leaves it out, or takes in one of the others.
-const row = (id, n, note) => { const c = byId.get(id); return `<button type="button" class="it" data-it="${esc(id)}" aria-pressed="${on.has(id)}">${pic(c)}<span><b>${esc(nameOf(c))}</b><em>${esc(about(c))}</em><em>${[c.price == null ? '' : usd(c.price), note ?? (n > 1 ? `${n} spare` : '')].filter(Boolean).join(' · ')}</em></span><i class="tick" aria-hidden="true"></i></button>`; };
+const row = (id, n, note) => { const c = byId.get(id); return `<button type="button" class="it" data-it="${esc(id)}" aria-pressed="${on.has(id)}">${pic(c)}<span><b>${esc(nameOf(c))}</b><em>${esc(about(c))}</em><em>${[c.price == null ? '' : usd(c.price) + (n > 1 && note == null ? ' each' : ''), note ?? (n > 1 ? `${n} spare` : '')].filter(Boolean).join(' · ')}</em></span><i class="tick" aria-hidden="true"></i></button>`; };
 const part = (l, head, note) => l.length ? `${head ? `<h3>${head}</h3>` : ''}${l.map(([id, n]) => row(id, n, note)).join('')}` : '';
 function two() {
   const who = their.name || 'They', whose = their.name ? esc(their.name) : 'they', has = their.name ? 'has' : 'have', wants = their.name ? 'wants' : 'want', { give, take } = match, only = dear(match.only.map(id => [id, 1])), other = dear(match.new);

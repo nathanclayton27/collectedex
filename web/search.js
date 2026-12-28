@@ -144,10 +144,10 @@ export function makeSearch({ pokemon, sets, kinds, eras, artists = [], trainers 
 
   return text => {
     const typed = split(said(text)), wanted = typed.filter(w => !IGNORE.has(w)).map(single);
-    if (!wanted.length) return null;
+    let every = false; if (!wanted.length) { if (!typed.some(w => /^(pokemon|all)$/.test(w)) || typed.join('').length < 3) return null; wanted.push('pokedex'); every = true; } // only "pokemon" or "all cards": the binders with every one of them
     const least = wanted.filter(w => !SPARE.has(w)), tries = [[wanted, false], [wanted, true], ...(least.length && least.length < wanted.length ? [[least, false], [least, true]] : [])];
     let used = wanted, seen; for (const [w, loose] of tries) { seen = look(w, loose); used = w; if (some(seen)) break; }
-    const { found } = seen, result = { pairs: seen.pairs, close: false }; let near = [];
+    const { found } = seen; if (every) { for (const k in found) if (k !== 'collections') found[k] = []; seen.pairs = []; } const result = { pairs: seen.pairs, close: false }; let near = [];
     if (!some(seen)) {
       open = null; used = wanted;
       near = within(wanted); result.close = true;

@@ -102,3 +102,7 @@ test('the corner of a card as a phone reads it', () => {
   assert.deepEqual(got('lugia 10/111'), []); // another card's number: not what was meant
   assert.deepEqual(got('999/999 ★'), []);
 });
+test('only "pokemon": the binders with all of them', () => {
+  const c = (slug, name) => ({ slug, name, cards: 100, words: '' }), search = makeSearch({ pokemon: [p(6, 'Charizard')], sets: [], kinds: TAGS, eras: ERAS, titles: [{ slug: 'pokedex', name: 'Pokédex', cards: 4 }], collections: [c('kanto-pokedex', 'Kanto Pokédex'), c('winter', 'Winter')] });
+  for (const q of ['pokemon', 'Pokémon', 'all pokemon', 'all cards']) assert.deepEqual(search(q).top.map(x => x.item.name), ['Kanto Pokédex'], q); assert.ok(search('pokedex').titles.length); assert.equal(search('the'), null);
+});
