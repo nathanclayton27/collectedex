@@ -464,7 +464,7 @@ const counted = list => { const c = list.filter(x => x.card).length, b = list.le
 // The search index has no pictures or prices of single cards: they come from the cards' own binder, once the typing stops.
 function fillCards(box) {
   // One's own lists show their dearest card.
-  for (const el of $$('.own:not(.told)', box)) { el.classList.add('told'); const b = binderOf(el.dataset.open); load(b).then(() => { const c = b.all.filter(c => c.img).sort((x, y) => (y.price ?? 0) - (x.price ?? 0))[0]; if (!c || !el.isConnected) return; const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => $('.noimg', el)?.replaceWith(i); i.src = c.img; }).catch(console.warn); }
+  clearTimeout(fillCards.own); fillCards.own = setTimeout(() => { for (const el of $$('.own:not(.told)', box)) { el.classList.add('told'); const b = binderOf(el.dataset.open); load(b).then(() => { const c = b.all.filter(c => c.img).sort((x, y) => (y.price ?? 0) - (x.price ?? 0))[0]; if (!c || !el.isConnected) return; const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => $('.noimg', el)?.replaceWith(i); i.src = c.img; }).catch(console.warn); } }, 220);
   clearTimeout(fillCards.t); const all = $$('.one:not(.told)', box); if (!all.length) return;
   fillCards.t = setTimeout(() => all.forEach(async el => {
     const b = binderOf(el.dataset.open); try { await load(b); } catch { return; }
@@ -652,7 +652,7 @@ document.addEventListener('keydown', e => {
   const arrow = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
   if (dlg.open) { if (arrow && !joinedOpen()) { e.preventDefault(); stepCard(arrow); } return; }
   if (hiddenOpen()) return;
-  if (e.key === 'Escape' && e.target.closest?.('.hits')) { e.preventDefault(); const q = $('#q', app); q.value = ''; q.focus(); q.dispatchEvent(new Event('input', { bubbles: true })); return; }
+  if (e.key === 'Escape' && (e.target.closest?.('.hits') || (e.target === app || e.target === document.body) && $('.hits:not([hidden])', app))) { e.preventDefault(); const q = $('#q', app); q.value = ''; q.focus(); q.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.id === 'q' && e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; e.target.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.matches?.('input,select')) return;
   if (S.view === 'binder') { if (arrow) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else if (panelNow()) setPanel(null); else goHome(); } }

@@ -6,7 +6,7 @@ import { alarm, LATE, lateAfter } from './late.js';
 const TCGDEX = 'https://assets.tcgdex.net/', twins = new Map(), bare = src => src?.startsWith(TCGDEX) && !/\.\w{3,4}$/.test(src);
 export const other = url => twins.get(url) ?? null;
 // A picture in the page that's missing at one is asked for at the other. (The build uses this file too, without a page.)
-globalThis.document?.addEventListener?.('error', e => { const i = e.target; if (i.tagName !== 'IMG' || i.dataset.again) return; const twin = other(i.src); if (!twin) return; i.dataset.again = '1'; e.stopImmediatePropagation(); i.src = twin; }, true);
+globalThis.document?.addEventListener?.('error', e => { const i = e.target; if (i.tagName !== 'IMG' || i.dataset.again === '1') return; const twin = other(i.src); if (!twin) return; i.dataset.again = '1'; e.stopImmediatePropagation(); i.src = twin; }, true);
 // One that's late is looked for at the other as well, on every page. Late: nothing at all has come from its host for a while, and longer than this line needs for what's on its way (late.js), so a slow line doesn't load things twice. A lazy picture isn't asked for before it's near the window, so its time starts there.
 if (globalThis.document?.images) {
   const heard = new Map(), since = new WeakMap(), host = url => new URL(url).host, near = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { near.unobserve(x.target); since.set(x.target, performance.now()); } }, { rootMargin: '200px', scrollMargin: '200px' });
@@ -16,7 +16,7 @@ if (globalThis.document?.images) {
       if (i.complete || i.dataset.again || !other(i.src)) continue;
       const t = since.get(i); if (t === undefined) { since.set(i, i.loading === 'lazy' ? Infinity : performance.now()); if (i.loading === 'lazy') near.observe(i); continue; }
       const now = performance.now(); if (now - t < (ms ??= lateAfter()) || now - (heard.get(host(i.src)) ?? 0) < LATE) continue;
-      i.dataset.again = '1'; const src = i.src, twin = new Image(); twin.crossOrigin = 'anonymous'; i.addEventListener('load', () => { if (!twin.complete) { twin.onload = null; twin.src = ''; alarm(); } }, { once: true }); twin.onload = () => { if (!i.complete && i.src === src) i.src = twin.src; }; twin.src = other(src);
+      i.dataset.again = 'late'; const src = i.src, twin = new Image(); twin.crossOrigin = 'anonymous'; i.addEventListener('load', () => { if (!twin.complete) { twin.onload = null; twin.src = ''; alarm(); } }, { once: true }); twin.onload = () => { if (!i.complete && i.src === src) i.src = twin.src; }; twin.src = other(src);
     }
   }, 300);
 }

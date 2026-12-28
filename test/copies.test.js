@@ -12,6 +12,10 @@ test('one copy is nothing special, more are spares', () => {
 test('a card that’s no longer there has no spares, and starts again from one', () => { have.replace([A, B]); setCopies(A, 4); have.replace([B]); assert.deepEqual(spares(), []); forget([A]); have.replace([A, B]); assert.equal(copiesOf(c(A)), 1); remember([A, B]); assert.equal(copiesOf(c(A)), 4, 'a slip is undone'); remember([A]); assert.equal(copiesOf(c(A)), 4); });
 test('only cards and whole numbers are kept', () => { assert.deepEqual(tidy({ [A]: 2, [B]: 1, [C]: 2.5, x: 4, '<b>': 3, [D]: '7', '83757-n': 3 }), { [A]: 2, '83757-h': 3 }); for (const x of [null, [], 5, 'x', [[A, 2]]]) assert.deepEqual(tidy(x), {}); box.set('binder-copies', '{oops'); assert.deepEqual(copies(), {}); });
 
+test('no link ends in ~, which some programs leave out of a link', () => {
+  for (const name of ['', 'Sam']) for (const n of [1, 3]) { const link = tradeLink({ spares: [[A, n]], wishes: [B], name }); assert.match(link, /[^~]$/); assert.deepEqual(fromTrade(link.slice(6)), { spares: [[A, n]], wishes: [B], name }); }
+  assert.equal(fromTrade(tradeLink({ spares: [[A, 1]], wishes: [B], name: '' }).slice(6).split('~').slice(0, 2).join('~')).cut, true);
+});
 test('a link has the spares, how many, the wishes and the name', () => {
   const me = { spares: [[C, 1], [A, 3], [B, 12]], wishes: ['500-1h', '450-n'], name: 'Zoë & Sam' }, link = tradeLink(me), back = fromTrade(new URLSearchParams(link).get('trade')); assert.deepEqual(back, { spares: [[A, 3], [B, 12], [C, 1]], wishes: ['450-n', '500-1h'], name: 'Zoë & Sam' });
   assert.deepEqual(fromTrade(tradeLink({ spares: [], wishes: [A], name: '' }).slice(6)), { spares: [], wishes: [A], name: '' }); const many = Array.from({ length: 400 }, (_, i) => [`${500000 + i * 31}-n`, 1 + i % 3]); assert.deepEqual(fromTrade(tradeLink({ spares: many, wishes: [], name: '' }).slice(6)).spares, many);

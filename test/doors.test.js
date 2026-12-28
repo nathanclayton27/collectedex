@@ -34,6 +34,11 @@ test('every binder gets a page with its own title, text and picture, and the app
   assert.match(x, /og:title" content="Every Pokémon card by &#60;b&#62;&#34;\$&#38;"/); assert.ok(!x.includes('<b>"')); for (const html of Object.values(all)) assert.doesNotMatch(html, /\{\{|<!--(title|about|address|preview|data)-->/);
   assert.match(all['index.html'], /<base href="\.\/">/); assert.match(all['404.html'], /"pokemon":"p"/);
 });
+test('a page that isn’t there sends people on within the site, never to another one', () => {
+  const [, code] = pages()['404.html'].match(/<script>([\s\S]*?)<\/script>/), go = at => { let to = null; const u = new URL(at, 'https://site.test'); new Function('location', code)({ pathname: u.pathname, search: u.search, hash: u.hash, replace: x => { to = x; } }); return to === null ? null : new URL(to, u).href; };
+  for (const x of ['//example.com/About', '//example.com/set/x', '//example.com/c/a/b', '///example.com/About', '/%2F/example.com/About', '/.//example.com/set/x']) { const to = go('https://site.test' + x); assert.ok(to === null || to.startsWith('https://site.test/'), `${x} → ${to}`); }
+  assert.equal(go('/About'), 'https://site.test/about'); assert.equal(go('/SET/Jungle'), 'https://site.test/?set=jungle'); assert.equal(go('/c/jungle/42382-h'), 'https://site.test/?set=jungle&card=42382-h'); assert.equal(go('/nothing'), null);
+});
 test('the other pages say what they are when their link is posted', () => {
   const all = pages(); for (const f of ['about', 'compare', 'trade', 'plan', 'want', 'privacy', 'collection']) { assert.match(all[`${f}.html`], /og:title" content="[^"]{4,}"/, f); assert.match(all[`${f}.html`], /og:description" content="[^"{]{20,}"/, f); assert.match(all[`${f}.html`], /og:image" content="https:/, f); assert.equal(all[`${f}.html`].match(/og:title/g).length, 1, f); }
   assert.match(all['trade.html'], /og:title" content="Pokémon cards to trade"/);

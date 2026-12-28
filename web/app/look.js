@@ -16,7 +16,7 @@ import { store as kept } from './base.js';
 // Five cards for a fan (the third stands in front); its picture fills the screen behind them.
 // The three on the first page: the best looking ones, of different Pokémon where the binder has several, and of different kinds. The best lies in the middle.
 export function trio(b) {
-  const rest = [...(b.one ?? b.cards ?? [])].filter(c => c.img).sort((x, y) => y.grade - x.grade || (y.price ?? 0) - (x.price ?? 0)), out = [], who = c => c.sp?.length ? c.sp.join() : c.name.replace(/[^\p{L}' ].*$/u, '').trim();
+  const rest = [...(b.whole ? b.cards : b.one ?? b.cards ?? [])].filter(c => c.img).sort((x, y) => y.grade - x.grade || (y.price ?? 0) - (x.price ?? 0)), out = [], who = c => c.sp?.length ? c.sp.join() : c.name.replace(/[^\p{L}' ].*$/u, '').trim();
   const take = same => { for (const c of rest) { if (out.length === 3) return; if (!out.some(o => o.img === c.img || same(o, c))) out.push(c); } };
   if (!(b.members && !b.filter?.line)) take((o, c) => who(o) === who(c)); take((o, c) => o.rarity === c.rarity); take(() => false); return out.length === 3 ? [out[1], out[0], out[2]] : out.length === 2 ? out : [];
 }

@@ -62,7 +62,7 @@ export function makeCardSearch({ titles, cards, sets }) {
   let known; // every word a card's title has
   const scanned = (text, most) => {
     const t = text.toUpperCase().replace(/EN\b(?=\s*[A-Z]{0,2}[\dO])/g, ' ').replace(/\b[OIL\d]{2,3}(?=\s*\/)/g, digits).replace(/(\/\s*)([OIL\d]{2,3})\b/g, (_, slash, n) => slash + digits(n)), of = t.match(/(?<![A-Z\d])([A-Z]{0,2}\d{1,3})\s*\/\s*([A-Z]{0,2}\d{1,3})(?!\d)/);
-    if (!of) { for (const [, letters, no] of t.matchAll(/(?<![A-Z\d])([A-Z]{2,5})\s*(\d{1,3})(?![\d/])/g)) { const l = `${letters} ${no}` === text.trim().toUpperCase() ? [] : typed(`${letters} ${no}`, most); if (l.length) return l; } return []; }
+    if (!of) { for (const [, letters, no] of t.matchAll(/(?<![A-Z\d])([A-Z]{2,5})\s*(\d{1,3})(?![\d/])/g)) { const l = `${letters} ${no}` === text.trim().toUpperCase() ? [] : typed(`${letters} ${no}`, most).filter(c => bare(c.no).split('/')[0] === letters + +no || / Promos$/.test(sets[c.set]?.name) && (sets[c.set].code ?? '').split(' ').includes(letters)); if (l.length) return l; } return []; }
     const no = bare(`${of[1]}/${of[2]}`), around = split(t.replace(of[0], ' ')), out = [];
     for (const x of list) for (const c of cards[x.i].split(',')) {
       const dot = c.indexOf('.'), set = +c.slice(0, dot); if (!dot || bare(c.slice(dot + 1)) !== no) continue;

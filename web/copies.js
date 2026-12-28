@@ -29,7 +29,7 @@ export const spares = () => { const own = new Set(have.list()); return Object.en
 const by36 = n => n.toString(36), tame = s => String(s ?? '').replace(/[^\p{L}\p{N}\p{M} &.'’-]/gu, '').replace(/ +/g, ' ').trim().slice(0, 24);
 export function tradeLink({ spares, wishes, name }) {
   const code = encode(spares.map(s => s[0])), order = decode(code), n = new Map(spares), more = order.flatMap((id, i) => n.get(id) > 1 ? [`${by36(i)}.${by36(n.get(id))}`] : []);
-  return `trade=${code}~${encode(wishes)}~${encodeURIComponent(tame(name))}${more.length ? `~${more.join('_')}` : ''}`;
+  return `trade=${code}~${encode(wishes)}~${encodeURIComponent(tame(name))}${more.length ? `~${more.join('_')}` : tame(name) ? '' : '~0'}`;
 }
 export function fromTrade(text) {
   const said = String(text).split('~'), [a = '', b = '', name = '', more = ''] = said, ids = a ? decode(a) : [], wishes = b ? decode(b) : [], n = new Map(more.split('_').map(x => x.split('.').map(y => parseInt(y, 36)))); if (!ids.length && !wishes.length) return null;

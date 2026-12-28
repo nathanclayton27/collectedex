@@ -101,6 +101,9 @@ test('the corner of a card as a phone reads it', () => {
   assert.deepEqual(got('lugia 9/111'), ['Lugia 9/111']);
   assert.deepEqual(got('lugia 10/111'), []); // another card's number: not what was meant
   assert.deepEqual(got('999/999 ★'), []);
+  // On the way to "charizard ex 199": "ex 9" isn't a corner, so no other card with a 9 comes first. Neither is "star 25".
+  const more = makeCardSearch({ sets: [...sets, { name: 'Ruby & Sapphire', code: 'EX1 RS', d: 200306 }], titles: [{ key: 'p=exeggcute', name: 'Exeggcute' }, { key: 'p=staryu', name: 'Starmie' }], cards: ['0.1/108', '1.25/64'] });
+  for (const q of ['charizard ex 1', 'gardevoir ex 1', 'black star 25']) assert.deepEqual(more(q), [], q);
 });
 test('only "pokemon": the binders with all of them', () => {
   const c = (slug, name) => ({ slug, name, cards: 100, words: '' }), search = makeSearch({ pokemon: [p(6, 'Charizard')], sets: [], kinds: TAGS, eras: ERAS, titles: [{ slug: 'pokedex', name: 'Pokédex', cards: 4 }], collections: [c('kanto-pokedex', 'Kanto Pokédex'), c('winter', 'Winter')] });
