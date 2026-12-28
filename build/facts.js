@@ -103,7 +103,7 @@ const tidy = card => Object.fromEntries(Object.entries(card).filter(([, v]) => v
 const ILLUSTRATOR = {
   'Tokumi Akabane': 'Takumi Akabane', 'aky GG Works': 'aky CG Works', 'akyCG Works': 'aky CG Works', 'NG Empire': 'NC Empire', 'Kazumasa Yasukunio': 'Kazumasa Yasukuni', 'Natsumi Yashida': 'Natsumi Yoshida',
   'Mori You': 'Mori Yuu', 'UKUMO viti': 'UKUMO uiti', okawamatakatoshi: 'okayamatakatoshi', Takuyoa: 'takuyoa', '"Big Mama" Tagawa"': '"Big Mama" Tagawa', '"Big Mama" Tagawa"Big Mama" Tagawa': '"Big Mama" Tagawa', '—': '', 'N/A': '',
-  'Saino Misaki': 'saino misaki', 'K Hoshiba': 'K. Hoshiba',
+  'Saino Misaki': 'saino misaki', 'K Hoshiba': 'K. Hoshiba', nisimana: 'nisimono',
 };
 const illustrator = name => {
   const clean = (name ?? '').normalize('NFC').replace(/\s+/g, ' ').replace(/^Illus\. (& Direc\. )?/, '').replace(/Pokemon/g, 'Pokémon').trim();

@@ -1,5 +1,6 @@
 {
- "about": "What TCGplayer’s catalogue doesn’t say or has wrong, by product number. gold, rainbow, metal, full, alt, shiny: cards with that look whose title doesn’t say so. cosmos: versions with cosmos foil whose title doesn’t say so (photos of elitefourum.com, topics 60145, 49697 and 45776; TCGdex). rarities, kinds, types: what the card has instead of what TCGplayer lists, where TCGdex and pokemontcg.io agree.",
+ "about": "What TCGplayer’s catalogue doesn’t say or has wrong, by product number. gold, rainbow, metal, full, alt, shiny: cards with that look whose title doesn’t say so. cosmos: versions with cosmos foil whose title doesn’t say so (photos of elitefourum.com, topics 60145, 49697 and 45776; TCGdex). reverseCosmos: reverse holos with cosmos foil whose title doesn’t say so (Bulbapedia on the 151 cards from GameStop, EB Games, Best Buy and Pokémon Center). rarities, kinds, types: what the card has instead of what TCGplayer lists, where TCGdex and pokemontcg.io agree.",
+ "reverseCosmos":[517557,517558,520796,531251],
  "cosmos":[523955,523956,543954,550633,586555,635500,635501,635503,628290,646871,553715,652747,652714,633107,633108,633111,633112,634333,634334,634335,634336,565438,565439,565449,565448,
  565434,650941,650942,650951,650961,666602,666604,664136,664144,664140,655978,655977,680954,671234,685559,685560,694677,668956,673358,234699,497048,660334,
  515349,515458,527881,702301,635617,604494,604495,604496,604497,604498,604499,604500,604501,599454,599455,599456,599457,599458,599459,599460],

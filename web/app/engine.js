@@ -97,7 +97,7 @@ async function endTurn(done, v = 0) {
 let first = null;
 function keepSpread() { if (S.view !== 'binder' || dlg.open) return; first = S.spread ? cardsOn(S.b, S.spread)[0]?.id ?? null : null; if ((history.state?.first ?? null) !== first) history.replaceState({ ...history.state, first }, ''); keepLast(); }
 // The front page offers to go on from here (look.js). Not from a collection someone else shared.
-function keepLast() { if (S.b?.key && !S.b.ids && !S.b.key.startsWith('n=')) store.set('last', { key: S.b.key, name: titleOf(S.b), filter: { ...S.b.filter }, first, page: S.spread ? S.spread * sides() + (sides() === 2 ? 0 : 1) : 0 }); }
+function keepLast() { if (S.b?.key && !S.b.ids && !S.b.key.startsWith('n=')) store.set('last', { key: S.b.key, name: titleOf(S.b), filter: { ...S.b.filter }, first }); }
 const spreadOfFirst = id => { const c = id && S.b.cards.find(x => x.id === id); return c ? spreadOf(S.b, c) : 0; };
 function finish(u, done) {
   u.t = done ? 1 : 0; u.fx.end(done); turning = null;

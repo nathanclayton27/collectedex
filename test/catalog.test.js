@@ -115,6 +115,7 @@ test('a title that says nothing: the set’s own logo, what’s known about the 
   assert.equal(only(694712, 'Gible - 6/50'), 'Gym Challenge stamp');
   assert.equal(only(599652, 'Gible - 6/50', { prices: new Map([[599652, { 'Reverse Holofoil': { market: 1 } }]]) }), 'Reverse Cosmos holo');
   assert.equal(only(2, 'Gible - 6/50', { finish: { cosmos: [2] }, prices: new Map([[2, { Holofoil: { market: 1 } }]]) }), 'Cosmos holo');
+  assert.equal(only(2, 'Gible - 6/50 (GameStop Exclusive)', { finish: { reverseCosmos: [2] }, prices: new Map([[2, { 'Reverse Holofoil': { market: 1 } }]]) }), 'GameStop exclusive · Reverse Cosmos holo');
 });
 
 test('a Basic Energy from another set says which, also if its title only names the finish', () => {

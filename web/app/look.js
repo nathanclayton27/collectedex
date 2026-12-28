@@ -38,7 +38,7 @@ const down = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke
 // Type, size, years and value. The value follows the "every version / one per card" switch, and says so.
 const nameOf = b => pinned(b) && b.cards ? titleOf(b) : b.name;
 // The binder someone had open last (engine.js keeps it).
-const again = () => { const l = kept.get('last', null); return l?.key && l.name && binderOf(l.key) ? `<button type="button" class="again" data-last>Continue: <b>${esc(l.name)}</b>${l.page > 1 ? `<span>, page ${l.page}</span>` : ''}</button>` : ''; };
+const again = () => { const l = kept.get('last', null); return l?.key && l.name && binderOf(l.key) ? `<button type="button" class="again" data-last>Continue: <b>${esc(l.name)}</b></button>` : ''; };
 const figures = b => { const mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${only(b) ? `<span class="sort">${esc(only(b))} only · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p><b>${total(w.total)}</b> ${mine && b.filter.own === 'no' ? 'for the missing ones' : w.label}</p>`; };
 const brief = b => { const w = worth(pinned(b) && b.cards ? b : { ...b, now: null }); return `${count(w.n)} ${w.what}, ${total(w.total)}`; }; // for screen readers, which don't get the scene
 const make = (cls, html = '', tag = 'div') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
