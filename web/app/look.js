@@ -92,8 +92,11 @@ function fitBar(view = $('.view.binder', app)) {
   const h = view && $('.bar h1', view); if (!h) return;
   h.classList.remove('long'); h.style.fontStretch = h.style.width = ''; const size = parseFloat(getComputedStyle(h).fontSize), own = parseFloat(getComputedStyle(h).fontStretch), room = h.clientWidth;
   if (h.scrollWidth > room) h.style.fontStretch = Math.min(own, fit(h.textContent, room * .97, size).axis).toFixed(1) + '%';
-  if (h.scrollWidth > room + 1 && app.clientWidth < 560) { h.style.fontStretch = ''; h.classList.add('long'); }
+  if (h.scrollWidth > room + 1 || app.clientWidth > 859 && parseFloat(h.style.fontStretch) < 72) { h.style.fontStretch = ''; h.classList.add('long'); }
+  h.fitted = h.clientWidth;
 }
+// The buttons beside it arrive later or change their words, which takes room from it.
+const barWatch = new ResizeObserver(l => requestAnimationFrame(() => { for (const { target: h } of l) if (h.isConnected && h.clientWidth !== h.fitted) fitBar(h.closest('.view')); }));
 
 // ── the picture behind everything ──
 // A card's art, shrunk, blurred once in a small canvas and toned so white text stays readable on it. Scaling it up costs nothing.
@@ -746,7 +749,7 @@ export const look = {
     const book = $('.book', view); held.clear();
     book.append(make('gloss', '<b><i></i></b>'.repeat(sides()), 'i'), make('rings', [14, 50, 86].map(ring).join(''), 'i'));
     float(view, book);
-    fitBar(view);
+    fitBar(view); barWatch.disconnect(); { const h = $('.bar h1', view); if (h) barWatch.observe(h); }
     if (!moving) Glass.show();
   },
 

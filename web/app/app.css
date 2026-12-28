@@ -819,6 +819,9 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
   & :focus-visible{outline:2px solid #fff;outline-offset:3px}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){#hidden .rare:hover .pic{transform:translateY(-6px) scale(1.03);box-shadow:0 24px 36px -10px #000c}}
 @media(max-width:620px){#hidden{width:100vw;max-height:88dvh;margin:auto 0 0;padding:0 18px calc(22px + env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:24px 24px 0 0;& header{margin:0 -18px;padding:12px 18px 10px 8px}& .rares{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}}}
+/* A long name takes two smaller lines beside the buttons, not half of itself. */
+#app[data-look=art] .bar h1.long{font-size:17px;font-stretch:92%;line-height:1.08;align-self:center;white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+@container app (max-width:859px){#app[data-look=art] .bar h1.long{font-size:14px;font-stretch:78%;line-height:1.06}}
 /* ── Phones: nothing cut off, nothing in the shadow, nothing too small to hit ── */
 @container app (max-width:559px){#app[data-look=art]{
   /* a long name in small lines instead of half of it */
