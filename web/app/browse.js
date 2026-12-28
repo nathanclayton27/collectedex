@@ -46,7 +46,7 @@ const VIEW = {
     parts: [['', [binderOf(`kind=${{ character: 'trainer', other: 'trainer' }[state.people] ?? state.people}`), ...order(index.trainers.filter(t => t.kind === state.people).map(t => binderOf(`t=${t.slug}`)), ORDER.size)].filter(Boolean)]] }),
   artist: () => ({ bar: sorting('Most cards first'), parts: [['', order(index.artists.map(a => binderOf(`artist=${a.slug}`)), ORDER.size)]] }),
   c: () => ({ bar: sorting('Grouped'), parts: state.sort ? [['', order(index.collections.map(c => binderOf(`c=${c.slug}`)))]] : [...new Set(index.collections.map(c => c.group))].map(g => [g, index.collections.filter(c => c.group === g).map(c => binderOf(`c=${c.slug}`))]) }),
-  kind: () => ({ bar: sorting('Grouped'), parts: state.sort ? [['', order(index.kinds.map(k => binderOf(`kind=${k.slug}`)))]] : Object.entries(GROUPS).map(([g, name]) => [name, index.kinds.filter(k => k.group === g).map(k => binderOf(`kind=${k.slug}`))]) }),
+  kind: () => ({ bar: `${sorting('Grouped')}<a class="versus" href="foils">The foil room</a>`, parts: state.sort ? [['', order(index.kinds.map(k => binderOf(`kind=${k.slug}`)))]] : Object.entries(GROUPS).map(([g, name]) => [name, index.kinds.filter(k => k.group === g).map(k => binderOf(`kind=${k.slug}`))]) }),
 };
 
 // first: a promise to wait for before the tiles are drawn (the pictures of the first screen). Scrolling or choosing something ends the wait.

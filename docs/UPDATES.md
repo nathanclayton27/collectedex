@@ -91,6 +91,20 @@ Where on a card the foil is follows from set, rarity and printing (`web/foil.js`
 4. Add the rarity to `rarities` in `foils.json`. The issue closes with the next build.
 5. `npm test` checks that the files agree and that real cards of every other kind still have the foil they had (`test/foils.sample.json`).
 
+### The foil room (/foils)
+
+`site/foilrooms.json` has one line per foil that's shown there: its name, one sentence on what to look for, a card to show it on, the kinds of `foils.json` it covers and its sources. The page, the binder of each foil (`?foil=cosmos`), the foil's name on an opened card and the sentences for “Which one is yours?” all come from it.
+
+- A foil needs two sources from different places and a photo or scan (`foils.json`). Without them the build leaves it out and says so, and `test/foilrooms.test.js` fails.
+- `card` is the id of a card whose photo was compared with our drawing. `y` and `x` say where to look at it closely.
+- `by: "name"` or `by: "text"` on a kind: its cards have it by the name of the version, or because somebody describes it. `by: "box"`: somebody describes another card from the same box or prerelease. Without it: photos or scans of the same kind of card. The page counts them apart.
+- Cards of a kind whose foil nobody has shown go under `not`. They are drawn, but have no name and aren't counted.
+- **What may stand in a room.** Cards from packs go by set and rarity. Promos, prereleases, stamped cards and cards from boxes don't follow the foil of their set, not even its reverse holo: in the same month some have the set's foil, some cosmos and some a smooth one. Such a version is only named when one of these is true: its own name says the foil (“Cosmos Holo”), somebody named or showed that very card, somebody described the whole product, or it came in the same box, blister or prerelease (four cards at most) as a card somebody named or showed.
+- League, championship and professor cards, Play! Pokémon stamps, Prize Packs and prereleases have hundreds of cards, so one photo doesn't speak for the rest. In `foilrooms.json` a part of a kind is limited with `set`, `version`, `rarity`, `number`, `name`, `tag`, `from` and `before`, `among` for card numbers by set, or `not` for the reverse. Prize Packs from the third on are described on Bulbapedia, except the sixth: cosmos, and cards that are foil all over (ex, V, VMAX, VSTAR, Radiant, ACE SPEC) keep the foil of their set. Which cards are in which one is in the official card lists, linked at elitefourum.com/t/38603. For a new Prize Pack, look there and add its numbers to the parts with `"version": "^Play! Pok"`.
+- What isn't named is still drawn the way its set looks, or with the kind `unproven`: bands of light without a pattern. It has no name on the opened card, no room, and “Which one is yours?” doesn't ask by it. A photo of one card in tilted light is enough to add it: a row in `foilkinds.js` or a part in `foilrooms.json`, and the photo as a source in `foils.json`.
+- A new set gets into the rooms by itself, with the kind of its cards. A new kind needs a line there, or it isn't shown.
+- `tells` has a sentence for every pattern of `foilkinds.js`; the test says when one is missing.
+
 ## Past prices
 
 A market price for every printing: one for every day of the last month, and one a week for the time before that.

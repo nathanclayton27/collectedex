@@ -2,6 +2,13 @@
 // The colors are in site/wall.json, worked out once from the scans. A card that isn't in there gets the color of its type.
 const typeOf = c => c.tags?.find(t => /-type$/.test(t))?.slice(0, -5);
 
+// The previews of all of them in one file, in the wall's order, each with the same number of bytes. A card without one: nothing but zeros.
+export function dotsFile(of, { size: [w, h, cw, ch], dots }) {
+  const each = Math.ceil((4 + w * h + cw * ch * 2) / 2), out = Buffer.alloc(each * of.length);
+  of.forEach((t, i) => { const b = dots[t.first.pid] && Buffer.from(dots[t.first.pid], 'base64'); if (b?.length === each) b.copy(out, i * each); });
+  return out;
+}
+
 // → [{ n, name, slug, gen, type, look, cards, first }] in Pokédex order. cards: how many different ones there are. first: the card, as short as it can be.
 export function wallOf({ pockets, first, pokemon, looks = {} }) {
   const types = new Map(), own = new Map(first.map(c => [c.sp[0], c])); // most of its cards say what type a Pokémon is

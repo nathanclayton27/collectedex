@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // The wall: whose card hangs where, in which order, and how it's seen closer up.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -62,4 +63,11 @@ test('five colors, and the same in gray', () => {
 test('the build’s list: every Pokémon with its first card, its type and its colors', () => {
   const first = [{ id: '10-n', pid: 10, sp: [2], set: 'Jungle', d: 199906, img: 'i', name: 'B', price: 3 }, { id: '9-n', pid: 9, sp: [1], set: 'Base Set', d: 199901, img: 'j', st: 'x' }], pockets = [{ sp: [1], tags: ['fire-type'] }, { sp: [1, 2], tags: ['water-type'] }, { sp: [1], tags: ['fire-type'] }, { tags: [] }], pokemon = [{ id: 2, name: 'B', slug: 'b', gen: 1, cards: 4 }, { id: 1, name: 'A', slug: 'a', gen: 1, cards: 7 }, { id: 3, name: 'New', slug: 'new', gen: 9, cards: 0 }];
   assert.deepEqual(wallOf({ pockets, first, pokemon, looks: { 9: 'aaabbbcccdddeee' } }), [{ n: 1, name: 'A', slug: 'a', gen: 1, type: 'fire', look: 'aaabbbcccdddeee', cards: 7, first: { id: '9-n', pid: 9, set: 'Base Set', d: 199901, img: 'j', st: 'x', sp: [1] } }, { n: 2, name: 'B', slug: 'b', gen: 1, type: 'water', cards: 4, first: { id: '10-n', pid: 10, set: 'Jungle', d: 199906, img: 'i', sp: [2] } }]);
+});
+test('the previews: packed in the wall’s order, unpacked to the card’s own light and color, and none for a card that has none', async () => {
+  const { dotsFile } = await import('../build/wall.js'), { BLOCK, DOTS, dotsOf } = await import('../web/walldata.js'), file = JSON.parse(fs.readFileSync(new URL('../site/wall-dots.json', import.meta.url))); assert.deepEqual(file.size, DOTS);
+  const [dw, dh, cw, ch] = DOTS, pack = (l, b, r) => { const n = [0, 15, 15, 0, ...Array(dw * dh).fill(l), ...Array.from({ length: cw * ch }, () => [b, r]).flat()]; if (n.length % 2) n.push(0); return Buffer.from(Array.from({ length: n.length / 2 }, (_, i) => n[i * 2] << 4 | n[i * 2 + 1])).toString('base64'); };
+  const bytes = new Uint8Array(dotsFile([{ first: { pid: 7 } }, { first: { pid: 8 } }, { first: { pid: 9 } }], { size: DOTS, dots: { 7: pack(8, 7, 15), 9: pack(15, 8, 8) } })), mid = d => [...d.slice((16 * BLOCK[0] + 12) * 4, (16 * BLOCK[0] + 12) * 4 + 4)];
+  const [r, g, b] = mid(dotsOf(bytes, 0)); assert.ok(r > g + 60 && r > b + 60, `red: ${[r, g, b]}`); assert.equal(dotsOf(bytes, 1), null); assert.ok(mid(dotsOf(bytes, 2))[0] > 235); const [x, y, z] = mid(dotsOf(bytes, 0, true)); assert.ok(x === y && y === z && x < r); assert.equal(dotsOf(bytes, 3), null);
+  assert.ok(Object.keys(file.dots).length > 1000); assert.ok(Object.values(file.dots).every(v => Buffer.from(v, 'base64').length === bytes.length / 3));
 });

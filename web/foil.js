@@ -134,7 +134,9 @@ function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], 
   if (kind === 'full' && !/\bRC\d/.test(name) && !(type === 'Secret Rare' && d < 200306)) {
     // The usual ones of Pokémon-EX, GX, V, VSTAR and ex. Full art is textured foil all over, and so are VMAX and Tera cards.
     if (reprint && sp?.length === 0) return { subject: 'plain', at: [0, .04, 1, .97] };
-    if (reprint ? /\bLEGEND\b/i.test(name) : full || tera || tags.includes('gold') || !whole({ name, d }) || !/^(Ultra Rare|Double Rare|Promo|EX|GX|V|VSTAR)$/.test(type) || /\b(VMAX|V-UNION|legend)\b/i.test(name)) return;
+    // The secret Megas of 2014 are the regular ones again, only with golden bars.
+    const again = type === 'Secret Rare' && d < 201502 && /^M .+\bEX\b/.test(name);
+    if (reprint ? /\bLEGEND\b/i.test(name) : full || tera || tags.includes('gold') || !whole({ name, d }) || (!again && !/^(Ultra Rare|Double Rare|Promo|EX|GX|V|VSTAR)$/.test(type)) || /\b(VMAX|V-UNION|legend)\b/i.test(name)) return;
     // On EX and ex the text has a field of its own, which is foil. On GX and V the picture goes on behind it, and the outline ends softly there.
     return { subject: 'plain', at: /\bEX\b/.test(name) ? [0, .06, 1, .53] : /\bex\b/.test(name) ? [0, .06, 1, .495] : [0, .07, 1, .57] };
   }

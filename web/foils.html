@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The foil room: Pokémon card foils and what they’re called · {{site}}</title>
+<meta name="description" content="Starlight, cosmos, tinsel, sheen, mirage: {{foils}} foils of English Pokémon cards since 1999, each with its name, its years, what to look for and its cards.">
+<meta name="theme-color" content="#050507">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#050507}</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/compare.css">
+<link rel="stylesheet" href="web/foils.css">
+<link rel="stylesheet" href="web/places.css" media="(max-width:559px)">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="back" href="./" aria-label="{{site}}, all binders"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6.500L3.500 12l6.500 6.500"/></svg><b><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">{{site}}</b></a>
+  <div class="head"><h1>The foil room</h1><p>{{foils}} foils of English cards, from the stars of 1999 to the fireworks of 2026. Move the light over each one, then look through the cards that have it.</p></div>
+ </div>
+</header>
+<main>
+ <section id="one" aria-label="One foil at a time" hidden>
+  <div class="show"><div class="wide in"><div class="held"><canvas role="img"></canvas></div><div class="told" aria-live="polite"><h2 class="name foil"></h2><p class="text"></p><p class="n"></p><p class="of"></p><a class="all"></a></div><div class="seg" role="group" aria-label="How close"><button type="button" data-near="0" aria-pressed="true">Whole card</button><button type="button" data-near="1" aria-pressed="false">Close up</button></div></div></div>
+  <div class="strip"><button type="button" class="go before" aria-label="Previous foil"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="reel" role="group" aria-label="Foils by year"></div><button type="button" class="go after" aria-label="Next foil"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+ </section>
+ <p id="lost" class="wrap" role="status" hidden></p>
+ <section class="wrap every" aria-labelledby="t-every">
+  <h2 id="t-every">All {{foils}}, by year</h2>
+  <p>A foil is only here when two sources from different places agree on it and a photo, scan or official picture shows it. So some are still missing, such as those of Illustration Rares and Pokémon V. A list isn’t every card with that foil. It has the versions whose foil somebody has shown or named. For cards from packs that goes by set. Promos and stamped cards don’t follow the foil of their set, so for those it goes card by card, or by the box or event they came from. The years are those of the sets the cards belong to; some special versions were printed later. The numbers are of the cards in the lists, each counted once with all its versions.</p>
+  <ol>
+{{{foils}}}
+  </ol>
+ </section>
+ <p class="ways wrap"><a href="./">All binders</a><a href="about">About</a><a href="privacy">Privacy</a></p>
+</main>
+<script>
+// Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
+addEventListener('error', function (e) {
+  if (window.fits || !(e.error instanceof SyntaxError) || !/import|export|module/i.test(e.message)) return;
+  try { if (sessionStorage.getItem('binder-again')) return; sessionStorage.setItem('binder-again', 1); } catch (x) { return; }
+  Promise.all(performance.getEntriesByType('resource').filter(function (r) { return /\.js$/.test(r.name); }).map(function (r) { return fetch(r.name, { cache: 'reload' }); })).then(function () { location.reload(); });
+}, true);
+</script>
+<script type="module" src="web/foils.js"></script>
+<script type="module" src="web/places.js"></script>
+{{{visits}}}
+</body>
+</html>

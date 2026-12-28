@@ -69,8 +69,11 @@ export const loadTitles = () => titles ??= Promise.all([...['data/titles.json', 
   findCards = makeCardSearch({ titles: rows.map(([key, name]) => ({ key, name })), cards, sets: sets.map(slug => index.sets.find(s => s.slug === slug) ?? { name: '', d: 0 }) }); // a page that stays open doesn't know a set that was added since
 }).catch(e => { titles = null; throw e; });
 export const titlesReady = () => titlesBySlug.size > 0;
+// Each foil of the foil room (/foils) has a binder too, for its address only. Their index comes when one is asked for, or when a card is opened (foilname.js).
+let foils, foilsByKey = new Map();
+export const loadFoils = () => foils ??= getJson('data/foils.json').then(({ rooms }) => { foilsByKey = new Map(rooms.map(r => [r.key, r])); return rooms; }).catch(e => { foils = null; throw e; });
 // Like binderOf, for keys from an address or a saved list.
-export async function findBinder(key) { if (key?.startsWith('made=') && !madeOne(key.slice(5)) || key?.startsWith('mine=') && !have.list().length || key?.startsWith('wish=') && !wish.list().length) return null; if (key?.startsWith('n=')) await loadTitles().catch(() => {}); return key ? binderOf(key) : null; }
+export async function findBinder(key) { if (key?.startsWith('made=') && !madeOne(key.slice(5)) || key?.startsWith('mine=') && !have.list().length || key?.startsWith('wish=') && !wish.list().length) return null; if (key?.startsWith('n=')) await loadTitles().catch(() => {}); if (key?.startsWith('foil=')) await loadFoils().catch(() => {}); return key ? binderOf(key) : null; }
 
 // A kind of card as it's called on one card: "Gold Stars" → "Gold Star".
 export const tagOn = slug => (tagNames.get(slug) ?? slug).replace(/^All /, '').replace(/(?<!spec|ser)ies$/i, 'y').replace(/(?<!s|specie)s\b(?=$| past)/i, '').replace(/^Trainer and Galarian Gallery$/, 'Gallery card');
@@ -97,6 +100,7 @@ export function binderOf(key) {
   if (what === 'made') { const x = madeOne(slug); return x ? make(key, { type: 'Your binder', slug, name: x.name, size: x.size, slots: x.slots, ids: () => known.get(key).slots.filter(Boolean) }) : null; }
   if (what === 'plan') { const x = fromLink(slug); return x ? make(key, { type: 'Shared binder', slug, name: x.name, size: x.size, slots: x.slots, ids: () => x.slots.filter(Boolean) }) : null; }
   if (what === 'c') { const x = index.collections.find(c => c.slug === slug); return x ? make(key, { type: 'Collection', ...common(x), ...span(x), src: x.cover[0], about: x.about, dex: /^first-cards/.test(slug), file: `data/collections/${slug}.json` }) : null; }
+  if (what === 'foil') { const x = foilsByKey.get(slug); return x ? make(key, { type: 'Foil', ...common(x), first: x.first, last: x.last, src: x.card.img, about: x.tell, file: `data/foils/${slug}.json` }) : null; }
   if (what === 'n') { const x = titlesBySlug.get(slug); return x ? make(key, { type: TITLE_KINDS[x.kind], ...common(x), ...span(x), src: address(x.img) || null, file: `data/titles/${shardOf(slug)}.json`, part: slug }) : null; }
   return null;
 }
@@ -161,7 +165,7 @@ export function narrow(b) {
   const f = b.filter; let list = b.all; if (b.slots) Object.assign(f, { by: '', kind: '' });
   // Prize and staff cards that are left out, unless they're asked for or someone has them. A binder of nothing else shows them.
   b.hidden = [];
-  const hide = !S.prizes && !b.ids && !PRIZES.has(b.slug) && !PRIZES.has(f.kind) && list.some(c => !c.tags.includes('prize') || owned(c)) ? c => c.tags.includes('prize') && !owned(c) : null, everything = list;
+  const hide = !S.prizes && !b.ids && !b.key.startsWith('foil=') && !PRIZES.has(b.slug) && !PRIZES.has(f.kind) && list.some(c => !c.tags.includes('prize') || owned(c)) ? c => c.tags.includes('prize') && !owned(c) : null, everything = list;
   if (hide) list = list.filter(c => !hide(c));
   b.choices = {};
   // Cards that only belong here if someone says so.

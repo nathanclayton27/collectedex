@@ -24,7 +24,7 @@ const lists = { pokemon: [{ slug: 'mew', name: 'Mew', line: 151, cards: 1, pocke
 test('a binder’s address and its key belong together, both ways', () => {
   for (const what of Object.keys(PLACES)) assert.equal(keyIn(pathOf(`${what}=some-slug-2`)), `${what}=some-slug-2`);
   assert.deepEqual(PLACES, { p: 'pokemon', set: 'set', t: 'trainer', artist: 'artist', kind: 'kind', c: 'theme' }, 'these addresses are out in the world and must not change');
-  assert.equal(pathOf('n=lugia'), '?n=lugia'); assert.equal(pathOf('mine=all'), '?mine=all'); for (const x of ['', 'about', 'set/', 'set/a/b', 'constructor/x', 'c/deoxys/88625-r', '../set/x']) assert.equal(keyIn(x), null, x);
+  assert.equal(pathOf('n=lugia'), '?n=lugia'); assert.equal(pathOf('foil=cosmos'), '?foil=cosmos'); assert.equal(pathOf('mine=all'), '?mine=all'); for (const x of ['', 'about', 'set/', 'set/a/b', 'constructor/x', 'c/deoxys/88625-r', '../set/x']) assert.equal(keyIn(x), null, x);
 });
 test('every binder gets a page with its own title, text and picture, and the app inside', () => {
   const all = pages({ binders: roomsOf(lists) }), at = all['set/aquapolis.html'], x = all['artist/x.html'];
@@ -40,7 +40,7 @@ test('a page that isn’t there sends people on within the site, never to anothe
   assert.equal(go('/About'), 'https://site.test/about'); assert.equal(go('/SET/Jungle'), 'https://site.test/?set=jungle'); assert.equal(go('/c/jungle/42382-h'), 'https://site.test/?set=jungle&card=42382-h'); assert.equal(go('/nothing'), null);
 });
 test('the other pages say what they are when their link is posted', () => {
-  const all = pages(); for (const f of ['about', 'case', 'wall', 'compare', 'trade', 'plan', 'want', 'privacy', 'collection']) { assert.match(all[`${f}.html`], /og:title" content="[^"]{4,}"/, f); assert.match(all[`${f}.html`], /og:description" content="[^"{]{20,}"/, f); assert.match(all[`${f}.html`], /og:image" content="https:/, f); assert.equal(all[`${f}.html`].match(/og:title/g).length, 1, f); }
+  const all = pages(); for (const f of ['about', 'case', 'wall', 'foils', 'compare', 'trade', 'plan', 'want', 'privacy', 'collection']) { assert.match(all[`${f}.html`], /og:title" content="[^"]{4,}"/, f); assert.match(all[`${f}.html`], /og:description" content="[^"{]{20,}"/, f); assert.match(all[`${f}.html`], /og:image" content="https:/, f); assert.equal(all[`${f}.html`].match(/og:title/g).length, 1, f); }
   assert.match(all['trade.html'], /og:title" content="Pokémon cards to trade"/); assert.match(all['case.html'], /og:title" content="Pokémon cards on stage"/);
 });
 test('no folder of binders has the name of a page or a folder of the site', () => { const taken = [...fs.readdirSync(new URL('../web/', import.meta.url)).map(f => f.replace(/\.html$/, '')), 'c', 'web', 'data', 'api']; for (const w of Object.values(PLACES)) assert.ok(!taken.includes(w), w); });

@@ -97,7 +97,7 @@ async function endTurn(done, v = 0) {
 let first = null;
 function keepSpread() { if (S.view !== 'binder' || dlg.open) return; first = S.spread ? cardsOn(S.b, S.spread)[0]?.id ?? null : null; if ((history.state?.first ?? null) !== first) history.replaceState({ ...history.state, first }, ''); keepLast(); }
 // The front page offers to go on from here (look.js). Not from a collection someone else shared.
-function keepLast() { if (S.b?.key && !S.b.ids && !S.b.key.startsWith('n=')) store.set('last', { key: S.b.key, name: titleOf(S.b), filter: { ...S.b.filter }, first }); }
+function keepLast() { if (S.b?.key && !S.b.ids && !/^(n|foil)=/.test(S.b.key)) store.set('last', { key: S.b.key, name: titleOf(S.b), filter: { ...S.b.filter }, first }); }
 const spreadOfFirst = id => { const c = id && S.b.cards.find(x => x.id === id); return c ? spreadOf(S.b, c) : 0; };
 function finish(u, done) {
   u.t = done ? 1 : 0; u.fx.end(done); turning = null;
@@ -384,7 +384,7 @@ useMarking({ mark(cards, on) { const was = full(), ids = cards.map(c => c.id); h
 const setMarking = on => { if (S.busy) return; redraw(() => { S.marking = on; startMarking(); }).then(() => { if (document.activeElement === document.body) $('[data-marking]', app)?.focus({ preventScroll: true }); }); };
 
 // ── routes ── ?p=charizard&line=1&kind=gold, ?set=delta-reign, ?kind=gold-star, ?t=misty, ?artist=…
-const KEYS = ['p', 'set', 'artist', 't', 'c', 'n', 'mine', 'wish', 'cards', 'made', 'plan', 'kind']; // kind last: next to one of the others it's a filter
+const KEYS = ['p', 'set', 'artist', 't', 'c', 'n', 'mine', 'wish', 'cards', 'made', 'plan', 'foil', 'kind']; // kind last: next to one of the others it's a filter
 function keyFrom(q) { const what = KEYS.find(k => q.has(k)); return what ? `${what}=${q.get(what)}` : null; }
 const filtersFrom = (q, key) => ({ line: q.get('line') === '1', form: q.get('form') ?? '', era: q.get('era') ?? '', kind: key.startsWith('kind=') ? '' : q.get('kind') ?? '', by: q.get('by') ?? '', own: { no: 'no', yes: 'yes' }[q.get('own')] ?? '', frame: q.get('frame') === '1' });
 // What the address asks for: /set/aquapolis?by=dear. Shared cards stand behind #, where no server sees them.
@@ -536,6 +536,7 @@ function fillCard(c) {
     <div class="layout">${frame}<div class="big" data-foil="${c.foil}" style="--foil-clip:${c.clip}"><div class="face">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="${esc(c.name)}"><img crossorigin="anonymous" src="${esc(c.big)}" alt="">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>No picture of this one yet</span>`}<i class="foil"></i><i class="glare"></i></div></div>${end}<section class="pane">${look.pane(c)}</section></div>${thin ? look.reach(c) : ''}`;
   dlg.scrollTop = 0; tilt($('.big', dlg)); if (thin) reach(); refresh();
   import('../past.js').then(m => S.card === c.id && m.cardPast($('.past', dlg), c, index.home.asOf.slice(0, 10))).catch(e => console.warn(e)); // the line of its past prices
+  if (c.foil) import('../foilname.js').then(m => S.card === c.id && m.foilName(c, $('.foil-name', dlg), () => S.card === c.id && $('.foil-name', dlg))).catch(e => console.warn(e)); // which foil it has, with a way to the foil room
   // Artist, flavor text and today's listings come from a file of their own.
   if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); } });
 }
@@ -548,6 +549,7 @@ async function openCard(id, src) {
   if (turning) { if (!landNow()) return; src = home(id); if (!src) return; }
   S.busy = true;
   const c = byId.get(id), pic = src?.querySelector('img,.nopic'), rect = pic?.getBoundingClientRect();
+  if (c.foil) import('../foilname.js').then(m => m.ahead()).catch(() => {});
   await Promise.race([factsOf(c), limit(120)]);
   fillCard(c); dlg.showModal(); enter({ card: true, ...besides() }); /* so that going back closes it */ $('.close', dlg).focus({ preventScroll: true }); dlg.scrollTop = 0;
   src?.classList.add('away');

@@ -7,7 +7,7 @@ import { REGION } from './names.js';
 import { getJson, have, lost, SESSION, store as saved } from './pages.js';
 import { address, marked } from './pictures.js';
 import { pathOf } from './share.js';
-import { bent, BLOCK, blockOf, bySet, CARD, colorsOf, eased, filled, grid, held, hung, lookOf, ownIn, picks, sorted, TALL, toneOf, wanted, zoomed } from './walldata.js';
+import { bent, BLOCK, blockOf, bySet, CARD, colorsOf, dotsOf, eased, filled, grid, held, hung, lookOf, ownIn, picks, sorted, TALL, toneOf, wanted, zoomed } from './walldata.js';
 import { pics, readLook } from './wallpics.js';
 
 const root = document.documentElement, cloud = JSON.parse($('#cloud')?.textContent || 'null'), box = $('#wall'), cv = $('canvas', box), g = cv.getContext('2d'), still = document.createElement('canvas'), s = still.getContext('2d'), tip = $('.tip', box), panel = $('.about', box), range = $('#full'), find = $('#find'), told = $('#told'), title = document.title;
@@ -17,10 +17,10 @@ let W = 0, H = 0, r = 1, w = 10, at = new Map(), t0 = -1e5, fresh = false, id = 
 let v = { z: 1, x: 0, y: 0 }, fly = null, glide = null, lens = 0, wants = 0, px = -1e3, py = -1e3, mx = 0, my = 0, D = 0, R = 0, ox = 0, oy = 0, near = null, chosen = null, seen = []; // chosen: where the keys are
 const wake = () => { id ||= requestAnimationFrame(step); }, redraw = () => { fresh = false; wake(); }, wide = () => w * v.z, most = () => clamp((finger ? 150 : 180) / w, 3, 18);
 
-// ── pictures ── On the whole wall up to 3 MB of them on a computer and 900 KB on a tablet, and none on a phone, where a card is smaller than a letter, or for someone who saves data. What's closer comes on top of that. The ones from an earlier visit that the browser still has don't count, so with every visit there are more.
+// ── pictures ── At first every card is its small preview (dots), all of them from one file. Then someone's own cards get their pictures: up to 9 MB of them on a computer and 2.5 MB on a tablet or phone, and none for someone who saves data. On a phone, where a card is smaller than a letter, the previews are enough: only cards without one (another card than the Pokémon’s first) get a picture. What's closer comes on top of that. The ones from an earlier visit that the browser still has don't count, so with every visit there are more.
 // Their files are only asked for with the pictures: full has the cards that came with them.
 const before = new Set(Object.keys(looks)); // whose pictures were here on an earlier visit
-const P = pics({ size: finger ? 64 : 90, lanes: finger ? 4 : 6, free: navigator.connection?.saveData ? 0 : finger ? 900 : 3000, came(url, img) {
+const P = pics({ size: finger ? 64 : 90, lanes: finger ? 6 : 12, free: navigator.connection?.saveData ? 0 : finger ? 2500 : 9000, came(url, img) {
   for (const t of T) if (t.src === url && t.card && !looks[t.card.id]) { const l = readLook(img); if (l) { looks[t.card.id] = l; paintIn(t); keepLooks(); } } due ||= setTimeout(() => { due = 0; redraw(); }, 90);
 } });
 let due = 0; // several that come together are drawn together
@@ -28,10 +28,10 @@ let saving = 0; const keepLooks = () => { saving ||= setTimeout(() => { saving =
 // Asked for once it's quiet, so what flies past isn't.
 let idle = 0; const soon = () => { clearTimeout(idle); idle = setTimeout(look, 160); };
 function look() {
-  if (document.hidden || !T.length) return; const a = wide() * CARD, big = px => px * r > (finger ? 64 : 90) * 1.15, l = [], lack = [], ask = (t, o) => { if (t.src) l.push({ url: t.src, seen: t.card && before.has(t.card.id), ...o }); else if (t.card && !full.has(t.card.id) && lack.length < 60) lack.push(t.card.id); };
+  if (document.hidden || !T.length) return; const a = wide() * CARD, big = px => px * r > (finger ? 64 : 90) * 1.15, l = [], lack = [], ask = (t, o) => { if (t.src) l.push({ url: t.src, seen: t.card && before.has(t.card.id), ...o }); else if (t.card && !full.has(t.card.id) && lack.length < 160) lack.push(t.card.id); };
   if (lens > .5) for (const [t, k] of [...seen].sort((x, y) => y[1] - x[1]).slice(0, 18)) if (a * k >= 34) ask(t, { close: true, big: big(a * k) });
   if (v.z > 1.01) { const mid = t => Math.hypot(v.x + t.x * v.z - W / 2, v.y + t.y * v.z - H / 2), here = T.filter(inside).sort((x, y) => mid(x) - mid(y)), few = here.length <= (finger ? 56 : 130); for (const t of few ? here : a > 18 ? here.filter(t => lit.has(t)).slice(0, finger ? 56 : 160) : []) ask(t, { close: true, big: big(a) }); } // those in gray only once few are left
-  if (a >= 13) for (const t of order) if (t.src || P.spent < P.free) ask(t);
+  let few = 60; for (const t of order) if ((a >= 13 || !t.first1) && (t.src || P.spent < P.free) && (!t.first1 || !lack.length || few-- > 0)) ask(t); // on a phone only the ones without a preview; and while their data is still on its way, only a few of the others
   P.want(l); if (lack.length) details(lack);
 }
 const inside = t => { const x = v.x + t.x * v.z, y = v.y + t.y * v.z, a = wide(); return x > -a && x < W + a && y > -a && y < H + a; };
@@ -41,12 +41,13 @@ const asking = new Set(); async function details(ids) {
   const l = ids.filter(id => !full.has(id) && !asking.has(id)); if (!l.length) return; for (const id of l) asking.add(id);
   try { for (const c of await fewCards(l)) full.set(c.id, c); for (const id of l) if (!full.has(id)) full.set(id, null); for (const t of T) if (t.card && l.includes(t.card.id)) put(t, t.card); if (open && mine.some(c => l.includes(c.id) && c.sp.includes(open.n))) tell(open); redraw(); soon(); } catch (e) { console.warn(e); const p = $('.wait', panel); if (p) p.textContent = 'Your cards didn’t load. Please try again.'; } finally { for (const id of l) asking.delete(id); }
 }
-const [BW, BH] = BLOCK, ROW = 40, blocks = document.createElement('canvas'), dabs = blocks.getContext('2d', { willReadFrequently: true }); // each card out of its five colors, in color on the left and in gray on the right
-function paintIn(t) { const l = t.first1 ? t.look0 : looks[t.card.id] ?? t.look0; if (t.look === l) return; t.look = l; t.colors = colorsOf(l); t.tone = toneOf(l); for (const gray of [0, 1]) dabs.putImageData(new ImageData(blockOf(l, !!gray), BW, BH), (t.i % ROW + gray * ROW) * BW, Math.floor(t.i / ROW) * BH); }
+const [BW, BH] = BLOCK, ROW = 40, blocks = document.createElement('canvas'), dabs = blocks.getContext('2d', { willReadFrequently: true }); // each card small, out of its preview or its five colors, in color on the left and in gray on the right
+let dots = null;
+function paintIn(t) { const l = t.first1 ? t.look0 : looks[t.card.id] ?? t.look0, small = !!dots && t.first1; if (t.look === l && t.small === small) return; t.look = l; t.small = small; t.colors = colorsOf(l); t.tone = toneOf(l); for (const gray of [0, 1]) dabs.putImageData(new ImageData(small && dotsOf(dots, t.i, !!gray) || blockOf(l, !!gray), BW, BH), (t.i % ROW + gray * ROW) * BW, Math.floor(t.i / ROW) * BH); }
 function put(t, c) { t.card = c; t.own = !!c; t.first1 = !c || c.id === t.first.id; const f = c && full.get(c.id); t.src = f ? f.img ?? null : t.first1 ? address(t.first.img) ?? null : null; paintIn(t); } // what a first card has on it (stamps.js) is only drawn where it's shown large
 function assign() {
   const l = hung({ stock: T.map(t => t.first), mine, chosen: picks(store.get('wall', {})), has: owned, byDex: inDex }), now = performance.now(), known = key !== null;
-  T.forEach((t, i) => { const was = t.own; put(t, l[i]); if (known && t.own && !was) t.pop = now; }); order = bySet(T.filter(t => t.card), t => t.first1); fill(); if (by === 'mine') sort(by); if (open) tell(open);
+  T.forEach((t, i) => { const was = t.own; put(t, l[i]); if (known && t.own && !was) t.pop = now; }); order = bySet(T.filter(t => t.card), t => !t.first1); /* the ones without a preview come first */ fill(); if (by === 'mine') sort(by); if (open) tell(open);
 }
 async function whose() {
   const ids = have.list(), k = ids.join(); if (k === key) return; root.classList.toggle('bare', !ids.length); text($('#lead'), ids.length ? 'One card for every Pokémon, with yours in color.' : 'Mark the cards you have in any binder, and they hang here in color.');
@@ -173,6 +174,7 @@ globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch
 try {
   const { of } = await getJson('data/wall.json'); blocks.width = ROW * 2 * BW; blocks.height = Math.ceil(of.length / ROW) * BH; T = of.map((t, i) => ({ ...t, i, look: null, look0: lookOf(t), x: 0, y: 0, pop: -1e5, late: 0 })); names = new Map(T.map(t => [t.slug, t])); for (const t of T) put(t, null); text($('#all'), count(T.length)); $('#mons').innerHTML = T.map(t => `<option value="${esc(t.name)}">`).join(''); text($('#load'), '');
   have.list(); lay(); whose(); if (!calm.matches) { for (const t of T) { t.fx = W / 2 + (t.tx - W / 2) * .1; t.fy = H / 2 + (t.ty - H / 2) * .1; } t0 = performance.now(); fresh = false; } settle(); wake(); sync();
+  if (!navigator.connection?.saveData) fetch('data/wall-dots.bin').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (!b) return; dots = new Uint8Array(b); for (const t of T) paintIn(t); redraw(); }).catch(() => {}); // without them the five colors stay
 } catch (e) { console.warn(e); text($('#load'), lost('The wall didn’t load. Please reload the page.')); }
 if (cloud && saved.get(SESSION)) import('./account.js').then(m => m.account({ cloud, redraw: () => { whose(); if (T.length) assign(); } })).catch(console.warn);
 // For the tests: how it's seen right now, and where one of them is.

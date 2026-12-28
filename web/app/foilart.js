@@ -236,14 +236,14 @@ export const ART = {
       F = fxPool(u, H) * (fxa.y > .5 ? .60 : .98) + .045; tone = .88; // 1: Cosmic Eclipse's Pokémon with their Trainers, quieter
     ` },
 
-  // cracked ice: splinters with sharp corners, from small ones to a sixth of the card, each brushed its own way. A few flash white and yellow, most stay dim (photos of Frost Rotom RT2, Ninetales 7, Cobalion)
+  // cracked ice: splinters with sharp corners, from small ones to a tenth of the card, each brushed its own way. A few flash white and yellow, most stay dim (photos of Cobalion BW72, Emboar 19, Frost Rotom RT2, Ninetales 7)
   ice: { name: 'Cracked ice', rest: 0.75, through: 1.22, last: `
       { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.90 * (1. - k) + F * 1.45) + F * .30 * (1. - c), .80); } // the print is thin ink on metal: on white the splinters show their own color
     `, draw: `
-      vec2 v = u + .010 * sin(u.yx * 19. + vec2(0., 2.)); vec3 a = vec3(dot(v, vec2(.93, .37)) * 10.5, dot(v, vec2(-.28, .96)) * 9.3, dot(v, vec2(.76, -.65)) * 7.7) + vec3(.3, .7, .1), i = floor(a), q = floor(a + .5), d = abs(a - q);
+      vec2 v = u + .0056 * sin(u.yx * 34.2 + vec2(0., 2.)); vec3 a = vec3(dot(v, vec2(.93, .37)) * 18.9, dot(v, vec2(-.28, .96)) * 16.7, dot(v, vec2(.76, -.65)) * 13.9) + vec3(.3, .7, .1), i = floor(a), q = floor(a + .5), d = abs(a - q);
       vec3 on = step(.40, vec3(fxH(vec2(i.x, 1.7)), fxH(vec2(i.y, 4.1)), fxH(vec2(i.z, 8.3)))); i -= 1. - on; // four in ten lines are left out, so the pieces differ in size
-      vec3 e = vec3(fxH(vec2(q.x, 1.7)), fxH(vec2(q.y, 4.1)), fxH(vec2(q.z, 8.3))); d += step(e, vec3(.40)); d /= vec3(10.5, 9.3, 7.7); float edge = min(d.x, min(d.y, d.z)) * fxW;
-      float r = fxH(i.xy + i.z * 7.3), s = fxH(i.yz + i.x * 3.1), t = fxH(i.zx + i.y * 5.7), g = fract(dot(v, fxTurn(r * 6.28) * vec2(3.1, 0.)) + t), sweep = .55 + .45 * abs(g * 2. - 1.), l = fxLit(r * 3. + dot(H, vec2(s, t) * 2.6 - 1.3), .52) * sweep; l *= .25 + 1.05 * t;
+      vec3 e = vec3(fxH(vec2(q.x, 1.7)), fxH(vec2(q.y, 4.1)), fxH(vec2(q.z, 8.3))); d += step(e, vec3(.40)); d /= vec3(18.9, 16.7, 13.9); float edge = min(d.x, min(d.y, d.z)) * fxW;
+      float r = fxH(i.xy + i.z * 7.3), s = fxH(i.yz + i.x * 3.1), t = fxH(i.zx + i.y * 5.7), g = fract(dot(v, fxTurn(r * 6.28) * vec2(5.6, 0.)) + t), sweep = .55 + .45 * abs(g * 2. - 1.), l = fxLit(r * 3. + dot(H, vec2(s, t) * 2.6 - 1.3), .52) * sweep; l *= .25 + 1.05 * t;
       vec3 hue = fxSpec(dot(H, vec2(.62, .46)) + (s - .5) * .46 + .12 * g + .1); F = mix(hue, vec3(1.), .08 + .58 * smoothstep(.55, 1.05, l)) * (.07 + .13 * s * sweep + 1.55 * l); F *= mix(1., .62 + .38 * smoothstep(0., 1.6, edge), clamp(fxW / 420., 0., 1.)); tone = .60 + .30 * s;
     ` },
 

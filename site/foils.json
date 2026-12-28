@@ -102,13 +102,13 @@
    },
    {
     "title": "Rotom RT1 to RT6, and reverse holos with cracked ice",
-    "look": "Splinters with sharp corners, .03 to .16 card widths, each brushed its own way. About a fourth of them flash white, yellow, green or blue, the others are darker than the print.",
+    "look": "Splinters with sharp corners, most of them .03 to .10 card widths, each brushed its own way. About a fourth of them flash white, yellow, green or blue, the others are darker than the print.",
     "where": "all but the picture; frame, bars and border flat",
     "sure": "photo",
     "sources": [
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/4/e/4e0d4fa3ded3ce5aec81e6f6693b6fc6f96aa481.jpeg",
-      "shows": "Frost Rotom RT2 in the hand (elitefourum.com 48394): splinters of .03 to .16 card widths everywhere but in the picture, bars and border"
+      "shows": "Frost Rotom RT2 in the hand (elitefourum.com 48394): splinters, most of them .03 to .10 card widths, everywhere but in the picture, bars and border"
      }
     ]
    },
@@ -166,8 +166,8 @@
      }
     ]
    }
- ],
- "league-logo": [
+  ],
+  "league-logo": [
    {
     "title": "League promos since 2023",
     "look": "A reverse holo with the Play! Pokémon logo, large, in the foil behind the text, instead of the pebbles with energy symbols.",
@@ -183,8 +183,8 @@
      }
     ]
    }
- ],
- "label-cosmos": [
+  ],
+  "label-cosmos": [
    {
     "title": "Reverse holos in cosmos",
     "look": "By their name cosmos; no photo",
@@ -402,20 +402,6 @@
     ]
    }
   ],
-  "label-confetti": [
-   {
-    "title": "Versions whose name says which foil they have",
-    "look": "As the pattern of that name on other cards",
-    "where": "As on other cards of their set",
-    "sure": "label",
-    "sources": [
-     {
-      "url": "https://www.tcgplayer.com",
-      "shows": "the name of the version"
-     }
-    ]
-   }
-  ],
   "swsh-promos-cosmos": [
    {
     "title": "Cosmos holos: blisters, theme decks, Prize Pack 3, promos",
@@ -431,7 +417,7 @@
    {
     "title": "Celebrations promos in old layouts",
     "look": "Cosmos: tiny specks, dots and a few discs up to .05 wide",
-    "where": "137, 138: picture, Pokémon flat. 136: Mimikyu itself and the golden border. 132, 135: picture and border",
+    "where": "137, 138: picture, Pokémon flat. 136: Mimikyu itself and the golden border. 132: picture and border",
     "sure": "photo",
     "sources": [
      {
@@ -475,6 +461,22 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/8/8/988d5fb118638c70e61bba243c1cd92c520e139b.jpeg",
       "shows": "Pikachu 51 with Pokémon Day stamp (top left)"
+     }
+    ]
+   },
+   {
+    "title": "Porygon2 138, which the price list calls Normal",
+    "look": "Cosmos.",
+    "where": "picture and gray border",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://api.tcgdex.net/v2/en/cards/svp-138",
+      "shows": "cosmos, with the same product number"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Porygon2_(SVP_Promo_138)",
+      "shows": "Cosmos, from the Stellar Crown blister; Pidove’s table says the same"
      }
     ]
    }
@@ -859,114 +861,6 @@
     ]
    }
   ],
-  "xy202": [
-   {
-    "title": "Single prints with sheen: Detective Pikachu promos, Vikavolt (League), Pikachu XY202, the Pyroar box, Armored Mewtwo SM228",
-    "look": "Falling bands.",
-    "where": "picture",
-    "sure": "text",
-    "sources": [
-     {
-      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
-      "shows": "Cosmos, Sheen or Water Web for SM170, SM190, SM198 to SM200, with and without stamp"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/eb50ed1fb5ae03b5bc03d2ac21b6ea76ee5c774f",
-      "shows": "sm170 both"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/85c265c8f227c7a3c32142dd42d5c39f4f11deb1",
-      "shows": "sm190 both"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/ef06a952c1c439b7c725ea1251c75f30b7359052",
-      "shows": "xy202 pikachu league"
-     }
-    ]
-   }
-  ],
-  "sm-promo-stamped": [
-   {
-    "title": "Single prints with sheen: Detective Pikachu promos, Vikavolt (League), Pikachu XY202, the Pyroar box, Armored Mewtwo SM228",
-    "look": "Falling bands.",
-    "where": "picture",
-    "sure": "text",
-    "sources": [
-     {
-      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
-      "shows": "Cosmos, Sheen or Water Web for SM170, SM190, SM198 to SM200, with and without stamp"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/eb50ed1fb5ae03b5bc03d2ac21b6ea76ee5c774f",
-      "shows": "sm170 both"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/85c265c8f227c7a3c32142dd42d5c39f4f11deb1",
-      "shows": "sm190 both"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/ef06a952c1c439b7c725ea1251c75f30b7359052",
-      "shows": "xy202 pikachu league"
-     }
-    ]
-   }
-  ],
-  "sm190": [
-   {
-    "title": "Single prints with sheen: Detective Pikachu promos, Vikavolt (League), Pikachu XY202, the Pyroar box, Armored Mewtwo SM228",
-    "look": "Falling bands.",
-    "where": "picture",
-    "sure": "text",
-    "sources": [
-     {
-      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
-      "shows": "Cosmos, Sheen or Water Web for SM170, SM190, SM198 to SM200, with and without stamp"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/eb50ed1fb5ae03b5bc03d2ac21b6ea76ee5c774f",
-      "shows": "sm170 both"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/85c265c8f227c7a3c32142dd42d5c39f4f11deb1",
-      "shows": "sm190 both"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/ef06a952c1c439b7c725ea1251c75f30b7359052",
-      "shows": "xy202 pikachu league"
-     }
-    ]
-   }
-  ],
-  "sm-promo-boxes": [
-   {
-    "title": "SM promos from blisters, boxes, tins and prereleases",
-    "look": "Cosmos.",
-    "where": "picture; the Pokémon is flat",
-    "sure": "photo",
-    "sources": [
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/0ca002cd1ab52208d351f05624d02a8f9cfaa9f4",
-      "shows": "sm76 cosmos"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/2ced9a3a39ab13e3bce361cef1c36be0a47456d9",
-      "shows": "sm81 cosmos"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/b0b246f69e37404dbf033393e4fe90c918f9e166",
-      "shows": "sm98 cosmos"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/3f4ade82ab574e61754671804e7bb4da51d8ff0b",
-      "shows": "sm162 cosmos"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/ac84debc72c275723e5902ec02befad00ec72315",
-      "shows": "sm183 cosmos"
-     }
-    ]
-   }
-  ],
   "generations-commons": [
    {
     "title": "Generations with Toys R Us, 20th Anniversary and other stamps",
@@ -1027,16 +921,10 @@
   ],
   "championship-symbols": [
    {
-    "title": "League and championship prints, BREAKthrough to Steam Siege",
-    "look": "The reverse holo of the set with a stamp.",
+    "title": "Reverse Valley 110 and Chaos Tower 94 of the championships of 2016",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list.",
     "where": "all but the picture",
-    "sure": "text",
-    "sources": [
-     {
-      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
-      "shows": "the foil of each special print, by card, as the set lists name it"
-     }
-    ]
+    "sure": "none"
    }
   ],
   "toysrus-ces8": [
@@ -1133,14 +1021,6 @@
     ]
    }
   ],
-  "league-prizes-swsh": [
-   {
-    "title": "League, championship and Professor Program reverse holos",
-    "look": "Known as crosshatch: fine crossed lines. No photo of one from these years",
-    "where": "all but the picture",
-    "sure": "none"
-   }
-  ],
   "ancient-trait": [
    {
     "title": "Reverse holos with an Ancient Trait, Primal Clash to Ancient Origins",
@@ -1194,13 +1074,13 @@
   "rotom": [
    {
     "title": "Rotom RT1 to RT6, and reverse holos with cracked ice",
-    "look": "Splinters with sharp corners, .03 to .16 card widths, each brushed its own way. About a fourth of them flash white, yellow, green or blue, the others are darker than the print.",
+    "look": "Splinters with sharp corners, most of them .03 to .10 card widths, each brushed its own way. About a fourth of them flash white, yellow, green or blue, the others are darker than the print.",
     "where": "all but the picture; frame, bars and border flat",
     "sure": "photo",
     "sources": [
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/4/e/4e0d4fa3ded3ce5aec81e6f6693b6fc6f96aa481.jpeg",
-      "shows": "Frost Rotom RT2 in the hand (elitefourum.com 48394): splinters of .03 to .16 card widths everywhere but in the picture, bars and border"
+      "shows": "Frost Rotom RT2 in the hand (elitefourum.com 48394): splinters, most of them .03 to .10 card widths, everywhere but in the picture, bars and border"
      }
     ]
    }
@@ -1217,6 +1097,12 @@
       "shows": "text, as quoted in foilfx/blake.txt: Ancient and Future cards plain"
      }
     ]
+   },
+   {
+    "title": "League, championship and Professor Program cards",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. From 2015 to 2016 on they mostly look like the reverse holo of their set, but some have cosmos.",
+    "where": "all but the picture",
+    "sure": "none"
    }
   ],
   "reverse-me": [
@@ -1249,6 +1135,12 @@
       "shows": "the same, tilted"
      }
     ]
+   },
+   {
+    "title": "League, championship and Professor Program cards",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. From 2015 to 2016 on they mostly look like the reverse holo of their set, but some have cosmos.",
+    "where": "all but the picture",
+    "sure": "none"
    }
   ],
   "reverse-sv-late": [
@@ -1275,6 +1167,24 @@
       "shows": "Pikachu 18 of Paldean Fates and 51 of Temporal Forces, reverse"
      }
     ]
+   },
+   {
+    "title": "Judge 167, Destined Rivals, of the Professor Program",
+    "look": "The reverse holo of the set.",
+    "where": "all but the picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/46115",
+      "shows": "a photo of the card: the same tiles as in the set"
+     }
+    ]
+   },
+   {
+    "title": "League, championship and Professor Program cards",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. From 2015 to 2016 on they mostly look like the reverse holo of their set, but some have cosmos.",
+    "where": "all but the picture",
+    "sure": "none"
    }
   ],
   "reverse-shrouded": [
@@ -1287,8 +1197,18 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/4/1/2/412860a9359ba37de9fec51c3049ff129394a96b.jpeg",
       "shows": "Absol 30, reverse"
+     },
+     {
+      "url": "https://cardgamer.com/games/tcgs/pokemon/pokemon-shrouded-fable-card-list/",
+      "shows": "text: a hexagonal pattern with Poké Balls inside each hexagon"
      }
     ]
+   },
+   {
+    "title": "League, championship and Professor Program cards",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. From 2015 to 2016 on they mostly look like the reverse holo of their set, but some have cosmos.",
+    "where": "all but the picture",
+    "sure": "none"
    }
   ],
   "reverse-sv": [
@@ -1315,6 +1235,24 @@
       "shows": "Pikachu 18 of Paldean Fates and 51 of Temporal Forces, reverse"
      }
     ]
+   },
+   {
+    "title": "Judge 176, Scarlet & Violet, of the Professor Program",
+    "look": "The reverse holo of the set.",
+    "where": "all but the picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/46115",
+      "shows": "a photo of the card: the same tiles as in the set"
+     }
+    ]
+   },
+   {
+    "title": "League, championship and Professor Program cards",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. From 2015 to 2016 on they mostly look like the reverse holo of their set, but some have cosmos.",
+    "where": "all but the picture",
+    "sure": "none"
    }
   ],
   "reverse-swsh": [
@@ -1337,6 +1275,24 @@
       "shows": "Stoutland, Evolving Skies, reverse holo under a lamp: soft green, orange and blue"
      }
     ]
+   },
+   {
+    "title": "Friends in Galar 140, Brilliant Stars, of the Professor Program",
+    "look": "The reverse holo of the set.",
+    "where": "all but the picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/46115",
+      "shows": "a photo of the card: the same tiles as in the set"
+     }
+    ]
+   },
+   {
+    "title": "League, championship and Professor Program cards",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. From 2015 to 2016 on they mostly look like the reverse holo of their set, but some have cosmos.",
+    "where": "all but the picture",
+    "sure": "none"
    }
   ],
   "reverse-sm": [
@@ -1365,21 +1321,15 @@
     ]
    },
    {
-    "title": "League, League Cup and championship prints from 2017 to 2019",
-    "look": "The reverse holo of the set with a stamp.",
-    "where": "all but the picture, as on the reverse holo",
-    "sure": "text",
-    "sources": [
-     {
-      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
-      "shows": "the foil of each special print, by card, as the set lists name it"
-     }
-    ]
-   },
-   {
     "title": "Basic Energy of Sun & Moon and Team Up, reverse holo",
     "look": "No photo seen; drawn like the other reverse holos of the time.",
     "where": "whole card up to the border (assumed)",
+    "sure": "none"
+   },
+   {
+    "title": "League, championship and Professor Program cards",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. From 2015 to 2016 on they mostly look like the reverse holo of their set, but some have cosmos.",
+    "where": "all but the picture",
     "sure": "none"
    }
   ],
@@ -1850,6 +1800,18 @@
       "shows": "raichu break"
      }
     ]
+   },
+   {
+    "title": "Promos: Pokémon BREAK from boxes, XY134 to 136, 154, 155 and 180 to 182",
+    "look": "The squares of all BREAK cards.",
+    "where": "the background",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_BREAK_(TCG)",
+      "shows": "“All Pokémon BREAK cards” have “a unique squared holofoil pattern in the background”; the list on that page has the promos too"
+     }
+    ]
    }
   ],
   "radiant": [
@@ -1866,6 +1828,22 @@
      {
       "url": "https://bleedingcool.com/wp-content/uploads/2019/08/image_6487327-21.jpg",
       "shows": "Radiant Gardevoir: the same"
+     }
+    ]
+   },
+   {
+    "title": "Radiant Pokémon with the Play! Pokémon stamp, Prize Packs Three to Nine except Six",
+    "look": "The foil they have in packs.",
+    "where": "as in packs",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Three_(TCG)",
+      "shows": "foil cards are cosmos, except Pokémon ex, V, VMAX, VSTAR and Radiant Pokémon, “which retain their regular foil patterns”"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/38603",
+      "shows": "the official card lists of all Prize Packs, linked in the first post: which cards were in which"
      }
     ]
    }
@@ -2018,6 +1996,10 @@
      {
       "url": "https://bleedingcool.com/wp-content/uploads/2019/11/IMG_5610.jpeg",
       "shows": "Jirachi, Amazing Rare"
+     },
+     {
+      "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-amazing-rares/",
+      "shows": "text: textured foil like splashes of paint, slightly grainy"
      }
     ]
    }
@@ -2073,6 +2055,10 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/b/2/a/b2acc895e3b34720cd0a28f6745a390dea13a254.jpeg",
       "shows": "R/RGB Mew (French)"
+     },
+     {
+      "url": "https://billsarchive.com/articles/pokemon-tcg-rarities",
+      "shows": "text: an opalescent finish that shifts color; Mewtwo ex, Mew ex and the two Pikachu ex of the Futuristic Box (promos 107 and 109)"
      }
     ]
    }
@@ -2113,6 +2099,10 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/5/6/d/56da646582c38c00a2439d8f6122365bd6ec5308.jpeg",
       "shows": "22/30 to 30/30"
+     },
+     {
+      "url": "https://www.josephwriteranderson.com/blog/pokemon-30th-celebration-pikachu-collection-card-list",
+      "shows": "text: each with a special “fireworks” foil pattern across the entire card"
      }
     ]
    }
@@ -2131,6 +2121,34 @@
      {
       "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
       "shows": "text: the patterns of English cards since 1999, written from close-up videos"
+     },
+     {
+      "url": "https://comicbook.com/gaming/news/pokemon-tcg-debuts-new-foil-treatment-for-ace-spec-cards",
+      "shows": "text: a new full-card holofoil treatment"
+     }
+    ]
+   },
+   {
+    "title": "ACE SPEC cards with the Play! Pokémon stamp, Prize Packs Three to Nine except Six",
+    "look": "The foil they have in packs.",
+    "where": "as in packs",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Five_(TCG)",
+      "shows": "the same for Pokémon ex and ACE SPEC cards"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Seven_(TCG)",
+      "shows": "the same for Pokémon ex and ACE SPEC cards"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Eight_(TCG)",
+      "shows": "the same for Pokémon ex and ACE SPEC cards"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/38603",
+      "shows": "the official card lists of all Prize Packs, linked in the first post: which cards were in which"
      }
     ]
    }
@@ -2265,6 +2283,38 @@
       "shows": "text: \"Double rare cards … a star-like sheen\", \"Tera Pokémon ex … a unique foil across the card and a textured appearance\", parallel foil \"reminiscent of the tile designs of Paldea\""
      }
     ]
+   },
+   {
+    "title": "Tera Pokémon ex with the Play! Pokémon stamp, Prize Packs Three to Nine except Six",
+    "look": "The foil they have in packs.",
+    "where": "as in packs",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Three_(TCG)",
+      "shows": "foil cards are cosmos, except Pokémon ex, V, VMAX, VSTAR and Radiant Pokémon, “which retain their regular foil patterns”"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Four_(TCG)",
+      "shows": "the same for ex, V, VMAX and VSTAR"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Five_(TCG)",
+      "shows": "the same for Pokémon ex and ACE SPEC cards"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Seven_(TCG)",
+      "shows": "the same for Pokémon ex and ACE SPEC cards"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Eight_(TCG)",
+      "shows": "the same for Pokémon ex and ACE SPEC cards"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/38603",
+      "shows": "the official card lists of all Prize Packs, linked in the first post: which cards were in which"
+     }
+    ]
    }
   ],
   "mega-ex": [
@@ -2285,6 +2335,26 @@
      {
       "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
       "shows": "text: the patterns of English cards since 1999, written from close-up videos"
+     }
+    ]
+   },
+   {
+    "title": "Mega Evolution Pokémon ex with the Play! Pokémon stamp, Prize Packs Three to Nine except Six",
+    "look": "The foil they have in packs.",
+    "where": "as in packs",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Eight_(TCG)",
+      "shows": "the same for Pokémon ex and ACE SPEC cards"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Nine_(TCG)",
+      "shows": "the same for Pokémon ex"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/38603",
+      "shows": "the official card lists of all Prize Packs, linked in the first post: which cards were in which"
      }
     ]
    }
@@ -2321,14 +2391,64 @@
       "shows": "the star foil alone, on three promos of a tin"
      }
     ]
+   },
+   {
+    "title": "Pokémon ex with the Play! Pokémon stamp, Prize Packs Three to Nine except Six",
+    "look": "The foil they have in packs.",
+    "where": "as in packs",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Three_(TCG)",
+      "shows": "foil cards are cosmos, except Pokémon ex, V, VMAX, VSTAR and Radiant Pokémon, “which retain their regular foil patterns”"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Four_(TCG)",
+      "shows": "the same for ex, V, VMAX and VSTAR"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Five_(TCG)",
+      "shows": "the same for Pokémon ex and ACE SPEC cards"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Seven_(TCG)",
+      "shows": "the same for Pokémon ex and ACE SPEC cards"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Eight_(TCG)",
+      "shows": "the same for Pokémon ex and ACE SPEC cards"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Nine_(TCG)",
+      "shows": "the same for Pokémon ex"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/38603",
+      "shows": "the official card lists of all Prize Packs, linked in the first post: which cards were in which"
+     }
+    ]
    }
   ],
   "gold": [
    {
     "title": "Gold Trainers and Energy, golden Reshiram and Zekrom, 2012 and 2013",
-    "look": "Only later ones seen in photos (VS Seeker of 2015: upright rainbow columns on gold).",
+    "look": "Gold frame and golden border, as those of 2015; gold with grooves. In a photo only VS Seeker of 2015: upright rainbow columns on gold.",
     "where": "whole card",
-    "sure": "none"
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://images.pokemontcg.io/bw7/153_hires.png",
+      "shows": "Rocky Helmet 153, Boundaries Crossed: the frame is golden, as on the Items of 2015"
+     },
+     {
+      "url": "https://images.pokemontcg.io/bw11/114_hires.png",
+      "shows": "Reshiram 114, Legendary Treasures: gold all over"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "all Secret Rares of these sets are textured"
+     }
+    ]
    },
    {
     "title": "Golden Items and Energy, Primal Clash to Ancient Origins",
@@ -2436,6 +2556,26 @@
       "shows": "the name of the version, or a grading company’s label"
      }
     ]
+   },
+   {
+    "title": "VMAX and VSTAR with the Play! Pokémon stamp, Prize Packs Three to Nine except Six",
+    "look": "The foil they have in packs.",
+    "where": "as in packs",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Three_(TCG)",
+      "shows": "foil cards are cosmos, except Pokémon ex, V, VMAX, VSTAR and Radiant Pokémon, “which retain their regular foil patterns”"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Four_(TCG)",
+      "shows": "the same for ex, V, VMAX and VSTAR"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/38603",
+      "shows": "the official card lists of all Prize Packs, linked in the first post: which cards were in which"
+     }
+    ]
    }
   ],
   "radiant-collection-2016": [
@@ -2506,6 +2646,10 @@
      {
       "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-baby-shiny-pokemon/",
       "shows": "eevee sv41"
+     },
+     {
+      "url": "https://www.codedyellow.com/what-are-pokemon-shiny-vault-cards/",
+      "shows": "text: “white holofoil decorated with gold stars”, on Charmander SV6"
      }
     ]
    },
@@ -2528,7 +2672,7 @@
   ],
   "xy-sm-full-art": [
    {
-    "title": "Secret EX with golden frame",
+    "title": "Secret EX with golden frame, from Primal Clash on, and Dialga EX 122",
     "look": "As the full arts, the frame in textured gold.",
     "where": "whole card",
     "sure": "scan",
@@ -2544,7 +2688,7 @@
     ]
    },
    {
-    "title": "Full art Pokémon-EX and Supporters, XY to Evolutions, and full art EX promos",
+    "title": "Full art Pokémon-EX and Supporters, XY to Evolutions",
     "look": "Fine grooves about .0095 apart over everything, in bows that follow the drawing, slanting on the frame. On them two to four narrow beams (.015 to .03) from top to bottom, each a rainbow. Black stays black.",
     "where": "whole card, the Pokémon too",
     "sure": "photo",
@@ -2560,10 +2704,6 @@
      {
       "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-full-art-trainers/",
       "shows": "winona 108"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/190f1bfe2964112da2055ea8d445c35a8074ddaa",
-      "shows": "xy124 pikachu ex"
      },
      {
       "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261030-155-front.jpg",
@@ -2765,10 +2905,24 @@
   ],
   "deck-holos": [
    {
-    "title": "Basic Energy from decks of 2013",
-    "look": "unknown",
-    "where": "all inside the border; the ball with the symbol is flat (assumed)",
-    "sure": "none"
+    "title": "Holos from theme decks, 2004 to 2010",
+    "look": "Old cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-ex-series-era/",
+      "shows": "cosmos for the deck holos"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-diamond-pearl-era/",
+      "shows": "cosmos for the deck holos"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-platinum-era/",
+      "shows": "cosmos for the deck holos"
+     }
+    ]
    }
   ],
   "black-white-flare": [
@@ -2781,6 +2935,10 @@
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)",
       "shows": "text, as quoted in foilfx/blake.txt: \"Tinsel Holofoil returned as a once-off in Black Bolt and White Flare … also having Tinsel Holofoil borders\""
+     },
+     {
+      "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
+      "shows": "text: \"New Tinsel\", darker than the old one, its lines vary in thickness"
      }
     ]
    }
@@ -3029,66 +3187,20 @@
       "shows": "xy202 pikachu league"
      }
     ]
-   }
-  ],
-  "promos-2011-2019": [
-   {
-    "title": "Promos and blister holos, 2011 to 2013",
-    "look": "Cosmos in small squares (\"pixel cosmos\"); reprints after November 2013 with round dots.",
-    "where": "picture; Pokémon flat",
-    "sure": "photo",
-    "sources": [
-     {
-      "url": "https://i.imgur.com/p7ybYb7.jpg",
-      "shows": "Axew BW10, close (elitefourum.com 25429): cosmos made of small squares, only behind Axew"
-     }
-    ]
    },
    {
-    "title": "XY promos from blisters, boxes and tins",
-    "look": "Cosmos: dots and discs.",
-    "where": "picture; the Pokémon is flat",
-    "sure": "photo",
+    "title": "Secret Mega Evolutions of 2014: M Charizard EX 107 and 108, M Kangaskhan EX 109, M Heracross EX 112, M Lucario EX 113, M Manectric EX 120, M Gengar EX 121",
+    "look": "Smooth, like the regular print of the same card; only the bars are golden.",
+    "where": "as on the regular ones",
+    "sure": "text",
     "sources": [
      {
-      "url": "https://efour.b-cdn.net/uploads/default/46f0b6c7eb322225facf917b2ba8239f3facf074",
-      "shows": "xy89 pikachu cosmos"
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
+      "shows": "counts 11, 9 and 10 smooth cards in Flashfire, Furious Fists and Phantom Forces: the 8, 7 and 8 regular Pokémon-EX and these 3, 2 and 2. Secret Rares are textured “from Phantom Forces” on, there Dialga EX 122, a full art"
      },
      {
-      "url": "https://efour.b-cdn.net/uploads/default/6b4f0554ddf0fcd1c84a2fa6adb1120db1e47c56",
-      "shows": "xy95 pikachu cosmos"
-     },
-     {
-      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261014-71-front.jpg",
-      "shows": "magikarp xy143"
-     }
-    ]
-   },
-   {
-    "title": "SM promos from blisters, boxes, tins and prereleases",
-    "look": "Cosmos.",
-    "where": "picture; the Pokémon is flat",
-    "sure": "photo",
-    "sources": [
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/0ca002cd1ab52208d351f05624d02a8f9cfaa9f4",
-      "shows": "sm76 cosmos"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/2ced9a3a39ab13e3bce361cef1c36be0a47456d9",
-      "shows": "sm81 cosmos"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/b0b246f69e37404dbf033393e4fe90c918f9e166",
-      "shows": "sm98 cosmos"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/3f4ade82ab574e61754671804e7bb4da51d8ff0b",
-      "shows": "sm162 cosmos"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/ac84debc72c275723e5902ec02befad00ec72315",
-      "shows": "sm183 cosmos"
+      "url": "https://assets.tcgdex.net/en/xy/xy2/108/high.webp",
+      "shows": "scan of 108: the picture and layout of 69"
      }
     ]
    }
@@ -3099,30 +3211,6 @@
     "look": "Not seen lit; the holo of the time.",
     "where": "whole card, the ball with the symbol is flat",
     "sure": "none"
-   },
-   {
-    "title": "Commons to Rares, 30th Celebration",
-    "look": "Smooth foil without glitter, soft level sheen; the stamp is flat.",
-    "where": "picture and gray border; the Pokémon and the stamp are flat",
-    "sure": "photo",
-    "sources": [
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/4/1/841d88c0fd97fabc9c3af2d4be00fb4fdcf562b8.jpeg",
-      "shows": "Volbeat 3 and a stack of others, unlit"
-     }
-    ]
-   },
-   {
-    "title": "Promos with the holo of their time",
-    "look": "As the Holo Rares.",
-    "where": "picture and gray border; the Pokémon is flat",
-    "sure": "text",
-    "sources": [
-     {
-      "url": "https://www.elitefourum.com/t/44165/40",
-      "shows": "text and photo: promos with \"the basic Mirage Holo style that we see on holos in booster packs\""
-     }
-    ]
    },
    {
     "title": "Holo Rares since Scarlet & Violet",
@@ -3254,9 +3342,15 @@
    },
    {
     "title": "ACE SPEC",
-    "look": "No photo found.",
+    "look": "Tinsel, as on the other holos of these years. No photo found.",
     "where": "now picture and border",
-    "sure": "none"
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
+      "shows": "text: \"The older ACE SPECs from the Black & White era used a Tinsel holo\""
+     }
+    ]
    },
    {
     "title": "Holo Rares, Black & White to Legendary Treasures",
@@ -3355,15 +3449,27 @@
    },
    {
     "title": "Holo printings of POP Series 1 to 5",
-    "look": "Unknown: our pictures are of the plain printing, and no photo of the holo one was found.",
-    "where": "assumed: the background",
-    "sure": "none"
+    "look": "Old cosmos, says the list that names them; our pictures are of the plain printing.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-ex-series-era/",
+      "shows": "POP Series 1 to 4: cosmos for every holo; Series 5: for Ho-Oh, Lugia, Mew δ and Pikachu"
+     }
+    ]
    },
    {
-    "title": "Holo printings of six promo Pokémon-ex: Kyogre 1, Groudon 2, and Armaldo, Tyranitar, Celebi and Ho-Oh of POP Series 1 to 3",
-    "look": "Unknown: our pictures show the plain printing with a yellow border.",
+    "title": "Holo printings of promo Pokémon-ex: Armaldo, Tyranitar, Celebi and Ho-Oh of POP Series 1 to 3",
+    "look": "Old cosmos; our pictures show the plain printing with a yellow border.",
     "where": "assumed: border and picture, as on other Pokémon-ex",
-    "sure": "none"
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-ex-series-era/",
+      "shows": "names them under cosmos"
+     }
+    ]
    },
    {
     "title": "Holo Rares, secret rares, Nintendo promos, deck and league holos, 2003 to 2007",
@@ -3566,6 +3672,758 @@
     "sources": [
      {
       "shows": "Charizard, upright streaks, stars of both kinds; Machamp, level streaks"
+     }
+    ]
+   }
+  ],
+  "promos-tinsel": [
+   {
+    "title": "Black & White promos from prereleases, boxes and tins",
+    "look": "Tinsel, as the holos of their time.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "names each: Snivy BW1 to Zekrom BW5, Serperior BW20 to Samurott BW22, Victini BW32, Druddigon BW80 and the prereleases BW40, 48, 51, 53, 75, 84 with their Staff cards"
+     },
+     {
+      "url": "https://pokumon.com/card/metagross-bw75-english-promo/",
+      "shows": "Metagross BW75, Volcarona BW40, Serperior BW20: “Tinsel”, with photos"
+     }
+    ]
+   }
+  ],
+  "promos-ice": [
+   {
+    "title": "Promos with cracked ice",
+    "look": "Cracked ice.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "Virizion, Terrakion and Cobalion, BW70 to BW72"
+     },
+     {
+      "url": "https://pokumon.com/card/cobalion-bw72-english-promo/",
+      "shows": "Cobalion BW72: “Cracked Ice”, with a photo: splinters of .03 to .09 card widths"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-heartgold-soulsilver-era/",
+      "shows": "Plusle, Minun, Hitmonchan and Hitmonlee, HGSS16, 17, 24 and 25: only with cracked ice"
+     }
+    ]
+   }
+  ],
+  "promos-mirror": [
+   {
+    "title": "Thundurus BW41, Tornadus BW42 and Lillipup BW52",
+    "look": "Smooth, no pattern.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "reverse holo promos with the mirror pattern: these three"
+     }
+    ]
+   },
+   {
+    "title": "N BW100",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list.",
+    "where": "all but the picture",
+    "sure": "none"
+   }
+  ],
+  "promos-sheen": [
+   {
+    "title": "XY promos from prereleases, boxes and events",
+    "look": "Falling bands.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
+      "shows": "names the fifteen of the prereleases; counts 58 promos with sheen: our 35 and the 23 with a full picture"
+     },
+     {
+      "url": "https://pokumon.com/card/machamp-xy13-english-promo/",
+      "shows": "Machamp XY13, Chesnaught XY68, Moltres XY127 and Gym Badge XY210: “Mirror”, Pokumon’s word for smooth foil; photos of 13, 68, 127 and 203"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/ef06a952c1c439b7c725ea1251c75f30b7359052",
+      "shows": "xy202 pikachu league"
+     }
+    ]
+   },
+   {
+    "title": "Detective Pikachu promos",
+    "look": "Falling bands. The ones with the stamp of the film, and Detective Pikachu SM190 without it.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
+      "shows": "Cosmos, Sheen or Water Web for SM170, SM190, SM198 to SM200, with and without stamp"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/eb50ed1fb5ae03b5bc03d2ac21b6ea76ee5c774f",
+      "shows": "sm170 both"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/85c265c8f227c7a3c32142dd42d5c39f4f11deb1",
+      "shows": "sm190 both"
+     }
+    ]
+   }
+  ],
+  "promos-web": [
+   {
+    "title": "Sun & Moon promos: prereleases, the first three, Zorua SM83, Detective Pikachu SM190 with the stamp",
+    "look": "Water web, as the holos of their time.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://pokumon.com/holofoil/ripple/",
+      "shows": "“Ripple”, Pokumon’s word for it, for a card or more of every one of the twelve prereleases: SM10, 21, 46, 73, 94, 95, 118, 129, 151, 180, 181, 204 and 219; also Rowlet SM1 and Zorua SM83. With photos of 1, 10, 46, 73, 74, 83 and 158"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
+      "shows": "Water Web for Detective Pikachu SM190 with the stamp"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/85c265c8f227c7a3c32142dd42d5c39f4f11deb1",
+      "shows": "sm190 both"
+     }
+    ]
+   }
+  ],
+  "promos-cosmos": [
+   {
+    "title": "Promos and blister holos, 2011 to 2013",
+    "look": "Cosmos in small squares (\"pixel cosmos\"); reprints after November 2013 with round dots.",
+    "where": "picture; Pokémon flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://i.imgur.com/p7ybYb7.jpg",
+      "shows": "Axew BW10, close (elitefourum.com 25429): cosmos made of small squares, only behind Axew"
+     }
+    ]
+   },
+   {
+    "title": "XY promos from blisters, boxes and tins",
+    "look": "Cosmos: dots and discs.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/46f0b6c7eb322225facf917b2ba8239f3facf074",
+      "shows": "xy89 pikachu cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/6b4f0554ddf0fcd1c84a2fa6adb1120db1e47c56",
+      "shows": "xy95 pikachu cosmos"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261014-71-front.jpg",
+      "shows": "magikarp xy143"
+     }
+    ]
+   },
+   {
+    "title": "SM promos from blisters, boxes, tins and prereleases",
+    "look": "Cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/0ca002cd1ab52208d351f05624d02a8f9cfaa9f4",
+      "shows": "sm76 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/2ced9a3a39ab13e3bce361cef1c36be0a47456d9",
+      "shows": "sm81 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/b0b246f69e37404dbf033393e4fe90c918f9e166",
+      "shows": "sm98 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/3f4ade82ab574e61754671804e7bb4da51d8ff0b",
+      "shows": "sm162 cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/ac84debc72c275723e5902ec02befad00ec72315",
+      "shows": "sm183 cosmos"
+     }
+    ]
+   },
+   {
+    "title": "All of them, one by one",
+    "look": "Cosmos. Which promos have it can’t be told from the year: the same months have some with tinsel, sheen or water web.",
+    "where": "picture; the Pokémon is flat; XY49, 57 to 59, 92 and 93: whole card",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "the Black & White promos with cosmos, by name"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
+      "shows": "counts 65 XY promos with cosmos, as many as here"
+     },
+     {
+      "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
+      "shows": "cosmos is the default for promos from tins and blisters"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/SM_Black_Star_Promos_(TCG)",
+      "shows": "Cosmos for SM170 and SM198 to SM200; which box or blister each Sun & Moon promo came from"
+     },
+     {
+      "url": "https://pokumon.com",
+      "shows": "“Cosmos” on the pages of SM15, 44, 65, 77, 87, 107, 123, 135, 142, 145, 157, 177, 214, 226 and 235"
+     }
+    ]
+   },
+   {
+    "title": "SM22 to 24, 29, 31, 64 and 85",
+    "look": "Drawn with cosmos, as other promos from boxes. Nobody has shown or named them or another card of their box, so they have no name on the site.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "none"
+   }
+  ],
+  "promos-line": [
+   {
+    "title": "Sword & Shield promos from prereleases and the first three",
+    "look": "Line, as the holos of their time.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://pokumon.com/promo_set/swsh/",
+      "shows": "“Line” for a card or more of ten of the twelve prereleases: SWSH9, 25, 37, 68, 122, 124, 171, 185, 205, 241, 242, 270 and 271"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/SWSH_Black_Star_Promos_(TCG)",
+      "shows": "Line for Grookey, Scorbunny and Sobble, SWSH1 to 3"
+     }
+    ]
+   },
+   {
+    "title": "Prereleases of Battle Styles and Chilling Reign, SWSH88 to 91 and 112 to 115",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "none"
+   }
+  ],
+  "swsh-promos-smooth": [
+   {
+    "title": "Rowlet, Cyndaquil and Oshawott from the Pokémon GO tins",
+    "look": "No pattern.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Rowlet_(SWSH_Promo_220)",
+      "shows": "one print with mirror foil, one with cosmos"
+     }
+    ]
+   }
+  ],
+  "sv-promos-shiny": [
+   {
+    "title": "Nine shiny Pokémon, promos of Paldean Fates",
+    "look": "Silver with narrow slanting bands, as the Shiny Rares of the set.",
+    "where": "whole card but the Pokémon",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://assets.tcgdex.net/en/sv/svp/069/high.png",
+      "shows": "Fidough 69: silver ground and frame, as the Shiny Rares"
+     },
+     {
+      "url": "https://pokumon.com",
+      "shows": "“Textured” and “Shiny” for these cards"
+     }
+    ]
+   }
+  ],
+  "promos-mirage": [
+   {
+    "title": "Sprigatito, Fuecoco and Quaxly, promos 1 to 3",
+    "look": "Mirage.",
+    "where": "picture and gray border; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/SVP_Black_Star_Promos_(TCG)",
+      "shows": "Mirage for all three"
+     }
+    ]
+   },
+   {
+    "title": "Promos from prereleases since 2023",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. Pokumon says “Mirror” for eight of them (6, 19, 20, 37, 39, 57, 58 and 89), its word for foil without a pattern; Pidove’s table of the promos with cosmos has none of them.",
+    "where": "picture and gray border; the Pokémon is flat",
+    "sure": "none"
+   }
+  ],
+  "promos-2003-2010": [
+   {
+    "title": "Promos of 2003 to 2010",
+    "look": "Old cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-ex-series-era/",
+      "shows": "the Nintendo promos with cosmos, by name, Pokémon-ex too"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-diamond-pearl-era/",
+      "shows": "all 51 Diamond & Pearl promos"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-heartgold-soulsilver-era/",
+      "shows": "19 HeartGold & SoulSilver promos, by name"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/World_Collection_(TCG)",
+      "shows": "Pikachu World Collection of 2010: “each print is a Cosmos Holofoil”"
+     }
+    ]
+   }
+  ],
+  "stamped-cosmos": [
+   {
+    "title": "Stamped cards with cosmos",
+    "look": "Cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-ex-series-era/",
+      "shows": "Armaldo of the Sandstorm prerelease, the League’s Energy, Flygon and Salamence, the three championship cards of 2005"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-heartgold-soulsilver-era/",
+      "shows": "Pichu and Leafeon of the prereleases"
+     },
+     {
+      "url": "https://pokumon.com",
+      "shows": "Corviknight and Snorlax with the logo of their set, Sandaconda from GameStop: “Cosmos”"
+     }
+    ]
+   }
+  ],
+  "stamped-tinsel": [
+   {
+    "title": "Prereleases of Black & White: Darmanitan, Gigalith, Victini, Arcanine",
+    "look": "Tinsel.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "names all four, with the stamp and with Staff"
+     }
+    ]
+   }
+  ],
+  "stamped-sheen": [
+   {
+    "title": "Vivillon, Aegislash and Gengar Spirit Link; prereleases and League cards of Evolutions",
+    "look": "Falling bands, also where the set has starlight.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
+      "shows": "names each"
+     },
+     {
+      "url": "https://pokumon.com/card/first-place-mew-53-108-pokemon-league-special-print/",
+      "shows": "Mew 53, 1st Place, with a photo, and the four prereleases of Evolutions: “Mirror”, Pokumon’s word for smooth foil"
+     }
+    ]
+   }
+  ],
+  "stamped-web": [
+   {
+    "title": "Wimpod and Salandit, Charmander and Charmeleon from boxes of 2017",
+    "look": "Water web.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Guardians_Rising_(TCG)",
+      "shows": "Water Web for both"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Burning_Shadows_(TCG)",
+      "shows": "Water Web for both"
+     }
+    ]
+   }
+  ],
+  "stamped-line": [
+   {
+    "title": "Set logos, shop cards and boxes of Sword & Shield with line",
+    "look": "Line, as in the set.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://pokumon.com",
+      "shows": "“Line” for Hisuian Zoroark 76 and Dragonite 131 with the logo of the set and from the shops, and for the three starters of the Galar Collection"
+     }
+    ]
+   }
+  ],
+  "stamped-mirage": [
+   {
+    "title": "Sprigatito, Fuecoco and Quaxly of the Collector Chest, summer 2023",
+    "look": "Mirage.",
+    "where": "picture and gray border; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Paldea_Evolved_(TCG)",
+      "shows": "Mirage Holofoil for all three"
+     }
+    ]
+   }
+  ],
+  "kalos-starter": [
+   {
+    "title": "Kalos Starter Set, November 2013",
+    "look": "Falling bands: the holo of the XY years, three months before the first set.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
+      "shows": "sheen for its holos"
+     }
+    ]
+   }
+  ],
+  "battle-arena": [
+   {
+    "title": "Trainers and Energy cards from decks of 2014 to 2016",
+    "look": "Falling bands.",
+    "where": "picture; Energy cards: whole card",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
+      "shows": "sheen: Trainers’ Mail, Delinquent, Professor Sycamore and Professor’s Letter from the Battle Arena Decks, and the nine “XY Energies”"
+     }
+    ]
+   }
+  ],
+  "calendar": [
+   {
+    "title": "Holiday Calendars",
+    "look": "Cosmos.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://pokumon.com/card/snowflake-stamp-abomasnow-010-198-cosmos-holo-silver-snowflake-stamp-holiday-calendar-2022-exclusive-special-print/",
+      "shows": "Abomasnow 10, Delibird 32, Pikachu 49: “Cosmos Holo”, with photos"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Lapras_(Sword_%26_Shield_48)",
+      "shows": "the Holiday Calendar of 2022 has cosmos"
+     }
+    ]
+   }
+  ],
+  "trick-or-trade": [
+   {
+    "title": "Trick or Trade 2023",
+    "look": "Mirage, also on cards from sets that have line.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/7/0/87027519faad7b0b9a063c3c7bb79e2042ae4402.jpeg",
+      "shows": "Pikachu 62 with the pumpkin stamp (top right)"
+     },
+     {
+      "url": "https://pokumon.com/card/trick-or-trade-gengar-066-196-mirage-holo-pikachu-jack-o-lantern-stamp-trick-or-trade-booster-bundle-2023-exclusive-special-print/",
+      "shows": "Gengar 66 and Chandelure 26: “Mirage Holo”, with photos"
+     }
+    ]
+   }
+  ],
+  "trick-or-trade-2022": [
+   {
+    "title": "Trick or Trade 2022",
+    "look": "Line.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://pokumon.com/card/trick-or-trade-gengar-057-198-line-holo-pikachu-jack-o-lantern-stamp-trick-or-trade-booster-bundle-exclusive-special-print/",
+      "shows": "Gengar 57: “Line Holo”, with a photo; Mewtwo 56 the same"
+     }
+    ]
+   }
+  ],
+  "prize-pack": [
+   {
+    "title": "Prize Packs from the third series on",
+    "look": "Cosmos on ordinary cards. Cards that are foil all over keep the foil they have in the set.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Three_(TCG)",
+      "shows": "Cosmos for all but Pokémon V, VMAX, VSTAR, ex and Radiant Pokémon; the pages of Four, Five, Seven, Eight and Nine say the same for theirs"
+     },
+     {
+      "url": "https://pokumon.com/card/holofoil-play-pokemon-kyogre-036-159-play-pokemon-prize-pack-series-4-special-print/",
+      "shows": "Kyogre 36: “Cosmos”, with a photo"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/38603",
+      "shows": "the official card lists of all Prize Packs, linked in the first post: which cards were in which"
+     }
+    ]
+   }
+  ],
+  "prize-pack-first": [
+   {
+    "title": "Snorlax 131, Level Ball 129 and Inteleon 43 of the first two Prize Packs",
+    "look": "Line, as in the sets.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://pokumon.com",
+      "shows": "“Line” for each of the three"
+     }
+    ]
+   },
+   {
+    "title": "The others of the first two Prize Packs",
+    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "none"
+   }
+  ],
+  "league-mirror": [
+   {
+    "title": "League cards of 2012 to 2014 with smooth foil, and those of BREAKthrough",
+    "look": "Smooth, no pattern, where others of their time have crosshatch or symbols.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "Enhanced Hammer, Skyla, Escape Rope and Bianca with the League’s stamp: mirror"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
+      "shows": "the Kalos Starter Set’s League cards, and all stamped ones of BREAKthrough: mirror"
+     },
+     {
+      "url": "https://pokumon.com/card/second-place-marowak-78-162-pokemon-league-special-print/",
+      "shows": "Marowak 78, 2nd Place: “Mirror”"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Miscellaneous_Promotional_cards_(TCG)",
+      "shows": "crosshatch until the season of 2015 to 2016, then mirror for BREAKthrough, then the usual reverse holo"
+     }
+    ]
+   }
+  ],
+  "stamped-plasma": [
+   {
+    "title": "Plasma Energy with Play! Pokémon’s stamp",
+    "look": "Crosshatch.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "crosshatch for Plasma Energy 106, Plasma Freeze"
+     }
+    ]
+   }
+  ],
+  "pop9-raichu": [
+   {
+    "title": "Raichu 3, POP Series 9",
+    "look": "Cracked ice around the picture.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-platinum-era/",
+      "shows": "its reverse holo, from a Supreme Victors blister, has cracked ice"
+     }
+    ]
+   }
+  ],
+  "nintendo-reverse": [
+   {
+    "title": "Treecko 3, Torchic 8 and Mudkip 10, promos with foil around the picture",
+    "look": "Smooth rainbow.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-ex-series-era/",
+      "shows": "the same reverse holo for all three, whatever their set had"
+     }
+    ]
+   }
+  ],
+  "energy-holo": [
+   {
+    "title": "Pansage, Pansear and Panpour, “Energy holo”",
+    "look": "Type symbols, the reverse holo of the next sets.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "reverse holo with the Energy pattern for the three"
+     }
+    ]
+   }
+  ],
+  "deck-ice": [
+   {
+    "title": "Deck holos of 2011 to 2013",
+    "look": "Cracked ice.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-heartgold-soulsilver-era/",
+      "shows": "Tangrowth 34, Call of Legends"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "Scolipede and Krookodile, Black and White Kyurem, Giratina and others from theme decks"
+     }
+    ]
+   }
+  ],
+  "delta-decks": [
+   {
+    "title": "Latias δ and Latios δ from a deck; Pelipper δ and Zangoose δ of POP Series 5",
+    "look": "Smooth rainbow.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-ex-series-era/",
+      "shows": "“Refractor”, smooth rainbow foil, for all four"
+     }
+    ]
+   }
+  ],
+  "secret-item-2012": [
+   {
+    "title": "Pokémon Catcher 111, Dark Explorers",
+    "look": "Fine grooves over the whole card. The frame is silver; only the thing in the picture is golden.",
+    "where": "whole card",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://assets.tcgdex.net/en/bw/bw5/111/high.png",
+      "shows": "scan of the card: engraved lines all over"
+     }
+    ]
+   }
+  ],
+  "celebration-30": [
+   {
+    "title": "Commons to Rares, 30th Celebration",
+    "look": "Smooth foil without glitter, soft level sheen; the stamp is flat.",
+    "where": "picture and gray border; the Pokémon and the stamp are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/4/1/841d88c0fd97fabc9c3af2d4be00fb4fdcf562b8.jpeg",
+      "shows": "Volbeat 3 and a stack of others, unlit"
+     }
+    ]
+   }
+  ],
+  "unproven": [
+   {
+    "title": "Versions whose foil nobody has shown or described",
+    "look": "Drawn without a pattern, as bands of light.",
+    "where": "as on others of its set",
+    "sure": "none"
+   },
+   {
+    "title": "Landorus BW43, Genesect BW99, Bronzong XY21, Pikachu SM4 and others",
+    "look": "Two sources say different things, or say there’s no foil at all.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "none"
+   }
+  ],
+  "pop9-rotom": [
+   {
+    "title": "Rotom 5, POP Series 9",
+    "look": "Cracked ice.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-platinum-era/",
+      "shows": "the English holo has cracked ice, from a Rising Rivals blister; the one with cosmos is French"
+     },
+     {
+      "url": "https://flipsidegaming.com/products/pokemon-pop9-rotom-cracked-ice-holofoil-pop9-5",
+      "shows": "a shop: “Cracked Ice Holofoil”"
+     }
+    ]
+   }
+  ],
+  "professor-cosmos": [
+   {
+    "title": "Community Center 146 of the Professor Program, Rosa’s Encouragement 84 of the Professor Cup",
+    "look": "Cosmos. On Community Center the tiles of the set are printed over it.",
+    "where": "all but the picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://www.elitefourum.com/t/46115",
+      "shows": "photos of Community Center (post 13) and of the Champion’s Rosa’s Encouragement (post 62): dots and circles all over"
+     },
+     {
+      "url": "https://docs.google.com/spreadsheets/d/1qBYCdNRng_2nTp_ljkLhN6ViQwvHrRj4/htmlview",
+      "shows": "Pidove’s table: “Reverse cosmos” for both, and Top 8, Top 4, Finalist and Champion for Rosa’s Encouragement"
+     }
+    ]
+   }
+  ],
+  "xy-smooth-ex": [
+   {
+    "title": "Charizard, Blastoise, Venusaur, Pikachu, Mewtwo and Mew EX, XY121 to XY126",
+    "look": "Smooth: narrow upright bands of light, no grooves.",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/190f1bfe2964112da2055ea8d445c35a8074ddaa",
+      "shows": "Pikachu EX XY124 beside its jumbo: upright bands, no grooves"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
+      "shows": "counts 72 smooth (“glossy”) XY promos, which only works out with these six, and names five with grooves, all with an “a” in the number"
      }
     ]
    }

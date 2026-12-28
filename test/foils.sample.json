@@ -1,8 +1,8 @@
 {
  "given-away": [
-  {"id":"650959-h","pid":650959,"name":"Cryogonal 47","no":"47/191","set":"Surging Sparks","d":202411,"type":"Common","variant":"Holiday Calendar","sp":[615],"tags":["holo","water-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv08/047","where":"frame plain"},
   {"id":"694625-h","pid":694625,"name":"Ho-Oh 10","no":"10/86","set":"Chaos Rising","d":202605,"type":"Rare","variant":"GameStop exclusive","sp":[250],"tags":["holo","fire-type","rare"],"img":"https://images.scrydex.com/pokemon/me4-10gs/small","where":"frame plain"},
-  {"id":"668959-h","pid":668959,"name":"Zoroark 62","no":"62/86","set":"White Flare","d":202507,"type":"Rare","variant":"White Flare stamp","sp":[571],"tags":["holo","stamped","darkness-type","rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sv/sv10.5w/062","where":"frame plain"}
+  {"id":"668959-h","pid":668959,"name":"Zoroark 62","no":"62/86","set":"White Flare","d":202507,"type":"Rare","variant":"White Flare stamp","sp":[571],"tags":["holo","stamped","darkness-type","rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sv/sv10.5w/062","where":"frame plain"},
+  {"id":"702300-h","pid":702300,"name":"Dawn 87","no":"87/94","set":"Phantasmal Flames","d":202511,"type":"Uncommon","variant":"Ultra Ball League","sp":[],"tags":["holo","stamped","supporter","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/me/me02/087","where":"frame"}
  ],
  "league-logo": [
   {"id":"605076-r","pid":605076,"name":"Pidgey 16","no":"16/165","set":"151","d":202309,"type":"Common","variant":"League promo · Reverse holo","sp":[16],"tags":["reverse-holo","stamped","championship","colorless-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv03.5/016","where":"reverse"},
@@ -61,9 +61,6 @@
   {"id":"161465-h","name":"Rockruff SM6","no":"SM6","set":"SM Promos","d":201701,"type":"Promo","variant":"General Mills promo","sp":[744],"tags":["holo","promo","fighting-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM06","where":"window plain"},
   {"id":"232765-h","name":"Gossifleur SWSH10","no":"SWSH10","set":"Sword & Shield Promos","d":202002,"type":"Promo","variant":"General Mills promo","sp":[829],"tags":["holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH010","where":"window plain"}
  ],
- "label-confetti": [
-  {"id":"575895-h","name":"Kyogre 36","no":"36/159","set":"Crown Zenith","d":202301,"type":"Holo Rare","variant":"Pixel holo","sp":[382],"tags":["holo","water-type","holo-rare"],"img":"https://assets.tcgdex.net/en/swsh/swsh12.5/036","where":"window plain"}
- ],
  "swsh-promos-cosmos": [
   {"id":"247386-h","name":"Special Delivery Bidoof SWSH177","no":"SWSH177","set":"Sword & Shield Promos","d":202108,"type":"Promo","sp":[399],"tags":["holo","promo","colorless-type"],"img":"https://images.pokemontcg.io/swshp/SWSH177.png","where":"window plain"},
   {"id":"232453-h","name":"Dedenne SWSH80","no":"SWSH80","set":"Sword & Shield Promos","d":202101,"type":"Promo","sp":[702],"tags":["holo","promo","psychic-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH080","where":"window plain"},
@@ -72,7 +69,8 @@
  "sv-promos-cosmos": [
   {"id":"554297-h","name":"Snorlax 122","no":"122","set":"Scarlet & Violet Promos","d":202406,"type":"Promo","sp":[143],"tags":["holo","promo","colorless-type"],"img":"https://assets.tcgdex.net/en/sv/svp/122","where":"frame plain"},
   {"id":"594410-h","name":"Pachirisu 158","no":"158","set":"Scarlet & Violet Promos","d":202501,"type":"Promo","sp":[417],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/sv/svp/158","where":"frame plain"},
-  {"id":"637662-h","name":"Zarude 199","no":"199","set":"Scarlet & Violet Promos","d":202506,"type":"Promo","sp":[893],"tags":["holo","cosmos","promo","grass-type"],"img":"https://assets.tcgdex.net/en/sv/svp/199","where":"frame plain"}
+  {"id":"637662-h","name":"Zarude 199","no":"199","set":"Scarlet & Violet Promos","d":202506,"type":"Promo","sp":[893],"tags":["holo","cosmos","promo","grass-type"],"img":"https://assets.tcgdex.net/en/sv/svp/199","where":"frame plain"},
+  {"id":"585577-n","pid":585577,"name":"Porygon2 138","no":"138","set":"Scarlet & Violet Promos","d":202409,"type":"Promo","sp":[233],"tags":["cosmos","promo","colorless-type"],"stage":"Stage 1","foil":"h","img":"https://assets.tcgdex.net/en/sv/svp/138","where":"frame plain"}
  ],
  "me-promos-cosmos": [
   {"id":"656255-h","name":"Drifloon 5","no":"5","set":"Mega Evolution Promos","d":202510,"type":"Promo","sp":[425],"tags":["holo","cosmos","promo","psychic-type"],"img":"https://assets.tcgdex.net/en/me/mep/005","where":"frame plain"},
@@ -173,22 +171,6 @@
   {"id":"88014-r","name":"Pichu 35","no":"35/53","set":"Wizards Black Star Promos","d":200110,"type":"Promo","sp":[172],"tags":["reverse-holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/base/basep/35","where":"reverse"},
   {"id":"85270-r","name":"Entei 34","no":"34/53","set":"Wizards Black Star Promos","d":200109,"type":"Promo","sp":[244],"tags":["reverse-holo","promo","fire-type"],"img":"https://assets.tcgdex.net/en/base/basep/34","where":"reverse"}
  ],
- "xy202": [
-  {"id":"127434-h","name":"Pikachu XY202","no":"XY202","set":"XY Promos","d":201611,"type":"Promo","variant":"Pokémon League","sp":[25],"tags":["holo","promo","stamped","championship","lightning-type"],"foil":"evolutions","img":"https://images.pokemontcg.io/xyp/XY202.png","where":"window plain"}
- ],
- "sm-promo-stamped": [
-  {"id":"206823-h","name":"Detective Pikachu SM170","no":"SM170","set":"SM Promos","d":201904,"type":"Promo","variant":"Stamped","sp":[25],"tags":["holo","promo","stamped","lightning-type"],"img":"https://images.pokemontcg.io/smp/SM170.png","where":"window plain"},
-  {"id":"196992-h","name":"Detective Pikachu SM190","no":"SM190","set":"SM Promos","d":201905,"type":"Promo","variant":"Stamped","sp":[25],"tags":["holo","promo","stamped","lightning-type"],"img":"https://images.pokemontcg.io/smp/SM190.png","where":"window plain"},
-  {"id":"206826-h","name":"Snubbull SM200","no":"SM200","set":"SM Promos","d":201907,"type":"Promo","variant":"Detective Pikachu stamp","sp":[209],"tags":["holo","promo","stamped","fairy-type"],"img":"https://images.pokemontcg.io/smp/SM200.png","where":"window plain"}
- ],
- "sm190": [
-  {"id":"189805-h","name":"Detective Pikachu SM190","no":"SM190","set":"SM Promos","d":201905,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://images.pokemontcg.io/smp/SM190.png","where":"window plain"}
- ],
- "sm-promo-boxes": [
-  {"id":"190940-h","name":"Detective Pikachu SM170","no":"SM170","set":"SM Promos","d":201904,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://images.pokemontcg.io/smp/SM170.png","where":"window plain"},
-  {"id":"188321-h","name":"Psyduck SM199","no":"SM199","set":"SM Promos","d":201906,"type":"Promo","sp":[54],"tags":["holo","promo","water-type"],"img":"https://images.pokemontcg.io/smp/SM199.png","where":"window plain"},
-  {"id":"188322-h","name":"Snubbull SM200","no":"SM200","set":"SM Promos","d":201907,"type":"Promo","sp":[209],"tags":["holo","promo","fairy-type"],"img":"https://images.pokemontcg.io/smp/SM200.png","where":"window plain"}
- ],
  "generations-commons": [
   {"id":"257770-h","name":"Pikachu 26","no":"26/83","set":"Generations","d":201602,"type":"Common","variant":"20th Anniversary","sp":[25],"tags":["holo","promo","lightning-type","common"],"img":"https://assets.tcgdex.net/en/xy/g1/26","where":"window plain"},
   {"id":"681598-h","name":"Meowth 53","no":"53/83","set":"Generations","d":201602,"type":"Common","variant":"20th Anniversary","sp":[52],"tags":["holo","promo","colorless-type","common"],"img":"https://assets.tcgdex.net/en/xy/g1/53","where":"window plain"},
@@ -229,11 +211,6 @@
   {"id":"227092-r","name":"Salamence 8","no":"8/20","set":"Dragon Vault","d":201210,"type":"Holo Rare","variant":"Regional Championships · Staff · Reverse Holo","sp":[373],"tags":["reverse-holo","promo","stamped","staff","prize","championship","dragon-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/bw/dv1/8","where":"reverse"},
   {"id":"164155-r","name":"Empoleon FB 27","no":"27/147","set":"Supreme Victors","d":200908,"type":"Rare","variant":"League promo · Reverse Holo","sp":[395],"tags":["reverse-holo","promo","stamped","championship","water-type","rare"],"img":"https://assets.tcgdex.net/en/pl/pl3/27","where":"reverse"},
   {"id":"267992","name":"Honedge 83","no":"83/146","set":"XY Base Set","d":201402,"type":"Common","variant":"Regional Championships · Staff","sp":[679],"tags":["promo","stamped","staff","prize","championship","metal-type","common"],"foil":"r","img":"https://assets.tcgdex.net/en/xy/xy1/83","where":"reverse"}
- ],
- "league-prizes-swsh": [
-  {"id":"487432-r","name":"Colress's Experiment 155","no":"155/196","set":"Lost Origin","d":202209,"type":"Uncommon","variant":"Regional Championships · Staff · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","staff","prize","championship","supporter","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/swsh/swsh11/155","where":"reverse"},
-  {"id":"487431-r","name":"Colress's Experiment 155","no":"155/196","set":"Lost Origin","d":202209,"type":"Uncommon","variant":"Regional Championships · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","prize","championship","supporter","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/swsh/swsh11/155","where":"reverse"},
-  {"id":"718147-r","name":"Quick Ball 237","no":"237/264","set":"Fusion Strike","d":202111,"type":"Uncommon","variant":"North America Championships · Staff · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","staff","prize","championship","item","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/swsh/swsh8/237","where":"reverse"}
  ],
  "ancient-trait": [
   {"id":"101442-r","name":"Gyarados 21","no":"21/98","set":"Ancient Origins","d":201508,"type":"Holo Rare","variant":"Reverse Holo","sp":[130],"tags":["reverse-holo","water-type","holo-rare"],"stage":"Stage 1","foil":"inner","img":"https://assets.tcgdex.net/en/xy/xy7/21","where":"reverse"},
@@ -277,13 +254,15 @@
  ],
  "reverse-sv": [
   {"id":"531251-r","name":"Charmander 4","no":"4/165","set":"151","d":202309,"type":"Common","variant":"EB Games exclusive · Reverse Holo","sp":[4],"tags":["reverse-holo","promo","fire-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv03.5/004","where":"reverse"},
-  {"id":"516232-r","name":"Golduck 55","no":"55/165","set":"151","d":202309,"type":"Uncommon","variant":"Reverse Holo","sp":[55],"tags":["reverse-holo","water-type","uncommon"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sv/sv03.5/055","where":"reverse"},
-  {"id":"718143-r","name":"Community Center 146","no":"146/167","set":"Twilight Masquerade","d":202405,"type":"Uncommon","variant":"Professor Program stamp · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","stadium","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/sv/sv06/146","where":"reverse"}
+  {"id":"516232-r","name":"Golduck 55","no":"55/165","set":"151","d":202309,"type":"Uncommon","variant":"Reverse Holo","sp":[55],"tags":["reverse-holo","water-type","uncommon"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sv/sv03.5/055","where":"reverse"}
  ],
  "reverse-swsh": [
   {"id":"695471-r","name":"Dreepy 89","no":"89/192","set":"Rebel Clash","d":202005,"type":"Common","variant":"Library exclusive · Reverse Holo","sp":[885],"tags":["reverse-holo","psychic-type","common"],"img":"https://assets.tcgdex.net/en/swsh/swsh2/89","where":"reverse"},
   {"id":"246923-r","name":"Regidrago 124","no":"124/203","set":"Evolving Skies","d":202108,"type":"Holo Rare","variant":"Reverse Holo","sp":[895],"tags":["reverse-holo","dragon-type","holo-rare"],"img":"https://assets.tcgdex.net/en/swsh/swsh7/124","where":"reverse"},
-  {"id":"695479-r","name":"Sobble 55","no":"55/202","set":"Sword & Shield Base Set","d":202002,"type":"Common","variant":"Library exclusive · Reverse Holo","sp":[816],"tags":["reverse-holo","water-type","common"],"img":"https://assets.tcgdex.net/en/swsh/swsh1/55","where":"reverse"}
+  {"id":"695479-r","name":"Sobble 55","no":"55/202","set":"Sword & Shield Base Set","d":202002,"type":"Common","variant":"Library exclusive · Reverse Holo","sp":[816],"tags":["reverse-holo","water-type","common"],"img":"https://assets.tcgdex.net/en/swsh/swsh1/55","where":"reverse"},
+  {"id":"487431-r","pid":487431,"name":"Colress's Experiment 155","no":"155/196","set":"Lost Origin","d":202209,"type":"Uncommon","variant":"Regional Championships · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","prize","championship","supporter","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/swsh/swsh11/155","where":"reverse"},
+  {"id":"278684-r","pid":278684,"name":"Quick Ball 237","no":"237/264","set":"Fusion Strike","d":202111,"type":"Uncommon","variant":"North America Championships · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","prize","championship","item","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/swsh/swsh8/237","where":"reverse"},
+  {"id":"208844-r","pid":208844,"name":"Rillaboom 14","no":"14/202","set":"Sword & Shield Base Set","d":202002,"type":"Holo Rare","variant":"Pokémon League · Reverse Holo","sp":[812],"tags":["reverse-holo","promo","stamped","championship","grass-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh1/14","where":"reverse"}
  ],
  "reverse-sm": [
   {"id":"168252-r","name":"Cynthia 119","no":"119/156","set":"Ultra Prism","d":201802,"type":"Uncommon","variant":"Regional Championships · Staff · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","staff","prize","championship","supporter","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/sm/sm5/119","where":"reverse"},
@@ -307,8 +286,7 @@
  ],
  "reverse-ex-late": [
   {"id":"84195-r","name":"Charizard δ 4","no":"4/100","set":"Crystal Guardians","d":200608,"type":"Holo Rare","variant":"Reverse Holo","sp":[6],"tags":["delta-species","reverse-holo","lightning-type","metal-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/ex/ex14/4","where":"frame foil"},
-  {"id":"86525-r","name":"Krabby 54","no":"54/100","set":"Crystal Guardians","d":200608,"type":"Common","variant":"Reverse Holo","sp":[98],"tags":["reverse-holo","water-type","common"],"img":"https://assets.tcgdex.net/en/ex/ex14/54","where":"window plain"},
-  {"id":"125562-r","name":"Fighting Energy","no":"","set":"League & Championship Cards","d":200700,"type":"Promo","variant":"League promo · 2007–2008 · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","championship","basic-energy"],"img":"https://assets.tcgdex.net/en/dp/dp1/128","where":"full"}
+  {"id":"86525-r","name":"Krabby 54","no":"54/100","set":"Crystal Guardians","d":200608,"type":"Common","variant":"Reverse Holo","sp":[98],"tags":["reverse-holo","water-type","common"],"img":"https://assets.tcgdex.net/en/ex/ex14/54","where":"window plain"}
  ],
  "reverse-legend-maker": [
   {"id":"87399-r","name":"Mew 10","no":"10/92","set":"Legend Maker","d":200602,"type":"Holo Rare","variant":"Reverse Holo","sp":[151],"tags":["reverse-holo","psychic-type","holo-rare"],"img":"https://assets.tcgdex.net/en/ex/ex12/10","where":"window plain"},
@@ -483,8 +461,7 @@
  ],
  "xy-picture-promos": [
   {"id":"148343-h","name":"Jirachi XY67A","no":"XY67A","set":"Alternate Art Promos","d":201711,"type":"Promo","variant":"Alternate art promo","sp":[385],"tags":["full-art","alt-art","holo","promo","metal-type"],"foil":"inner","img":"https://images.pokemontcg.io/xyp/XY67a.png","where":"full plain"},
-  {"id":"121364-h","name":"Arceus XY116","no":"XY116","set":"XY Promos","d":201509,"type":"Promo","sp":[493],"tags":["holo","promo","colorless-type"],"foil":"inner","img":"https://assets.tcgdex.net/en/xy/xyp/XY116","where":"full plain"},
-  {"id":"104053-h","name":"Malamar XY58","no":"XY58","set":"XY Promos","d":201409,"type":"Promo","sp":[687],"tags":["holo","promo","darkness-type"],"stage":"Stage 1","foil":"inner","img":"https://assets.tcgdex.net/en/xy/xyp/XY58","where":"full plain"}
+  {"id":"121364-h","name":"Arceus XY116","no":"XY116","set":"XY Promos","d":201509,"type":"Promo","sp":[493],"tags":["holo","promo","colorless-type"],"foil":"inner","img":"https://assets.tcgdex.net/en/xy/xyp/XY116","where":"full plain"}
  ],
  "cosmic-eclipse-trainers": [
   {"id":"201352-h","name":"Pikachu 241","no":"241/236","set":"Cosmic Eclipse","d":201911,"type":"Secret Rare","sp":[25],"tags":["secret-rare","holo","lightning-type"],"img":"https://assets.tcgdex.net/en/sm/sm12/241","where":"full plain"},
@@ -499,7 +476,9 @@
  "xy-sm-full-art": [
   {"id":"183899-h","name":"Latias & Latios GX 170","no":"170/181","set":"Team Up","d":201902,"type":"Ultra Rare","sp":[380,381],"tags":["full-art","alt-art","ultra-rare","gx","tag-team","holo","dragon-type"],"img":"https://assets.tcgdex.net/en/sm/sm9/170","where":"full"},
   {"id":"189158-h","name":"Dedenne GX 195","no":"195/214","set":"Unbroken Bonds","d":201905,"type":"Ultra Rare","sp":[702],"tags":["full-art","ultra-rare","gx","holo","lightning-type"],"img":"https://assets.tcgdex.net/en/sm/sm10/195","where":"full"},
-  {"id":"127018-h","name":"Ilima 146","no":"146/149","set":"SM Base Set","d":201702,"type":"Ultra Rare","sp":[],"tags":["full-art","ultra-rare","holo","supporter","trainer"],"img":"https://assets.tcgdex.net/en/sm/sm1/146","where":"full"}
+  {"id":"127018-h","name":"Ilima 146","no":"146/149","set":"SM Base Set","d":201702,"type":"Ultra Rare","sp":[],"tags":["full-art","ultra-rare","holo","supporter","trainer"],"img":"https://assets.tcgdex.net/en/sm/sm1/146","where":"full"},
+  {"id":"94689-h","pid":94689,"name":"Dialga EX 122","no":"122/119","set":"Phantom Forces","d":201411,"type":"Secret Rare","sp":[483],"tags":["full-art","secret-rare","ex-old","holo","metal-type"],"img":"https://assets.tcgdex.net/en/xy/xy4/122","where":"full"},
+  {"id":"111531-h","pid":111531,"name":"Gyarados EX 123","no":"123/122","set":"BREAKpoint","d":201602,"type":"Secret Rare","sp":[130],"tags":["full-art","secret-rare","shiny","ex-old","holo","water-type"],"img":"https://assets.tcgdex.net/en/xy/xy9/123","where":"full"}
  ],
  "shining-legends-2017": [
   {"id":"146699-h","name":"Shining Mew 40","no":"40/73","set":"Shining Legends","d":201710,"type":"Shiny Holo Rare","sp":[151],"tags":["shiny","shining","holo","psychic-type"],"img":"https://images.pokemontcg.io/sm35/40.png","where":"window foil"},
@@ -532,13 +511,11 @@
  ],
  "deck-holos": [
   {"id":"97956-h","name":"Dark Dragonite 15","no":"15/109","set":"Team Rocket Returns","d":200411,"type":"Rare","variant":"Holo (deck exclusive)","sp":[149],"tags":["dark","holo","darkness-type","rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/ex/ex7/15","where":"window plain"},
-  {"id":"123629-h","name":"Regigigas 37","no":"37/146","set":"Legends Awakened","d":200808,"type":"Rare","variant":"Holo (deck exclusive)","sp":[486],"tags":["holo","colorless-type","rare"],"img":"https://assets.tcgdex.net/en/dp/dp6/37","where":"window plain"},
-  {"id":"127167-h","name":"Water Energy","no":"","set":"Deck Exclusives","d":201300,"type":"Common","variant":"Deck exclusive · 2013 · Holo","sp":[],"tags":["holo","basic-energy","common"],"img":"https://assets.tcgdex.net/en/xy/xy1/134","where":"full plain"}
+  {"id":"123629-h","name":"Regigigas 37","no":"37/146","set":"Legends Awakened","d":200808,"type":"Rare","variant":"Holo (deck exclusive)","sp":[486],"tags":["holo","colorless-type","rare"],"img":"https://assets.tcgdex.net/en/dp/dp6/37","where":"window plain"}
  ],
  "black-white-flare": [
-  {"id":"668956-h","name":"Victini 12","no":"12/86","set":"Black Bolt","d":202507,"type":"Rare","variant":"Black Bolt stamp","sp":[494],"tags":["holo","stamped","fire-type","rare"],"img":"https://assets.tcgdex.net/en/sv/sv10.5b/012","where":"frame plain"},
   {"id":"642166-h","name":"Terrakion 54","no":"54/86","set":"White Flare","d":202507,"type":"Rare","variant":"Holo","sp":[639],"tags":["holo","fighting-type","rare"],"img":"https://assets.tcgdex.net/en/sv/sv10.5w/054","where":"frame plain"},
-  {"id":"696170","name":"Air Balloon 79","no":"79/86","set":"Black Bolt","d":202507,"type":"Uncommon","variant":"Great Ball League","sp":[],"tags":["stamped","tool","trainer","uncommon"],"foil":"h","img":"https://assets.tcgdex.net/en/sv/sv10.5b/079","where":"frame"}
+  {"id":"642450-h","pid":642450,"name":"Snivy 1","no":"1/86","set":"Black Bolt","d":202507,"type":"Common","variant":"Holo","sp":[495],"tags":["holo","grass-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv10.5b/001","where":"frame plain"}
  ],
  "shining-delta": [
   {"id":"84198-h","name":"Charizard Star δ 100","no":"100/101","set":"Dragon Frontiers","d":200611,"type":"Ultra Rare","sp":[6],"tags":["gold-star","ultra-rare","shiny","delta-species","holo","darkness-type"],"img":"https://assets.tcgdex.net/en/ex/ex15/100","where":"full foil"},
@@ -568,22 +545,18 @@
  "ex-v": [
   {"id":"102803-h","name":"Gyarados XY60","no":"XY60","set":"XY Promos","d":201508,"type":"Promo","variant":"Staff","sp":[130],"tags":["holo","promo","stamped","prerelease","staff","prize","water-type"],"stage":"Stage 1","foil":"inner bwclose","img":"https://assets.tcgdex.net/en/xy/xyp/XY60","where":"full plain"},
   {"id":"513817-h","name":"Starmie V 30","no":"30/189","set":"Astral Radiance","d":202205,"type":"Ultra Rare","variant":"Play! Pokémon stamp","sp":[121],"tags":["ultra-rare","v","holo","stamped","play-pokemon","water-type"],"img":"https://assets.tcgdex.net/en/swsh/swsh10/030","where":"full plain"},
-  {"id":"490543","name":"Pikachu V 43","no":"43/185","set":"Vivid Voltage","d":202011,"type":"Ultra Rare","variant":"Play! Pokémon stamp","sp":[25],"tags":["ultra-rare","v","stamped","play-pokemon","lightning-type"],"img":"https://assets.tcgdex.net/en/swsh/swsh4/43","where":"full plain"}
- ],
- "promos-2011-2019": [
-  {"id":"85096-h","name":"Eevee BW97","no":"BW97","set":"Black and White Promos","d":201311,"type":"Promo","sp":[133],"tags":["holo","promo","colorless-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW97","where":"window plain"},
-  {"id":"139090-h","name":"Bewear SM49","no":"SM49","set":"SM Promos","d":201708,"type":"Promo","sp":[760],"tags":["holo","promo","prerelease","colorless-type"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sm/smp/SM49","where":"window plain"},
-  {"id":"201942","name":"Entei SM219","no":"SM219","set":"SM Promos","d":201911,"type":"Promo","variant":"Staff","sp":[244],"tags":["promo","stamped","prerelease","staff","prize","fire-type"],"foil":"h","img":"https://images.pokemontcg.io/smp/SM219.png","where":"window plain"}
+  {"id":"490543","name":"Pikachu V 43","no":"43/185","set":"Vivid Voltage","d":202011,"type":"Ultra Rare","variant":"Play! Pokémon stamp","sp":[25],"tags":["ultra-rare","v","stamped","play-pokemon","lightning-type"],"img":"https://assets.tcgdex.net/en/swsh/swsh4/43","where":"full plain"},
+  {"id":"91245-h","pid":91245,"name":"M Charizard EX 107","no":"107/106","set":"Flashfire","d":201405,"type":"Secret Rare","sp":[6],"tags":["secret-rare","ex-old","mega","holo","fire-type"],"img":"https://assets.tcgdex.net/en/xy/xy2/107","where":"full plain"},
+  {"id":"91246-h","pid":91246,"name":"M Charizard EX 108","no":"108/106","set":"Flashfire","d":201405,"type":"Secret Rare","sp":[6],"tags":["secret-rare","ex-old","mega","holo","dragon-type"],"img":"https://assets.tcgdex.net/en/xy/xy2/108","where":"full plain"},
+  {"id":"94688-h","pid":94688,"name":"M Gengar EX 121","no":"121/119","set":"Phantom Forces","d":201411,"type":"Secret Rare","sp":[94],"tags":["secret-rare","ex-old","mega","holo","psychic-type"],"img":"https://assets.tcgdex.net/en/xy/xy4/121","where":"full plain"}
  ],
  "holo-sv": [
-  {"id":"702300-h","name":"Dawn 87","no":"87/94","set":"Phantasmal Flames","d":202511,"type":"Uncommon","variant":"Ultra Ball League","sp":[],"tags":["holo","stamped","supporter","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/me/me02/087","where":"frame"},
   {"id":"578867-h","name":"Basic Fighting Energy 14","no":"14","set":"Scarlet & Violet Energies","d":202303,"type":"Common","variant":"Holo","sp":[],"tags":["holo","basic-energy","common"],"img":"https://images.pokemontcg.io/sve/14.png","where":"full plain"},
-  {"id":"702301-h","name":"Wally's Compassion 132","no":"132/132","set":"Mega Evolution","d":202509,"type":"Uncommon","variant":"Ultra Ball League","sp":[],"tags":["holo","stamped","supporter","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/me/me01/132","where":"frame"}
+  {"id":"502564-h","pid":502564,"name":"Beedrill 15","no":"15/165","set":"151","d":202309,"type":"Rare","variant":"Holo","sp":[15],"tags":["holo","grass-type","rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/sv/sv03.5/015","where":"frame plain"}
  ],
  "holo-swsh": [
-  {"id":"607368-h","name":"Gengar SWSH241","no":"SWSH241","set":"Sword & Shield Promos","d":202209,"type":"Promo","variant":"Staff","sp":[94],"tags":["holo","promo","stamped","prerelease","staff","prize","psychic-type"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH241","where":"window plain"},
   {"id":"234098-h","name":"Entei 20","no":"20/163","set":"Battle Styles","d":202103,"type":"Holo Rare","variant":"Holo","sp":[244],"tags":["holo","fire-type","holo-rare"],"img":"https://assets.tcgdex.net/en/swsh/swsh5/20","where":"window plain"},
-  {"id":"694960-h","name":"Gengar 85","no":"85/202","set":"Sword & Shield Base Set","d":202002,"type":"Holo Rare","variant":"Library exclusive","sp":[94],"tags":["holo","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh1/85","where":"window plain"}
+  {"id":"272216-h","pid":272216,"name":"Hisuian Lilligant 16","no":"16/189","set":"Astral Radiance","d":202205,"type":"Holo Rare","variant":"Holo","sp":[549],"tags":["hisuian","holo","grass-type","holo-rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/swsh/swsh10/016","where":"window plain"}
  ],
  "holo-sm": [
   {"id":"189260-h","name":"Snorlax 158","no":"158/214","set":"Unbroken Bonds","d":201905,"type":"Holo Rare","variant":"Holo","sp":[143],"tags":["holo","colorless-type","holo-rare"],"img":"https://assets.tcgdex.net/en/sm/sm10/158","where":"window plain"},
@@ -591,19 +564,16 @@
   {"id":"175488-h","name":"Blaine's Last Stand 58","no":"58/70","set":"Dragon Majesty","d":201809,"type":"Holo Rare","variant":"Holo","sp":[],"tags":["holo","supporter","trainer","holo-rare"],"img":"https://images.pokemontcg.io/sm75/58.png","where":"window"}
  ],
  "holo-evolutions": [
-  {"id":"126022-h","name":"Charizard 11","no":"11/108","set":"Evolutions","d":201611,"type":"Holo Rare","variant":"Prerelease","sp":[6],"tags":["holo","promo","stamped","prerelease","fire-type","holo-rare"],"img":"https://assets.tcgdex.net/en/xy/xy12/11","where":"window plain"},
   {"id":"124055-h","name":"Zapdos 42","no":"42/108","set":"Evolutions","d":201611,"type":"Holo Rare","variant":"Holo","sp":[145],"tags":["holo","lightning-type","holo-rare"],"img":"https://assets.tcgdex.net/en/xy/xy12/42","where":"window plain"},
-  {"id":"126025-h","name":"Gyarados 34","no":"34/108","set":"Evolutions","d":201611,"type":"Holo Rare","variant":"Prerelease · Staff","sp":[130],"tags":["holo","promo","stamped","prerelease","staff","prize","water-type","holo-rare"],"img":"https://assets.tcgdex.net/en/xy/xy12/34","where":"window plain"}
+  {"id":"124026-h","pid":124026,"name":"Charizard 11","no":"11/108","set":"Evolutions","d":201611,"type":"Holo Rare","variant":"Holo","sp":[6],"tags":["holo","fire-type","holo-rare"],"img":"https://assets.tcgdex.net/en/xy/xy12/11","where":"window plain"}
  ],
  "holo-xy": [
-  {"id":"129381-h","name":"Hoopa XY147","no":"XY147","set":"XY Promos","d":201608,"type":"Promo","variant":"Prerelease · Staff","sp":[720],"tags":["holo","promo","stamped","prerelease","staff","prize","psychic-type"],"img":"https://assets.tcgdex.net/en/xy/xyp/XY147","where":"window plain"},
   {"id":"101482-h","name":"Goodra 60","no":"60/98","set":"Ancient Origins","d":201508,"type":"Holo Rare","variant":"Holo","sp":[706],"tags":["holo","dragon-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/xy/xy7/60","where":"window plain"},
-  {"id":"129379","name":"Clawitzer XY146","no":"XY146","set":"XY Promos","d":201608,"type":"Promo","variant":"Prerelease · Staff","sp":[693],"tags":["promo","stamped","prerelease","staff","prize","water-type"],"stage":"Stage 1","foil":"h","img":"https://assets.tcgdex.net/en/xy/xyp/XY146","where":"window plain"}
+  {"id":"100619-h","pid":100619,"name":"Virizion 12","no":"12/98","set":"Ancient Origins","d":201508,"type":"Holo Rare","variant":"Holo","sp":[640],"tags":["holo","grass-type","holo-rare"],"img":"https://assets.tcgdex.net/en/xy/xy7/12","where":"window plain"}
  ],
  "holo-bw": [
   {"id":"88630-h","name":"Rayquaza 128","no":"128/124","set":"Dragons Exalted","d":201208,"type":"Secret Rare","sp":[384],"tags":["secret-rare","shiny","holo","dragon-type"],"img":"https://assets.tcgdex.net/en/bw/bw6/128","where":"window plain"},
-  {"id":"85616-h","name":"Garbodor 54","no":"54/124","set":"Dragons Exalted","d":201208,"type":"Holo Rare","variant":"Holo","sp":[569],"tags":["holo","psychic-type","holo-rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/bw/bw6/54","where":"window plain"},
-  {"id":"706572","name":"Bagon 6","no":"6/20","set":"Dragon Vault","d":201210,"type":"Holo Rare","variant":"Regional Championships · Staff","sp":[371],"tags":["promo","stamped","staff","prize","championship","dragon-type","holo-rare"],"img":"https://assets.tcgdex.net/en/bw/dv1/6","where":"window plain"}
+  {"id":"85616-h","name":"Garbodor 54","no":"54/124","set":"Dragons Exalted","d":201208,"type":"Holo Rare","variant":"Holo","sp":[569],"tags":["holo","psychic-type","holo-rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/bw/bw6/54","where":"window plain"}
  ],
  "holo-cosmos": [
   {"id":"88636","name":"Rayquaza Star 107","no":"107/107","set":"Deoxys","d":200502,"type":"Ultra Rare","sp":[384],"tags":["gold-star","ultra-rare","shiny","colorless-type"],"img":"https://assets.tcgdex.net/en/ex/ex8/107","where":"full plain"},
@@ -614,5 +584,204 @@
   {"id":"106999-1h","name":"Charizard 4","no":"4/102","set":"Base Set","d":199901,"type":"Holo Rare","variant":"1st Edition","sp":[6],"tags":["holo","first-edition","shadowless","fire-type","holo-rare"],"img":"https://assets.tcgdex.net/en/base/base1/4","where":"window plain"},
   {"id":"45130-uh","name":"Jolteon 4","no":"4/64","set":"Jungle","d":199906,"type":"Holo Rare","variant":"Unlimited","sp":[135],"tags":["holo","lightning-type","holo-rare"],"img":"https://assets.tcgdex.net/en/base/base2/4","where":"window plain"},
   {"id":"657516-h","name":"Charizard 4","no":"4/102","set":"Base Set","d":199901,"type":"Holo Rare","variant":"Black dot error","sp":[6],"tags":["holo","fire-type","holo-rare"],"img":"https://images.scrydex.com/pokemon/base1-4u/small","where":"window plain"}
+ ],
+ "pop9-rotom": [
+  {"id":"88837-h","pid":88837,"name":"Rotom 5","no":"5/17","set":"POP Series 9","d":200903,"type":"Rare","variant":"Holo","sp":[479],"tags":["holo","lightning-type","rare"],"img":"https://assets.tcgdex.net/en/pop/pop9/5","where":"window plain"}
+ ],
+ "promos-tinsel": [
+  {"id":"89377-h","pid":89377,"name":"Snivy BW1","no":"BW1","set":"Black and White Promos","d":201104,"type":"Promo","sp":[495],"tags":["holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW01","where":"window plain"},
+  {"id":"90346-h","pid":90346,"name":"Victini BW32","no":"BW32","set":"Black and White Promos","d":201110,"type":"Promo","sp":[494],"tags":["holo","promo","fire-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW32","where":"window plain"},
+  {"id":"87344-h","pid":87344,"name":"Metagross BW75","no":"BW75","set":"Black and White Promos","d":201305,"type":"Promo","sp":[376],"tags":["team-plasma","holo","promo","prerelease","psychic-type"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/bw/bwp/BW75","where":"window plain"}
+ ],
+ "promos-ice": [
+  {"id":"84379-h","pid":84379,"name":"Cobalion BW72","no":"BW72","set":"Black and White Promos","d":201304,"type":"Promo","sp":[638],"tags":["holo","promo","metal-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW72","where":"window plain"},
+  {"id":"88172-h","pid":88172,"name":"Plusle HGSS16","no":"HGSS16","set":"HGSS Promos","d":201007,"type":"Promo","sp":[311],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/hgss/hgssp/HGSS16","where":"window plain"},
+  {"id":"86097-h","pid":86097,"name":"Hitmonchan HGSS24","no":"HGSS24","set":"HGSS Promos","d":201011,"type":"Promo","sp":[107],"tags":["holo","promo","fighting-type"],"img":"https://images.pokemontcg.io/hsp/HGSS24.png","where":"window plain"}
+ ],
+ "promos-mirror": [
+  {"id":"89975-r","pid":89975,"name":"Tornadus BW42","no":"BW42","set":"Black and White Promos","d":201206,"type":"Promo","sp":[641],"tags":["reverse-holo","promo","colorless-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW42","where":"reverse"},
+  {"id":"87677-h","pid":87677,"name":"N BW100","no":"BW100","set":"Black and White Promos","d":201311,"type":"Promo","sp":[],"tags":["holo","promo","supporter","trainer"],"foil":"r","img":"https://assets.tcgdex.net/en/bw/bwp/BW100","where":"reverse"}
+ ],
+ "promos-sheen": [
+  {"id":"84270-h","pid":84270,"name":"Chespin XY1","no":"XY1","set":"XY Promos","d":201312,"type":"Promo","sp":[650],"tags":["holo","promo","grass-type"],"foil":"bwclose","img":"https://assets.tcgdex.net/en/xy/xyp/XY01","where":"window plain"},
+  {"id":"96374-h","pid":96374,"name":"Machamp XY13","no":"XY13","set":"XY Promos","d":201408,"type":"Promo","sp":[68],"tags":["holo","promo","prerelease","fighting-type"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/xy/xyp/XY13","where":"window plain"},
+  {"id":"96375-h","pid":96375,"name":"Machamp XY13","no":"XY13","set":"XY Promos","d":201408,"type":"Promo","variant":"Staff","sp":[68],"tags":["holo","promo","stamped","prerelease","staff","prize","fighting-type"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/xy/xyp/XY13","where":"window plain"},
+  {"id":"108597-h","pid":108597,"name":"Chesnaught XY68","no":"XY68","set":"XY Promos","d":201511,"type":"Promo","sp":[652],"tags":["holo","promo","prerelease","grass-type"],"stage":"Stage 2","img":"https://images.pokemontcg.io/xyp/XY68.png","where":"window plain"},
+  {"id":"108598-h","pid":108598,"name":"Chesnaught XY68","no":"XY68","set":"XY Promos","d":201511,"type":"Promo","variant":"Staff","sp":[652],"tags":["holo","promo","stamped","prerelease","staff","prize","grass-type"],"stage":"Stage 2","img":"https://images.pokemontcg.io/xyp/XY68.png","where":"window plain"},
+  {"id":"118863-h","pid":118863,"name":"Moltres XY127","no":"XY127","set":"XY Promos","d":201605,"type":"Promo","sp":[146],"tags":["holo","promo","prerelease","fire-type"],"img":"https://assets.tcgdex.net/en/xy/xyp/XY127","where":"window plain"},
+  {"id":"118864-h","pid":118864,"name":"Moltres XY127","no":"XY127","set":"XY Promos","d":201605,"type":"Promo","variant":"Staff","sp":[146],"tags":["holo","promo","stamped","prerelease","staff","prize","fire-type"],"img":"https://assets.tcgdex.net/en/xy/xyp/XY127","where":"window plain"},
+  {"id":"129378-h","pid":129378,"name":"Clawitzer XY146","no":"XY146","set":"XY Promos","d":201608,"type":"Promo","sp":[693],"tags":["holo","promo","prerelease","water-type"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/xy/xyp/XY146","where":"window plain"},
+  {"id":"129379","pid":129379,"name":"Clawitzer XY146","no":"XY146","set":"XY Promos","d":201608,"type":"Promo","variant":"Prerelease · Staff","sp":[693],"tags":["promo","stamped","prerelease","staff","prize","water-type"],"stage":"Stage 1","foil":"h","img":"https://assets.tcgdex.net/en/xy/xyp/XY146","where":"window plain"},
+  {"id":"127434-h","pid":127434,"name":"Pikachu XY202","no":"XY202","set":"XY Promos","d":201611,"type":"Promo","variant":"Pokémon League","sp":[25],"tags":["holo","promo","stamped","championship","lightning-type"],"foil":"evolutions","img":"https://images.pokemontcg.io/xyp/XY202.png","where":"window plain"},
+  {"id":"129719-h","pid":129719,"name":"Gym Badge (Giovanni) XY210","no":"XY210","set":"XY Promos","d":201612,"type":"Promo","sp":[],"tags":["holo","promo","item","trainer"],"foil":"evolutions","img":"https://assets.tcgdex.net/en/xy/xyp/XY210","where":"window"},
+  {"id":"206823-h","pid":206823,"name":"Detective Pikachu SM170","no":"SM170","set":"SM Promos","d":201904,"type":"Promo","variant":"Stamped","sp":[25],"tags":["holo","promo","stamped","lightning-type"],"img":"https://images.pokemontcg.io/smp/SM170.png","where":"window plain"},
+  {"id":"189805-h","pid":189805,"name":"Detective Pikachu SM190","no":"SM190","set":"SM Promos","d":201905,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://images.pokemontcg.io/smp/SM190.png","where":"window plain"},
+  {"id":"206826-h","pid":206826,"name":"Snubbull SM200","no":"SM200","set":"SM Promos","d":201907,"type":"Promo","variant":"Detective Pikachu stamp","sp":[209],"tags":["holo","promo","stamped","fairy-type"],"img":"https://images.pokemontcg.io/smp/SM200.png","where":"window plain"}
+ ],
+ "promos-web": [
+  {"id":"126031-h","pid":126031,"name":"Rowlet SM1","no":"SM1","set":"SM Promos","d":201612,"type":"Promo","sp":[722],"tags":["holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM01","where":"window plain"},
+  {"id":"127181-h","pid":127181,"name":"Shiinotic SM10","no":"SM10","set":"SM Promos","d":201702,"type":"Promo","sp":[756],"tags":["holo","promo","prerelease","grass-type"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sm/smp/SM10","where":"window plain"},
+  {"id":"127182-h","pid":127182,"name":"Shiinotic SM10","no":"SM10","set":"SM Promos","d":201702,"type":"Promo","variant":"Staff","sp":[756],"tags":["holo","promo","stamped","prerelease","staff","prize","grass-type"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sm/smp/SM10","where":"window plain"},
+  {"id":"139088-h","pid":139088,"name":"Seviper SM46","no":"SM46","set":"SM Promos","d":201708,"type":"Promo","sp":[336],"tags":["holo","promo","prerelease","psychic-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM46","where":"window plain"},
+  {"id":"139089-h","pid":139089,"name":"Seviper SM46","no":"SM46","set":"SM Promos","d":201708,"type":"Promo","variant":"Staff","sp":[336],"tags":["holo","promo","stamped","prerelease","staff","prize","psychic-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM46","where":"window plain"},
+  {"id":"139090-h","pid":139090,"name":"Bewear SM49","no":"SM49","set":"SM Promos","d":201708,"type":"Promo","sp":[760],"tags":["holo","promo","prerelease","colorless-type"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sm/smp/SM49","where":"window plain"},
+  {"id":"139091-h","pid":139091,"name":"Bewear SM49","no":"SM49","set":"SM Promos","d":201708,"type":"Promo","variant":"Staff","sp":[760],"tags":["holo","promo","stamped","prerelease","staff","prize","colorless-type"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sm/smp/SM49","where":"window plain"},
+  {"id":"149385-h","pid":149385,"name":"Zorua SM83","no":"SM83","set":"SM Promos","d":201710,"type":"Promo","sp":[570],"tags":["holo","promo","darkness-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM83","where":"window plain"},
+  {"id":"196992-h","pid":196992,"name":"Detective Pikachu SM190","no":"SM190","set":"SM Promos","d":201905,"type":"Promo","variant":"Stamped","sp":[25],"tags":["holo","promo","stamped","lightning-type"],"img":"https://images.pokemontcg.io/smp/SM190.png","where":"window plain"},
+  {"id":"201943-h","pid":201943,"name":"Entei SM219","no":"SM219","set":"SM Promos","d":201911,"type":"Promo","sp":[244],"tags":["holo","promo","prerelease","fire-type"],"img":"https://images.pokemontcg.io/smp/SM219.png","where":"window plain"},
+  {"id":"201942","pid":201942,"name":"Entei SM219","no":"SM219","set":"SM Promos","d":201911,"type":"Promo","variant":"Staff","sp":[244],"tags":["promo","stamped","prerelease","staff","prize","fire-type"],"foil":"h","img":"https://images.pokemontcg.io/smp/SM219.png","where":"window plain"}
+ ],
+ "promos-cosmos": [
+  {"id":"83666-h","pid":83666,"name":"Axew BW10","no":"BW10","set":"Black and White Promos","d":201105,"type":"Promo","sp":[610],"tags":["holo","promo","colorless-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW10","where":"window plain"},
+  {"id":"85096-h","pid":85096,"name":"Eevee BW97","no":"BW97","set":"Black and White Promos","d":201311,"type":"Promo","sp":[133],"tags":["holo","promo","colorless-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW97","where":"window plain"},
+  {"id":"90670-h","pid":90670,"name":"Xerneas XY5","no":"XY5","set":"XY Promos","d":201312,"type":"Promo","sp":[716],"tags":["holo","promo","fairy-type"],"img":"https://assets.tcgdex.net/en/xy/xyp/XY05","where":"window plain"},
+  {"id":"100505-h","pid":100505,"name":"Heliolisk XY47","no":"XY47","set":"XY Promos","d":201406,"type":"Promo","sp":[695],"tags":["holo","promo","lightning-type"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/xy/xyp/XY47","where":"window plain"},
+  {"id":"104053-h","pid":104053,"name":"Malamar XY58","no":"XY58","set":"XY Promos","d":201409,"type":"Promo","sp":[687],"tags":["holo","promo","darkness-type"],"stage":"Stage 1","foil":"inner","img":"https://assets.tcgdex.net/en/xy/xyp/XY58","where":"full plain"},
+  {"id":"126558-h","pid":126558,"name":"Giratina XY184","no":"XY184","set":"XY Promos","d":201609,"type":"Promo","sp":[487],"tags":["holo","promo","psychic-type"],"img":"https://assets.tcgdex.net/en/xy/xyp/XY184","where":"window plain"},
+  {"id":"146980-h","pid":146980,"name":"Pikachu SM76","no":"SM76","set":"SM Promos","d":201711,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM76","where":"window plain"},
+  {"id":"152609-h","pid":152609,"name":"Latias SM87","no":"SM87","set":"SM Promos","d":201712,"type":"Promo","sp":[380],"tags":["holo","promo","psychic-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM87","where":"window plain"},
+  {"id":"190940-h","pid":190940,"name":"Detective Pikachu SM170","no":"SM170","set":"SM Promos","d":201904,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://images.pokemontcg.io/smp/SM170.png","where":"window plain"},
+  {"id":"188321-h","pid":188321,"name":"Psyduck SM199","no":"SM199","set":"SM Promos","d":201906,"type":"Promo","sp":[54],"tags":["holo","promo","water-type"],"img":"https://images.pokemontcg.io/smp/SM199.png","where":"window plain"}
+ ],
+ "promos-line": [
+  {"id":"200300-h","pid":200300,"name":"Grookey SWSH1","no":"SWSH1","set":"Sword & Shield Promos","d":201911,"type":"Promo","sp":[810],"tags":["holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH001","where":"window plain"},
+  {"id":"208266-h","pid":208266,"name":"Cinccino SWSH9","no":"SWSH9","set":"Sword & Shield Promos","d":202002,"type":"Promo","sp":[573],"tags":["holo","promo","prerelease","colorless-type"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH009","where":"window plain"},
+  {"id":"285257-h","pid":285257,"name":"Gengar SWSH241","no":"SWSH241","set":"Sword & Shield Promos","d":202209,"type":"Promo","sp":[94],"tags":["holo","promo","prerelease","psychic-type"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH241","where":"window plain"}
+ ],
+ "swsh-promos-smooth": [
+  {"id":"268705-h","pid":268705,"name":"Rowlet SWSH220","no":"SWSH220","set":"Sword & Shield Promos","d":202206,"type":"Promo","sp":[722],"tags":["holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH220","where":"window plain"},
+  {"id":"268706-h","pid":268706,"name":"Cyndaquil SWSH221","no":"SWSH221","set":"Sword & Shield Promos","d":202206,"type":"Promo","sp":[155],"tags":["holo","promo","fire-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH221","where":"window plain"}
+ ],
+ "sv-promos-shiny": [
+  {"id":"536070-h","pid":536070,"name":"Fidough 69","no":"69","set":"Scarlet & Violet Promos","d":202312,"type":"Promo","sp":[926],"tags":["shiny","holo","promo","psychic-type"],"img":"https://assets.tcgdex.net/en/sv/svp/069","where":"frame plain"},
+  {"id":"536072-h","pid":536072,"name":"Greavard 70","no":"70","set":"Scarlet & Violet Promos","d":202312,"type":"Promo","sp":[971],"tags":["shiny","holo","promo","psychic-type"],"img":"https://assets.tcgdex.net/en/sv/svp/070","where":"frame plain"}
+ ],
+ "promos-mirage": [
+  {"id":"654594-h","pid":654594,"name":"Meganium 1","no":"1","set":"Mega Evolution Promos","d":202509,"type":"Promo","sp":[154],"tags":["holo","promo","grass-type"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/me/mep/001","where":"frame plain"},
+  {"id":"656800-h","pid":656800,"name":"Meganium 1","no":"1","set":"Mega Evolution Promos","d":202509,"type":"Promo","variant":"Staff","sp":[154],"tags":["holo","promo","stamped","staff","prize","grass-type"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/me/mep/001","where":"frame plain"}
+ ],
+ "unproven": [
+  {"id":"96383-h","pid":96383,"name":"Bronzong XY21","no":"XY21","set":"XY Promos","d":201411,"type":"Promo","sp":[437],"tags":["holo","promo","prerelease","metal-type"],"stage":"Stage 1","foil":"bwclose","img":"https://assets.tcgdex.net/en/xy/xyp/XY21","where":"window plain"},
+  {"id":"86592-h","pid":86592,"name":"Landorus BW43","no":"BW43","set":"Black and White Promos","d":201206,"type":"Promo","sp":[645],"tags":["full-art","holo","promo","fighting-type"],"foil":"full","img":"https://assets.tcgdex.net/en/bw/bwp/BW43","where":"full"},
+  {"id":"85663-h","pid":85663,"name":"Genesect BW99","no":"BW99","set":"Black and White Promos","d":201311,"type":"Promo","sp":[649],"tags":["holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW99","where":"window plain"},
+  {"id":"86621-h","pid":86621,"name":"Lapras HGSS14","no":"HGSS14","set":"HGSS Promos","d":201007,"type":"Promo","sp":[131],"tags":["holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/hgss/hgssp/HGSS14","where":"window plain"},
+  {"id":"126032-h","pid":126032,"name":"Pikachu SM4","no":"SM4","set":"SM Promos","d":201701,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM04","where":"window plain"},
+  {"id":"168211-h","pid":168211,"name":"Alolan Sandslash SM127","no":"SM127","set":"SM Promos","d":201807,"type":"Promo","variant":"Holo","sp":[28],"tags":["alolan","holo","promo","metal-type"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sm/smp/SM127","where":"window plain"},
+  {"id":"251091-h","pid":251091,"name":"Zacian LV.X SWSH135","no":"SWSH135","set":"Sword & Shield Promos","d":202110,"type":"Promo","sp":[888],"tags":["lv-x","holo","promo","metal-type"],"foil":"frame 8.3 10 92.3 50","img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH135","where":"frame plain"},
+  {"id":"283301-h","pid":283301,"name":"Pikachu SWSH153","no":"SWSH153","set":"Sword & Shield Promos","d":202108,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH153","where":"window plain"},
+  {"id":"595036-h","pid":595036,"name":"Sprigatito 191","no":"191","set":"Scarlet & Violet Promos","d":202503,"type":"Promo","sp":[906],"tags":["holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/sv/svp/191","where":"frame plain"},
+  {"id":"713289-h","pid":713289,"name":"Mewtwo 104","no":"104","set":"Mega Evolution Promos","d":202611,"type":"Promo","sp":[150],"tags":["holo","promo","psychic-type"],"img":"https://images.scrydex.com/pokemon/mep-104/small","where":"frame plain"},
+  {"id":"232873","pid":232873,"name":"Gengar 5","no":"5/92","set":"Legend Maker","d":200602,"type":"Holo Rare","variant":"Gym Challenge","sp":[94],"tags":["promo","championship","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/ex/ex12/5","where":"window plain"},
+  {"id":"245913-h","pid":245913,"name":"Dark Houndoom 37","no":"37/109","set":"Team Rocket Returns","d":200411,"type":"Uncommon","variant":"Prerelease","sp":[229],"tags":["dark","holo","promo","stamped","prerelease","fire-type","darkness-type","uncommon"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/ex/ex7/37","where":"window plain"},
+  {"id":"694960-h","pid":694960,"name":"Gengar 85","no":"85/202","set":"Sword & Shield Base Set","d":202002,"type":"Holo Rare","variant":"Library exclusive","sp":[94],"tags":["holo","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh1/85","where":"window plain"},
+  {"id":"502625-h","pid":502625,"name":"Tinkaton 105","no":"105/193","set":"Paldea Evolved","d":202306,"type":"Rare","variant":"GameStop exclusive","sp":[959],"tags":["holo","promo","psychic-type","rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/sv/sv02/105","where":"frame plain"}
+ ],
+ "promos-2003-2010": [
+  {"id":"86555-h","pid":86555,"name":"Kyogre ex 1","no":"1","set":"Nintendo Promos","d":200310,"type":"Promo","variant":"Holo","sp":[382],"tags":["ex","holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/pop/np/1","where":"frame plain"},
+  {"id":"86558-h","pid":86558,"name":"Kyogre ex 37","no":"37","set":"Nintendo Promos","d":200404,"type":"Promo","sp":[382],"tags":["ex","holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/pop/np/37","where":"frame plain"},
+  {"id":"215157-h","pid":215157,"name":"Pikachu PW5","no":"PW5","set":"Pikachu World Collection Promos","d":201011,"type":"Promo","variant":"Japanese","sp":[25],"tags":["holo","promo","lightning-type"],"img":null,"where":"window plain"},
+  {"id":"153100-h","pid":153100,"name":"Pikachu DP16","no":"DP16","set":"Diamond & Pearl Promos","d":200803,"type":"Promo","variant":"Countdown Calendar stamp","sp":[25],"tags":["holo","promo","stamped","lightning-type"],"img":"https://assets.tcgdex.net/en/dp/dpp/DP16","where":"window plain"},
+  {"id":"86125-h","pid":86125,"name":"Ho-Oh HGSS1","no":"HGSS1","set":"HGSS Promos","d":201002,"type":"Promo","sp":[250],"tags":["holo","promo","fire-type"],"img":"https://assets.tcgdex.net/en/hgss/hgssp/HGSS01","where":"window plain"}
+ ],
+ "stamped-cosmos": [
+  {"id":"240132-h","pid":240132,"name":"Flygon 15","no":"15/97","set":"Dragon","d":200311,"type":"Rare","variant":"Pokémon League","sp":[330],"tags":["holo","promo","stamped","championship","colorless-type","rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/ex/ex3/15","where":"window plain"},
+  {"id":"213013-h","pid":213013,"name":"Pichu 28","no":"28/123","set":"HeartGold SoulSilver","d":201002,"type":"Rare","variant":"Prerelease","sp":[172],"tags":["holo","promo","stamped","prerelease","lightning-type","rare"],"img":"https://assets.tcgdex.net/en/hgss/hgss1/28","where":"window plain"},
+  {"id":"274102-h","pid":274102,"name":"Corviknight 156","no":"156/189","set":"Darkness Ablaze","d":202008,"type":"Holo Rare","variant":"Darkness Ablaze stamp","sp":[823],"tags":["holo","promo","stamped","colorless-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh3/156","where":"window plain"},
+  {"id":"242553-h","pid":242553,"name":"Sandaconda 82","no":"82/163","set":"Battle Styles","d":202103,"type":"Holo Rare","variant":"GameStop exclusive","sp":[844],"tags":["holo","promo","fighting-type","holo-rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/swsh/swsh5/82","where":"window plain"}
+ ],
+ "stamped-tinsel": [
+  {"id":"230421-h","pid":230421,"name":"Arcanine 12","no":"12/99","set":"Next Destinies","d":201202,"type":"Rare","variant":"Prerelease","sp":[59],"tags":["holo","promo","stamped","prerelease","fire-type","rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/bw/bw4/12","where":"window plain"},
+  {"id":"230422","pid":230422,"name":"Arcanine 12","no":"12/99","set":"Next Destinies","d":201202,"type":"Rare","variant":"Prerelease · Staff","sp":[59],"tags":["promo","stamped","prerelease","staff","prize","fire-type","rare"],"stage":"Stage 1","foil":"h","img":"https://assets.tcgdex.net/en/bw/bw4/12","where":"window plain"}
+ ],
+ "stamped-sheen": [
+  {"id":"126022-h","pid":126022,"name":"Charizard 11","no":"11/108","set":"Evolutions","d":201611,"type":"Holo Rare","variant":"Prerelease","sp":[6],"tags":["holo","promo","stamped","prerelease","fire-type","holo-rare"],"img":"https://assets.tcgdex.net/en/xy/xy12/11","where":"window plain"},
+  {"id":"162829-h","pid":162829,"name":"Mew 53","no":"53/108","set":"Evolutions","d":201611,"type":"Holo Rare","variant":"League Challenge · 1st Place","sp":[151],"tags":["holo","promo","stamped","championship","psychic-type","holo-rare"],"img":"https://assets.tcgdex.net/en/xy/xy12/53","where":"window plain"},
+  {"id":"243195-h","pid":243195,"name":"Aegislash 86","no":"86/146","set":"XY Base Set","d":201402,"type":"Holo Rare","variant":"Prerelease","sp":[681],"tags":["holo","promo","stamped","prerelease","metal-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/xy/xy1/86","where":"window plain"},
+  {"id":"187218-h","pid":187218,"name":"Gengar Spirit Link 95","no":"95/119","set":"Phantom Forces","d":201411,"type":"Uncommon","variant":"GameStop exclusive · Alternate holo","sp":[],"tags":["holo","promo","tool","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/xy/xy4/95","where":"window"}
+ ],
+ "battle-arena": [
+  {"id":"133816-h","pid":133816,"name":"Trainers' Mail 92A","no":"92A/108","set":"Alternate Art Promos","d":201703,"type":"Promo","variant":"Alternate art promo · Holo","sp":[],"tags":["alt-art","holo","promo","item","trainer"],"foil":"bw","img":"https://images.pokemontcg.io/xy6/92a.png","where":"window"},
+  {"id":"133813-h","pid":133813,"name":"Professor Sycamore 107A","no":"107A/122","set":"Alternate Art Promos","d":201703,"type":"Promo","variant":"Alternate art promo · Holo","sp":[],"tags":["alt-art","holo","promo","supporter","trainer"],"foil":"bw","img":"https://images.pokemontcg.io/xy9/107a.png","where":"window"}
+ ],
+ "kalos-starter": [
+  {"id":"84271-h","pid":84271,"name":"Chespin 3","no":"3/39","set":"Kalos Starter Set","d":201311,"type":"Common","variant":"Holo","sp":[650],"tags":["holo","grass-type","common"],"img":"https://assets.tcgdex.net/en/xy/xy0/3","where":"window plain"},
+  {"id":"88490-h","pid":88490,"name":"Quilladin 4","no":"4/39","set":"Kalos Starter Set","d":201311,"type":"Common","variant":"Holo","sp":[651],"tags":["holo","grass-type","common"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/xy/xy0/4","where":"window plain"}
+ ],
+ "stamped-web": [
+  {"id":"148432-h","pid":148432,"name":"Wimpod 8","no":"8/145","set":"Guardians Rising","d":201705,"type":"Common","variant":"Collection promo","sp":[767],"tags":["holo","promo","championship","grass-type","common"],"img":"https://assets.tcgdex.net/en/sm/sm2/8","where":"window plain"},
+  {"id":"148431-h","pid":148431,"name":"Salandit 15","no":"15/145","set":"Guardians Rising","d":201705,"type":"Common","variant":"Collection promo","sp":[757],"tags":["holo","promo","championship","fire-type","common"],"img":"https://assets.tcgdex.net/en/sm/sm2/15","where":"window plain"}
+ ],
+ "stamped-line": [
+  {"id":"200312-h","pid":200312,"name":"Grookey 11","no":"11/202","set":"Sword & Shield Base Set","d":202002,"type":"Common","variant":"Premium Collection promo","sp":[810],"tags":["holo","promo","grass-type","common"],"img":"https://assets.tcgdex.net/en/swsh/swsh1/11","where":"window plain"},
+  {"id":"200313-h","pid":200313,"name":"Scorbunny 31","no":"31/202","set":"Sword & Shield Base Set","d":202002,"type":"Common","variant":"Premium Collection promo","sp":[813],"tags":["holo","promo","fire-type","common"],"img":"https://assets.tcgdex.net/en/swsh/swsh1/31","where":"window plain"}
+ ],
+ "stamped-mirage": [
+  {"id":"505063-h","pid":505063,"name":"Sprigatito 13","no":"13/193","set":"Paldea Evolved","d":202306,"type":"Common","variant":"Summer 2023 Collector Chest","sp":[906],"tags":["holo","grass-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv02/013","where":"frame plain"},
+  {"id":"505067-h","pid":505067,"name":"Fuecoco 34","no":"34/193","set":"Paldea Evolved","d":202306,"type":"Common","variant":"Summer 2023 Collector Chest","sp":[909],"tags":["holo","fire-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv02/034","where":"frame plain"}
+ ],
+ "calendar": [
+  {"id":"283285-h","pid":283285,"name":"Abomasnow 10","no":"10/198","set":"Chilling Reign","d":202106,"type":"Rare","variant":"Holiday Calendar","sp":[460],"tags":["holo","promo","grass-type","rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/swsh/swsh6/10","where":"window plain"},
+  {"id":"514446-h","pid":514446,"name":"Pikachu 49","no":"49/195","set":"Silver Tempest","d":202211,"type":"Common","variant":"Holiday Calendar","sp":[25],"tags":["holo","lightning-type","common"],"img":"https://assets.tcgdex.net/en/swsh/swsh12/049","where":"window plain"},
+  {"id":"650959-h","pid":650959,"name":"Cryogonal 47","no":"47/191","set":"Surging Sparks","d":202411,"type":"Common","variant":"Holiday Calendar","sp":[615],"tags":["holo","water-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv08/047","where":"frame plain"}
+ ],
+ "trick-or-trade": [
+  {"id":"515661-h","pid":515661,"name":"Gengar 66","no":"66/196","set":"Lost Origin","d":202209,"type":"Holo Rare","variant":"Pikachu pumpkin stamp · 2022 copyright","sp":[94],"tags":["holo","stamped","halloween","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh11/066","where":"window plain"},
+  {"id":"515664-h","pid":515664,"name":"Dusknoir 71","no":"71/185","set":"Vivid Voltage","d":202011,"type":"Holo Rare","variant":"Pikachu pumpkin stamp","sp":[477],"tags":["holo","stamped","halloween","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh4/71","where":"window plain"},
+  {"id":"515654-h","pid":515654,"name":"Pikachu 62","no":"62/193","set":"Paldea Evolved","d":202306,"type":"Common","variant":"Pikachu pumpkin stamp","sp":[25],"tags":["holo","stamped","halloween","lightning-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv02/062","where":"frame plain"}
+ ],
+ "trick-or-trade-2022": [
+  {"id":"283766-h","pid":283766,"name":"Gengar 57","no":"57/198","set":"Chilling Reign","d":202106,"type":"Holo Rare","variant":"Pikachu pumpkin stamp · 2021 copyright","sp":[94],"tags":["holo","promo","stamped","halloween","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh6/57","where":"window plain"},
+  {"id":"283793-h","pid":283793,"name":"Trevenant 15","no":"15/192","set":"Rebel Clash","d":202005,"type":"Rare","variant":"Pikachu pumpkin stamp","sp":[709],"tags":["holo","promo","stamped","halloween","grass-type","rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/swsh/swsh2/15","where":"window plain"}
+ ],
+ "prize-pack": [
+  {"id":"515539-h","pid":515539,"name":"Boss's Orders (Cyrus) 132","no":"132/172","set":"Brilliant Stars","d":202202,"type":"Holo Rare","variant":"Play! Pokémon stamp · Holo","sp":[],"tags":["holo","stamped","play-pokemon","supporter","trainer","holo-rare"],"img":"https://assets.tcgdex.net/en/swsh/swsh9/132","where":"window plain"},
+  {"id":"520718-h","pid":520718,"name":"Regigigas 130","no":"130/189","set":"Astral Radiance","d":202205,"type":"Holo Rare","variant":"Play! Pokémon stamp · Holo","sp":[486],"tags":["holo","stamped","play-pokemon","colorless-type","holo-rare"],"img":"https://assets.tcgdex.net/en/swsh/swsh10/130","where":"window plain"},
+  {"id":"515582-h","pid":515582,"name":"Professor's Research (Professor Sada) 189","no":"189/198","set":"Scarlet & Violet Base Set","d":202303,"type":"Rare","variant":"Play! Pokémon stamp · Holo","sp":[],"tags":["holo","stamped","play-pokemon","supporter","trainer","rare"],"img":"https://assets.tcgdex.net/en/sv/sv01/189","where":"frame"}
+ ],
+ "prize-pack-first": [
+  {"id":"476076-h","pid":476076,"name":"Snorlax 131","no":"131/185","set":"Vivid Voltage","d":202011,"type":"Holo Rare","variant":"Play! Pokémon stamp · Holo","sp":[143],"tags":["holo","stamped","play-pokemon","colorless-type","holo-rare"],"img":"https://assets.tcgdex.net/en/swsh/swsh4/131","where":"window plain"},
+  {"id":"476003-h","pid":476003,"name":"Inteleon 43","no":"43/198","set":"Chilling Reign","d":202106,"type":"Holo Rare","variant":"Play! Pokémon stamp · Holo","sp":[818],"tags":["holo","stamped","play-pokemon","water-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh6/43","where":"window plain"}
+ ],
+ "league-mirror": [
+  {"id":"126177-r","pid":126177,"name":"Enhanced Hammer 94","no":"94/108","set":"Dark Explorers","d":201205,"type":"Uncommon","variant":"Pokémon League · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","championship","item","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/bw/bw5/94","where":"reverse"},
+  {"id":"126188-r","pid":126188,"name":"Marowak 78","no":"78/162","set":"BREAKthrough","d":201511,"type":"Rare","variant":"Pokémon League · 1st Place · Reverse Holo","sp":[105],"tags":["reverse-holo","promo","stamped","championship","fighting-type","rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/xy/xy8/78","where":"reverse"},
+  {"id":"126176-r","pid":126176,"name":"Crushing Hammer 34","no":"34/39","set":"Kalos Starter Set","d":201311,"type":"Common","variant":"Pokémon League · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","championship","item","trainer","common"],"img":"https://assets.tcgdex.net/en/xy/xy0/34","where":"reverse"}
+ ],
+ "stamped-plasma": [
+  {"id":"167128-r","pid":167128,"name":"Plasma Energy 106","no":"106/116","set":"Plasma Freeze","d":201305,"type":"Uncommon","variant":"Play! Pokémon stamp · Reverse Holo","sp":[],"tags":["team-plasma","reverse-holo","promo","stamped","play-pokemon","championship","special-energy","uncommon"],"img":"https://assets.tcgdex.net/en/bw/bw9/106","where":"reverse"}
+ ],
+ "pop9-raichu": [
+  {"id":"88514-r","pid":88514,"name":"Raichu 3","no":"3/17","set":"POP Series 9","d":200903,"type":"Rare","variant":"Reverse Holo","sp":[26],"tags":["reverse-holo","lightning-type","rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/pop/pop9/3","where":"reverse"}
+ ],
+ "nintendo-reverse": [
+  {"id":"90031-r","pid":90031,"name":"Treecko 3","no":"3","set":"Nintendo Promos","d":200312,"type":"Promo","sp":[252],"tags":["reverse-holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/pop/np/3","where":"reverse"},
+  {"id":"89948-r","pid":89948,"name":"Torchic 8","no":"8","set":"Nintendo Promos","d":200404,"type":"Promo","sp":[255],"tags":["reverse-holo","promo","fire-type"],"img":"https://assets.tcgdex.net/en/pop/np/8","where":"reverse"}
+ ],
+ "energy-holo": [
+  {"id":"262506-r","pid":262506,"name":"Pansage 7","no":"7/114","set":"Black & White","d":201104,"type":"Common","variant":"Energy holo · Reverse Holo","sp":[511],"tags":["reverse-holo","promo","grass-type","common"],"img":"https://assets.tcgdex.net/en/bw/bw1/7","where":"reverse"},
+  {"id":"153054-r","pid":153054,"name":"Pansear 21","no":"21/114","set":"Black & White","d":201104,"type":"Common","variant":"Energy holo · Reverse Holo","sp":[513],"tags":["reverse-holo","promo","fire-type","common"],"img":"https://assets.tcgdex.net/en/bw/bw1/21","where":"reverse"}
+ ],
+ "professor-cosmos": [
+  {"id":"718143-r","pid":718143,"name":"Community Center 146","no":"146/167","set":"Twilight Masquerade","d":202405,"type":"Uncommon","variant":"Professor Program stamp · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","stadium","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/sv/sv06/146","where":"reverse"},
+  {"id":"717548-r","pid":717548,"name":"Rosa's Encouragement 84","no":"84/88","set":"Perfect Order","d":202603,"type":"Uncommon","variant":"Top 8 · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","prize","supporter","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/me/me03/084","where":"reverse"}
+ ],
+ "secret-item-2012": [
+  {"id":"88212-h","pid":88212,"name":"Pokémon Catcher 111","no":"111/108","set":"Dark Explorers","d":201205,"type":"Secret Rare","sp":[],"tags":["gold","secret-rare","holo","item","trainer"],"img":"https://assets.tcgdex.net/en/bw/bw5/111","where":"full"}
+ ],
+ "xy-smooth-ex": [
+  {"id":"117267-h","pid":117267,"name":"Charizard EX XY121","no":"XY121","set":"XY Promos","d":201509,"type":"Promo","sp":[6],"tags":["full-art","ex-old","holo","promo","fire-type"],"img":"https://assets.tcgdex.net/en/xy/xyp/XY121","where":"full"},
+  {"id":"118862-h","pid":118862,"name":"Blastoise EX XY122","no":"XY122","set":"XY Promos","d":201509,"type":"Promo","sp":[9],"tags":["full-art","ex-old","holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/xy/xyp/XY122","where":"full"}
+ ],
+ "deck-ice": [
+  {"id":"125064-h","pid":125064,"name":"Tangrowth 34","no":"34/95","set":"Call of Legends","d":201102,"type":"Rare","variant":"Holo (deck exclusive)","sp":[465],"tags":["holo","grass-type","rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/col/col1/34","where":"window plain"},
+  {"id":"91460-h","pid":91460,"name":"Scolipede 40","no":"40/98","set":"Emerging Powers","d":201108,"type":"Rare","variant":"Holo (deck exclusive)","sp":[545],"tags":["holo","psychic-type","rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/bw/bw2/40","where":"window plain"}
+ ],
+ "delta-decks": [
+  {"id":"97087-h","pid":97087,"name":"Latias δ 21","no":"21/110","set":"Holon Phantoms","d":200605,"type":"Rare","variant":"Holo (deck exclusive)","sp":[380],"tags":["delta-species","holo","fire-type","rare"],"img":"https://assets.tcgdex.net/en/ex/ex13/21","where":"window"},
+  {"id":"97088-h","pid":97088,"name":"Latios δ 22","no":"22/110","set":"Holon Phantoms","d":200605,"type":"Rare","variant":"Holo (deck exclusive)","sp":[381],"tags":["delta-species","holo","water-type","rare"],"img":"https://assets.tcgdex.net/en/ex/ex13/22","where":"window"}
+ ],
+ "celebration-30": [
+  {"id":"716435-h","pid":716435,"name":"Exeggcute 1","no":"1/128","set":"30th Celebration","d":202609,"type":"Common","sp":[102],"tags":["holo","grass-type","common"],"img":"https://assets.tcgdex.net/en/me/30th/001","where":"frame plain"},
+  {"id":"716436-h","pid":716436,"name":"Alolan Exeggutor 2","no":"2/128","set":"30th Celebration","d":202609,"type":"Common","sp":[103],"tags":["alolan","holo","grass-type","common"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/me/30th/002","where":"frame plain"}
  ]
 }

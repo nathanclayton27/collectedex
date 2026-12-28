@@ -11,12 +11,18 @@
 //   is             tera, paradox. trait: an Ancient Trait, whose foil is somewhere else
 //   pokemon        true or false
 //   no, noNot      card numbers. id, notId: product numbers
+//   among          card numbers by set, for cards one by one
+//   apart          true: not from a pack, so a promo or a version with a stamp, a shop or an event in its label
+// Promos, prereleases and stamped cards don't follow the holos of their set, and those of one year have two or three different foils. So each needs a row with evidence. One without gets the row 'unproven' and a foil without a pattern.
 const numbers = list => { const s = new Set(); for (const x of list.split(' ')) { const [a, b = a] = x.split('-').map(Number); for (let i = a; i <= b; i++) s.add(i); } return s; };
 const EX = /\b(EX|V)\b/, BASIC = ['basic-energy'], NOT_V = /^(?!.*\b(V|VMAX|VSTAR|GX)\b)/;
 const NOW = { from: 202303, print: 'holo' }, SV_EX = / ex\b/, NOT_EX = /^(?!.* ex\b)/, NOT_BW = /^(?!.*(Black White|Classic Collection))/;
 const PRIZE = /^(?!.*prerelease).*(league|championship|champion|\bplace\b|winner|finalist|staff|\btop \d|professor|player reward)/i;
 const XYSM = { from: 201402, before: 202001 }, XYSM_HOLO = { ...XYSM, print: 'holo' }, SM = { from: 201612, before: 202001 };
 const SWSH = { from: 202001, before: 202303, print: 'holo' };
+
+const BLACK_WHITE = 'Black and White Promos', SWORD = 'Sword & Shield Promos', PICTURE = { print: 'holo', partNot: 'full' };
+const among = sets => Object.fromEntries(Object.entries(sets).map(([set, list]) => [set, numbers(list)]));
 
 export const KINDS = [
   // ── a version whose label names its foil ──
@@ -31,12 +37,13 @@ export const KINDS = [
   ['label-mirror', 'mirror', { version: /mirror/i }],
   ['collector-chest-stars', 'stars', { version: /sparkle/i, from: 202303 }], // Meowscarada, Skeledirge and Quaquaval of the Fall 2023 Collector Chest: the star foil of ex cards
   ['label-sequin', 'sequin', { version: /sequin|general mills/i }],
-  ['label-confetti', 'confetti', { version: /pixel|confetti|sparkle/i }],
+  ['label-cosmos', 'cosmos', { version: /^Pixel holo$/i }], // Kyogre of Crown Zenith: cosmos of coarse grains, as on Prize Packs
   // ── single cards and small sets ──
-  ['swsh-promos-cosmos', 'cosmos', { set: /^Sword & Shield Promos$/, no: numbers('10-13 26-29 31-34 39-42 46-48 51-54 58-60 70-75 79-82 92-95 116-120 126-129 132 135-138 172-175 177 189-192 209-212 220-222 231-234 244-247 273-279') }],
+  ['swsh-promos-cosmos', 'cosmos', { set: /^Sword & Shield Promos$/, no: numbers('10-13 26-29 31-34 39-42 46-48 51-54 58-60 70-75 79-82 92-95 116-120 126-129 132 136-138 144 172-175 177 189-192 209-212 231-234 244-247 273-279') }],
   ['sv-promos-cosmos', 'cosmos', { set: /^Scarlet & Violet Promos$/, no: numbers('9-12 23-26 40-43 46-48 61-64 93-96 99 119-122 137-140 149 155-158 167-172 185-188 199-202') }],
-  ['me-promos-cosmos', 'cosmos', { set: /^Mega Evolution Promos$/, no: numbers('5 6 18-21 68 69 78 79 86 87') }],
+  ['me-promos-cosmos', 'cosmos', { set: /^Mega Evolution Promos$/, no: numbers('5-8 18-21 68 69 78 79 86 87 94-98 115 116') }],
   ['pop8-ice', 'ice', { set: /^POP Series 8$/, no: numbers('6-8 12 13 16') }],
+  ['pop9-rotom', 'ice', { print: 'holo', set: /^POP Series 9$/, no: numbers('5') }], // the others of that series have cosmos
   ['dragon-vault-blister', 'column', { set: /^Dragon Vault$/, version: /blister/i }], // the six that have the set's logo. The ones from the packs have tinsel
   ['first-full-art', 'column', { rarity: /^Ultra Rare$/, from: 201104, before: 201202 }], // not grooved yet
   ['stamped-energy', 'crosshatch', { set: /^(Call of Legends|Black & White)$/, tag: BASIC, version: /Play! Pok/ }],
@@ -56,10 +63,38 @@ export const KINDS = [
   ['base-machamp', 'starlight', { set: /^Base Set$/, version: /deck/i }], // only the 1st Edition Machamp from the later CD-ROM deck has cosmos
   ['ancient-mew-first', 'speckle', { name: /^Ancient Mew\b/, before: 200001 }], // the first Japanese one
   ['wizards-promos', 'cosmos', { set: /^Wizards Black Star/ }], // also Mew 9 and Meowth 10, printed when Base Set still had starlight
+  // ── promos, by number ──
+  ['promos-tinsel', 'tinsel', { ...PICTURE, among: among({ [BLACK_WHITE]: '1-5 20-22 32 40 48 51 53 60 75 80 84' }) }],
+  ['promos-ice', 'ice', { ...PICTURE, among: among({ [BLACK_WHITE]: '70-72', 'HGSS Promos': '16 17 24 25' }) }],
+  ['promos-mirror', 'mirror', { print: 'reverse', among: among({ [BLACK_WHITE]: '41 42 52 100' }) }], // foil around the picture
+  ['promos-sheen', 'sheen', { ...PICTURE, among: among({ 'XY Promos': '1-4 10 13 31 32 36-38 68 94 127-130 144-147 153 156 202-210' }) }],
+  ['promos-sheen', 'sheen', { ...PICTURE, among: among({ 'SM Promos': '170 198-200' }), version: /stamp/i }], ['promos-sheen', 'sheen', { ...PICTURE, among: among({ 'SM Promos': '190' }), version: /^(?!.*stamp)/i }],
+  ['promos-web', 'web', { ...PICTURE, among: among({ 'SM Promos': '1-3 10-13 18-21 46-49 72-75 83 94-97 115-118 129-132 149-152 158-161 179-182 190 202-205 218-221' }) }],
+  ['promos-cosmos', 'cosmos', { print: 'holo', name: /^(?!.*\b(EX|GX|BREAK)\b)/, among: among({
+    [BLACK_WHITE]: '6-13 17-19 23-27 33 34 44 49 56-59 64 66 67 76 79 86-94 97 98', // XY49, 57 to 59, 92 and 93 have it all over the card
+    'XY Promos': '5 6 11 12 14-16 22-24 26 40 47-52 56-59 64 65 67 88-90 92 93 95 96 100 101 109 131 132 137-143 152 160-165 178 179 184 187-197',
+    'SM Promos': '6-9 15 22-31 40-45 51-55 61 64 65 76 77 81 85-89 92 93 98 99 105-107 119 120 123 124 135 136 140 142-145 153 154 157 162-165 170 177 183-185 198-200 206-209 214 215 222-227 234 235',
+  }) }],
+  ['promos-line', 'line', { ...PICTURE, among: among({ [SWORD]: '1-3 6-9 22-25 35-38 66-69 88-91 112-115 122-125 168-171 185-188 205-208 240-243 269-272' }) }],
+  ['full-art', 'etched', { print: 'holo', among: among({ [SWORD]: '260' }) }], // Charizard V, which the lists don't call full art
+  ['swsh-promos-smooth', 'sheen', { ...PICTURE, among: among({ [SWORD]: '220-222' }) }], // the starters of Pokémon GO. With cosmos in blisters, which their label says
+  ['sv-promos-shiny', 'slant', { ...PICTURE, among: among({ 'Scarlet & Violet Promos': '69-71 76 77 79 80 82 83' }) }], // shiny Pokémon on silver, like the Shiny Rares of Paldean Fates
+  ['promos-mirage', 'mirage', { ...PICTURE, among: among({ 'Scarlet & Violet Promos': '1-3 5-8 19-22 36-39 57-60 89-92 115-118 133-136 151-154 181-184', 'Mega Evolution Promos': '1-4 14-17 64-67 74-77 82-85 111-114' }) }],
+  ['unproven', 'sheen', { among: among({ [BLACK_WHITE]: '43', 'HGSS Promos': '14' }) }], // Landorus has a full picture, glossy says one list and textured the other. Lapras is in no list
+  ['promos-2003-2010', 'cosmos', { print: 'holo', set: /^(Nintendo|Diamond & Pearl|HGSS|Pikachu World Collection) Promos$/ }],
+  // ── versions of set cards from prereleases, leagues, shops and boxes, one by one ──
+  ['stamped-cosmos', 'cosmos', { ...PICTURE, apart: true, among: among({ 'Ruby & Sapphire': '93 94', Sandstorm: '1 93', Dragon: '15 19 98-100', 'POP Series 1': '3', 'HeartGold SoulSilver': '28', Undaunted: '17', 'Darkness Ablaze': '156', 'Vivid Voltage': '131', 'Battle Styles': '82' }), version: /^(?!.*(EB Games|Play! Pok))/i }],
+  ['stamped-tinsel', 'tinsel', { ...PICTURE, among: among({ 'Black & White': '25', 'Emerging Powers': '53', 'Noble Victories': '43', 'Next Destinies': '12' }), version: /prerelease/i }],
+  ['stamped-sheen', 'sheen', { ...PICTURE, apart: true, among: among({ 'XY Base Set': '17 86', 'Phantom Forces': '95' }) }], ['stamped-sheen', 'sheen', { ...PICTURE, among: among({ Evolutions: '11 34 51 53 59' }), version: /prerelease|league/i }],
+  ['battle-arena', 'sheen', { print: 'holo', set: /^Alternate Art Promos$/, code: /^(92A\/108|98A\/122|107A\/122|146A\/162)$/ }], ['battle-arena', 'sheen', { print: 'holo', tag: BASIC, set: /^Deck Exclusives$/, version: /2013/ }], // Trainers and Energy cards from the decks of 2014 to 2016
+  ['kalos-starter', 'sheen', { ...PICTURE, set: /^Kalos Starter Set$/ }], // of November 2013, already with the holo of 2014
+  ['stamped-web', 'web', { ...PICTURE, apart: true, among: among({ 'Guardians Rising': '8 15', 'Burning Shadows': '18 19' }) }],
+  ['stamped-line', 'line', { ...PICTURE, apart: true, among: among({ 'Sword & Shield Base Set': '11 31 55', 'Lost Origin': '76', 'Silver Tempest': '131' }), version: /^(?!.*Play! Pok)/ }],
+  ['stamped-mirage', 'mirage', { ...PICTURE, set: /^Paldea Evolved$/, version: /collector chest/i }],
+  ['calendar', 'cosmos', { ...PICTURE, version: /holiday calendar/i }],
+  ['trick-or-trade', 'mirage', { ...PICTURE, version: /pumpkin/i, since: 515000 }], ['trick-or-trade-2022', 'line', { ...PICTURE, version: /pumpkin/i }], // the older cards of 2023's packs, too, have the foil of 2023
+  ['prize-pack', 'cosmos', { ...PICTURE, version: /^Play! Pok/, since: 500000 }], ['prize-pack-first', 'line', { ...PICTURE, version: /^Play! Pok/, from: 202001 }], ['prize-pack', 'cosmos', { print: 'holo', tag: BASIC, version: /^Play! Pok/, since: 500000 }], ['prize-pack-first', 'line', { print: 'holo', tag: BASIC, version: /^Play! Pok/, from: 202001 }], // from Series 3 on, but only where the foil isn't all over the card
   // special prints of 2014 to 2019: Bulbapedia's set lists name the foil of each
-  ['xy202', 'sheen', { set: /^XY Promos$/, no: numbers('202') }],
-  ['sm-promo-stamped', 'web', { ...XYSM, set: /^SM Promos$/, no: numbers('190'), version: /stamp/i }], ['sm-promo-stamped', 'sheen', { ...XYSM, set: /^SM Promos$/, no: numbers('170 198-200'), version: /stamp/i }],
-  ['sm190', 'sheen', { ...XYSM, set: /^SM Promos$/, no: numbers('190') }], ['sm-promo-boxes', 'cosmos', { ...XYSM, set: /^SM Promos$/, no: numbers('170 198-200') }],
   ['generations-commons', 'upright', { ...XYSM_HOLO, set: /^Generations$/, rarity: /^Common$/ }], // only the stamped ones are holos
   ['sm52-league', 'sheen', { ...XYSM, set: /^SM Base Set$/, no: numbers('52'), version: /league/i }],
   ['ao69-championship', 'mirror', { ...XYSM, set: /^Ancient Origins$/, no: numbers('69'), version: /championship|challenge/i }],
@@ -70,15 +105,21 @@ export const KINDS = [
   ['xy-sm-gifts', 'cosmos', { ...XYSM_HOLO, ...SM, version: /^(Team Up|Unbroken Bonds|Cosmic Eclipse|Legendary Pokémon) stamp$/i }], ['xy-sm-gifts', 'cosmos', { ...XYSM_HOLO, set: /^Unbroken Bonds$/, version: /premium collection/i }], ['xy-sm-gifts', 'cosmos', { ...XYSM_HOLO, set: /^Ultra Prism$/, no: numbers('88'), version: /prerelease/i }],
   // Holos given away or sold apart from the packs since March 2024: shops, set stamps, prereleases of set cards, calendars. All 40 on collectors' photos are cosmos. Those of 2023 had the holo of the packs
   ['given-away', 'cosmos', { since: 543000, print: 'holo', part: 'frame', set: /^(?!.*(Promos|Energies|30th Celebration)$)/, version: /^(?!(Holo|Normal|Reverse holo|Regular)$)(?!.*(mirage|pumpkin|deck|metal|championship)).*\S/i, name: /^(?!.* ex\b)/ }],
+  ['given-away', 'cosmos', { print: 'holo', set: /^30th Celebration$/, version: /favorite/i }], // Mewtwo 63 from a shop, by the same table as the others
   // ── reverse holos ──
   ['best-of-game', 'cosmos', { print: 'reverse', set: /^Best of (Promos|Game)$/i }],
+  ['unproven', 'plain', { print: 'reverse', set: /^League & Championship Cards$/, before: 200900 }],
+  ['league-mirror', 'mirror', { print: 'reverse', version: /league|championship/i, among: among({ 'Dark Explorers': '94', 'Boundaries Crossed': '134', 'Plasma Storm': '120', 'Legendary Treasures': '109', 'Kalos Starter Set': '34 36 39', BREAKthrough: '78 101-103 138 145' }) }],
+  ['stamped-plasma', 'crosshatch', { print: 'reverse', set: /^Plasma Freeze$/, no: numbers('106'), version: /Play! Pok/ }],
   ['league-prizes', 'crosshatch', { print: 'reverse', from: 200711, before: 201501, version: PRIZE }], // from autumn 2015 on they have the reverse holo of their set
-  ['league-prizes-swsh', 'crosshatch', { print: 'reverse', from: 202001, before: 202303, version: PRIZE }],
   ['ancient-trait', 'mirror', { print: 'reverse', trait: 1 }], // only around the picture
   ['team-plasma', 'mirror', { print: 'reverse', tag: ['team-plasma'] }],
   ['double-crisis', 'mirror', { print: 'reverse', set: /^Double Crisis$/ }],
-  ['rotom', 'ice', { print: 'reverse', set: /^Rising Rivals$/, code: /^RT\d/ }],
+  ['rotom', 'ice', { print: 'reverse', set: /^Rising Rivals$/, code: /^RT\d/ }], ['pop9-raichu', 'ice', { print: 'reverse', set: /^POP Series 9$/, no: numbers('3') }],
+  ['nintendo-reverse', 'rainbow', { print: 'reverse', set: /^Nintendo Promos$/ }], // also Scizor 10, from the time of the little energy symbols
+  ['energy-holo', 'symbols', { print: 'reverse', set: /^Black & White$/, version: /^Energy holo/i }], // three from a set of 2012, with that year's reverse holo
   ['league-logo', 'plain', { print: 'reverse', from: 202303, pokemon: true, version: /^League promo|^Pokémon Day 2026$/i }], // the Play! Pokémon logo is in the foil behind the text (web/stamps.js draws it)
+  ['professor-cosmos', 'cosmos', { print: 'reverse', version: /professor|\b(top \d|finalist|champion)\b/i, among: among({ 'Twilight Masquerade': '146', 'Perfect Order': '84' }) }], // the set's tiles or nothing is printed on it
   ['paradox', 'mirror', { print: 'reverse', is: 'paradox' }], // Ancient and Future cards have rock layers and pixels printed there, and no symbols in the foil
   ['reverse-me', 'plain', { print: 'reverse', from: 202509 }],
   ['reverse-sv-late', 'tiles', { print: 'reverse', from: 202409 }],
@@ -124,16 +165,18 @@ export const KINDS = [
   ['tera-ex', 'tera', { ...NOW, part: 'full', name: SV_EX, is: 'tera', notId: [610383], rarity: NOT_BW }], ['mega-ex', 'tera', { ...NOW, part: 'full', name: /^Mega .* ex\b/, rarity: NOT_BW }], // Pikachu ex 28 of Prismatic Evolutions isn't a Tera card, though the lists say so
   ['double-rare-ex', 'stars', { ...NOW, part: 'full', name: SV_EX, rarity: NOT_BW }],
   // all years
+  ['secret-item-2012', 'etched', { set: /^Dark Explorers$/, no: numbers('111') }], // Pokémon Catcher: only what it shows is golden, and the whole card is grooved
   ['gold', 'gold', { tag: ['gold'] }], ['gold', 'gold', { rarity: /Hyper Rare|^Gold$/ }],
   ['rainbow', 'prism', { tag: ['rainbow'] }], ['rainbow', 'prism', { rarity: /Rainbow/ }],
   ['vmax', 'etched', { tag: ['vmax', 'vstar'] }],
   // full art of 2014 to 2019: grooves all over, and on them the light of its time
   ['radiant-collection-2016', 'upright', { ...XYSM, set: /Radiant Collection$/, part: 'full' }],
-  ['xy-picture-promos', 'upright', { ...XYSM, name: /^Jirachi XY67A/i, partNot: 'reverse' }], ['xy-picture-promos', 'upright', { ...XYSM, set: /^XY Promos$/, part: 'full', name: /^(?!.*\b(EX|BREAK)\b)/, noNot: numbers('39 46 60') }], // smooth, within a flat border
+  ['xy-smooth-ex', 'upright', { ...XYSM, set: /^XY Promos$/, no: numbers('121-126') }], // full art, but smooth: Pikachu EX beside its jumbo in a photo
+  ['xy-picture-promos', 'upright', { ...XYSM, set: /^Alternate Art Promos$/, code: /^XY67A/i, partNot: 'reverse' }], ['xy-picture-promos', 'upright', { ...XYSM, set: /^XY Promos$/, part: 'full', name: /^(?!.*\b(EX|BREAK)\b)/, noNot: numbers('39 46 60') }], // smooth, within a flat border
   ['cosmic-eclipse-trainers', 'web', { ...XYSM, set: /^Cosmic Eclipse$/, rarity: /^Secret Rare$/, part: 'full' }], // Pokémon with their Trainers, within a flat yellow border
   ['hidden-fates-vault', 'carved', { ...XYSM, set: /: Shiny Vault$/, partNot: 'reverse' }], ['xy-sm-full-art', 'carved', { ...XYSM, part: 'full', tag: ['shiny'], from: 201908 }],
   ['xy-sm-full-art', 'carved', { ...XYSM, part: 'full', tag: ['full-art'] }], ['xy-sm-full-art', 'carved', { ...XYSM, part: 'full', tag: ['alt-art'], subject: undefined }],
-  ['xy-sm-full-art', 'carved', { ...XYSM, part: 'full', rarity: /^Secret Rare$/, name: /\bEX\b/ }],
+  ['xy-sm-full-art', 'carved', { ...XYSM, from: 201502, part: 'full', rarity: /^Secret Rare$/, name: /\bEX\b/ }], // the secret Megas of 2014 are as smooth as the regular ones
   ['shining-legends-2017', 'carved', { ...XYSM, subject: 'foil', partNot: 'reverse' }],
   ['shiny-full', 'etched', { part: 'full', tag: ['shiny'], from: 201908, before: 202303 }],
   ['gold-border-shiny', 'etched', { part: 'full', rarity: /^Secret Rare$/, from: 201211, before: 201401 }],
@@ -141,7 +184,14 @@ export const KINDS = [
   ['textured-rares', 'etched', { from: 201104, rarity: /Black White|RGB|Futuristic|Mega Attack|Shiny Ultra|ACE SPEC/ }],
   ['full-art', 'etched', { from: 201202, tag: ['full-art'], without: ['illustration-rare'] }],
   // ── the other holos ──
-  ['deck-holos', 'cosmos', { version: /deck/i, before: 202303 }], // cracked ice ones say so
+  ['deck-ice', 'ice', { ...PICTURE, version: /deck exclusive/i, among: among({ 'Call of Legends': '34', 'Emerging Powers': '40 62', 'Boundaries Crossed': '100 102', 'Plasma Storm': '62 94', 'Plasma Freeze': '11 23' }) }],
+  ['delta-decks', 'rainbow', { ...PICTURE, set: /^Holon Phantoms$/, version: /deck/i }], ['delta-decks', 'rainbow', { ...PICTURE, set: /^POP Series 5$/, no: numbers('14 15') }],
+  ['deck-holos', 'cosmos', { ...PICTURE, version: /deck/i, before: 201104 }], // cracked ice ones say so
+  // nobody has shown or described these
+  ['unproven', 'sheen', { ...PICTURE, apart: true, from: 200200, before: 202303 }], ['unproven', 'sheen', { ...PICTURE, set: /^(BW|SM) Trainer Kit/ }],
+  ['unproven', 'sheen', { print: 'holo', tag: BASIC, set: /^League & Championship Cards$/, before: 202303 }],
+  ['unproven', 'mirage', { ...PICTURE, apart: true, from: 202303 }], ['unproven', 'mirage', { set: /^Trading Card Game Classic$/ }],
+  ['celebration-30', 'mirage', { ...PICTURE, set: /^30th Celebration$/ }],
   ['black-white-flare', 'tinsel', { set: /^(Black Bolt|White Flare)$/, partNot: 'full' }],
   ['shining-delta', 'rainbow', { subject: 'foil', before: 200704 }], // the Pokémon itself is foil, without dots
   ['legendary-holos', 'starlight', { set: /^Legendary Collection$/ }], // once more, as every scan of them shows
@@ -150,7 +200,6 @@ export const KINDS = [
   ['gx', 'web', { part: 'full', subject: 'plain', name: /\bGX\b/ }], // like the holos of their time, all over the card
   ['ex-v', 'sheen', { part: 'full', from: 201104, before: 202303 }],
   ['ex-v', 'sheen', { part: 'full', from: 201104, set: /^Sword & Shield/ }],
-  ['promos-2011-2019', 'cosmos', { rarity: /Promo/, partNot: 'full', from: 201104, before: 201912, version: /^(?!.*(stamp|prerelease))/i }],
   ['holo-sv', 'mirage', { from: 202303 }],
   ['holo-swsh', 'line', { from: 202002 }],
   ['holo-sm', 'web', { from: 201612 }],
@@ -165,7 +214,7 @@ export const isReverse = c => c.area?.how ? c.area.how === 'r' : c.area?.kind ==
 const CHECK = {
   from: (c, v) => (c.d ?? 0) >= v, before: (c, v) => (c.d ?? 0) < v, set: (c, v) => v.test(c.set ?? ''), rarity: (c, v) => v.test(c.rarity ?? ''), version: (c, v) => v.test(c.variant ?? ''), name: (c, v) => v.test(c.name ?? ''), code: (c, v) => v.test(c.no ?? ''),
   tag: (c, v) => v.some(t => c.tags?.includes(t)), without: (c, v) => !v.some(t => c.tags?.includes(t)), print: (c, v) => isReverse(c) === (v === 'reverse'), part: (c, v) => c.area?.kind === v, partNot: (c, v) => c.area?.kind !== v, subject: (c, v) => c.area?.subject === v,
-  is: (c, v) => !!c[v], trait: (c, v) => c.area?.trait === v, since: (c, v) => +c.pid >= v, noNot: (c, v) => !v.has(+(/\d+/.exec(c.no)?.[0] ?? 0)), id: (c, v) => v.includes(+c.pid), notId: (c, v) => !v.includes(+c.pid), pokemon: (c, v) => !!c.sp?.length === v, no: (c, v) => v.has(+(/\d+/.exec(c.no)?.[0] ?? 0)),
+  is: (c, v) => !!c[v], trait: (c, v) => c.area?.trait === v, since: (c, v) => +c.pid >= v, noNot: (c, v) => !v.has(+(/\d+/.exec(c.no)?.[0] ?? 0)), id: (c, v) => v.includes(+c.pid), notId: (c, v) => !v.includes(+c.pid), pokemon: (c, v) => !!c.sp?.length === v, among: (c, v) => !!v[c.set]?.has(+(/\d+/.exec(c.no)?.[0] ?? 0)), apart: (c, v) => (/^Promo$/.test(c.rarity ?? '') || !/^(Holo|Normal|Regular|Unlimited|1st Edition|Reverse holo|)$/i.test(c.variant ?? '')) === v, no: (c, v) => v.has(+(/\d+/.exec(c.no)?.[0] ?? 0)),
 };
 const RULES = KINDS.map(([id, pattern, when]) => [id, pattern, Object.entries(when).map(([k, v]) => [CHECK[k], v])]);
 // → [name, pattern] of the card's foil, or null when it has none.

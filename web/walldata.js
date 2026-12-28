@@ -23,6 +23,18 @@ export function blockOf(look, gray = false) {
   }
   return d;
 }
+// The card out of its preview (build/wall.js: all of them in one file, this one the i-th): light for every dot in 16 steps between its darkest and its brightest, color much coarser and smoothed. → the pixels like blockOf, or null if it has none
+export const DOTS = [22, 31, 5, 7], EACH = Math.ceil((4 + DOTS[0] * DOTS[1] + DOTS[2] * DOTS[3] * 2) / 2);
+export function dotsOf(bytes, n, gray = false) {
+  const [dw, dh, cw, ch] = DOTS, from = n * EACH; if (bytes.length < from + EACH || !bytes[from]) return null; const at = k => k & 1 ? bytes[from + (k >> 1)] & 15 : bytes[from + (k >> 1)] >> 4, lo = at(0) * 17, up = (at(1) * 17 - lo) / 15, most = at(2) * 8.5 / 7, C = 4 + dw * dh;
+  const [w, h] = BLOCK, d = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const X = clamp(x, 1, w - 2) - 1, Y = clamp(y, 1, h - 2) - 1, i = (y * w + x) * 4, l = lo + at(4 + Y * dw + X) * up; let b = 0, r = 0;
+    if (!gray) { const fx = clamp((X + .5) / dw * cw - .5, 0, cw - 1), fy = clamp((Y + .5) / dh * ch - .5, 0, ch - 1), a = Math.floor(fx), c = Math.floor(fy), u = fx - a, v = fy - c, a1 = Math.min(cw - 1, a + 1), c1 = Math.min(ch - 1, c + 1), of = k => (((at(C + (c * cw + a) * 2 + k) * (1 - u) + at(C + (c * cw + a1) * 2 + k) * u) * (1 - v) + (at(C + (c1 * cw + a) * 2 + k) * (1 - u) + at(C + (c1 * cw + a1) * 2 + k) * u) * v) - 7.5) * most; b = of(0); r = of(1); }
+    d[i] = l + 1.402 * r; d[i + 1] = l - .344 * b - .714 * r; d[i + 2] = l + 1.772 * b; if (gray) for (let j = 0; j < 3; j++) d[i + j] = l * DIM; d[i + 3] = 255;
+  }
+  return d;
+}
 // The color of a card as the eye sees it from far away: strong colors count more than gray ones. For sorting by color.
 export function toneOf(look) {
   let sx = 0, sy = 0, sw = 0, sum = 0, bright = 0; FIVE.forEach((at, i) => { const part = [.04, .04, .32, .3, .3][i], c = rgb(look.slice(at, at + 3)), [r, g, b] = c, most = Math.max(...c), C = most - Math.min(...c), h = !C ? 0 : (most === r ? (g - b) / C + 6 : most === g ? (b - r) / C + 2 : (r - g) / C + 4) % 6 * Math.PI / 3, w = part * C; sx += Math.cos(h) * w * C; sy += Math.sin(h) * w * C; sw += w * C; sum += w; bright += part * light(c); });
