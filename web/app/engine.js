@@ -450,7 +450,7 @@ const versions = c => { const l = (S.b?.every ?? []).filter(x => x.grp === c.grp
 export const part = {
   others: c => { const l = versions(c); return l.length ? `<div class="others" role="group" aria-label="Versions of this card">${l.map(x => `<button data-version="${esc(x.id)}"${x.id === c.id ? ' aria-current="true"' : ''}>${x.variant ? spelled(x.variant) : '<span class="ver">Regular</span>'}<em>${x.price == null ? 'No price' : usd(x.price)}</em></button>`).join('')}</div>` : ''; },
   send: () => `<button class="send-it" data-send><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18"/></svg><span>Share</span></button>`,
-  set: c => `<p class="set">${emblem(symbolOf(c))}${esc(c.set)}${c.no ? ` <span>${esc(c.nr ?? c.no)}</span>` : ''} <span>${esc(c.date)}</span></p>`,
+  set: c => `<p class="set"><b>${emblem(symbolOf(c))}${esc(c.set)}</b>${c.no ? ` <span>${esc(c.nr ?? c.no)}</span>` : ''} <span>${esc(c.date)}</span></p>`,
   version: c => { const r = rarity(c); return r || c.variant ? `<p class="which">${r}${c.variant ? `<button type="button" data-symbol="${symbolsOf(c.variant)[0]}">${spelled(c.variant)}</button>` : ''}</p>` : ''; },
   // Without what a longer one says as well: "Holo" next to "Holo rare".
   tags: c => `<ul class="tags">${[...new Set([...(c.facts?.sub ?? []), ...c.tags.map(tagOn)])].filter((t, i, all) => { const low = x => x.toLowerCase().replace(/-/g, ' '); return !all.some((u, k) => low(u) === low(t) ? k > i : ` ${low(u)} `.includes(` ${low(t)} `)); }).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`,
@@ -631,6 +631,8 @@ export function fromAccount(changed) {
 }
 // The pictures in the page get their second address too: at once when one is missing, and after a moment when it's late.
 document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || i.dataset.again) return; const twin = other(i.src); if (!twin) return; i.dataset.again = '1'; e.stopImmediatePropagation(); i.src = twin; }, true);
+// And the stamps of their versions, once the scan is there.
+document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.src.includes('#v=')) return; const src = i.src; picture(src).then(x => { if (x && i.src === src && x.src !== src) i.src = x.src; }); }, true);
 const since = new WeakMap();
 setInterval(() => {
   for (const i of document.images) {

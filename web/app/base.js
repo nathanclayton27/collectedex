@@ -32,7 +32,10 @@ export const LATE = 900;
 const heard = new Map(); // host → when its last picture came
 export const quiet = url => performance.now() - (heard.get(host(url)) ?? 0) > LATE;
 const host = url => new URL(url).host, slips = new Map(), tired = url => (slips.get(host(url)) ?? 0) >= 3;
-export const find = src => new Promise(done => {
+export const find = src => src.includes('#v=') ? stamped(src) : plain(src);
+// A version with a stamp on the scan of another one. If the drawing doesn't work out, the plain scan will do.
+async function stamped(src) { const at = src.indexOf('#v='), i = await picture(src.slice(0, at)); if (!i) return null; try { return await (await import('../stamps.js')).withStamp(i, src.slice(at + 3), picture); } catch { return i; } }
+const plain = src => new Promise(done => {
   const twin = other(src), swap = twin && tired(src) && !tired(twin), [a, b] = swap ? [twin, src] : [src, twin];
   let open = b ? 2 : 1, late;
   const next = failed => { if (!late) return; clearTimeout(late); if (!failed && !quiet(a)) { late = setTimeout(next, LATE / 2); return; } late = 0; slips.set(host(a), (slips.get(host(a)) ?? 0) + 1); ask(b); };

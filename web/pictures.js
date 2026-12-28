@@ -15,6 +15,12 @@ function pair(src, size, theirs, swap) {
 export const own = src => bare(src) ? `${src}/low.webp` : src;
 export const address = src => bare(src) ? pair(src, 'low', 'small', false) : src;
 
+// With what this version has on it and the scan doesn't (stamps.js). It's behind the #, so the host is asked for the plain scan.
+export function marked(url, st) {
+  if (!url || !st) return url; const all = u => `${u}#v=${st}`, twin = twins.get(url);
+  if (twin) { twins.set(all(url), all(twin)); twins.set(all(twin), all(url)); } return all(url);
+}
+
 // The big version, for the opened card. pokemontcg.io lacks three of them, which Scrydex has.
 const LACKING = /^https:\/\/images\.pokemontcg\.io\/xyp\/(XY39|XY46|XY68)\.png$/;
 

@@ -1,7 +1,7 @@
 // "My collection": what someone has, what it's worth and how far each binder is, plus the settings, a copy to keep and a link to share.
 import { shortMoney } from './calc.js';
 import { getJson, have, SESSION, store, wish } from './pages.js';
-import { address } from './pictures.js';
+import { address, marked } from './pictures.js';
 import { matchList, readList } from './importer.js';
 import { encode, pathOf } from './share.js';
 import { collect, totalsOf, since } from './tally.js';
@@ -33,7 +33,7 @@ async function wishes(ids) {
   const [all, shelves] = await Promise.all(['data/all.json', 'data/shelves.json'].map(file)), w = collect({ all, sets: shelves.sets, eras: shelves.eras, pokemon: [], ids, prizes: true }), first = w.best.slice(0, 12);
   const bare = totalsOf(w).unpriced; $('#wishes').textContent = `${some(ids.length, 'card')}, ${usd(w.value)} at today’s market prices.${bare ? ` ${count(bare)} ${bare > 1 ? 'have no price and aren’t' : 'has no price and isn’t'} counted.` : ''}`;
   const cards = (await Promise.all([...new Set(first.map(b => b.set))].filter(Boolean).map(async set => (await file(`data/sets/${set}.json`)).cards.map(c => ({ ...c, home: set }))))).flat();
-  $('#want').innerHTML = first.map(b => cards.find(c => c.id === b.id)).filter(Boolean).map(c => `<a href="./?wish=all">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(address(c.img))}" alt="">` : '<i class="no"></i>'}<b>${esc((c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? c.name.slice(0, -c.no.split('/')[0].length - 1) : c.name).replace(/ Prism Star$/, ' ◇').replace(/ Star(?= δ$|$)/, ' ★'))}</b><span>${esc(c.set)}${c.no || c.variant ? `<br>${esc([c.pn ?? c.no, (c.variant ?? '').replace('Reverse Holo', 'Reverse holo')].filter(Boolean).join(' · '))}` : ''}<br>${c.price ? usd(c.price) : 'No price'}</span></a>`).join('');
+  $('#want').innerHTML = first.map(b => cards.find(c => c.id === b.id)).filter(Boolean).map(c => `<a href="./?wish=all">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(marked(address(c.img), c.st))}" alt="">` : '<i class="no"></i>'}<b>${esc((c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? c.name.slice(0, -c.no.split('/')[0].length - 1) : c.name).replace(/ Prism Star$/, ' ◇').replace(/ Star(?= δ$|$)/, ' ★'))}</b><span>${esc(c.set)}${c.no || c.variant ? `<br>${esc([c.pn ?? c.no, (c.variant ?? '').replace('Reverse Holo', 'Reverse holo')].filter(Boolean).join(' · '))}` : ''}<br>${c.price ? usd(c.price) : 'No price'}</span></a>`).join('');
 }
 function tiles() {
   const list = now[{ p: 'pokemon', dex: 'dex' }[near] ?? 'sets'], few = innerWidth < 760 ? 6 : 12, shown = long ? list : list.slice(0, few);
@@ -47,6 +47,7 @@ function eras() {
   $('#eras').innerHTML = list.map(e => `<div class="era"><span>${esc(e.name)}</span><div><i style="--w:${(e.value / top).toFixed(4)}"></i><em>${!e.value ? 'No price' : e.value < 1000 ? usd(e.value) : shortMoney(e.value)} · ${some(e.versions, 'card')}</em></div></div>`).join('');
 }
 // The five dearest, from the files of the sets they're in.
+document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.src.includes('#v=')) import('./stamps.js').then(m => m.dress(i)).catch(() => {}); }, true);
 let fanned = '';
 async function fan() {
   const box = $('#fan'), best = now.best.slice(0, 14), key = best.map(b => b.id).join(); if (key === fanned) return; fanned = key;

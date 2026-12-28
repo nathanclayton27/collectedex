@@ -2,7 +2,7 @@
 import { REF, priceLabel } from '../calc.js';
 import { familyName, PRIZES, shardOf } from '../names.js';
 import { getJson, have, wish } from '../pages.js';
-import { address, large } from '../pictures.js';
+import { address, large, marked } from '../pictures.js';
 import { foilClip, foilOf } from '../foil.js';
 import { KEY, makeCardSearch, makeSearch } from '../search.js';
 import { esc, S, store } from './base.js';
@@ -26,7 +26,7 @@ function toCard(p, binder) {
     id: p.id, mark: p.mark ?? p.id, pid: p.pid && String(p.pid), gid: p.gid, grp: p.grp ?? p.id, vo: p.vo ?? 0, sp: p.sp, forms: p.forms, name: name.replace(/ Prism Star$/, ' ◇').replace(/ Star$/, ' ★').replace(/ Star δ$/, ' ★ δ'),
     no: (hand ? p.name.match(/[A-Z]{0,5}\d+[a-z]?(\/[A-Z]{0,3}\d+)?(?=$| \()/)?.[0] : p.no) ?? '', nr: p.pn, set: p.set, d: p.d, date: hand ? p.date : `${p.about ? 'about ' : ''}${when(p.d)}`, year: Math.floor(p.d / 100), lang: p.lang ?? 'EN',
     rarity: p.type || '', variant: (p.variant || '').replace('Reverse Holo', 'Reverse holo'), price: p.price ?? null, odd: p.odd ?? p.review, alone: p.alone, kept: /^(pinned|doubtful)$/.test(p.saved ?? p.status), said: /^(pinned|doubtful)$/.test(p.saved ?? p.status) ? `PriceCharting, ${REF}` : priceLabel({ status: p.status }), like: p.like, stage: p.stage, tera: p.tera, paradox: p.paradox, join: p.join, tags: p.tags ?? [], note: p.note, pairStart: p.pairStart,
-    url: p.url || `https://www.tcgplayer.com/product/${p.pid}`, img: address(p.img) || null, big: large(p.img) || null, area: f, clip: foilClip(f), foil: f.kind === 'none' ? 0 : 2,
+    url: p.url || `https://www.tcgplayer.com/product/${p.pid}`, img: marked(address(p.img), p.st) || null, big: marked(large(p.img), p.st) || null, area: f, clip: foilClip(f), foil: f.kind === 'none' ? 0 : 2,
     grade: f.kind === 'full' || FULL.test(p.type) ? 2 : f.kind === 'none' ? 0 : 1, facts: old?.facts, binder,
   };
   byId.set(c.id, c);

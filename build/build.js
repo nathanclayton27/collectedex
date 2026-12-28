@@ -7,6 +7,7 @@ import { priceState, sortCards, summarize, withPrices } from '../web/calc.js';
 import { foilOf } from '../web/foil.js';
 import { buildCatalog, CODE, noteShared } from './catalog.js';
 import { buildCollections } from './collections.js';
+import { addStamps, checkLogos, logosOf } from './stamps.js';
 import { keepAddresses, keepPrintings, renamer } from './addresses.js';
 import { addEras } from './eras.js';
 import { factFiles, loadFacts } from './facts.js';
@@ -197,6 +198,8 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     open = await loadOpenList({ groups, dir, log });
     await fillPictures({ pockets, groups, index: pictures, open, codes: codesOf(readTwins({ root: ROOT, dir })), settled: json('site/facts/sets.json'), loads, dir, log });
     noteShared(pockets);
+    // No two versions of a card may look the same.
+    { const logos = await checkLogos(logosOf(pockets), loads.sure), r = addStamps(pockets, { differs, own: printings, hand: json('site/stamps.json'), logos }); log(`stamps drawn on ${r.count} versions, a label on ${r.labels}; ${r.left.length} still look like another`); }
     // Where visitors find the same scan when TCGdex is slow. Instead of the one in web/, which is for working on the pages.
     write('web/second.js', secondJs(await addTwins({ pockets, cards: open.cards, loads, root: ROOT, dir, log }), pockets.map(p => p.img)));
   }
