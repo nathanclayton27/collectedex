@@ -177,6 +177,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     const products = await loadProducts({ feed: prices, dir, log });
     pictures = (await loadPictures({ dir, log })).map(c => c.image || !shots.cards[c.id] ? c : { ...c, image: shots.cards[c.id] });
     const fixed = {
+      notPrinted: json('site/not-printed.json'),
       dates: json('site/dates.json'), forms: json('site/forms.json'), pictures: shots.products, finish: json('site/finish.json'), known: keepPrintings({ dir, ids: before?.ids, products: prices.products, known: json('site/known-printings.json') }),
       refs: Map.groupBy(Object.values(map).filter(m => m.pid), m => +m.pid),
     };

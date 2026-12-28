@@ -9,7 +9,7 @@
 "614377":{"artist":"Kouki Saitou","hp":130,"types":["Fighting"],"sub":["Basic"]},
 "614378":{"artist":"Souichirou Gunjima","hp":110,"types":["Darkness"],"sub":["Stage 1"]},
 "614379":{"artist":"Teeziro","hp":180,"types":["Darkness"],"sub":["Stage 2"]},
-"614380":{"artist":"hncl","hp":140,"types":["Darkness"],"sub":["Basic"]},
+"614380":{"artist":"hncl","hp":140,"types":["Darkness"],"sub":["Basic","Ancient"]},
 "614381":{"artist":"Sanosuke Sakuma","types":["Dragon"],"sub":["Stage 2"]},
 "614382":{"artist":"0313","types":["Colorless"],"sub":["Basic"]},
 "614383":{"artist":"so-taro","hp":130,"types":["Colorless"],"sub":["Basic"]},

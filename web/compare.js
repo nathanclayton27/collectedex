@@ -70,7 +70,8 @@ function draw() {
     tip: r => [`${shortMoney(r.all)} for all ${count(r.versions)} versions`, `${shortMoney(r.one)} for one of each of the ${count(r.cards)} cards`, `Most expensive: ${r.top}, ${shortMoney(r.topPrice)}`] });
   chart($('size'), list, { sort: (x, y) => y.versions - x.versions, parts: r => [['s4', r.cards], ['s1', r.versions - r.cards]], value: r => count(r.versions), tick: count, tip: r => [`${count(r.cards)} cards in ${count(r.versions)} versions`, `From ${r.from} to ${r.to}`] });
   const all = r => r.bands.reduce((a, n) => a + n, 0) || 1, dearShare = r => (r.bands[3] + r.bands[4]) / all(r), some = list.filter(r => r.versions >= 5 || state.pick.length);
-  chart($('avg'), some, { sort: (x, y) => y.all / y.versions - x.all / x.versions, parts: r => [['s3', r.all / r.versions]], value: r => shortMoney(r.all / r.versions), tick: v => shortMoney(v).replace('.00', ''), tip: r => [`${shortMoney(r.all)} for ${count(r.versions)} versions`, `Most expensive: ${r.top}, ${shortMoney(r.topPrice)}`] });
+  const each = r => r.all / all(r); // cards without a price don't count
+  chart($('avg'), some, { sort: (x, y) => each(y) - each(x), parts: r => [['s3', each(r)]], value: r => shortMoney(each(r)), tick: v => shortMoney(v).replace('.00', ''), tip: r => [`${shortMoney(r.all)} for ${count(r.versions)} versions`, `Most expensive: ${r.top}, ${shortMoney(r.topPrice)}`] });
   chart($('mix'), some, { sort: (x, y) => dearShare(y) - dearShare(x) || y.versions - x.versions, max: 1, parts: r => r.bands.map((n, i) => [`s${i + 1}`, n / all(r)]), tick: v => `${Math.round(v * 100)}%`, tip: r => [`Under $1: ${count(r.bands[0])} · $1–10: ${count(r.bands[1])}`, `$10–100: ${count(r.bands[2])} · $100–1,000: ${count(r.bands[3])} · more: ${count(r.bands[4])}`] });
 }
 

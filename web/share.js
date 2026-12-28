@@ -1,5 +1,7 @@
 // A collection as a short text, for a link: which cards someone has, without anything about them.
 // Ids are "<TCGplayer product>-<printing>". The products go up, so only the steps between them are written: step × 8 + printing, seven bits at a time.
+import { nowOf } from './moved.js';
+
 const CODES = ['', 'n', 'r', 'h', '1', 'u', '1h', 'uh'];
 
 // The front page's title, in the tab and in search results: the name alone says nothing about what's here.
@@ -29,5 +31,5 @@ export function decode(text) {
     const b = ch.charCodeAt(0); step += (b % 128) * by; by *= 128;
     if (b < 128) { at += step; ids.push(`${Math.floor(at / 8)}${CODES[at % 8] ? `-${CODES[at % 8]}` : ''}`); step = 0; by = 1; } else if (by > 2 ** 42) return [];
   }
-  return ids;
+  return [...new Set(nowOf(ids))];
 }

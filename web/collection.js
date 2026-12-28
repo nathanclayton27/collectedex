@@ -44,7 +44,7 @@ function tiles() {
 }
 function eras() {
   const list = now.eras.filter(e => e.versions), top = Math.max(...list.map(e => e.value)) || 1;
-  $('#eras').innerHTML = list.map(e => `<div class="era"><span>${esc(e.name)}</span><div><i style="--w:${(e.value / top).toFixed(4)}"></i><em>${e.value < 1000 ? usd(e.value) : shortMoney(e.value)} · ${some(e.versions, 'card')}</em></div></div>`).join('');
+  $('#eras').innerHTML = list.map(e => `<div class="era"><span>${esc(e.name)}</span><div><i style="--w:${(e.value / top).toFixed(4)}"></i><em>${!e.value ? 'No price' : e.value < 1000 ? usd(e.value) : shortMoney(e.value)} · ${some(e.versions, 'card')}</em></div></div>`).join('');
 }
 // The five dearest, from the files of the sets they're in.
 let fanned = '';
@@ -72,7 +72,7 @@ function settings() {
 let sharing = 'have';
 const which = () => { const h = have.list().length, w = wish.list().length; if (!h && w) sharing = 'wish'; if (h && !w) sharing = 'have'; for (const b of $$('#which [data-list]')) b.setAttribute('aria-pressed', b.dataset.list === sharing); };
 $('#link').addEventListener('submit', e => {
-  e.preventDefault(); which(); const code = encode((sharing === 'wish' ? wish : have).list()), who = $('#who').value.replace(/[^\p{L}\p{N} .'’-]/gu, '').trim(), url = new URL(`./#cards=${code}${who || sharing === 'wish' ? '~' + encodeURIComponent(who) : ''}${sharing === 'wish' ? '~w' : ''}`, location.href).href;
+  e.preventDefault(); which(); const code = encode((sharing === 'wish' ? wish : have).list()), who = $('#who').value.replace(/[^\p{L}\p{N} &.'’-]/gu, '').replace(/ +/g, ' ').trim(), url = new URL(`./#cards=${code}${who || sharing === 'wish' ? '~' + encodeURIComponent(who) : ''}${sharing === 'wish' ? '~w' : ''}`, location.href).href;
   // Longer addresses don't get through everywhere. What's behind # stays in the browser: no server is told which cards these are.
   if (url.length > 30000) { show('made', false); $('#said').textContent = 'That’s too many cards for a link. Save a copy below and send the file instead: it opens on this page.'; return; }
   $('#url').value = url; show('made', true); $('#said').textContent = url.length > 1900 ? 'The link is long because it holds every card. Some chat apps cut off long links, so check it after you send it.' : ''; $('#url').select();

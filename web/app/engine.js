@@ -293,6 +293,7 @@ export function refresh() {
   for (const el of $$('[data-tick]')) { const on = owned(byId.get(el.dataset.tick)); el.setAttribute('aria-checked', on); el.closest('tr').classList.toggle('got', on); }
   if (S.view === 'binder') {
     drawPlace(); drawMarker();
+    const row = $('.filters', app); if (row && have.any() && !b.ids && !$('[data-filter=own]', row) && !row.contains(document.activeElement)) row.innerHTML = filterRow(b);
     for (const el of $$('[data-turn]')) { const off = !(S.spread + +el.dataset.turn >= 0 && S.spread + +el.dataset.turn < spreads(b)); if (off && el === document.activeElement) $('.thread', app)?.focus({ preventScroll: true }); el.disabled = off; }
     if (S.mode === 'list') drawSums(b); else drawLegend();
     const all = $('[data-wish-all]', app); if (all) { const n = toWish().length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key; all.textContent = !lacking ? '' : n ? n === lacking ? 'Add all to my wish list' : `Add the other ${n.toLocaleString('en-US')} to my wish list` : mine ? 'All on my wish list. Undo' : 'All on my wish list'; all.disabled = !n && !mine; }
@@ -302,16 +303,16 @@ export function refresh() {
 }
 // ── paper cards ── The binder makes room for the panel, and its empty pockets fill with paper. The module comes when it's first asked for.
 // The panel has an entry of its own in the history, so Back closes it. popped: the browser has gone there already.
-let papers, coming = false;
+let papers, coming = false, shut = false, closed = -1e4; const stepOut = () => { if (history.state?.paper) { ignore++; shut = true; history.back(); } };
 const leavePaper = () => { papers.close(); document.body.classList.remove('papering'); across = null; };
 export async function setPaper(on, popped) {
   if (on === !!S.paper || coming) return;
-  if (!on) { if (!popped) { ignore++; history.back(); } await redraw(() => { leavePaper(); keepSides(); }); if (document.activeElement === document.body) $('.print-it', app)?.focus({ preventScroll: true }); return; }
+  if (!on) { closed = performance.now(); if (!popped) stepOut(); await redraw(() => { leavePaper(); keepSides(); }); if (document.activeElement === document.body) $('.print-it', app)?.focus({ preventScroll: true }); return; }
   const b = S.b; coming = true;
-  try { papers ??= await import('../paper.js'); await papers.ready; } catch (e) { console.error(e); papers = null; say('That didn’t load. Please try again.'); return; } finally { coming = false; }
+  try { papers ??= await import('../paper.js'); await papers.ready(); } catch (e) { console.error(e); papers = null; say('That didn’t load. Please try again.'); return; } finally { coming = false; }
   if (S.view !== 'binder' || S.b !== b || S.mode === 'list' || dlg.open) return;
   if (!popped) history.pushState({ ...history.state, paper: true }, '');
-  await redraw(() => { if (S.paper) return; S.marking = false; document.body.classList.add('papering'); across = null; papers.open({ pages: () => pagesOf(S.b), redraw: () => redraw(() => {}), say }); keepSides(); });
+  await redraw(() => { if (S.paper) return; S.marking = false; document.body.classList.add('papering'); across = null; papers.open({ pages: () => pagesOf(S.b.full ? { cards: S.b.full } : S.b), redraw: () => redraw(() => {}), say }); keepSides(); });
   $('#paper .shut')?.focus({ preventScroll: true });
 }
 // The binder is narrower or wider now: it may show one page instead of two, but the same cards.
@@ -342,7 +343,7 @@ function addressOf(b) {
   if (f.line) q.set('line', '1'); if (f.form) q.set('form', f.form); if (f.era && b.large) q.set('era', f.era); if (f.kind && what !== 'kind') q.set('kind', f.kind); if (f.by) q.set('by', f.by); if (f.own) q.set('own', f.own);
   const rest = String(q); return what === 'cards' ? `${ROOT}#${rest}` : `${ROOT}${own ? pathOf(b.key) : ''}${rest && `?${rest}`}`; // no q.size: Safari 16 hasn't got it
 }
-function route(replace) { const to = addressOf(S.b), now = location.pathname + location.search + location.hash; if (new URL(to, location.href).href === location.href) return; history[replace ? 'replaceState' : 'pushState']({ from: now }, '', to); }
+function route(replace) { const to = addressOf(S.b), now = location.pathname + location.search + location.hash; if (new URL(to, location.href).href === location.href) return; history[replace ? 'replaceState' : 'pushState']({ from: now, ...(replace && history.state?.paper && { paper: true }) }, '', to); }
 // The cards the address asks for, before anything is drawn.
 export async function getReady() { const q = query(), key = keyFrom(q), b = await findBinder(key); if (!b) return false; Object.assign(b.filter, filtersFrom(q, key)); await load(b).catch(() => {}); if (b.cards) choose(b); return b; }
 export async function fromAddress() {
@@ -384,7 +385,7 @@ export async function openBinder(key, tile, filter, card, first) {
   try { await load(b); } catch (e) { console.error(e); if (mine === opening) { S.busy = loading = false; say('The cards didn’t load. Please try again.'); } return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
   if (mine !== opening) return; loading = false;
   const c = card && cardIn(b, ...card);
-  const show = () => { S.view = 'binder'; S.b = b; const at = c && (b.cards.includes(c) ? c : b.cards.find(x => x.grp === c.grp)); S.spread = at ? spreadOf(b, at) : first ? spreadOfFirst(first) : 0; draw(); S.busy = true; route(); return $('.view', app); };
+  const show = () => { if (S.paper) leavePaper(); S.view = 'binder'; S.b = b; const at = c && (b.cards.includes(c) ? c : b.cards.find(x => x.grp === c.grp)); S.spread = at ? spreadOf(b, at) : first ? spreadOfFirst(first) : 0; draw(); S.busy = true; route(); return $('.view', app); };
   if (!calm.matches) await safely(look.enter({ b, tile, show })); else show();
   S.busy = false; $('.bar h1', app)?.focus({ preventScroll: true }); look.settled?.();
   if (mine === opening) keepSpread();
@@ -393,7 +394,7 @@ export async function openBinder(key, tile, filter, card, first) {
 // popped: the browser went back already, so the address is right.
 export async function goHome(popped) {
   if (loading) drop(); if (S.busy) { soon(() => S.view === 'binder' && goHome(popped)); return; } S.busy = true; opening++; if (popped) look.setPlace(history.state?.place); else look.forget?.();
-  const show = () => { S.view = 'home'; draw(); S.busy = true; if (!popped) route(); return $('.view', app); };
+  const show = () => { S.view = 'home'; draw(); S.busy = true; if (!popped) { const over = !!history.state?.paper; if (over) history.replaceState({}, ''); route(over); } return $('.view', app); };
   if (!calm.matches) await safely(look.exit({ b: S.b, show })); else show();
   S.busy = false;
 }
@@ -490,7 +491,7 @@ async function openCard(id, src) {
 }
 // ignore: how many steps back are on their way that the page asked for itself. The opened card has an entry in the history, the whole picture over it another one.
 // ours: how many of these two are in the history now. Counted here, since history.state lags behind while a step back is on its way.
-let ignore = 0, ours = 0; const goBack = steps => { if (!steps) return; ours -= steps; ignore++; history.go(-steps); }, enter = state => { ours = state.joined ? 2 : 1; history.pushState(state, ''); };
+let ignore = 0, ours = 0; const goBack = steps => { if (!steps) return; ours -= steps; ignore++; history.go(-steps); }, enter = state => { ours = state.joined ? 2 : 1; history.pushState({ ...state, first }, ''); };
 const unjoin = () => { if (joinedOpen()) { closeJoined(); goBack(ours - 1); } };
 async function closeCard(popped) {
   if (!dlg.open) return; closeJoined(); if (S.busy) return new Promise(done => soon(() => closeCard(popped).then(done))); S.busy = true;
@@ -579,7 +580,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-wish]')) { const c = byId.get(S.card), on = !wants.has(c); wants.mark(c, on); warn(); refresh(); if (on && !calm.matches) $('svg', el).animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.35)', offset: .45 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
   else if (at('[data-have]')) { const c = byId.get(S.card), on = !owned(c); mark(c, on); look.got(dlg, on); }
   else if (el = at('[data-tick]')) { const c = byId.get(el.dataset.tick); mark(c, !owned(c)); }
-  else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) { const paper = !!S.paper; redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }).then(() => { if (paper) { ignore++; history.back(); } }); } }
+  else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) { const paper = !!S.paper; redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }).then(() => { if (paper) stepOut(); }); } }
   else if (el = at('[data-prints]')) { const on = el.dataset.prints === '1'; if (on !== S.prints) redraw(() => { S.prints = on; store.set('prints', on); S.spread = 0; }); }
   else if (el = at('[data-sort]')) redraw(() => { const by = el.dataset.sort, again = S.sort.by === by && !(by === 'date' && S.b.filter.by); S.sort = { by, dir: again ? -S.sort.dir : by === 'price' ? -1 : 1 }; S.b.filter.by = ''; });
   else if (el = at('button[data-filter]')) redraw(() => { S.b.filter[el.dataset.filter] = el.dataset.value === '1'; S.b.filter.form = ''; S.spread = 0; narrow(S.b); });
@@ -588,7 +589,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-card]')) openCard(el.dataset.card, el);
   else if (el = at('[data-open]')) { e.preventDefault(); openBinder(el.dataset.open, el, el.dataset.kind ? { kind: el.dataset.kind, line: false, form: '' } : undefined, el.dataset.in && [el.dataset.in, el.dataset.no, $('#q', app)?.value]); }
   else if (at('[data-pin]')) { const on = !pinned(S.b); pin(S.b, on); refresh(); say(on ? 'Pinned to the front page.' : 'Unpinned.'); }
-  else if (at('[data-home]')) goHome();
+  else if (at('[data-home]')) { if (performance.now() - closed > 500) goHome(); }
   else if (el = at('[data-turn]')) turn(+el.dataset.turn);
   else if (dlg.open && at('#card') && !at('.pane, .big')) closeCard();
 });
@@ -607,13 +608,14 @@ dlg.addEventListener('cancel', e => { e.preventDefault(); if (joinedOpen()) unjo
 function agree() {
   if (S.busy) { soon(agree); return; }
   if (dlg.open) { if (!history.state?.card) closeCard(true).then(agree); return; }
-  const q = query(), key = keyFrom(q);
+  const q = query(), key = keyFrom(q), paper = history.state?.paper;
+  if (S.view === 'binder' && key === S.b.key && !paper !== !S.paper && !history.state?.card) { setPaper(!!paper, true); return; }
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
-addEventListener('popstate', () => { if (ignore) { ignore--; return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = history.state?.joined ? 2 : history.state?.card ? 1 : 0; if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } drop(); if (S.paper && !history.state?.paper) setPaper(false, true); else if (!S.paper && history.state?.paper && !history.state.card && S.view === 'binder' && !dlg.open) setPaper(true, true); agree(); });
+addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = history.state?.joined ? 2 : history.state?.card ? 1 : 0; if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } drop(); agree(); });
 // Reloaded with a card or the print panel open: their entries lead nowhere now.
-{ const s = history.state, n = (s?.joined ? 2 : s?.card ? 1 : 0) + (s?.paper ? 1 : 0); if (n) goBack(ours = n); }
+{ const s = history.state, n = (s?.joined ? 2 : s?.card ? 1 : 0) + (s?.paper ? 1 : 0); if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }
 // A reload keeps the place too.
 addEventListener('pagehide', () => { if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, ''); });
 have.list(); wants.list();

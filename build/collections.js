@@ -101,7 +101,7 @@ export function buildCollections({ pockets, species, sets, facts = {}, lists = J
   };
   for (const [slug, name, group, words, about, is] of RULES) add(slug, name, group, words, about, pockets.filter(c => is(c, x)).sort(byDate));
 
-  for (const l of lists.pokemon.flatMap(l => l.slug === 'paldea-starters' ? [l, ...newStarters(species)] : [l])) { const ids = new Set([...l.pokemon.map(s => slugs.get(s)), ...species.filter(s => s.rank && s.rank === RANKS[l.slug]).map(s => s.id)]); add(l.slug, l.name, l.group, l.words, l.about, pockets.filter(c => c.sp.some(id => ids.has(id))).sort(byDate)); }
+  for (const l of lists.pokemon.flatMap(l => l.slug === 'paldea-starters' ? [l, ...newStarters(species)] : [l])) { const forms = new Set(l.pokemon.filter(s => s.includes(':')).map(s => { const [slug, form] = s.split(':'); return `${slugs.get(slug)}:${form}`; })), ids = new Set([...l.pokemon.filter(s => !s.includes(':')).map(s => slugs.get(s)), ...species.filter(s => s.rank && s.rank === RANKS[l.slug]).map(s => s.id)]); add(l.slug, l.name, l.group, l.words, l.about, pockets.filter(c => c.sp.some((id, i) => ids.has(id) || forms.has(`${id}:${c.forms?.[i]}`))).sort(byDate)); }
   for (const l of lists.cards.filter(c => !c.draft)) {
     const ids = new Set(Object.keys(l.cards).map(Number));
     // Character cards go on: the numbers TG1 to TG23 of a Trainer Gallery that show a Pokémon, and Trainers' Pokémon as illustration rares.

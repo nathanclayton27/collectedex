@@ -13,7 +13,7 @@ const names = c => c?.cards.map(x => x.name);
 
 test('the lists name real Pokémon, sets by number and cards by product, and nothing twice', () => {
   const known = new Set(species.map(s => s.slug));
-  for (const l of lists.pokemon) { assert.deepEqual(l.pokemon.filter(s => !known.has(s)), [], l.slug); assert.equal(new Set(l.pokemon).size, l.pokemon.length, l.slug); }
+  for (const l of lists.pokemon) { assert.deepEqual(l.pokemon.filter(s => !known.has(s.split(':')[0])), [], l.slug); assert.equal(new Set(l.pokemon).size, l.pokemon.length, l.slug); }
   for (const l of lists.cards) assert.ok(Object.entries(l.cards).every(([k, v]) => /^\d+$/.test(k) && /, /.test(v)), l.slug);
   for (const l of [...lists.series, ...lists.pokemon, ...lists.cards]) { assert.ok(GROUPS.includes(l.group), l.slug); assert.match(l.about, /\.$/); }
 });
@@ -61,6 +61,9 @@ test('Tera Pokémon come from the card’s text, with every version of the card'
 test('groups of Pokémon take every card one of them is on', () => {
   const c = build([card(1, '3/9', 'Pikachu & Zekrom GX', { sp: [25, 644] }), card(1, '2/9', 'Reshiram', { sp: [643] }), card(1, '1/9', 'Pikachu', { sp: [25] })]);
   assert.deepEqual(names(c.get('reshiram-zekrom-kyurem')), ['Reshiram 2', 'Pikachu & Zekrom GX 3']);
+  // Some are of the type only in one form.
+  const g = build([card(1, '1/9', 'Marowak', { sp: [105], forms: [''] }), card(1, '2/9', 'Alolan Marowak', { sp: [105], forms: ['Alolan'] }), card(1, '3/9', 'Gengar & Mimikyu GX', { sp: [94, 778], forms: ['', ''] })]);
+  assert.deepEqual(names(g.get('ghost-pokemon')), ['Alolan Marowak 2', 'Gengar & Mimikyu GX 3']);
 });
 test('character cards go on with new sets', () => {
   const c = build([card(3020, 'TG01/TG30', 'Flareon', { sp: [136] }), card(3020, 'TG29/TG30', 'Urshifu VMAX', { sp: [892] }), card(3020, 'TG24/TG30', "Acerola's Premonition"), card(99999, '183/159', "N's Reshiram", { sp: [643], tags: ['owned', 'illustration-rare'], d: 202801 }), card(99999, '12/159', "N's Reshiram", { sp: [643], tags: ['owned'], d: 202801 })]);

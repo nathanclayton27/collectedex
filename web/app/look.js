@@ -74,7 +74,7 @@ function plateFit(text, most = 3) {
   }
   return best;
 }
-const only = b => ['own', 'form', 'kind', 'era'].map(k => k === 'own' ? { no: 'Missing cards', yes: 'Cards you have' }[b.filter.own] : b.filter[k] && (k !== 'era' || b.large) && b.choices?.[k]?.find(x => x[0] === b.filter[k])?.[1].replace(/ \([\d,]+\)$/, '')).filter(Boolean).join(', ');
+export const only = b => ['own', 'form', 'kind', 'era'].map(k => k === 'own' ? { no: 'Missing cards', yes: 'Cards you have' }[b.filter.own] : b.filter[k] && (k !== 'era' || b.large) && b.choices?.[k]?.find(x => x[0] === b.filter[k])?.[1].replace(/ \([\d,]+\)$/, '')).filter(Boolean).join(', ');
 const unpriced = b => w_(b) ? b.cards.filter(c => c.price == null).length : 0, w_ = b => b.cards?.some(c => c.price != null);
 const plateName = b => { const text = titleOf(b), f = plateFit(text, b.logo && text.length < 26 ? 1 : b.about ? 2 : 3); return `<h2 style="font-size:${(f.size / 4.8).toFixed(2)}cqw;font-stretch:${f.axis.toFixed(1)}%">${f.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</h2>`; };
 const setFit = (el, f) => { el.style.fontSize = f.size.toFixed(1) + 'px'; el.style.fontStretch = f.axis.toFixed(1) + '%'; };

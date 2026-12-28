@@ -1,5 +1,7 @@
 // What the app and the comparison page share: saved settings and the cards someone has.
 
+import { nowOf } from './moved.js';
+
 export const SESSION = 'binder-account'; // where the browser keeps that someone is signed in (sync.js)
 // Says that something in this browser changed, for the account if someone has one (account.js).
 export const kept = key => globalThis.dispatchEvent?.(new CustomEvent('kept', { detail: key }));
@@ -24,14 +26,14 @@ let asked = false; const holdOn = () => { if (asked || /Firefox/.test(globalThis
 function listOf(key) {
   let mine = new Set(), kept = true; // kept: false when the last change couldn't be saved, so what's stored is older than this
   // Read again before every change, so two open tabs don't undo each other's ticks.
-  const read = () => { if (kept) try { const l = JSON.parse(store.get(key)); if (Array.isArray(l)) mine = new Set(l.filter(x => typeof x === 'string')); } catch {} return mine; }, save = () => { kept = store.set(key, JSON.stringify([...mine])); if (mine.size) holdOn(); };
+  const read = () => { if (kept) try { const l = JSON.parse(store.get(key)); if (Array.isArray(l)) mine = new Set(nowOf(l.filter(x => typeof x === 'string'))); } catch {} return mine; }, save = () => { kept = store.set(key, JSON.stringify([...mine])); if (mine.size) holdOn(); };
   const put = (c, on) => { if (on) mine.add(saved(c)[0]); else for (const id of saved(c)) mine.delete(id); };
   return {
     list: () => [...read()],
     has: c => saved(c).some(id => mine.has(id)), // as of the last list(), mark() or replace()
     any: () => mine.size > 0,
     kept: () => kept,
-    replace(ids) { mine = new Set(ids); save(); },
+    replace(ids) { mine = new Set(nowOf(ids)); save(); },
     mark(c, on) { read(); put(c, on); save(); },
     // Many at once are saved once.
     markAll(cards, on) { read(); for (const c of cards) put(c, on); save(); },

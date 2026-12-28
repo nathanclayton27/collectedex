@@ -90,7 +90,7 @@ export function buildArtists(pockets, facts) {
 const NOBODY = new Set(['Professor', 'Boss', 'Hero', 'Trainer', 'Winner', 'Holon']);
 const TEAM = /^(?:Here Comes |Minion of |The )?(?:Team )?(Rocket)\b|^Team (Aqua|Magma|Galactic|Plasma|Flare|Skull|Yell|Star)\b/;
 // Many people have been on these. Who it is stands behind the title, and the card stays with its title too.
-const SHARED = /^(?:Boss's Orders|Professor's Research) \((.+?)\)/;
+const SHARED = /^(?:Boss's Orders|Professor's Research|Gym Badge) \((.+?)\)/;
 // Titles that name someone in another way than the rest.
 const ALSO_ON = { "Imposter Oak's Revenge": 'Impostor Professor Oak', 'Mail from Bill': 'Bill', 'Rapid Strike Style Mustard': 'Mustard', 'Single Strike Style Mustard': 'Mustard' };
 // Cards that belong together although each has a title of its own.

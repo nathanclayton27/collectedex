@@ -25,7 +25,7 @@ const VERSION_LABEL = [
 const TITLES = { 95964: 'Nidoran F', 85097: 'Eevee (Delta Species)' };
 const TYPOS = { drowsee: 'drowzee', exeggcutor: 'exeggutor' };
 // Mistyped numbers, which would keep a version away from its card. HP and Pokémon are those of the card with this number.
-const NUMBERS = { 133845: '55/145', 169759: '71/147', 251243: '3/106', 498192: '14/202', 556821: '164/198', 556920: '188/198', 556921: '188/198', 556942: '77/198', 556943: '77/198', 161753: '26', 607818: '8/53', 696103: '1/53', 85868: '124/147', 89514: '10/17', 87065: '26/75' };
+const NUMBERS = { 133845: '55/145', 169759: '71/147', 251243: '3/106', 498192: '14/202', 556821: '164/198', 556920: '188/198', 556921: '188/198', 556942: '77/198', 556943: '77/198', 161753: '26', 607818: '8/53', 696103: '1/53', 168249: '71/111', 98024: '29/30', 152852: '3/30', 125129: '85/95', 168219: '119/149', 168222: '119/149', 85868: '124/147', 89514: '10/17', 87065: '26/75' };
 // Sets TCGplayer lists without the size that's printed on the cards.
 const SIZES = { 1384: 147 };
 const withSize = (number, set) => SIZES[set] && /^\d+$/.test(number) ? `${number}/${SIZES[set]}` : number;
@@ -35,7 +35,7 @@ const IN = { 42425: 'Base Set', 127434: 'XY Promos' };
 const NAMES = { 88202: 'Pokédex HANDY910is', 161749: 'Flying Pikachu', 161754: 'Surfing Pikachu' };
 // Many people have been on these: "Boss's Orders [Cyrus]". WHO: where the title doesn't say.
 const onIt = title => title.match(/^(?:Boss's Orders|Professor's Research) \[([^\]]+)\]/)?.[1].match(/^(?:Professor )?[A-Z][a-z]+$/)?.[0];
-const WHO = { 213255: 'Giovanni', 213256: 'Giovanni', 213257: 'Giovanni', 497544: 'Ghetsis', 497663: 'Ghetsis', 497685: 'Ghetsis',
+const WHO = { 284297: 'Lysandre', 489944: 'Cyrus', 213255: 'Giovanni', 213256: 'Giovanni', 213257: 'Giovanni', 497544: 'Ghetsis', 497663: 'Ghetsis', 497685: 'Ghetsis',
   127141: 'Brock', 127142: 'Misty', 127143: 'Lt. Surge', 127144: 'Erika', 127145: 'Koga', 129720: 'Sabrina', 129718: 'Blaine', 129719: 'Giovanni' };
 
 export const ENERGY = { G: 'Grass', R: 'Fire', W: 'Water', L: 'Lightning', P: 'Psychic', F: 'Fighting', D: 'Darkness', M: 'Metal', Y: 'Fairy', C: 'Colorless', O: 'Dragon', N: 'Dragon' };
@@ -116,7 +116,7 @@ function formOf(id, name, { pid, type }, overrides, names) {
 
 // "SWSH06: Chilling Reign" → "Chilling Reign"
 // Versions with a stamp or logo of their own that nobody has described yet (site/differences.json has the known ones). When one of them has the very picture of the regular card, that's what the note says; what's different it can't.
-const OWN_STAMP = /\b(League|Championships?|Champion|Place|Top \d+|(Semi|Quarter)?finalist|Winner|Staff|Worlds|Festival|Cup|Challenge|Battle Academy|Celebration|Build-A-Bear|Toys R Us|General Mills|Library|promo)\b/i;
+const OWN_STAMP = /\b(League|Championships?|Champion|Place|Top \d+|(Semi|Quarter)?finalist|Winner|Staff|Worlds|Festival|Cup|Challenge|Battle Academy|Celebration|Build-A-Bear|Toys R Us|General Mills|Library|promo|(GameStop|EB Games|Best Buy|Store) exclusive)\b/i;
 export function noteShared(pockets) {
   const by = new Map(); for (const c of pockets) if (c.img && !c.like) { const k = `${c.grp}|${c.img}`; if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
   let n = 0; for (const l of by.values()) if (l.length > 1 && l.some(c => !OWN_STAMP.test(c.variant ?? ''))) for (const c of l) if (OWN_STAMP.test(c.variant ?? '')) { c.like = 'The picture shows the regular version.'; n++; } return n;
@@ -216,7 +216,9 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
     const sized = mine.some(c => c.ids.length) ? mine.filter(c => c.ids.length) : mine;
     const size = mostCommon(sized.map(c => total(c.number)));
     for (const c of mine) {
-      c.own = !isVersions(group) && !isReprints(group) && (total(c.number) === size || (/Trainer Kit/.test(group.name) && +size <= 30 && total(c.number) > ''));
+      // A kit's own cards count to 30 at most; one numbered higher belongs to a set, even if most of a kit’s do.
+      const kit = /Trainer Kit/.test(group.name);
+      c.own = !isVersions(group) && !isReprints(group) && (kit && total(c.number) > '' ? +total(c.number) <= 30 : total(c.number) === size);
       if (isReprints(group) || (!c.own && fixed.dates.cards[c.pid])) c.main = c;
     }
     cards.push(...mine);
@@ -312,7 +314,8 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
     let extra = 10;
     const used = new Set();
     for (const c of versions.sort((a, b) => (a !== main) - (b !== main) || a.pid - b.pid)) {
-      const listed = Object.entries({ ...Object.fromEntries((fixed.known?.[c.pid] ?? []).map(s => [s, {}])), ...prices.get(c.pid) }).sort((a, b) => (RANK[a[0]] ?? 5) - (RANK[b[0]] ?? 5));
+      const all = Object.entries({ ...Object.fromEntries((fixed.known?.[c.pid] ?? []).map(s => [s, {}])), ...prices.get(c.pid) }), made = all.filter(([s]) => !fixed.notPrinted?.[c.pid]?.includes(s));
+      const listed = (made.length ? made : all).sort((a, b) => (RANK[a[0]] ?? 5) - (RANK[b[0]] ?? 5));
       const types = listed.length ? listed : [[null, {}]];
       const shadowless = /Shadowless/.test(c.group.name) && c !== main;
       const own = c === main, has = t => types.some(([s]) => s === t);
@@ -368,6 +371,7 @@ const WORDING = [
   [/^Play! Pokémon( promo)?$/, 'Play! Pokémon stamp'],
   // The year goes last: "2014 Champion", "2011 Play! Pokemon", "2006 Unnumbered".
   [/ ?\bUnnumbered\b/, ''], [/^WotC (?=League)/, ''], [/^(?:WotC )?(\d{4}(?:-\d{4})?) (?!copyright)(.+)$/, '$2 · $1'], [/^D\/P Style Non-holo/, 'Diamond & Pearl style'], [/^HGSS Style Non-holo/, 'HeartGold SoulSilver style'], [/^Play! Pokémon ·/, 'Play! Pokémon stamp ·'], [/^Pokémon League promo/, 'Pokémon League'], [/(?<=\S) Staff$/, ' · Staff'], [/(\d{4})-(\d{4})/, '$1–$2'],
+  [/^(GameStop|EB Games|Store) promo$/, '$1 exclusive'], [/^Premium Collection$/, 'Premium Collection promo'], [/^League$/, 'Pokémon League'],
 ];
 const YEARS = /^\d{4}(–\d{4})?$/, PLAIN = /^(\d{4}(–\d{4})?|Holo|Non-holo)$/;
 const worded = tag => WORDING.reduce((t, [from, to]) => t.replace(from, to), tag);

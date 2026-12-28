@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 import { buildCatalog, plainNumber, readName, setName, speciesFinder } from '../build/catalog.js';
 
+import { MOVED, nowOf } from '../web/moved.js';
+
 const json = file => JSON.parse(fs.readFileSync(new URL(`../site/${file}`, import.meta.url), 'utf8'));
 const species = json('species.json');
 const find = speciesFinder(species);
@@ -115,6 +117,15 @@ test('what TCGplayer has wrong', () => {
   assert.ok(!got.get('1').tags.includes('psychic-type'));
   assert.ok(got.get('2').tags.includes('tool') && !got.get('2').tags.includes('item'));
   assert.ok(got.get('3').tags.includes('alt-art'));
+});
+
+test('a printing that was never made is left out, and marks on it move to the real one', () => {
+  const groups = [{ id: 1, name: 'EX Test', date: '2005-02-01', products: [{ id: 1, name: 'Raichu ex', ext: { Number: '1/50', 'Card Type': 'Lightning', Rarity: 'Ultra Rare', HP: '100' } }, { id: 2, name: 'Gible', ext: { Number: '2/50', 'Card Type': 'Dragon', Rarity: 'Common', HP: '60' } }] }];
+  const got = buildCatalog({ groups, species, prices: new Map([[1, { Normal: {}, Holofoil: { market: 300 } }], [2, { Normal: { market: 1 } }]]), fixed: { dates: nothing, forms: {}, refs: new Map(), notPrinted: { 1: ['Normal'], 2: ['Normal'] } } });
+  assert.deepEqual(got.map(p => [p.id, p.variant, p.price]), [['1-h', '', 300], ['2-n', '', 1]]); // the last one of a card always stays
+  const gone = json('not-printed.json'), code = { Normal: 'n', Holofoil: 'h', 'Reverse Holofoil': 'r' }, old = Object.entries(gone).filter(([k]) => k !== 'about').flatMap(([k, l]) => l.map(s => `${k}-${code[s]}`));
+  assert.deepEqual([...MOVED.keys()].sort(), old.sort()); for (const [a, b] of MOVED) { assert.equal(a.split('-')[0], b.split('-')[0]); assert.ok(!MOVED.has(b), b); }
+  assert.deepEqual(nowOf(['88526-n', '88526-h', '1-n']), ['88526-h', '88526-h', '1-n']);
 });
 
 test('a mistyped number does not make a card of its own', () => {
