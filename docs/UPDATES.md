@@ -104,7 +104,7 @@ A missing week or a file that can't be read leaves a gap. The site is published 
 **Fetching the past, once:** Actions → past → Run workflow.
 
 1. A try: *most* 3, *commit* off. The run's summary should say 3 weeks are there.
-2. All of it: *most* 200, *commit* on. It takes about 15 minutes and makes the commit “Prices of the past”. The site shows them after the next build (Actions → site → Run workflow, or wait a day).
+2. All of it: *most* 200, *commit* on. It takes about 45 minutes (tcgcsv.com wants it slow; if it stops with “HTTP 429”, run it again after an hour, it goes on where it was) and makes the commit “Prices of the past”. The site shows them after the next build (Actions → site → Run workflow, or wait a day).
 
 tcgcsv.com gives its archive away and asks that no file is fetched twice. So don't delete the workflow's cache between runs: it has everything fetched so far, and a run that broke off goes on from there. Once the years are in the project, the workflow does nothing but say so.
 

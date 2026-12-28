@@ -11,7 +11,7 @@ import { DAY, load, save } from './net.js';
 import { dayOf, join, read, tableOf, write } from './past.js';
 
 const AGENT = 'binder-site/1.0 (Pokemon card binder planner; one price archive a week, each fetched once)', FEED = 'https://tcgcsv.com/archive/tcgplayer', CATEGORY = 3;
-const PAUSE = 2500; // ms between downloads
+const PAUSE = 15_000; // ms between downloads. tcgcsv.com/docs: all archives once is fine, but whoever is too fast gets nothing for ten minutes. After 17 in 80 seconds it said so
 const LATER = 3; // days to look at when Thursday has no archive, Thursday included
 const LEAST = 15_000; // printings with a price on any day since 2024, and by far
 const middle = list => list.sort((a, b) => a - b)[list.length >> 1];

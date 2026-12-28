@@ -1,6 +1,6 @@
 name: past
 # Once, by hand: fetches one old price list a week from tcgcsv.com's archive (since February 2024) and adds them to the project as site/prices/<year>.txt.gz.
-# About 150 downloads of 2 to 4 MB, one at a time. None is fetched twice: what was taken from them is kept between runs. docs/UPDATES.md says more.
+# About 150 downloads of 2 to 4 MB, one at a time, 15 seconds apart. None is fetched twice: what was taken from them is kept between runs. docs/UPDATES.md says more.
 # When it's done and the files are in the project, this workflow and build/backfill.js have nothing left to do.
 on:
   workflow_dispatch:
