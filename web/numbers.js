@@ -66,7 +66,7 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
   }).catch(() => { say.textContent = 'The sets didn’t load. Please reload the page.'; });
 
   async function load() {
-    await sets; const slug = pick.value, me = ++asked; if (shown === slug) return; shown = slug; store.set('binder-numbers', slug); chosen.clear(); typed.clear(); sub.hidden = true; $('#inbinder').href = pathOf(`set=${slug}`); $('#inbinder').hidden = false; grid.hidden = false; grid.setAttribute('aria-busy', true);
+    await sets; const slug = pick.value; if (shown === slug) return; const me = ++asked; shown = slug; store.set('binder-numbers', slug); chosen.clear(); typed.clear(); sub.hidden = true; $('#inbinder').href = pathOf(`set=${slug}`); $('#inbinder').hidden = false; grid.hidden = false; grid.setAttribute('aria-busy', true);
     try { const { cards } = await file(`data/sets/${slug}.json`); if (me !== asked) return; map = byNumber(cards); } catch { if (me === asked) { shown = null; say.textContent = 'That set didn’t load. Please try again.'; } return; } finally { if (me === asked) grid.removeAttribute('aria-busy'); }
     grid.scrollTop = 0; field.placeholder = example(map); lay(); read();
   }

@@ -16,6 +16,12 @@ export const total = n => !n ? 'No price' : n < 100 ? usd(n) : whole(n);
 export const count = n => (n ?? 0).toLocaleString('en-US');
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// On a phone a binder has one bar at the bottom, and the opened card its buttons at the thumb (phone.css, phone.js). Each from the width on that made it one column before.
+export const phone = matchMedia('(max-width: 559px)'), slim = matchMedia('(max-width: 619px)');
+// How much of a pocket its card fills: [of its width, of its height]. A phone's pages have no room to give away (phone.css has the same figures).
+export const inPocket = () => phone.matches ? [.985, .985] : [.94, .96];
+// Was that a swipe to the next card? far: on a phone, how far to the side the finger has been. There a somewhat slower one counts as well if it went a good way and didn't turn round: a finger that goes to and fro plays with the light.
+export const flicked = (dx, dy, ms, far = 0) => Math.abs(dx) > Math.abs(dy) * 2.2 && (ms < 320 && Math.abs(dx) > 56 || far > 0 && ms < 450 && Math.abs(dx) > 100 && far - Math.abs(dx) < 20);
 // A limit for waiting on something, which holds with reduced motion too (wait() is for pauses in an animation).
 export const limit = ms => new Promise(r => setTimeout(r, ms));
 export const wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms));

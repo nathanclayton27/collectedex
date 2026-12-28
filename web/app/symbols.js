@@ -79,6 +79,8 @@ const MEANS = {
   plain: 'No foil.', holo: 'The picture shines.', shop: 'Came with a certain product, or from a certain store.', deck: 'The version printed for a ready-made deck or kit.', special: 'A version of its own. Open the card to read which.',
 };
 export const meaning = key => `${BY.get(key)[1]}: ${MEANS[key]}`;
+// The same as a list to read: [key, name, how to recognize it], in the legend's order.
+export const wordsFor = keys => LIST.filter(x => keys.includes(x[0])).map(([key, name]) => [key, name, MEANS[key]]);
 // Which symbols a list of cards uses, in a fixed order.
 export function legend(cards, prints = true) {
   const used = new Set(prints ? cards.flatMap(c => symbolsOf(c.variant)) : []);

@@ -76,5 +76,5 @@ main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*,#charts{max-width
 @media print{
   :root{color-scheme:light;--dim:#000;--line:#999}html,body{background:#fff!important}
   body *{color:#000!important;-webkit-text-fill-color:currentcolor!important;text-shadow:none!important}body text{fill:#000!important}h1{background:none!important}
-  body :is(input,select,button),.seg{background:none!important}.back,dialog,#room{display:none!important}
+  body :is(input,select,button),.seg{background:none!important}.back,dialog,#room,.places{display:none!important}
 }

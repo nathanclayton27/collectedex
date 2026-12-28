@@ -48,7 +48,8 @@ img{display:block;max-width:100%}
 
 .views{display:flex;gap:2px;padding:3px;border-radius:20px;background:#ffffff1f}
 .views button{height:36px;padding:0 15px;border-radius:18px;font-weight:600;font-size:15px;white-space:nowrap;color:#ffffffe0;transition:background .2s,color .2s}
-.views button:hover{color:#fff}
+.views button:hover,.views a:hover{color:#fff}
+.views a{display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 15px;border-radius:18px;font-weight:600;font-size:15px;color:#ffffffe0;text-decoration:none}@media(max-width:599px){.views a{min-height:40px;padding:0 12px}}
 .views [aria-pressed=true]{background:#fff;color:#0a0c11!important}
 .views button:focus-visible,.list button:focus-visible,.list a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 [data-mode=list] .book,[data-mode=list] :is([data-turn],[data-pages],.sizes){display:none!important}
@@ -411,17 +412,6 @@ img{display:block;max-width:100%}
     .shops a{grid-template-columns:112px 1fr auto 15px;gap:8px}
   }
 }
-@media(max-width:619px){
-  #app[data-look=art],#card[data-look=art]{
-    .layout{display:block;padding:66px 20px 34px}
-    &#card .big:not(.ghost){position:relative;top:auto}
-    .big{width:min(62vw,300px);margin-inline:auto}
-    .pane{padding-top:30px}
-    &#card .close{border-radius:50%;background:rgb(var(--night)/.62)}
-    &#card{& .prev,& .next{position:absolute;bottom:auto;top:calc(66px + min(62vw,300px)*.698 - 22px)} & .prev{left:12px} & .next{right:12px;left:auto}}
-    .room .bd .veil{background:linear-gradient(0deg,rgb(var(--night)/.76) 40%,rgb(var(--night)/.44) 74%,rgb(var(--night)/.3))}
-  }
-}
 @media(prefers-reduced-motion:reduce){
   #app[data-look=art],#card[data-look=art]{*,*::before,*::after{animation:none!important;transition:none!important}}
 }
@@ -704,7 +694,7 @@ body:has(.marker) #say{bottom:84px}
 @media print{@page{margin:12mm}
   #app:not([data-mode=list]) .view.binder::after{content:"For paper cards, choose Print at the top of the binder. To print the binder as a list, switch it to List first.";display:block;font:14pt system-ui,sans-serif;color:#000}
   html,body,#app,#app .view,#app .list,#app .rows{display:block!important;position:static!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;background:#fff!important;color:#000!important;box-shadow:none!important;border-radius:0!important}
-  #app :is(.tools,.filters,.back,.foot,.side,.book,.by,.backdrop),#app>:not(.view),#say,#card{display:none!important}
+  #app :is(.tools,.filters,.back,.foot,.side,.book,.by,.backdrop),#app>:not(.view),#say,#card,.places{display:none!important}
   #app .bar{display:block!important;padding:0 0 6mm!important}#app .bar h1{opacity:1!important;color:#000!important;font-size:22pt!important;margin:0!important}
   .list *{color:#000!important}.list th{position:static!important;background:#fff!important}.list td{border-color:#bbb!important;padding:1mm 2mm!important}.list tr{break-inside:avoid}.list .cd img{width:7mm!important;height:10mm!important}.list td.cd button{min-height:0!important}.list .no{display:none!important}
   .list [data-tick]{width:6mm!important;height:6mm!important}.list [data-tick]::before{box-shadow:inset 0 0 0 .4mm #000!important}.list [aria-checked=true]::before{print-color-adjust:exact;-webkit-print-color-adjust:exact;filter:invert(1)}
@@ -842,8 +832,5 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
   .views button{padding-inline:8px}.foot .at{font-size:14px;margin-inline:44px;gap:0 8px}.marker{gap:6px;& p{font-size:14px}& :is(button,a){padding-inline:10px;font-size:14px}}
 }}
 @media (max-width:559px) and (max-height:700px){#app[data-look=art] .marking{--more:44px}}
-@media (max-width:559px){#card[data-look=art]{
-  & .others button{min-height:44px;border-radius:22px}
-  & .which button{position:relative;&::after{content:'';position:absolute;inset:-8px -6px}}
-  & .cond a{padding-block:12px}
-}}
+/* What only phones show (phone.css) */
+#app[data-look=art] :is(.got,.only,.dock-it,.dock-views),#app[data-look=art] .marker [data-mark=undo] svg{display:none}

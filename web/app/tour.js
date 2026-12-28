@@ -1,14 +1,15 @@
 // "Show me around": five stops on a real binder page, with a light on what's being explained. It starts from a link, never by itself, and can be left at any stop.
-import { $, $$, app, calm, esc, limit, S, store } from './base.js';
+import { $, $$, app, calm, esc, limit, phone, S, store } from './base.js';
 
 const touch = () => matchMedia('(hover:none)').matches;
+const seen = q => $$(q, app).find(e => e.offsetWidth); // a phone has some of them twice, one of them hidden
 // Each stop: where it is, its title, and what to know. One whose place isn't on the page is left out.
 const STOPS = [
   [() => $$('.book .spread .page', app).findLast(p => !p.classList.contains('title')), 'This is a page of a binder', () => `Every pocket holds one card. ${touch() ? 'Tap' : 'Click'} one to see it up close, with its price and what’s special about it.`],
-  [() => $('[data-marking]', app), 'Mark what you have', () => `Turn this on, then ${touch() ? 'tap' : 'click'} the cards you own. From then on the ones you’re missing get a dashed line.`],
-  [() => $('[data-sizes]', app), 'Make it your binder', () => 'Set how many pockets a page has, so the pages here match the ones in your binder at home.'],
+  [() => seen('[data-marking]'), 'Mark what you have', () => `Turn this on, then ${touch() ? 'tap' : 'click'} the cards you own.${phone.matches ? ' For a single card, just hold it for a moment.' : ''} From then on the ones you’re missing get a dashed line.`],
+  [() => seen('[data-options]') ?? seen('[data-sizes]'), 'Make it your binder', () => `Set how many pockets a page has, so the pages here match the ones in your binder at home.${phone.matches ? ' Printing, the list and everything else for this binder are in here too.' : ''}`],
   [() => $('.thread', app), 'Turn the pages', () => `${touch() ? 'Swipe to turn a page' : 'Use the arrows, or the arrow keys'}. To jump further, drag this bar.`],
-  [() => $('.back', app), 'Everything else is out here', () => 'Search for any Pokémon, set, trainer or artist. In “My collection” you’ll find your cards, and a box to type in the numbers when you’ve opened packs.'],
+  [() => $('.back', app), 'Everything else is out here', () => matchMedia('(max-width:559px)').matches ? 'Go back and there are four places at the bottom: Binders, Search, Add cards for the numbers when you’ve opened packs, and My cards.' : 'Search for any Pokémon, set, trainer or artist. In “My collection” you’ll find your cards, and a box to type in the numbers when you’ve opened packs.'],
 ];
 let box = null, at = 0, stops = [];
 

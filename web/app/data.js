@@ -117,16 +117,22 @@ async function fetchIds(ids) {
 }
 // The Pokédex binders have a pocket for each Pokémon, with the first card it got. Someone who has another card of it sees that one there: the dearest, and no card twice.
 // So a card with two Pokémon counts for one of them, here and on "My collection" (tally.js).
+// Which of someone's cards stands in the pocket of each of these, or null where it stays as it is. Also for the wall (../wall.js).
+export function inDex(stock, mine) {
+  const best = new Map(), taken = new Set(stock.map(c => c.id)), single = c => c.sp.length === 1;
+  for (const c of mine) for (const id of c.sp ?? []) best.set(id, [...best.get(id) ?? [], c]);
+  for (const l of best.values()) l.sort((x, y) => single(y) - single(x) || (y.price ?? 0) - (x.price ?? 0) || parseInt(x.id) - parseInt(y.id) || (x.id < y.id ? -1 : 1)); // of two at the same price always the same one, wherever the list comes from
+  return stock.map(c => { const own = owned(c) ? null : best.get(c.sp?.[0])?.find(x => !taken.has(x.id)); if (own) taken.add(own.id); return own ?? null; });
+}
 async function withOwn(b) {
   b.stock ??= b.all; if (!have.any()) return b.stock;
   const ids = have.list(), now = ids.join(); if (b.filled?.ids === now) return b.filled.cards;
   let mine; try { mine = await fetchIds(ids); } catch (e) { console.error(e); return b.stock; } // without one's own cards rather than not at all
-  const best = new Map(), taken = new Set(b.stock.map(c => c.id)), single = c => c.sp.length === 1;
-  for (const c of mine) for (const id of c.sp ?? []) best.set(id, [...best.get(id) ?? [], c]);
-  for (const l of best.values()) l.sort((x, y) => single(y) - single(x) || (y.price ?? 0) - (x.price ?? 0));
-  const cards = b.stock.map(c => { const own = owned(c) ? null : best.get(c.sp?.[0])?.find(x => !taken.has(x.id)); if (!own) return c; taken.add(own.id); return toCard(own, b); });
+  const own = inDex(b.stock, mine), cards = b.stock.map((c, i) => own[i] ? toCard(own[i], b) : c);
   b.filled = { ids: now, cards }; return cards;
 }
+// Just these cards, without the index, for a page that shows only a few (case.js).
+export const fewCards = async ids => ids.length ? (await fetchIds(ids)).map(p => toCard(p)) : [];
 async function fetchCards(b, era) {
   if (b.ids) { const ids = b.ids(), key = ids.join(); if (b.got?.key !== key) b.got = { key, cards: fetchIds(ids) }; const mine = b.got; try { return (await mine.cards).map(c => toCard(c, b)); } catch (e) { if (b.got === mine) b.got = null; throw e; } } // it's opened twice when the page starts with it
   if (!b.large) { const f = await file(b.file), { cards, line } = b.part ? { cards: f[b.part] } : f; if (line) b.members = line; return cards.map(c => toCard(c, b)); }

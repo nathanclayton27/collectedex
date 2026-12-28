@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import test from 'node:test'; import { early, pages, scriptsOf } from '../build/build.js';
 const root = path.join(import.meta.dirname, '..'), all = pages({ cloud: {} });
 test('every script of a page is asked for at once, each one once, and the page’s own isn’t', () => {
-  for (const f of ['collection.html', 'compare.html', 'plan.html', 'trade.html', 'want.html']) {
+  for (const f of ['collection.html', 'compare.html', 'plan.html', 'trade.html', 'want.html', 'case.html', 'wall.html']) {
     const entry = all[f].match(/<script type="module" src="([^"]+)"/)[1], l = [...all[f].matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map(m => m[1]); assert.ok(l.length > 2, `${f}: ${l.length}`); assert.equal(new Set(l).size, l.length); assert.ok(!l.includes(entry)); assert.deepEqual(l, scriptsOf(entry));
     for (const s of l) { assert.ok(fs.existsSync(path.join(root, s)), `${f} asks for ${s}`); const name = path.posix.basename(s); assert.ok([entry, ...l].some(x => x !== s && new RegExp(`(from|import) '[^']*/${name.replace('.', '\\.')}'`).test(fs.readFileSync(path.join(root, x), 'utf8'))), `${s} isn’t needed by any of them`); }
     assert.ok(all[f].indexOf('modulepreload') < all[f].indexOf('</head>'));

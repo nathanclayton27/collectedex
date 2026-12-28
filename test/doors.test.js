@@ -40,7 +40,7 @@ test('a page that isn’t there sends people on within the site, never to anothe
   assert.equal(go('/About'), 'https://site.test/about'); assert.equal(go('/SET/Jungle'), 'https://site.test/?set=jungle'); assert.equal(go('/c/jungle/42382-h'), 'https://site.test/?set=jungle&card=42382-h'); assert.equal(go('/nothing'), null);
 });
 test('the other pages say what they are when their link is posted', () => {
-  const all = pages(); for (const f of ['about', 'compare', 'trade', 'plan', 'want', 'privacy', 'collection']) { assert.match(all[`${f}.html`], /og:title" content="[^"]{4,}"/, f); assert.match(all[`${f}.html`], /og:description" content="[^"{]{20,}"/, f); assert.match(all[`${f}.html`], /og:image" content="https:/, f); assert.equal(all[`${f}.html`].match(/og:title/g).length, 1, f); }
-  assert.match(all['trade.html'], /og:title" content="Pokémon cards to trade"/);
+  const all = pages(); for (const f of ['about', 'case', 'wall', 'compare', 'trade', 'plan', 'want', 'privacy', 'collection']) { assert.match(all[`${f}.html`], /og:title" content="[^"]{4,}"/, f); assert.match(all[`${f}.html`], /og:description" content="[^"{]{20,}"/, f); assert.match(all[`${f}.html`], /og:image" content="https:/, f); assert.equal(all[`${f}.html`].match(/og:title/g).length, 1, f); }
+  assert.match(all['trade.html'], /og:title" content="Pokémon cards to trade"/); assert.match(all['case.html'], /og:title" content="Pokémon cards on stage"/);
 });
 test('no folder of binders has the name of a page or a folder of the site', () => { const taken = [...fs.readdirSync(new URL('../web/', import.meta.url)).map(f => f.replace(/\.html$/, '')), 'c', 'web', 'data', 'api']; for (const w of Object.values(PLACES)) assert.ok(!taken.includes(w), w); });

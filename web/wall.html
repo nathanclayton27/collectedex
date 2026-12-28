@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Pokémon on one wall · {{site}}</title>
+<meta name="description" content="One card for every Pokémon, all on one screen, with yours in color. Zoom in, sort them, and choose which of your cards hangs there.">
+<meta name="theme-color" content="#090b0f">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#090b0f}</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/compare.css">
+<link rel="stylesheet" href="web/wall.css">
+<link rel="stylesheet" href="web/places.css" media="(max-width:559px)">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="back" href="collection" aria-label="My collection"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><b>My collection</b></a>
+  <h1>All <span id="all">1,025</span> on one wall</h1>
+  <p id="lead">One card for every Pokémon, with yours in color.</p>
+  <button type="button" id="search" aria-label="Find a Pokémon" aria-expanded="false" aria-controls="seek"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>
+ </div>
+</header>
+<main>
+ <div class="wrap tools">
+  <div class="by"><span aria-hidden="true">Sort by</span><div class="seg" role="group" aria-label="Sort by"><button type="button" data-by="number" aria-pressed="true">Number</button><button type="button" data-by="type" aria-pressed="false">Type</button><button type="button" data-by="color" aria-pressed="false">Color</button><button type="button" data-by="mine" aria-pressed="false">Mine<span> first</span></button></div></div>
+  <div class="zoom" role="group" aria-label="Zoom"><button type="button" data-zoom="-1" aria-label="Zoom out" aria-disabled="true"></button><button type="button" data-zoom="1" aria-label="Zoom in"></button></div>
+  <label class="fill"><span>Fill it up</span><input id="full" type="range" min="0" max="1025" value="0"><output id="said" for="full"></output></label>
+  <form id="seek" role="search"><input id="find" type="search" list="mons" placeholder="Name or number" aria-label="Find a Pokémon by name or number" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><datalist id="mons"></datalist></form>
+ </div>
+ <div class="wall" id="wall">
+  <canvas tabindex="0" role="application" aria-label="The wall. The arrow keys go from card to card, Enter opens one, plus and minus zoom."></canvas>
+  <p class="tip" aria-hidden="true" hidden></p><p class="load" id="load" role="status">Hanging up the cards</p>
+  <section class="about" aria-labelledby="its" hidden></section>
+ </div>
+ <p class="sr" id="told" role="status"></p>
+</main>
+<script>
+// Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
+addEventListener('error', function (e) {
+  if (window.fits || !(e.error instanceof SyntaxError) || !/import|export|module/i.test(e.message)) return;
+  try { if (sessionStorage.getItem('binder-again')) return; sessionStorage.setItem('binder-again', 1); } catch (x) { return; }
+  Promise.all(performance.getEntriesByType('resource').filter(function (r) { return /\.js$/.test(r.name); }).map(function (r) { return fetch(r.name, { cache: 'reload' }); })).then(function () { location.reload(); });
+}, true);
+</script>
+<!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
+<!--end--><script type="module" src="web/wall.js"></script>
+<script type="module" src="web/places.js"></script>
+{{{visits}}}
+</body>
+</html>

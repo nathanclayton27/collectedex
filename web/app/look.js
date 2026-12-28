@@ -1,7 +1,7 @@
 // How the site looks and moves: the picture of a card fills the screen, and everything else sits directly on it.
 import { address } from '../pictures.js';
 import { have } from '../pages.js';
-import { $, $$, app, calm, clamp, count, dlg, esc, lead, limit, mix, offerTour, picture, play, S, signs, siteName, spring, usd, wait, total } from './base.js';
+import { $, $$, app, calm, clamp, count, dlg, esc, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
 import { rel } from '../shops.js';
 import { browseHTML, browseReady } from './browse.js';
 import { binderOf, fillPins, front, index, load, owned, pinned, titleOf, worth, years } from './data.js';
@@ -36,6 +36,7 @@ export const borderless = c => c.grade === 2 || (c.year >= 2012 && (/^(V|VMAX|VS
 const frameOf = c => borderless(c) ? 'open' : c.year < 2003 ? 'old' : 'window';
 const shine = '<i class="foil"></i><i class="glare"></i><i class="glit"></i>';
 
+const cross = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const down = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6l6 6 6-6"/></svg>';
 // Type, size, years and value. The value follows the "every version / one per card" switch, and says so.
 const nameOf = b => pinned(b) && b.cards ? titleOf(b) : b.name;
@@ -43,6 +44,7 @@ const nameOf = b => pinned(b) && b.cards ? titleOf(b) : b.name;
 const again = () => { const l = kept.get('last', null); return l?.key && l.name && binderOf(l.key) ? `<button type="button" class="again" data-last>Continue: <b>${esc(l.name)}</b></button>` : ''; };
 const figures = b => { const mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${onlyThose(b) ? `<span class="sort">${esc(onlyThose(b))} · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p><b>${total(w.total)}</b> ${mine && b.filter.own === 'no' ? 'for the missing ones' : w.label}</p>`; };
 const brief = b => { const w = worth(pinned(b) && b.cards ? b : { ...b, now: null }); return `${count(w.n)} ${w.what}, ${total(w.total)}`; }; // for screen readers, which don't get the scene
+const dockIcon = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const make = (cls, html = '', tag = 'div') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 const soft = 'cubic-bezier(.3,.1,.2,1)', out = 'cubic-bezier(.16,.9,.24,1)';
 // Signs the display face doesn't have, drawn.
@@ -96,7 +98,8 @@ function fitBar(view = $('.view.binder', app)) {
   const h = view && $('.bar h1', view); if (!h) return;
   h.classList.remove('long'); h.style.fontStretch = h.style.width = ''; const size = parseFloat(getComputedStyle(h).fontSize), own = parseFloat(getComputedStyle(h).fontStretch), room = h.clientWidth;
   if (h.scrollWidth > room) h.style.fontStretch = Math.min(own, fit(h.textContent, room * .97, size).axis).toFixed(1) + '%';
-  if (h.scrollWidth > room + 1 || app.clientWidth > 859 && parseFloat(h.style.fontStretch) < 72) { h.style.fontStretch = ''; h.classList.add('long'); }
+  if (h.scrollWidth > room + 1 || (phone.matches || app.clientWidth > 859) && parseFloat(h.style.fontStretch) < 72) { h.style.fontStretch = ''; h.classList.add('long'); }
+  if (phone.matches) { const r = document.createRange(); r.selectNodeContents(h); h.style.setProperty('--name', Math.ceil(r.getBoundingClientRect().width) + 'px'); } // the colors run over the name, however short
   h.fitted = h.clientWidth;
 }
 // The buttons beside it arrive later or change their words, which takes room from it.
@@ -260,6 +263,9 @@ rest.with(() => settle());
 
 // ── landing page ──
 let H = null, keepShut = false, moving = false, back = null;
+// On a phone the search and My collection are in the bar at the bottom (places.js), and the search has a window of its own.
+const smallScreen = matchMedia('(max-width:559px)'), searchHere = () => smallScreen.matches ? '' : searchHTML();
+smallScreen.addEventListener?.('change', () => { const t = $('.view.home .top', app), f = t && $('.search', t); if (smallScreen.matches) f?.remove(); else if (t && !f) t.insertAdjacentHTML('beforeend', searchHTML()); });
 const letters = t => [...t].map(x => `<i><b>${x === ' ' ? '&nbsp;' : esc(x)}</b></i>`).join('');
 
 // The shadow under a card of the fan, painted once for its size. As a box-shadow it would be blurred again for every frame a card moves in space.
@@ -463,7 +469,7 @@ function hold(pocket) {
   for (let n = pocket; n && n !== P.book; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
   // The three on a first page are fanned out by a transform, which the offsets don't know of. low: how much of the card is tucked under the figures.
   let low = 0; if (pocket.dataset.lean) { const m = new DOMMatrix(getComputedStyle(pocket).transform), tray = pocket.offsetParent; low = pocket.offsetTop + m.f + pocket.offsetHeight - tray.offsetHeight; x += m.e; y += m.f; }
-  const w = pocket.dataset.lean ? pocket.offsetWidth : Math.min(pocket.offsetWidth * .94, pocket.offsetHeight * .96 * 63 / 88), h1 = w * 88 / 63;
+  const [fw, fh] = inPocket(), w = pocket.dataset.lean ? pocket.offsetWidth : Math.min(pocket.offsetWidth * fw, pocket.offsetHeight * fh * 63 / 88), h1 = w * 88 / 63;
   Object.assign(el.style, { left: x + (pocket.offsetWidth - w) / 2 + 'px', top: y + (pocket.offsetHeight - h1) / 2 + 'px', width: w + 'px', height: h1 + 'px' });
   Object.assign(el.dataset, { foil: c.foil, frame: frameOf(c) }); el.style.setProperty('--foil-clip', c.clip);
   P.book.append(el); pocket.classList.add('lifted'); held.set(pocket, h); foilOn(el.firstChild, c, el, picture);
@@ -537,6 +543,7 @@ function sheet({ book, from, to, dir, ready, along }) {
 const nameNow = () => $('.nm', dlg).dataset.name;
 function fitPane() {
   const n = $('.nm', dlg), box = $('.pane', dlg); if (!n || !box || !S.card) return;
+  if (slim.matches) return fitShort(n);
   const text = n.textContent.trim() && nameNow().replace(/[★◇]/g, 'M'), w = n.clientWidth || box.clientWidth, big = clamp(w * .23, 58, 116);
   let f = fit(text, w * .97, big), one = true;
   if (f.axis < 62 || f.size < big * .9) { // too long for one line
@@ -545,6 +552,14 @@ function fitPane() {
     f = fit(half, w * .95, big * .66);
   }
   setFit(n, f); n.style.whiteSpace = one ? 'nowrap' : '';
+}
+// On a phone the name stands beside the price: one line as long as its letters don't get too narrow, else two smaller ones.
+function fitShort(n) {
+  const text = nameNow().replace(/[★◇]/g, 'M'), w = n.clientWidth; if (!w) return; let f = fit(text, w * .98, 44), one = f.axis >= 58 && f.size > 40;
+  if (!one) { const words = text.split(' '); let best = null; for (let i = 1; i < words.length; i++) { const l = [words.slice(0, i).join(' '), words.slice(i).join(' ')], t = ems(l[0])[2] > ems(l[1])[2] ? l[0] : l[1], g = fit(t, w * .96, 26); if (!best || g.size > best.size || g.size === best.size && g.axis > best.axis) best = g; } f = best ?? fit(text, w * .98, 34); one = !best; }
+  setFit(n, one && f.axis > 112 ? { ...f, axis: 112 } : f); n.style.whiteSpace = one ? 'nowrap' : '';
+  // The card gets what text and buttons leave it. With very large text, or in a very low window, that's too little: then everything scrolls.
+  const reach = $('.reach', dlg), pane = $('.pane', dlg); if (!reach) return; const tall = reach.offsetHeight; dlg.style.setProperty('--reach', tall + 'px'); dlg.classList.toggle('low', dlg.clientHeight - tall - pane.offsetHeight < 226);
 }
 // Puts the lasting backdrop into a freshly drawn dialog. Also runs when motion is off and open() is never called.
 function dress(c, ms = 0) {
@@ -604,7 +619,7 @@ function glide(big, rect, { back = false, k = 105, d = 16.5, turns = 0, hit } = 
   }, { k, d, eps: .004 }).then(() => { rear?.remove(); big.classList.remove('spin'); if (!back) big.style.transform = big.style.zIndex = ''; });
 }
 
-const cardPlace = p => { const r = p.getBoundingClientRect(), width = Math.min(r.width * .94, r.height * .96 * 63 / 88), height = width * 88 / 63; return { left: r.left + (r.width - width) / 2, top: r.top + (r.height - height) / 2, width, height }; };
+const cardPlace = p => { const r = p.getBoundingClientRect(), [fw, fh] = inPocket(), width = Math.min(r.width * fw, r.height * fh * 63 / 88), height = width * 88 / 63; return { left: r.left + (r.width - width) / 2, top: r.top + (r.height - height) / 2, width, height }; };
 // The cards of the first page are dealt from `from`, each with its own face from the start and as soon as its picture is there.
 // spares: the cards that stood there before, as [{ card, src, x, y, w, lean }]. One that's on this page flies to its own pocket; the others go behind the book.
 async function dealOut(view, book, from, spares) {
@@ -692,11 +707,11 @@ export const look = {
         <div class="deep"><div class="sway"><div class="fan">${fanOf(b).map((c, j, all) => `<div class="fc" style="--j:${j};z-index:${9 - Math.abs(j - (all.length >> 1))}"><div class="fl" style="--foil-clip:${c.clip}"${j === all.length >> 1 ? ` data-foil="${c.foil}" data-frame="${frameOf(c)}"` : ''}><img crossorigin="anonymous" data-src="${esc(c.img)}" alt="">${j === all.length >> 1 ? shine : ''}<i class="lit"></i><i class="run"></i></div></div>`).join('')}</div></div></div>
         <div class="figs">${figures(b)}</div>
       </div>`).join('')}</div>
-      <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>')}</div><a class="my" href="collection" aria-label="My collection"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="9" height="12.500" rx="1.600"/><path d="M7.500 2.500h7.400a1.600 1.600 0 0 1 1.600 1.600v9.400M5.900 10.800l1.500 1.600 2.800-3.300"/></svg><span>My collection</span></a>${searchHTML()}</header>
+      <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>')}</div><a class="my" href="collection" aria-label="My collection"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="9" height="12.500" rx="1.600"/><path d="M7.500 2.500h7.400a1.600 1.600 0 0 1 1.600 1.600v9.400M5.900 10.800l1.500 1.600 2.800-3.300"/></svg><span>My collection</span></a>${searchHere()}</header>
       <div class="reel">${list.map(b => `<div class="slide"><button data-open="${esc(b.key)}" aria-label="${esc(`Open ${nameOf(b)}: ${brief(b)}`)}"></button></div>`).join('')}</div>
       <button class="go prev" data-by="-1" aria-label="Previous binder">${arrow(-1)}</button><button class="go next" data-by="1" aria-label="Next binder">${arrow(1)}</button>
       <nav class="index" aria-label="Popular binders" style="--n:${list.length}">${list.map((b, i) => `<button data-go="${i}">${pinned(b) ? `${pinIcon}<span class="sr">Pinned: </span>` : ''}${esc(nameOf(b))}</button>`).join('')}</nav>
-      <button class="more" data-more>Every Pokémon, set, trainer and artist ${down}</button>${offerTour(have.any())}</section>${browseHTML()}`;
+      <button class="more" data-more>${smallScreen.matches ? 'All binders' : 'Every Pokémon, set, trainer and artist'} ${down}</button>${offerTour(have.any())}</section>${browseHTML()}`;
   },
 
   homeReady(view) {
@@ -719,7 +734,7 @@ export const look = {
     // Scrolling down leads to everything else; the scene behind stays where it is and dims.
     const sunk = () => { const y = app.scrollTop / Math.max(1, me.h); bd.el.style.setProperty('--sunk', clamp(y * 1.25).toFixed(3)); view.classList.toggle('below', y > 1.02); if (!me.low !== !(y > .97)) { me.low = y > .97; settle(); } view.classList.toggle('deep', y > 2.2); };
     me.off = () => app.removeEventListener('scroll', sunk); app.addEventListener('scroll', sunk, { passive: true }); sunk();
-    view.addEventListener('click', e => { const g = e.target.closest('[data-go]'), by = e.target.closest('[data-by]'); if (g) { const q = $('#q', view); if (q.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); } go(+g.dataset.go); } else if (by) go(me.goal + +by.dataset.by); else if (e.target.closest('[data-more]')) $('.browse', view).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); else if (e.target.closest('[data-up]')) { app.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); $('.more', view).focus({ preventScroll: true }); } });
+    view.addEventListener('click', e => { const g = e.target.closest('[data-go]'), by = e.target.closest('[data-by]'); if (g) { const q = $('#q', view); if (q?.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); } go(+g.dataset.go); } else if (by) go(me.goal + +by.dataset.by); else if (e.target.closest('[data-more]')) $('.browse', view).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); else if (e.target.closest('[data-up]')) { app.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); $('.more', view).focus({ preventScroll: true }); } });
     if (!calm.matches) {
       let on = false;
       const step = () => {
@@ -739,14 +754,14 @@ export const look = {
     const ahead = () => { if (H !== me) return; if (me.raf || me.run || performance.now() - (me.moved ?? 0) < 900) setTimeout(ahead, 400); else (window.requestIdleCallback ?? setTimeout)(() => Glass.prepare(), { timeout: 3000 }); }; setTimeout(ahead, 1200);
     fillAll(me, start);
     if (below) comeBack(view);
-    if (back?.q) { const q = $('#q', view); q.value = back.q; q.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (back?.q && $('#q', view)) { const q = $('#q', view); q.value = back.q; q.dispatchEvent(new Event('input', { bubbles: true })); }
     if (document.activeElement === document.body) (back && S.b && $$('.browse [data-open]', view).find(x => x.dataset.open === S.b.key) || app).focus({ preventScroll: true });
   },
 
-  binder: b => `<header class="bar"><button class="back" data-home aria-label="${siteName()}, all binders">${arrow(-1)}<span class="brand"><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</span></button><h1 tabindex="-1">${esc(titleOf(b))}</h1><div class="tools">${pinSwitch()}${viewSwitch(b)}${sizeSwitch()}</div></header>
+  binder: b => `<header class="bar"><button class="back" data-home aria-label="${siteName()}, all binders">${arrow(-1)}<span class="brand"><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</span></button><h1 tabindex="-1">${esc(titleOf(b))}</h1>${only(b) ? `<p class="only">${esc(only(b))}</p>` : ''}<p class="got" data-got></p><div class="tools">${pinSwitch()}${viewSwitch(b)}${sizeSwitch()}</div></header>
     ${Object.keys(b.choices ?? {}).length ? `<div class="filters">${filterRow(b)}</div>` : ''}
     <button class="side prev" data-turn="-1" aria-label="Previous page">${arrow(-1)}</button><div class="book"></div><button class="side next" data-turn="1" aria-label="Next page">${arrow(1)}</button>
-    <footer class="foot"><span class="at"><span data-pages></span><span data-worth></span></span><div class="thread" role="slider" tabindex="0" aria-label="Page"><i></i></div>${legendRow(b)}</footer>`,
+    <footer class="foot"><button type="button" class="dock-it${only(b) || b.filter.by || b.filter.frame ? ' some' : ''}" data-options aria-haspopup="dialog" aria-expanded="false" aria-label="Options">${dockIcon('M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5')}</button><span class="at"><span data-pages></span><span data-worth></span></span><div class="thread" role="slider" tabindex="0" aria-label="Page"><i></i></div><div class="views dock-views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button></div><button type="button" class="dock-it" data-marking aria-pressed="false" aria-label="Mark cards I have">${dockIcon('M3 12.500l4.200 4.200L15 8M12.500 16.200l.6.6L21 8')}</button>${legendRow(b)}</footer>`,
 
   binderReady(view, b) {
     app.prepend(bd.el);
@@ -816,19 +831,28 @@ export const look = {
   },
 
   scenery(c) { queueMicrotask(() => S.card === c.id && dress(c)); return ''; },
-  repane(c) { const p = $('.pane', dlg), top = p.scrollTop, kept = ['.have-it', '.wish-it', '.past'].map(q => $(q, p)); p.innerHTML = look.pane(c); for (const k of kept) if (k) $(`.${k.className.split(' ')[0]}`, p)?.replaceWith(k); p.scrollTop = top; fitPane(); },
-  pane: c => `<h2 id="card-name" class="nm" data-name="${esc(c.name)}">${signs(c.name)}</h2>
+  repane(c) { const thin = !!$('.more', dlg), p = $(thin ? '.more .rest' : '.pane', dlg), top = p.scrollTop, kept = ['.have-it', '.wish-it', '.past', '.yours', '.foil-name'].map(q => $(q, p)); p.innerHTML = thin ? look.rest(c) : look.pane(c); for (const k of kept) if (k) $(`.${k.className.split(' ')[0]}`, p)?.replaceWith(k); p.scrollTop = top; fitPane(); },
+  pane: c => slim.matches ? look.short(c) : `<h2 id="card-name" class="nm" data-name="${esc(c.name)}">${signs(c.name)}</h2>
     ${part.set(c)}
-    ${part.version(c)}${part.like(c)}
+    ${part.version(c)}<div class="foil-name"></div>${part.like(c)}
     <p class="price"><strong>${c.price == null ? 'No price' : usd(c.price)}</strong><span>${esc(c.said || (c.price == null ? 'no recent sales' : `market price, ${index.day}`))}</span></p>
     ${part.bars(c)}${part.odd(c)}
     <div class="does">${part.have()}${part.wish()}${part.send()}${joinedButton(c)}</div>
-    ${part.others(c)}
+    ${part.others(c)}<div class="yours"></div>
     <div class="past"></div>
     ${part.flavor(c)}
     <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a></li>`).join('')}</ul>${underShops(c)}
     ${part.tags(c)}
     ${part.artist(c)}`,
+  // On a phone: what everybody looks for beside and under the name, the buttons at the thumb, and the rest in a sheet that's pulled up. Every fact once.
+  short: c => { const [set, no, date] = [c.set, c.nr ?? c.no, c.date].map(x => esc(x ?? '')), others = part.others(c); return `<div class="head"><h2 id="card-name" class="nm" data-name="${esc(c.name)}">${signs(c.name)}</h2><p class="price">${c.odd ? '<button type="button" class="odd-one" data-more aria-label="About this price">!</button>' : ''}<strong${c.price == null ? ' class="none"' : ''}>${c.price == null ? 'No price' : usd(c.price)}</strong></p></div>
+    <p class="set">${[`<b>${part.sign(c)}${set}</b>`, no && `<span>${no}</span>`, date && `<span>${date}</span>`].filter(Boolean).join(' · ')}</p>${others || part.version(c)}`; },
+  reach: c => `<div class="reach"><button type="button" class="pull" data-more aria-expanded="false"><i aria-hidden="true"></i>Prices, shops and more</button><div class="does">${part.tick()}${part.wish()}${part.send()}</div></div><i class="shade" data-more></i>
+    <section class="more" aria-label="Prices, shops and more" inert><i class="grab" aria-hidden="true"></i><header><button type="button" class="shut" data-more aria-label="Close">${cross}</button><h3><span>${signs(c.name)}</span><b>${c.price == null ? '' : usd(c.price)}</b></h3><button type="button" data-step="-1" aria-label="Previous card">${arrow(-1)}</button><button type="button" data-step="1" aria-label="Next card">${arrow(1)}</button></header><div class="rest">${look.rest(c)}</div></section>`,
+  rest: c => { const list = c.mid || c.low && S.cond === 'any' ? [['Typical listing', c.mid], ...(S.cond === 'any' ? [['Lowest listing', c.low]] : [])].filter(x => x[1]) : [], said = c.said || (c.price == null ? 'no recent sales' : `market price, ${index.day}`), cash = usd(c.price); return `<p class="about-price">${esc(said[0].toUpperCase() + said.slice(1))}${list.map(([n, v]) => `<span>${n} <b>${usd(v)}</b></span>`).join('')}</p>${part.odd(c)}
+    <div class="yours"></div>${part.many()}<div class="past"></div>
+    <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price === cash ? '' : s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.500 4H12v6.500"/></svg></a></li>`).join('')}</ul>
+    ${part.flavor(c)}${joinedButton(c)}${part.others(c) ? part.version(c) : ''}<div class="foil-name"></div>${part.like(c)}${part.tags(c)}${part.artist(c)}${underShops(c)}`; },
 
   async open({ c, big, pane, rect }) {
     Glass.hide();
@@ -836,7 +860,7 @@ export const look = {
     letGo(); dress(c);
     const view = $('.view', app), gone = scatter(rect, p, false);
     gone.push(play(view, [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.1)', opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.4,0,.6,1)' }));
-    tidy([play($('.room', dlg), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }), ...$$('.close, .prev, .next', dlg).map(x => play(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 300 })), ...rise(pane, 190)]);
+    tidy([play($('.room', dlg), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }), ...$$('.close, .prev, .next, .reach', dlg).map(x => play(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 300 })), ...rise(pane, 190)]);
     room.push(1.9, 1, 1100);
     await glide(big, from, { turns: 1, hit: () => { room.burst(); sweep(big); } });
     gone.forEach(a => a.cancel()); // hidden behind the opened card, the page goes back to its place, ready for the way home
@@ -851,12 +875,17 @@ export const look = {
     tidy(back);
     room.push(1, 1.5, 500);
     play($('.room', dlg), [{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-in-out' });
-    for (const x of [pane, ...$$('.close, .prev, .next', dlg)]) play(x, [{ transform: 'none', opacity: 1 }, { transform: x === pane ? 'translateX(60px)' : 'none', opacity: 0 }], { duration: 170, easing: 'linear' });
+    for (const x of [pane, ...$$('.close, .prev, .next, .reach', dlg)]) play(x, [{ transform: 'none', opacity: 1 }, { transform: x === pane ? 'translateX(60px)' : 'none', opacity: 0 }], { duration: 170, easing: 'linear' });
     if (rect) await glide(big, rect, { back: true, k: 170, d: 24 });
     else await play(big, [{ transform: 'none', opacity: 1 }, { transform: 'perspective(1200px) translateY(60px) translateZ(-500px) rotateX(-30deg)', opacity: 0 }], { duration: 320, easing: soft }).finished;
   },
 
-  async step({ big, dir, swap }) {
+  async step({ big, dir, swap, same }) {
+    // Another version of the card on a phone: it turns over once, and everything around it stays where it is.
+    if (same && slim.matches) {
+      await big.animate([{ transform: 'none' }, { transform: 'rotateY(90deg)' }], { duration: 190, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }).finished; const o = swap(); dress(o.c, 520);
+      tidy([play(o.big, [{ transform: 'rotateY(-80deg)' }, { transform: 'rotateY(6deg)', offset: .65 }, { transform: 'none' }], { duration: 430, easing: 'cubic-bezier(.2,.75,.25,1)' })]); sweep(o.big, 800); await wait(240); return;
+    }
     const r = big.getBoundingClientRect(), box = dlg.getBoundingClientRect(), o = swap(), w = r.width;
     // The old card stays for a moment and falls back into the depth, past the new one.
     big.getAnimations().forEach(a => a.cancel());

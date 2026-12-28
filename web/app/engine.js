@@ -4,10 +4,10 @@ import { layout } from '../calc.js';
 import { have, wish as wants } from '../pages.js';
 import { CONDITIONS, rel, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
-import { $, $$, app, calm, clamp, copyText, count, dlg, esc, icon, limit, mix, offerTour, picture, play, S, signs, spring, store, tell, usd, total, whole } from './base.js';
+import { $, $$, app, calm, clamp, copyText, count, dlg, esc, flicked, icon, limit, mix, offerTour, phone, picture, play, S, signs, slim, spring, store, tell, usd, total, whole } from './base.js';
 import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, pinsAgain, search, setPrizes, slotPages, symbolOf, tagOn, titleOf, titlesReady, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
-import { drawMarker, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
+import { drawMarker, holdCard, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
 import { hiddenOpen, isHidden, openHidden, refreshHidden, shutHidden, tileOf } from './hidden.js';
 import { badge, legend, meaning, rarity, rarityOf, spelled, symbolsOf } from './symbols.js';
 
@@ -137,7 +137,7 @@ function drawPlace() {
   for (const el of $$('[data-pages]')) if (el.textContent !== text) el.textContent = text;
   const sum = !u && $('[data-worth]', app); if (sum) { const w = worth(S.b), n = have.any() ? S.b.cards.filter(owned).length : 0; sum.innerHTML = !b.cards.length ? (b.filter.own === 'no' && b.whole?.length ? `You have all ${b.whole.length.toLocaleString('en-US')} ${w.what}` : '') : `${w.n.toLocaleString('en-US')} ${w.n === 1 ? w.what.replace(/s$/, '') : w.what} · ${total(w.total)}${n ? ` · <span>you have ${n.toLocaleString('en-US')}</span>` : ''}`; }
   bar.hidden = all < 2; bar.style.setProperty('--n', all); bar.style.setProperty('--at', all > 1 ? (on / (all - 1)).toFixed(4) : 0); bar.classList.toggle('by-hand', !!u && !u.waits && !scrub && goal === null);
-  if (bar.now === at && bar.all === all) return; bar.now = at; bar.all = all;
+  if (bar.now === at && bar.all === all) return; bar.now = at; bar.all = all; bar.closest('.foot')?.classList.toggle('at-start', !at);
   for (const [a, v] of [['valuemin', 1], ['valuemax', all], ['valuenow', at + 1], ['valuetext', text]]) bar.setAttribute('aria-' + a, v);
 }
 function follow(e) {
@@ -152,12 +152,12 @@ app.addEventListener('pointermove', e => { if (scrub?.id === e.pointerId) follow
 for (const ev of ['pointerup', 'pointercancel']) app.addEventListener(ev, e => { if (scrub?.id !== e.pointerId) return; const { bar, s, rest } = scrub; clearTimeout(rest); scrub = null; bar.classList.remove('held-bar'); goTo(s); });
 
 function dragPages(book) {
-  let x0, y0, id = null, on = false, end = false, lastX, lastT, v, wide;
-  book.addEventListener('pointerdown', e => { if (e.button || on || S.busy || S.marking) return; x0 = lastX = e.clientX; y0 = e.clientY; id = e.pointerId; on = false; v = 0; lastT = e.timeStamp; });
+  let x0, y0, id = null, on = false, end = false, lastX, lastT, v, wide, unhold = null;
+  book.addEventListener('pointerdown', e => { if (e.button || on || S.busy || S.marking) return; x0 = lastX = e.clientX; y0 = e.clientY; id = e.pointerId; on = false; v = 0; lastT = e.timeStamp; unhold?.(); unhold = phone.matches && e.isPrimary && !turning && !S.paper ? holdCard(e, () => { id = null; }) : null; });
   book.addEventListener('pointermove', e => {
     if (e.pointerId !== id) return;
     if (e.pointerType === 'mouse' && !e.buttons) { up(e); return; } // let go outside the book
-    const dx = e.clientX - x0;
+    const dx = e.clientX - x0; if (unhold && Math.hypot(dx, e.clientY - y0) > 9) { unhold(); unhold = null; }
     if (!on) {
       if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(e.clientY - y0)) return;
       if (!landNow() || S.busy) { id = null; return; }
@@ -169,7 +169,7 @@ function dragPages(book) {
     if (turning) turning.fx.set(turning.t = clamp(-dx * turning.dir / (wide * (sides() === 2 ? .8 : .9)))), drawPlace();
   });
   const up = e => {
-    if (e.pointerId !== id) return; id = null;
+    unhold?.(); unhold = null; if (e.pointerId !== id) return; id = null;
     if (!on) return; on = false; book.classList.remove('dragging');
     // A mouse drag ends in a click that must not open a card; a finger's doesn't.
     const mute = ev => { ev.stopPropagation(); ev.preventDefault(); };
@@ -211,7 +211,7 @@ function drawSums(b) {
 }
 
 // ── switches ── Shared by the bar of every binder.
-export const viewSwitch = b => `<div class="views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button></div>${b?.dex || b?.slots ? '' : `
+export const viewSwitch = b => `<div class="views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button>${b?.dex ? '<a href="wall" aria-label="All of them on one wall">Wall</a>' : ''}</div>${b?.dex || b?.slots ? '' : `
   <div class="views" role="group" aria-label="Which cards"><button data-prints="1">Every version</button><button data-prints="0">One per card</button></div>`}`;
 const PIN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300z"/><path d="M12 14.500V21"/></svg>';
 export const pinIcon = PIN;
@@ -291,9 +291,20 @@ function wishAll() {
 // Everything that shows a count, a page number or a tick.
 // what: "versions", "cards" or "Pokémon"
 function tally(b, what) { const all = b.whole ?? b.cards, n = all.filter(owned).length; return n && n === all.length ? n === 1 ? 'You have the only one here.' : `You have all ${count(n)} ${what} here.` : `You have ${count(n)} of the ${count(all.length)} ${what} here.`; }
+// "Add all to my wish list": on the title page, under the page and in a phone's options.
+function wishWords(b = S.b) {
+  const all = $$('[data-wish-all]'); if (all.length) { const n = toWish().length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key, missing = b.filter.own === 'no', some = n.toLocaleString('en-US'), whole = missing || lacking === b.cards.length;
+    for (const el of all) {
+      el.hidden = !lacking; el.disabled = !n && !mine;
+      if (!el.matches('.enter')) { (el.matches('.row') ? $('span', el) : el).textContent = !lacking ? '' : n ? n < lacking ? `Add the other ${some} to my wish list` : whole ? 'Add all to my wish list' : 'Add the rest to my wish list' : mine ? 'All on my wish list. Undo' : 'All on my wish list'; continue; }
+      $('span', el).textContent = n ? `Wish list ${n < lacking ? `the other ${some}` : whole ? 'them all' : 'the rest'}` : mine ? 'Undo' : 'All wish listed'; el.classList.toggle('full', !n);
+      el.setAttribute('aria-label', n ? `Add the ${some} you don’t have to my wish list` : mine ? 'Take them off my wish list again' : 'Everything you don’t have is on your wish list');
+    } }
+}
 export function refresh() {
   const b = S.b;
   for (const el of $$('[data-count]')) el.textContent = tally(b, el.dataset.count);
+  for (const el of $$('[data-got]')) { const all = b.whole ?? b.cards, n = all.filter(owned).length, what = worth(b).what, mine = b.ids && !b.slots; el.innerHTML = mine ? `${count(all.length)} ${all.length === 1 ? what.replace(/s$/, '') : what}` : `<i class="ring" style="--v:${all.length ? n / all.length * 100 : 0}"></i><span aria-hidden="true">${count(n)} of ${count(all.length)}</span><span class="sr">${tally(b, what)}</span>`; } // on phones, at the top
   for (const el of $$('.pocket[data-card]')) { const c = byId.get(el.dataset.card); el.classList.toggle('have', owned(c)); el.classList.toggle('lack', !el.dataset.paper && lacks(c)); el.setAttribute('aria-label', wordsOf(c) + (el.dataset.paper ? ', prints as a paper card' : '')); if (S.marking) el.setAttribute('aria-pressed', owned(c)); }
   for (const el of $$('button[data-mode]')) el.setAttribute('aria-pressed', el.dataset.mode === S.mode);
   for (const el of $$('[data-pin]')) { const on = pinned(b); el.setAttribute('aria-pressed', on); $('span', el).textContent = on ? 'Pinned' : 'Pin'; el.title = on ? 'Pinned to the front page. Click to unpin.' : 'Pin to the front page'; }
@@ -304,16 +315,26 @@ export function refresh() {
     const row = $('.filters', app); if (row && have.any() && !b.ids && !$('[data-filter=own]', row) && !row.contains(document.activeElement)) row.innerHTML = filterRow(b);
     for (const el of $$('[data-turn]')) { const off = !(S.spread + +el.dataset.turn >= 0 && S.spread + +el.dataset.turn < spreads(b)); if (off && el === document.activeElement) $('.thread', app)?.focus({ preventScroll: true }); el.disabled = off; }
     if (S.mode === 'list') drawSums(b); else drawLegend();
-    const all = $$('[data-wish-all]', app); if (all.length) { const n = toWish().length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key, missing = b.filter.own === 'no', some = n.toLocaleString('en-US'), whole = missing || lacking === b.cards.length;
-      for (const el of all) {
-        el.hidden = !lacking; el.disabled = !n && !mine;
-        if (!el.matches('.enter')) { el.textContent = !lacking ? '' : n ? n < lacking ? `Add the other ${some} to my wish list` : whole ? 'Add all to my wish list' : 'Add the rest to my wish list' : mine ? 'All on my wish list. Undo' : 'All on my wish list'; continue; }
-        $('span', el).textContent = n ? `Wish list ${n < lacking ? `the other ${some}` : whole ? 'them all' : 'the rest'}` : mine ? 'Undo' : 'All wish listed'; el.classList.toggle('full', !n);
-        el.setAttribute('aria-label', n ? `Add the ${some} you don’t have to my wish list` : mine ? 'Take them off my wish list again' : 'Everything you don’t have is on your wish list');
-      } }
+    kit?.refreshOptions(); wishWords(b);
   }
-  if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = on ? 'In my collection' : 'Add to my collection'; } const m = $('.many', dlg); if (m) { const n = copiesOf(c); m.hidden = !on; $('b', m).textContent = n === 1 ? '1 copy' : `${n} copies`; $('[data-copies="-1"]', m).disabled = n < 2; $('[data-copies="1"]', m).disabled = n >= MANY; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
+  if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = slim.matches ? on ? 'I have it' : 'Add to my cards' : on ? 'In my collection' : 'Add to my collection'; } const m = $('.many', dlg); if (m) { const n = copiesOf(c); m.hidden = !on; $('b', m).textContent = n === 1 ? '1 copy' : `${n} copies`; $('[data-copies="-1"]', m).disabled = n < 2; $('[data-copies="1"]', m).disabled = n >= MANY; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
   refreshHidden(); look.refresh(); (S.paper ?? S.poster)?.refresh();
+}
+// ── the sheet of options on a phone ── What the bars above and below the pages hold on a computer (phone.js). It has an entry of its own in the history, so Back closes it.
+let kit = null; const sheets = async () => kit ??= await import('../phone.js').catch(e => { console.warn(e); say('That didn’t load. Please try again.'); return null; });
+// One step back that the page asked for itself. What comes after it waits until the browser is there: it goes back a moment later, from wherever it is by then.
+const stepped = [], stepBack = () => new Promise(done => { stepped.push(done); ignore++; shut = true; history.back(); setTimeout(done, 900); });
+async function showOptions() {
+  const m = await sheets(); if (S.busy) { soon(showOptions); return; } if (!m || S.view !== 'binder' || dlg.open || m.optionsOpen() || turning && !landNow()) return;
+  history.pushState({ ...history.state, options: true }, ''); m.openOptions({ close: hideOptions, words: wishWords, setSize, prints: !(S.b.dex || S.b.slots), send: /^(mine|wish|made)=/.test(S.b.key) ? null : sendBinder, markAll: () => redraw(() => { S.marking = true; startMarking(); }).then(() => markMany('all')) });
+}
+function hideOptions(popped) { if (!kit?.closeOptions()) return Promise.resolve(); if (popped) { route(true); keepSpread(); return Promise.resolve(); } return stepBack(); }
+phone.addEventListener?.('change', () => { if (!phone.matches) hideOptions(); });
+// A link to this binder, as it's shown now, without whose cards are missing.
+async function sendBinder() {
+  const at = new URL(addressOf(S.b), document.baseURI), title = titleOf(S.b); at.searchParams.delete('own');
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title, url: at.href }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  say(await copyText(at.href) ? 'Link copied.' : at.href);
 }
 // ── a panel beside the binder ── Print, where the empty pockets fill with paper (paper.js), or a picture of the open page (poster.js). Each module comes when it's first asked for.
 // The panel has an entry of its own in the history, so Back closes it; its `paper` is true for Print, else the panel's name. popped: the browser has gone there already.
@@ -325,7 +346,7 @@ export async function setPanel(panel, popped) {
   const now = panelNow(); if (panel === now || coming) return;
   // One that lies over the whole binder leaves the pages as they are.
   const swap = change => PANELS[panel ?? now].mod.covers?.() && !S.marking && !S.busy && !turning && (!now || !panel) ? (change(), refresh()) : redraw(change);
-  if (!panel) { closed = performance.now(); if (!popped) stepOut(); await swap(() => { leavePanel(); keepSides(); }); if (document.activeElement === document.body) $$(PANELS[now].button, app).find(x => x.offsetParent)?.focus({ preventScroll: true }); return; }
+  if (!panel) { closed = performance.now(); if (!popped) stepOut(); await swap(() => { leavePanel(); keepSides(); }); if (document.activeElement === document.body) [...$$(PANELS[now].button, app), ...$$('[data-options]', app)].find(x => x.offsetParent)?.focus({ preventScroll: true }); return; }
   const b = S.b, it = PANELS[panel]; coming = true;
   try { it.mod ??= await it.load(); await it.mod.ready(); } catch (e) { console.error(e); it.mod = null; say('That didn’t load. Please try again.'); return; } finally { coming = false; }
   if (S.view !== 'binder' || S.b !== b || S.mode === 'list' || dlg.open) return;
@@ -359,7 +380,7 @@ async function moment() {
 // Said once: a browser that saves nothing would lose the cards without a word.
 let warned = false; const warn = above => { if (warned || have.kept() && wants.kept()) return; warned = true; setTimeout(say, 80, 'This browser isn’t saving your cards. They’ll be gone when you close this page.', 5000, above); };
 function mark(c, on) { const was = full(); have.mark(c, on); on ? remember([c.id]) : forget([c.id]); warn(); if (on) filled([c], !was && full()); if (on && wants.has(c)) { wants.mark(c, false); say('Added to your collection and taken off your wish list.'); } refresh(); }
-useMarking({ mark(cards, on) { const was = full(), ids = cards.map(c => c.id); have.markAll(cards, on); on ? remember(ids) : forget(ids); warn(); if (on) filled(cards, !was && full()); if (on) wants.markAll(cards.filter(wants.has), false); }, turn: dir => turn(dir), wished: wants.has, wish: cards => wants.markAll(cards, true), refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
+useMarking({ mark(cards, on) { const was = full(), ids = cards.map(c => c.id); have.markAll(cards, on); on ? remember(ids) : forget(ids); warn(); if (on) filled(cards, !was && full()); if (on) wants.markAll(cards.filter(wants.has), false); }, turn: dir => turn(dir), wished: wants.has, wish: cards => wants.markAll(cards, true), hold: (c, on) => { mark(c, on); tell(wordsOf(c)); }, refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
 const setMarking = on => { if (S.busy) return; redraw(() => { S.marking = on; startMarking(); }).then(() => { if (document.activeElement === document.body) $('[data-marking]', app)?.focus({ preventScroll: true }); }); };
 
 // ── routes ── ?p=charizard&line=1&kind=gold, ?set=delta-reign, ?kind=gold-star, ?t=misty, ?artist=…
@@ -379,13 +400,13 @@ function addressOf(b) {
   if (f.line) q.set('line', '1'); if (f.form) q.set('form', f.form); if (f.era && b.large) q.set('era', f.era); if (f.kind && what !== 'kind') q.set('kind', f.kind); if (f.by) q.set('by', f.by); if (f.own) q.set('own', f.own); if (f.frame && b.choices?.frame) q.set('frame', '1');
   const rest = String(q); return what === 'cards' || what === 'plan' ? `${ROOT}#${rest}` : `${ROOT}${own ? pathOf(b.key) : ''}${rest && `?${rest}`}`; // no q.size: Safari 16 hasn't got it
 }
-function route(replace) { const to = addressOf(S.b), now = location.pathname + location.search + location.hash; if (new URL(to, location.href).href === location.href) return; history[replace ? 'replaceState' : 'pushState']({ from: now, ...(replace && history.state?.paper && { paper: history.state.paper }) }, '', to); }
+function route(replace) { const to = addressOf(S.b), now = location.pathname + location.search + location.hash; if (new URL(to, location.href).href === location.href) return; history[replace ? 'replaceState' : 'pushState']({ from: now, ...(replace && history.state?.paper && { paper: history.state.paper }), ...(replace && history.state?.options && { options: true }) }, '', to); }
 // The cards the address asks for, before anything is drawn.
 export async function getReady() { const q = query(), key = keyFrom(q), b = await findBinder(key); if (!b) return false; Object.assign(b.filter, filtersFrom(q, key)); await load(b).catch(() => {}); if (b.cards) choose(b); return b; }
 export async function fromAddress() {
   const mine = ++opening, q = query(), key = keyFrom(q), b = await findBinder(key); if (mine !== opening) return; // someone went on meanwhile
   if (dlg.open) { dlg.close(); S.card = null; }
-  if (!b) { look.setPlace(history.state?.place); S.view = 'home'; draw(); if (key) { say(/^mine=/.test(key) ? 'No cards here yet. Open a card and choose “Add to my collection”.' : /^wish=/.test(key) ? 'Your wish list is empty. Open a card and choose “Add to wish list”.' : /^made=/.test(key) ? 'That binder isn’t saved in this browser. If it’s on another device, sign in on both.' : 'There’s no binder at this address.'); history.replaceState(history.state, '', ROOT); } return; }
+  if (!b) { look.setPlace(history.state?.place); S.view = 'home'; draw(); if (key) { say(/^mine=/.test(key) ? `No cards here yet. Open a card and choose “Add to my ${slim.matches ? 'cards' : 'collection'}”.` : /^wish=/.test(key) ? 'Your wish list is empty. Open a card and choose “Add to wish list”.' : /^made=/.test(key) ? 'That binder isn’t saved in this browser. If it’s on another device, sign in on both.' : 'There’s no binder at this address.'); history.replaceState(history.state, '', ROOT); } return; }
   Object.assign(b.filter, filtersFrom(q, key));
   try { await load(b); if (mine !== opening) return; } catch (e) { console.error(e); if (mine !== opening) return; S.view = 'home'; draw(); say('The cards didn’t load. Please try again.'); return; }
   [S.cols, S.rows] = sizeFrom(b.size || pinned(b) && b.filter.size || store.get('size', 3)); S.view = 'binder'; S.b = b; choose(b); S.spread = spreadOfFirst(history.state?.first);
@@ -489,6 +510,7 @@ const versions = c => { const l = [...(S.b?.every ?? []), ...(hiddenOpen() ? S.b
 export const part = {
   others: c => { const l = versions(c); return l.length ? `<div class="others" role="group" aria-label="Versions of this card">${l.map(x => `<button data-version="${esc(x.id)}"${x.id === c.id ? ' aria-current="true"' : ''}>${x.variant ? spelled(x.variant) : '<span class="ver">Regular</span>'}<em>${x.price == null ? 'No price' : usd(x.price)}</em></button>`).join('')}</div>` : ''; },
   send: () => `<button class="send-it" data-send><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18"/></svg><span>Share</span></button>`,
+  sign: c => emblem(symbolOf(c)),
   set: c => `<p class="set"><b>${emblem(symbolOf(c))}${esc(c.set)}</b>${c.no ? ` <span>${esc(c.nr ?? c.no)}</span>` : ''} <span>${esc(c.date)}</span></p>`,
   version: c => { const r = rarity(c); return r || c.variant ? `<p class="which">${r}${c.variant ? `<button type="button" data-symbol="${symbolsOf(c.variant)[0]}">${spelled(c.variant)}</button>` : ''}</p>` : ''; },
   // Without what a longer one says as well: "Holo" next to "Holo rare".
@@ -496,7 +518,9 @@ export const part = {
   flavor: c => c.facts?.flavor ? `<blockquote class="flavor">${esc(c.facts.flavor)}</blockquote>` : '',
   like: c => c.like ? `<p class="like">${esc(c.like)}</p>` : '',
   artist: c => { const name = c.facts?.artist, a = name && index.artists.find(x => x.name === name); return name ? `<p class="artist">Art by ${a ? `<button type="button" class="to" data-open="artist=${esc(a.slug)}">${esc(name)}</button>` : esc(name)}</p>` : ''; },
-  have: () => '<button class="have-it" data-have aria-pressed="false"><i aria-hidden="true"></i><span></span></button><div class="many" role="group" aria-label="How many copies you have" hidden><button data-copies="-1" aria-label="One less">−</button><b role="status"></b><button data-copies="1" aria-label="One more">+</button></div>',
+  have: () => part.tick() + part.many(),
+  tick: () => '<button class="have-it" data-have aria-pressed="false"><i aria-hidden="true"></i><span></span></button>',
+  many: () => '<div class="many" role="group" aria-label="How many copies you have" hidden><button data-copies="-1" aria-label="One less">−</button><b role="status"></b><button data-copies="1" aria-label="One more">+</button></div>',
   wish: () => '<button class="wish-it" data-wish aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z"/></svg><span></span></button>',
   odd: c => c.odd ? `<p class="odd">${oddly(c)}</p>` : '',
   bars(c) {
@@ -506,10 +530,11 @@ export const part = {
 };
 function fillCard(c) {
   S.card = c.id;
+  const thin = slim.matches, [frame, end] = thin ? ['<div class="frame">', '</div>'] : ['', '']; // on a phone the card takes what the rest leaves it
   dlg.innerHTML = `<div class="room">${look.scenery(c)}</div>
     <button class="close" data-close aria-label="Close">${icon.close}</button><button class="prev" data-step="-1" aria-label="Previous card">${icon.prev}</button><button class="next" data-step="1" aria-label="Next card">${icon.next}</button>
-    <div class="layout"><div class="big" data-foil="${c.foil}" style="--foil-clip:${c.clip}"><div class="face">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="${esc(c.name)}"><img crossorigin="anonymous" src="${esc(c.big)}" alt="">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>No picture of this one yet</span>`}<i class="foil"></i><i class="glare"></i></div></div><section class="pane">${look.pane(c)}</section></div>`;
-  dlg.scrollTop = 0; tilt($('.big', dlg)); refresh();
+    <div class="layout">${frame}<div class="big" data-foil="${c.foil}" style="--foil-clip:${c.clip}"><div class="face">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="${esc(c.name)}"><img crossorigin="anonymous" src="${esc(c.big)}" alt="">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>No picture of this one yet</span>`}<i class="foil"></i><i class="glare"></i></div></div>${end}<section class="pane">${look.pane(c)}</section></div>${thin ? look.reach(c) : ''}`;
+  dlg.scrollTop = 0; tilt($('.big', dlg)); if (thin) reach(); refresh();
   import('../past.js').then(m => S.card === c.id && m.cardPast($('.past', dlg), c, index.home.asOf.slice(0, 10))).catch(e => console.warn(e)); // the line of its past prices
   // Artist, flavor text and today's listings come from a file of their own.
   if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); } });
@@ -529,19 +554,30 @@ async function openCard(id, src) {
   if (!calm.matches && rect) await safely(look.open({ c, big: $('.big', dlg), pane: $('.pane', dlg), rect }));
   S.busy = false;
 }
-// ignore: how many steps back are on their way that the page asked for itself. The opened card has an entry in the history, the whole picture over it another one.
-// ours: how many of these two are in the history now. Counted here, since history.state lags behind while a step back is on its way.
-let ignore = 0, ours = 0; const goBack = steps => { if (!steps) return; ours -= steps; ignore++; history.go(-steps); }, enter = state => { ours = state.joined ? 2 : 1; history.pushState({ ...state, first, ...(hiddenOpen() && { hidden: true }) }, ''); };
+// ignore: how many steps back are on their way that the page asked for itself. The opened card has an entry in the history, the sheet that's pulled up on a phone and the whole picture each another one.
+// ours: how many of these three are in the history now. Counted here, since history.state lags behind while a step back is on its way.
+let ignore = 0, ours = 0; const goBack = steps => { if (!steps) return; ours -= steps; ignore++; history.go(-steps); }, deep = s => +!!s?.card + !!s?.more + !!s?.joined, enter = state => { ours = deep(state); history.pushState({ ...state, first, ...(hiddenOpen() && { hidden: true }) }, ''); };
 // The window with the hidden cards has an entry in the history too, under the card's. popped: the browser has gone back already.
 function showHidden(source) { if (S.busy || !S.b?.hidden?.length || hiddenOpen() || turning && !landNow()) return; openHidden(S.b, source); history.pushState({ ...history.state, hidden: true }, ''); }
 function leaveHidden(popped, all) {
   if (!hiddenOpen()) return; const got = shutHidden(); if (!popped) { ignore++; history.back(); }
   if (all) { redraw(() => setPrizes(true)); say('They’re in your binders now. My collection has the setting to hide them again.', 7000); } else if (got) redraw(() => narrow(S.b)); // one that's someone's own now has its pocket
 }
-const unjoin = () => { if (joinedOpen()) { closeJoined(); goBack(ours - 1); } };
+const unjoin = () => { if (joinedOpen()) { closeJoined(); goBack(1); } };
+// ── the sheet of an opened card, on a phone ── Prices, shops and everything else that isn't needed at once. popped: the browser has gone back already.
+let more = false;
+function pullUp(on, popped) {
+  if (on && S.busy) { soon(() => pullUp(true)); return; } if (on === more || on && (!dlg.open || !slim.matches)) return; more = on; if (on) enter({ card: true, more: true, ...besides() }); else if (!popped) goBack(1);
+  pulled(); if (dlg.open) $(on ? '.more .shut' : '.pull', dlg)?.focus({ preventScroll: true });
+}
+// What's behind the open sheet can't be reached, and the closed sheet neither.
+function pulled() { dlg.classList.toggle('pulled', more); const s = $('.more', dlg); if (s) s.inert = !more; for (const x of $$(':scope > :is(.close,.prev,.next,.layout),.pull', dlg)) x.inert = more; $('.pull', dlg)?.setAttribute('aria-expanded', more); }
+// After the card has been drawn: a version that's chosen is in view, and the sheet follows the finger.
+function reach() { pulled(); const now = $('.others [aria-current]', dlg), row = now?.parentNode; if (row) row.scrollLeft = now.offsetLeft - (row.clientWidth - now.offsetWidth) / 2; sheets().then(m => { const s = $('.more', dlg); if (s && !s.led) { s.led = true; m?.follow(s, { up: [$('.pull', dlg), $('.layout', dlg)], open: () => more, set: pullUp }); } }); }
+slim.addEventListener?.('change', function again() { if (!dlg.open || !S.card) return; if (S.busy) { soon(again); return; } pullUp(false); closeJoined(); fillCard(byId.get(S.card)); });
 async function closeCard(popped) {
   if (!dlg.open) return; closeJoined(); if (S.busy) return new Promise(done => soon(() => closeCard(popped).then(done))); S.busy = true;
-  if (!popped) goBack(ours);
+  if (!popped) goBack(ours); if (more) { more = false; pulled(); }
   const c = byId.get(S.card); if (!c) { dlg.close(); S.card = null; S.busy = false; return; }
   const p = home(c.id); if (hiddenOpen()) p?.scrollIntoView({ block: 'nearest' }); const rect = p?.querySelector('img,.nopic')?.getBoundingClientRect();
   for (const q of $$('.away')) if (q !== p) q.classList.remove('away');
@@ -551,7 +587,7 @@ async function closeCard(popped) {
 }
 // The browser closed the dialog by itself (Escape twice in Chrome).
 dlg.addEventListener('close', () => listen(false));
-dlg.addEventListener('close', () => { if (!S.card || dlg.open) return; S.card = null; S.busy = false; for (const p of $$('.away')) p.classList.remove('away'); goBack(ours); refresh(); look.settled?.(); if (due) setTimeout(moment, 160); });
+dlg.addEventListener('close', () => { if (!S.card || dlg.open) return; S.card = null; more = false; dlg.classList.remove('pulled'); S.busy = false; for (const p of $$('.away')) p.classList.remove('away'); goBack(ours); refresh(); look.settled?.(); if (due) setTimeout(moment, 160); });
 function stepCard(dir) {
   const list = hiddenOpen() ? S.b.hidden : S.mode === 'list' ? sorted(S.b) : S.b.cards, at = list.findIndex(x => x.id === S.card);
   // Another version of a card may not be in the binder itself: go on from where its card is.
@@ -562,7 +598,7 @@ function stepCard(dir) {
 async function turnTo(next, dir) {
   if (S.busy) { soon(() => dlg.open && turnTo(next, dir)); return; }
   if (!next || next.id === S.card || !dlg.open) return;
-  S.busy = true; $$('.away').forEach(p => p.classList.remove('away'));
+  S.busy = true; $$('.away').forEach(p => p.classList.remove('away')); const same = next.grp === byId.get(S.card)?.grp;
   await Promise.race([factsOf(next), limit(120)]);
   const swap = () => { fillCard(next); home(next.id)?.classList.add('away'); return { c: next, big: $('.big', dlg), pane: $('.pane', dlg), dir }; };
   // The binder behind follows, so the card goes back to the right page.
@@ -570,9 +606,9 @@ async function turnTo(next, dir) {
     const s = spreadOf(S.b, next);
     if (s !== S.spread) { S.spread = s; $('.book .spread', app).replaceWith(spreadEl(S.b, s)); }
   }
-  if (!calm.matches) await safely(look.step({ big: $('.big', dlg), pane: $('.pane', dlg), dir, swap })); else swap();
+  if (!calm.matches) await safely(look.step({ big: $('.big', dlg), pane: $('.pane', dlg), dir, swap, same })); else swap();
   tell(wordsOf(next));
-  $(dir > 0 ? '.next' : '.prev', dlg).focus({ preventScroll: true }); S.busy = false;
+  $(more ? `.more [data-step="${dir}"]` : slim.matches && same ? '.others [aria-current]' : dir > 0 ? '.next' : '.prev', dlg)?.focus({ preventScroll: true }); S.busy = false;
 }
 // The card leans towards the pointer or finger, and --mx/--my move the shine. Without one it sways slowly.
 let sway = null; rest.with(on => { if (!on) sway?.(); });
@@ -580,8 +616,10 @@ dlg.addEventListener('scroll', () => { dlg.classList.toggle('down', dlg.scrollTo
 function tilt(el) {
   listen(true);
   // A quick flick with the finger brings the next card. A slow finger moves the light.
-  let from = null; el.addEventListener('pointerdown', e => { from = e.pointerType === 'touch' && e.isPrimary ? [e.clientX, e.clientY, e.timeStamp] : null; }); // a second finger ends it
-  el.addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1], ms = e.timeStamp - from[2]; from = null; if (ms < 320 && Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 2.2) stepCard(dx < 0 ? 1 : -1); });
+  const wide = slim.matches ? $('.layout', dlg) : el; // on a phone, wherever the finger is
+  let from = null, far = 0; wide.addEventListener('pointerdown', e => { from = e.pointerType === 'touch' && e.isPrimary ? [e.clientX, e.clientY, e.timeStamp] : null; far = 0; }); // a second finger ends it
+  if (slim.matches) wide.addEventListener('pointermove', e => { if (from) far = Math.max(far, Math.abs(e.clientX - from[0])); });
+  wide.addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1], ms = e.timeStamp - from[2]; from = null; if (flicked(dx, dy, ms, slim.matches ? far : 0)) stepCard(dx < 0 ? 1 : -1); });
   let tx = .5, ty = .4, x = .5, y = .4, hot = false, was = 0;
   el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); tx = clamp((e.clientX - r.left) / r.width); ty = clamp((e.clientY - r.top) / r.height); hot = true; });
   el.addEventListener('pointerleave', () => { hot = false; });
@@ -605,11 +643,13 @@ document.addEventListener('click', e => {
   const at = q => e.target.closest?.(q); let el;
   if ((e.ctrlKey || e.metaKey || e.shiftKey) && at('a[data-open]')) return; // a new tab or window
   if (at('[data-unjoin]')) unjoin();
-  else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el, () => enter({ card: true, joined: true, ...besides() }));
+  else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el, () => enter({ card: true, joined: true, ...(more && { more }), ...besides() }));
   else if (el = at('[data-frames]')) showFrames(el.dataset.frames === '1');
   // From the picture to one of its cards: the open card closes first.
   else if (el = at('.joined [data-open]')) { const { open: key, in: set, no } = el.dataset, here = S.b.cards.find(c => c.no === no && index.sets.find(s => s.slug === set)?.groups.includes(c.gid)); if (here) { unjoin(); turnTo(here, S.b.cards.indexOf(here) > S.b.cards.findIndex(c => c.id === S.card) ? 1 : -1); } else closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' }, [set, no])); }
-  else if (el = at('.pane [data-open]')) { const key = el.dataset.open; closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' })); }
+  else if (at('[data-more]')) pullUp(!more);
+  else if (at('[data-options]')) kit?.optionsOpen() ? hideOptions() : showOptions();
+  else if (el = at(':is(.pane,.more) [data-open]')) { const key = el.dataset.open; closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' })); }
   else if (at('[data-close]')) closeCard();
   else if (el = at('[data-hidden]')) showHidden(el);
   else if (el = at('[data-unhide]')) leaveHidden(false, el.dataset.unhide === 'all');
@@ -636,7 +676,8 @@ document.addEventListener('click', e => {
   else if (el = at('[data-prints]')) { const on = el.dataset.prints === '1'; if (on !== S.prints) redraw(() => { S.prints = on; store.set('prints', on); S.spread = 0; }); }
   else if (el = at('[data-sort]')) redraw(() => { const by = el.dataset.sort, again = S.sort.by === by && !(by === 'date' && S.b.filter.by); S.sort = { by, dir: again ? -S.sort.dir : by === 'price' ? -1 : 1 }; S.b.filter.by = ''; });
   else if (at('[data-frame]')) redraw(() => { S.b.filter.frame = !S.b.filter.frame; S.spread = 0; narrow(S.b); });
-  else if (el = at('button[data-filter]')) redraw(() => { S.b.filter[el.dataset.filter] = el.dataset.value === '1'; S.b.filter.form = ''; S.spread = 0; narrow(S.b); });
+  else if (el = at('button[data-filter=line]')) redraw(() => { S.b.filter.line = el.dataset.value === '1'; S.b.filter.form = ''; S.spread = 0; narrow(S.b); });
+  else if (el = at('button[data-filter]')) filterBy(el.dataset.filter, el.dataset.value);
   // On a page that's still turning: it lands, and the card that is there then opens.
   else if (turning && at('.book')) { if (landNow()) { const p = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pocket[data-card]'); if (p) openCard(p.dataset.card, p); } }
   else if (el = at('[data-card]')) openCard(el.dataset.card, el);
@@ -645,25 +686,29 @@ document.addEventListener('click', e => {
   else if (at('[data-pin]')) { const on = !pinned(S.b); if (on) S.b.filter.size = sizeName(S.cols, S.rows); const saved = pin(S.b, on); refresh(); say(!saved ? 'This browser isn’t saving your pins. They’ll be gone when you close this page.' : on ? 'Pinned to the front page.' : 'Unpinned.'); }
   else if (at('[data-home]')) { if (performance.now() - closed > 500) goHome(); }
   else if (el = at('[data-turn]')) turn(+el.dataset.turn);
-  else if (dlg.open && at('#card') && !at('.pane, .big')) closeCard();
+  else if (dlg.open && at('#card') && !at('.pane, .big, .reach, .more')) closeCard();
 });
-app.addEventListener('change', e => { const el = e.target.closest('select[data-filter]'); if (el) redraw(async () => { const b = S.b, was = { ...b.filter }; b.filter[el.dataset.filter] = el.value; if (el.dataset.filter === 'by') S.sort = { by: 'date', dir: 1 }; S.spread = 0; try { await load(b); } catch (e) { console.error(e); b.filter = was; say('The cards didn’t load. Please try again.'); } }); });
+const filterBy = (k, v) => redraw(async () => { const b = S.b, was = { ...b.filter }; b.filter[k] = v; if (k === 'by') S.sort = { by: 'date', dir: 1 }; S.spread = 0; try { await load(b); } catch (e) { console.error(e); b.filter = was; say('The cards didn’t load. Please try again.'); } });
+document.addEventListener('change', e => { const el = e.target.closest('select[data-filter]'); if (el) filterBy(el.dataset.filter, el.value); });
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.matches('.search')) $('.hits:not([hidden]) button', e.target)?.click(); });
 document.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const arrow = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  // Escape here, not with 'cancel': the second time, Chrome doesn't let anybody keep a dialog open.
+  if (dlg.open && e.key === 'Escape' && (joinedOpen() || more)) { e.preventDefault(); if (joinedOpen()) unjoin(); else pullUp(false); return; }
   if (dlg.open) { if (arrow && !joinedOpen()) { e.preventDefault(); stepCard(arrow); } return; }
   if (hiddenOpen()) return;
-  if (e.key === 'Escape' && (e.target.closest?.('.hits') || (e.target === app || e.target === document.body) && $('.hits:not([hidden])', app))) { e.preventDefault(); const q = $('#q', app); q.value = ''; q.focus(); q.dispatchEvent(new Event('input', { bubbles: true })); return; }
+  if (e.key === 'Escape' && !e.target.closest?.('#seek') && (e.target.closest?.('.hits') || (e.target === app || e.target === document.body) && $('.hits:not([hidden])', app))) { e.preventDefault(); const q = $('#q', app); q.value = ''; q.focus(); q.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.id === 'q' && e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; e.target.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.matches?.('input,select')) return;
   if (S.view === 'binder') { if (arrow) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else if (panelNow()) setPanel(null); else goHome(); } }
   else look.key(e);
 });
 document.addEventListener('cancel', e => { if (isHidden(e.target)) { e.preventDefault(); leaveHidden(); } }, true);
-dlg.addEventListener('cancel', e => { e.preventDefault(); if (joinedOpen()) unjoin(); else closeCard(); });
+dlg.addEventListener('cancel', e => { e.preventDefault(); if (joinedOpen()) unjoin(); else if (more) pullUp(false); else closeCard(); });
 function agree() {
   if (S.busy) { soon(agree); return; }
+  if (kit?.optionsOpen() && !history.state?.options) { hideOptions(true); return; }
   if (dlg.open) { if (!history.state?.card) closeCard(true).then(agree); return; }
   if (!history.state?.hidden) leaveHidden(true);
   const q = query(), key = keyFrom(q), panel = panelIn(history.state);
@@ -671,9 +716,9 @@ function agree() {
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
-addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = history.state?.joined ? 2 : history.state?.card ? 1 : 0; if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } drop(); agree(); });
+addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = deep(history.state); if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop(); agree(); });
 // Reloaded with a card or the print panel open: their entries lead nowhere now.
-{ const s = history.state, n = (s?.joined ? 2 : s?.card ? 1 : 0) + (s?.paper ? 1 : 0) + (s?.hidden ? 1 : 0); if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }
+{ const s = history.state, n = deep(s) + !!s?.paper + !!s?.hidden + !!s?.options; if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }
 // A reload keeps the place too.
 addEventListener('pagehide', () => { if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, ''); });
 have.list(); wants.list();

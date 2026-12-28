@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Display case · {{site}}</title>
+<meta name="description" content="Put up to seven of your best Pokémon cards on a stage, each with its own foil, and show them to someone with a link.">
+<meta name="theme-color" content="#090b0f">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#090b0f}</style>
+<script>
+// Whoever opens someone's link sees the stage and nothing else, from the first moment.
+if (/^#(case=|friend$)/.test(location.hash)) document.documentElement.classList.add('guest');
+// Which sets the cards are in is asked for ahead, if there are any.
+try { if (/^#case=/.test(location.hash) || /"cards":\["/.test(localStorage.getItem('binder-case'))) { var ahead = document.createElement('link'); ahead.rel = 'preload'; ahead.as = 'fetch'; ahead.crossOrigin = 'anonymous'; ahead.href = 'data/where.json'; document.head.append(ahead); } } catch (x) {}
+</script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/compare.css">
+<link rel="stylesheet" href="web/case.css">
+<link rel="stylesheet" href="web/places.css" media="(max-width:559px)">
+</head>
+<body>
+<header class="edit">
+ <div class="wrap">
+  <a class="back" href="collection" aria-label="My collection"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><b>My collection</b></a>
+  <h1>Display case</h1>
+  <p id="lead">Pick up to seven of your cards and send the link. Whoever opens it can move the light, and every card shines in its own foil.</p>
+ </div>
+</header>
+<main>
+ <section id="choose" class="edit wrap" aria-labelledby="many" hidden>
+  <p id="many" role="status"></p>
+  <div id="acts" role="group" aria-label="The card on stage"><button type="button" class="soft" data-do="left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg></button><button type="button" class="soft" data-do="right"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500"/></svg></button><button type="button" class="soft" data-do="out">Take out</button></div>
+  <div id="tray" role="group" aria-label="The cards in the case, in their order"></div>
+  <p id="said" role="status"></p>
+ </section>
+ <section id="podium" class="podium none" aria-label="The stage">
+  <div class="wash" aria-hidden="true"></div><div class="beams" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <button type="button" class="x" id="leave" aria-label="Back to your case" hidden></button>
+  <label class="plate edit"><span class="sr">Name of the case</span><input id="name" maxlength="32" placeholder="Name your case" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
+  <h1 class="plate title" hidden></h1>
+  <h2 class="who"></h2><p class="where"></p>
+  <button type="button" class="go back" aria-label="Previous card"></button><button type="button" class="go on" aria-label="Next card"></button>
+  <div class="dots" role="group" aria-label="Cards"></div>
+  <button type="button" class="soft alone edit" id="friend">See it as a friend</button>
+  <a class="quiet" href="case">Make your own</a>
+  <div id="empty" hidden><h2></h2><p></p><div></div></div>
+  <p class="sr told" role="status"></p>
+ </section>
+ <section id="send" class="edit wrap" aria-labelledby="t-link" hidden>
+  <h2 id="t-link">Send it to someone</h2>
+  <p class="sub">Whoever opens this link sees the stage with these cards and the name. No prices, and nothing else you have.</p>
+  <p id="made"><input id="url" readonly aria-label="The link"><button type="button" class="big" id="copy">Copy the link</button><button type="button" class="big plain" id="share" hidden>Send</button></p>
+ </section>
+</main>
+<script>
+// Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
+addEventListener('error', function (e) {
+  if (window.fits || !(e.error instanceof SyntaxError) || !/import|export|module/i.test(e.message)) return;
+  try { if (sessionStorage.getItem('binder-again')) return; sessionStorage.setItem('binder-again', 1); } catch (x) { return; }
+  Promise.all(performance.getEntriesByType('resource').filter(function (r) { return /\.js$/.test(r.name); }).map(function (r) { return fetch(r.name, { cache: 'reload' }); })).then(function () { location.reload(); });
+}, true);
+</script>
+<!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
+<!--end--><script type="module" src="web/case.js"></script>
+<script type="module" src="web/places.js"></script>
+{{{visits}}}
+</body>
+</html>

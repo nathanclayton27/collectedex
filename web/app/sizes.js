@@ -12,9 +12,11 @@ export const sizeName = (c, r) => c === r ? String(c) : `${c}x${r}`;
 const chevron = '<svg class="chev" viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l4.500-4.500"/></svg>';
 export const sizeSwitch = () => `<div class="sizes"><button data-sizes aria-haspopup="dialog" aria-expanded="${!!menu}" aria-label="${S.cols}×${S.rows} pockets on a page"><span>${S.cols}×${S.rows}</span>${chevron}</button></div>`;
 
-const sketch = (c, r) => { const w = Math.min(22 / c, 26 / r * .72), h = w / .72, x = (26 - w * c) / 2, y = (28 - h * r) / 2; return `<svg viewBox="0 0 26 28" width="26" height="28" aria-hidden="true">${Array.from({ length: c * r }, (_, i) => `<rect x="${(x + i % c * w + .7).toFixed(1)}" y="${(y + Math.floor(i / c) * h + .7).toFixed(1)}" width="${(w - 1.4).toFixed(1)}" height="${(h - 1.4).toFixed(1)}" rx="1" fill="currentColor"/>`).join('')}</svg>`; };
+export const sketch = (c, r) => { const w = Math.min(22 / c, 26 / r * .72), h = w / .72, x = (26 - w * c) / 2, y = (28 - h * r) / 2; return `<svg viewBox="0 0 26 28" width="26" height="28" aria-hidden="true">${Array.from({ length: c * r }, (_, i) => `<rect x="${(x + i % c * w + .7).toFixed(1)}" y="${(y + Math.floor(i / c) * h + .7).toFixed(1)}" width="${(w - 1.4).toFixed(1)}" height="${(h - 1.4).toFixed(1)}" rx="1" fill="currentColor"/>`).join('')}</svg>`; };
 const option = ([c, r]) => `<button type="button" data-size="${c}x${r}" aria-pressed="${c === S.cols && r === S.rows}">${sketch(c, r)}<b>${c}×${r}</b><span>${c * r} pocket${c * r > 1 ? 's' : ''}</span></button>`;
 
+// known: the open size is one of those listed above it. The sheet on phones (phone.js) has it too.
+export const ownForm = known => `<form class="own"><span id="own-size">Custom</span><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Pockets across" aria-describedby="own-note" value="${known ? '' : S.cols}" placeholder="${S.cols}"><i>×</i><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Pockets down" aria-describedby="own-note" value="${known ? '' : S.rows}" placeholder="${S.rows}"><p id="own-note" role="status"></p></form>`;
 let menu = null, all = false, change = () => {};
 export const onSize = f => { change = f; };
 function draw(focus) {
@@ -22,7 +24,7 @@ function draw(focus) {
   menu.innerHTML = `<div class="opts">${COMMON.map(option).join('')}</div>
     <button type="button" class="moresizes" data-allsizes aria-expanded="${all}">${all ? 'Fewer sizes' : 'More sizes'}${chevron}</button>
     ${all ? `<div class="opts">${MORE.map(option).join('')}</div>` : ''}
-    <form class="own"><span id="own-size">Custom</span><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Pockets across" aria-describedby="own-note" value="${known ? '' : S.cols}" placeholder="${S.cols}"><i>×</i><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Pockets down" aria-describedby="own-note" value="${known ? '' : S.rows}" placeholder="${S.rows}"><p id="own-note" role="status"></p></form>`;
+    ${ownForm(known)}`;
   if (focus) $(focus, menu)?.focus();
 }
 function place() {
@@ -49,7 +51,7 @@ document.addEventListener('pointerdown', e => { if (menu && !e.target.closest?.(
 document.addEventListener('focusin', e => { if (menu && !e.target.closest?.('#sizes, [data-sizes]')) close(); if (e.target.closest?.('.own')) e.target.select?.(); });
 // One digit in the first field moves on to the second; the second one applies it.
 document.addEventListener('input', e => {
-  const f = e.target.closest?.('.own'); if (!f || !menu) return;
+  const f = e.target.closest?.('form.own'); if (!f) return;
   const [a, b] = $$('input', f), note = $('p', f); e.target.value = e.target.value.replace(/[^1-9]/g, '').slice(-1); note.textContent = '';
   if (e.target === a && a.value) { b.focus(); b.select(); }
   if (e.target === b && b.value) use(f);

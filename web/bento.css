@@ -1,0 +1,71 @@
+/* "My collection" on a phone: one screen of tiles, and a page for each (bento.js). Only for phones: the link says up to 559 px. data-room on <html> says which page shows. */
+#bento{display:grid;grid-template:minmax(auto,1.72fr) minmax(auto,1fr) minmax(auto,2.1fr) minmax(auto,1.05fr)/minmax(0,1fr) minmax(0,1fr);gap:9px;min-height:calc(100vh - var(--places) - 8px);min-height:calc(100svh - var(--places) - 8px)}
+.small-only.small-only{display:block}.under.small-only.small-only{display:flex}
+body{min-height:100vh;min-height:100svh}
+/* the picture of the best card, over all of the screen */
+#room{position:fixed;inset:-40px;height:auto;filter:blur(38px) saturate(1.3) brightness(.62);mask-image:none;background-position:center 24%}#room.on{opacity:.62}
+
+/* ── which parts show ── */
+.back,.hero h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.back{display:none}
+main>:not(#keep){display:none!important}
+html[data-room=home]{& #inroom{display:none}& header{height:0;padding:0;overflow:hidden}& main>#bento{display:grid!important}
+  /* someone else's cards in this browser: that question comes before everything else */
+  &:has(#whose:not([hidden])) header{height:auto;overflow:visible;padding:8px 0;& .wrap>:not(#account,.hero),& #account>:not(#whose){display:none}& #account{margin:0}}}
+/* the shelf always stands there, unseen and as wide as on its page: its tile shows its spines, and it doesn't have to be put together again each time */
+html:not([data-room=shelf]) main>#shelf{display:grid!important;position:absolute;left:18px;right:18px;height:0;margin:0;padding:0;border:0;overflow:hidden;visibility:hidden}
+html:not([data-room=home]) #keep{display:none!important}
+html[data-room=worth] main>:is(#worth,#series):not([hidden]),html[data-room=numbers] main>#numbers,html[data-room=near] main>#near,html[data-room=shelf] main>:is(#shelf,#showing:not([hidden])),html[data-room=wished] main>#wished,html[data-room=spare] main>#spare,html[data-room=share] main>#share,
+html[data-room=settings] main>:is(#settings,#leave:not([hidden])),html[data-room=bring] main>#bring,html[data-room=safe] main>#safe{display:grid!important}
+html[data-room=settings] main>#further{display:block!important}html[data-room=settings] main>.ways{display:flex!important}
+/* of the page's head only its title is left with the tiles, for screen readers */
+html[data-room=home] .hero{position:absolute;& :not(h1,:has(h1)){display:none}}html:not([data-room=worth],[data-room=home]) .hero,html:not([data-room=settings],[data-room=home]) #account{display:none!important}
+/* the display case has a block of its own (casedoor.js): then the button for it isn't needed twice */
+main:has(>#showing:not([hidden]) [href=case]) #shelf .small-only [href=case],main:has(>#showing:not([hidden]) [href=wall]) #shelf .small-only [href=wall]{display:none}
+/* nothing to show there yet: say so instead of an empty page */
+html[data-room=worth] main>#none:not([hidden]){display:grid!important}
+html:is([data-room=near],[data-room=wished],[data-room=spare],[data-room=share]) main>[hidden]{display:grid!important;& >*{display:none!important}&::before{content:'You haven’t added any cards yet.';font-size:18px;line-height:1.45;color:#ffffffe0}}
+html[data-room=wished] main>#wished[hidden]::before{content:'Your wish list is empty. Open a card and choose “Add to wish list”, and it shows up here.'}
+html[data-room=share] main>#share[hidden]::before{content:'Add a card first, then you can send someone a link to your cards.'}
+
+/* ── the tiles ── */
+html[data-room] main.wrap{padding:8px 10px var(--places);gap:9px}html:not([data-room=home]) main.wrap{padding:4px 18px calc(var(--places) + 20px);gap:30px}
+#bento.empty{grid-template-rows:minmax(auto,1.4fr) minmax(auto,1.45fr) minmax(auto,1fr) minmax(auto,.8fr)}.empty .spines{flex-basis:20px}
+.bt{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden;padding:14px 15px;border-radius:21px;background:linear-gradient(150deg,#ffffff29,#ffffff12);box-shadow:inset 0 0 0 1px #ffffff2b;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.9,.3,1.3),filter .2s}.bt:active{transform:scale(.97);filter:brightness(1.12)}
+.bt :is(b,small){display:block;overflow-wrap:anywhere}.bt b{font:650 17px/1.12 var(--face);font-stretch:110%}.bt small{margin-top:4px;color:#ffffffd1;font-size:14.5px;line-height:1.3}.bt small:empty{display:none}.bt i{position:absolute;right:13px;top:10px}.bt i svg{width:27px;height:27px}.bt svg{display:block}
+.bt:focus-visible{outline-offset:-4px;border-radius:21px}
+.bt[data-k=worth]{grid-column:1/-1;justify-content:flex-end;background:linear-gradient(120deg,#43205e,#16324b 60%,#0e1a26)}.bt .best{position:absolute;left:-12%;top:0;width:124%;max-width:none;transform:translateY(-14%);transform-origin:50% 30%}.bt[data-k=worth]>span{position:relative;z-index:1;text-shadow:0 1px 6px #000a}.bt:has(>.best)>span::before{content:'';position:absolute;z-index:-1;inset:-120px -30px -30px;background:linear-gradient(#080a1000,#080a10d9 62%,#080a10f2)}
+.bt .num{font:680 clamp(32px,10.4vw,42px)/1 var(--face);font-stretch:108%;font-variant-numeric:tabular-nums}.bt .wait{display:inline-block;min-width:4.2em;border-radius:10px;color:#0000;background:linear-gradient(90deg,#ffffff24,#ffffff4d,#ffffff24) 0/200% 100%;animation:waits 1.2s linear infinite}@keyframes waits{to{background-position:-200% 0}}
+.bt[data-k=worth] small{font-size:16px;color:#ffffffe8}
+.bt[data-k=numbers]{background:#fff;color:#0a0c12;box-shadow:none;& b{font-size:20px}& small{color:#0a0c12cc}& svg{margin:-3px 0 0 -5px}}
+.bt[data-k=near]{flex-direction:row;align-items:center;justify-content:flex-start;gap:11px;padding:12px;& .ring{flex:none;width:60px;height:60px;font-size:15.5px;& svg{width:60px;height:60px}}& small{margin-top:3px}& .ring+span b{font-size:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;hyphens:none}& .long b{font-stretch:78%}}
+.empty .bt[data-k=near]{padding:14px 15px}
+.bt[data-k=shelf]{padding-bottom:0;gap:10px}.spines{flex:1 0 76px;position:relative;overflow:hidden;margin-right:-15px}.spines .boards{position:absolute;left:0;bottom:0;display:block;width:1200px;padding:0;overflow:visible;transform:scale(var(--k));transform-origin:0 100%}.spines .board{justify-content:flex-start;padding:0;perspective:none}.spines .board::after{display:none}.spines .bk{pointer-events:none;transition:none}
+.pics{position:absolute;left:18px;right:10px;bottom:14px;display:flex;align-items:flex-end}.pics img{flex:none;width:min(41%,78px);aspect-ratio:63/88;margin-right:-15%;border-radius:4.5%/3.3%;transform:rotate(var(--r));transform-origin:50% 110%;box-shadow:0 6px 16px #000b;background:#ffffff1f}
+.bt[data-k=wished]{padding-bottom:min(30vw,124px)}.empty .bt[data-k=wished],.bt[data-k=wished]:has(.pics:empty){padding-bottom:14px}
+.bt.alert small::before{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#ffd34d}
+.empty .bt[data-k=worth] b{font-size:30px;background:linear-gradient(100deg,#fff 0 24%,#ffb3d6 33%,#ffe58f 40%,#fff 47% 53%,#93eeff 61%,#bfa6ff 68%,#fff 77%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:#0000;text-shadow:none}
+
+/* ── a page ── */
+#inroom{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;min-height:60px;padding:calc(env(safe-area-inset-top,0px) + 6px) 18px 6px 6px;background:linear-gradient(#0c0f16 66%,#0c0f1600)}#inroom button{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}#inroom h2{font-size:clamp(19px,6vw,25px);font-weight:680;line-height:1.1;outline:0}
+html:not([data-room=home]) header{padding:0 0 10px}html:not([data-room=worth],[data-room=settings],[data-room=home]) header{display:none}header>.wrap{padding-inline:18px}html[data-room=home] header>.wrap{padding-inline:10px}
+main>section:not(#keep,#showing)>h2:first-child,#shelf .row>h2,#near .row>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html[data-room=worth] #series>h2,html[data-room=worth] #worth>h2,#leave>h2{position:static!important;width:auto!important;height:auto!important;clip-path:none!important}
+main>.card{border-top:0;padding-top:0}html[data-room=worth] main>.card,#leave{border-top:1px solid var(--line);padding-top:22px}
+#fan{width:min(100%,330px)}html[data-room=worth] header{overflow-x:clip}#sum{margin-top:4px}#acts{margin-top:18px}
+#account{margin-top:4px;padding:16px 18px;border-radius:20px;background:#ffffff14}#whose{padding:16px 18px;border-radius:20px;background:#262b38;box-shadow:inset 0 0 0 1px #ffffff2e}html[data-room=home] #account{padding:0;background:none}
+#shelf .row{gap:10px}.boards{padding-top:4px}
+/* wishes and spares: all in view, three beside each other */
+:is(#want,#extra):not(:empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;overflow:visible;padding:0}:is(#want,#extra) a{width:auto;font-size:14.5px}:is(#want,#extra) :is(img,.no){margin-bottom:7px}
+.under .big{flex:1 1 auto;justify-content:center;padding-inline:18px}
+/* the wish list is needed most at a card show */
+#wished .under a[href=want]{order:-1;flex-basis:100%;background:#fff;color:#0a0c11}#wished .under a[href*=wish]{background:#ffffff24;color:#fff}
+#numbers{gap:10px}#set{max-height:none;overflow:visible}
+#further a{display:grid;grid-template-columns:1fr auto;align-items:center;min-height:68px;padding:10px 0;border-top:1px solid #ffffff2b;color:#fff;text-decoration:none}#further a:last-child{border-bottom:1px solid #ffffff2b}#further b{font-weight:600;font-size:18px}#further small{grid-row:2;color:var(--dim);font-size:15px}#further a::after{content:'';grid-row:1/3;grid-column:2;width:10px;height:10px;margin-right:6px;border:solid #fff;border-width:2px 2px 0 0;transform:rotate(45deg)}
+
+/* the tile grows into its page and back */
+::view-transition-group(room){animation-duration:.46s;animation-timing-function:cubic-bezier(.3,.9,.2,1);overflow:clip;border-radius:21px;z-index:2}::view-transition-group(places){z-index:3}
+::view-transition-old(room),::view-transition-new(room){width:100%;height:auto;animation-duration:.3s}::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+html.closing::view-transition-group(room){animation-duration:.38s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+/* very narrow, or everything twice as large: one tile under the other */
+@media(max-width:259px){#bento,#bento.empty{grid-template:none/minmax(0,1fr);grid-auto-rows:minmax(92px,auto)}.bt[data-k=shelf],.bt[data-k=wished]{min-height:190px}:is(#want,#extra):not(:empty){grid-template-columns:repeat(2,minmax(0,1fr))}#inroom h2{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.bt{transition:none}.bt .wait{animation:none}}
+@media(forced-colors:active){.bt{border:1px solid CanvasText}.bt[data-k=numbers]{forced-color-adjust:none}}

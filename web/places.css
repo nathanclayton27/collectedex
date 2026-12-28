@@ -1,0 +1,68 @@
+/* Phones only (max-width:559px, in the link): the bar with the four places, the search it opens, and the front page's first screen. Nothing of this is used on a computer. */
+:root{--safe:env(safe-area-inset-bottom,0px);--places:calc(72px + max(10px,var(--safe)))} /* --places: the room to leave free at the end of a page */
+.places,#seek{--face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;font-family:var(--text);color:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.places{position:fixed;z-index:30;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,var(--safe));height:62px;margin:0;padding:0 5px;display:flex;align-items:center;border-radius:31px;background:#171b26d9;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px #ffffff2e,0 14px 40px -8px #000c;transition:translate .3s cubic-bezier(.16,.9,.24,1),opacity .2s,visibility 0s;view-transition-name:places}
+.places[hidden]{display:none}.places.away{translate:0 40px;opacity:0;visibility:hidden;transition:translate .2s,opacity .15s,visibility 0s .2s}
+.places>*{flex:1 1 0;min-width:0;height:52px;display:grid;justify-items:center;align-content:center;gap:4px;padding:0;border:0;border-radius:26px;background:none;color:#ffffffd9;font:600 13.5px/1.1 var(--text);text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .2s;touch-action:manipulation}
+.places>:active{transform:scale(.94)}.places>[aria-current]{background:#fff;color:#0a0c12}.places svg{display:block}.places :focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:26px}.places [aria-current]:focus-visible{outline-offset:-5px;outline-color:#0a0c12}
+/* a binder's page has a bar of its own, and while the site loads there's nothing to go to */
+#app:not([data-view=home])~.places{display:none}
+
+/* ── the search ── */
+#seek{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:#0b0e16;overflow:hidden;font-size:16px;line-height:1.3;overscroll-behavior:contain;outline:0}
+#seek::backdrop{background:none}#seek *{box-sizing:border-box;min-width:0}#seek :is(h2,p){margin:0}#seek .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#seek [hidden]{display:none!important}
+#seek[open]{animation:seek .3s cubic-bezier(.16,.9,.24,1)}@keyframes seek{from{opacity:0;transform:translateY(36px)}}
+/* The keyboard takes the lower part of the screen: --y and --h are what's left (places.js). The field is first in the page and lowest on the screen. */
+#seek .search{position:absolute;left:0;right:0;top:var(--y,0px);height:var(--h,100%);display:flex;flex-direction:column-reverse;padding:env(safe-area-inset-top,0px) 0 max(8px,var(--safe));transition:height .2s,top .2s}
+#seek .fld{flex:none;display:flex;align-items:center;height:52px;margin:6px 10px 0;padding:0 4px 0 18px;border-radius:26px;background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff3d}#seek .fld:focus-within{box-shadow:inset 0 0 0 1.5px #fff}
+#seek input{flex:1;height:52px;padding:0;border:0;border-radius:0;outline:0;background:none;color:#fff;font:600 18px/1.2 var(--text);-webkit-appearance:none;appearance:none;text-overflow:ellipsis;-webkit-user-select:text;user-select:text}#seek input::placeholder{color:#ffffffb3;font-weight:500;opacity:1}#seek input::-webkit-search-cancel-button{display:none}
+#seek button{border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}#seek .x{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+#seek :is(button):focus-visible{outline:2px solid #fff;outline-offset:-2px;border-radius:12px}
+#seek :is(.hits,.before){flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}#seek :is(.hits,.before)::-webkit-scrollbar{display:none}
+/* What's found grows upward: the first one stands right above the field. */
+#seek .hits{display:flex;flex-direction:column-reverse;padding:14px 14px 0}#seek .hits>p{flex:none;padding:6px 4px 2px;color:#ffffffb8;font-size:14.5px}#seek .hits>p:only-child{padding:14px 6px;color:#fff;font-size:18px;line-height:1.4}
+#seek .hits:not([hidden]):has(>p:only-child){flex:0 0 auto}
+#seek .hits>button,#seek .recent button[data-open]{flex:none;position:relative;display:grid;grid-template:auto auto/44px minmax(0,1fr) auto;gap:0 13px;align-items:center;width:100%;min-height:74px;padding:6px 4px;border-top:1px solid #ffffff1f}
+#seek .hits>button:last-child,#seek .recent div>button:last-child{border-top-color:#0000}
+#seek :is(.hits>button,.recent button)>:is(img,.noimg){grid-row:1/3;width:44px;height:61.5px;border-radius:3px;object-fit:cover;background:#ffffff1f}#seek .hits .noimg{animation:none}
+#seek :is(.hits,.recent) b{align-self:end;font-weight:600;font-size:17px;line-height:1.2;overflow-wrap:anywhere}#seek :is(.hits,.recent) small{grid-column:2;align-self:start;margin-top:3px;font-size:14.5px;line-height:1.25;color:#ffffffc4}#seek .hits em{grid-area:1/3/3/4;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+#seek .sign{display:inline-block;width:.8em;height:.8em;vertical-align:-.04em}
+#seek button[data-open]:active{background:#ffffff14}#seek .waiting{animation:waits .8s ease-in-out infinite alternate}@keyframes waits{to{opacity:.45}}
+/* Nothing typed yet. The nearest to the thumb is what was looked for last. */
+#seek .before{display:flex;flex-direction:column-reverse;gap:18px;padding:16px 14px 8px}#seek .before>*{flex:none}#seek .before>p{padding:14px 6px;font-size:18px}#seek h2{margin-bottom:9px;font:500 14.5px/1.2 var(--text);color:#ffffffc4}
+#seek .recent{position:relative}#seek .recent h2{margin-bottom:2px}#seek .recent>div{display:flex;flex-direction:column-reverse}#seek .soft{position:absolute;right:0;top:-14px;height:44px;padding:0 4px;font-size:14.5px;color:#ffffffd9;text-decoration:underline;text-underline-offset:3px}
+#seek .chips{display:flex;gap:8px;overflow:auto hidden;scrollbar-width:none;margin-inline:-14px;padding-inline:14px;overscroll-behavior-x:contain;touch-action:pan-x}#seek .chips::-webkit-scrollbar{display:none}#seek .chips button{flex:none;display:flex;align-items:center;gap:9px;height:48px;padding:0 16px 0 7px;border-radius:12px;background:#ffffff1c;touch-action:pan-x}#seek .chips :is(img,.noimg){width:26px;height:36px;border-radius:2px;object-fit:cover;background:#ffffff1f}#seek .chips b{font-weight:600;font-size:15px;white-space:nowrap}
+#seek .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#seek .doors button{position:relative;height:88px;border-radius:15px;overflow:hidden;background:#ffffff14;isolation:isolate}#seek .doors img{position:absolute;inset:0;width:100%;height:170%;object-fit:cover;object-position:50% 12%}#seek .doors button::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 25%,#000000d9)}#seek .doors span:not(.noimg){position:absolute;z-index:1;left:10px;right:6px;bottom:9px;font-weight:650;font-size:15px;line-height:1.15;text-shadow:0 1px 5px #000}
+#seek.keys .search{padding-bottom:8px}/* the keyboard covers the edge an iPhone wants free */
+html:has(#seek[open]){overflow:hidden}
+
+/* ── the front page's first screen ── What stood at its top edge and the two rows at its bottom are in the bar now. */
+#app[data-look=art] .home{
+  & .top{inset-inline:18px;height:56px;gap:12px}
+  & .top .my,& .index{display:none}
+  & .top .sign-on{position:static;flex:1;height:56px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:14px;overflow:visible;& h1{flex:none;font-size:16px;line-height:24px;overflow:visible}& .crest{width:22px;height:22px;margin-right:9px;vertical-align:-.36em}
+    & .again{flex:0 1 auto;max-width:none;height:44px;font-size:15px}
+    & .what{flex:0 1 auto;font-size:14.5px;line-height:1.25;white-space:normal;text-align:right;text-wrap:balance}}
+  & .fan{--fan-y:33.5%}@media(max-height:700px){& .fan{--fan-y:32%}}
+  & .more{bottom:calc(var(--places) - 8px);font-size:15px;gap:7px;& svg{width:18px;height:18px}}
+  & .figs{bottom:calc(var(--places) + 48px)}
+  & .huge{--foot:calc(var(--places) + 101px)}
+  & .first .tourist{top:auto;bottom:calc(var(--places) - 8px);z-index:3}
+  & .first:has(.tourist:not([hidden])) .more{left:18px;translate:none}
+  & .first:has(.tourist:not([hidden])) .tourist{left:auto;right:18px;margin:0;font-size:15px}
+  & .browse{padding-bottom:var(--places);& .up{bottom:calc(var(--places) + 6px)}}
+}
+#app[data-look=art] .home:has(.tourist:not([hidden])) .more svg{display:none}
+/* very low windows (a phone lying down is wider than this) */
+@media(max-height:520px){#app[data-look=art] .home{& .more,& .first .tourist{display:none}& .figs{bottom:calc(var(--places) + 4px)}& .huge{--foot:calc(var(--places) + 40px)}}}
+/* a very narrow window, or everything twice as large: only the symbols */
+@media(max-width:259px){.places span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#seek .doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:374px){.places>*{font-size:12.5px}#app[data-look=art] .home .top .sign-on .what{font-size:13.5px}}
+
+/* ── the other pages ── */
+/* what keeps to the lower edge stays above the bar: the sum of a trade, and short messages on the front page */
+main #sum{bottom:calc(var(--places) + 2px)}#app[data-view=home]~#say{bottom:calc(var(--places) + 6px)}
+body>main.wrap{padding-bottom:calc(var(--places) + 16px)}
+@media(prefers-reduced-motion:reduce){.places,.places>*,#seek .search{transition:none}#seek[open],#seek .waiting{animation:none}}
+@media(prefers-reduced-transparency:reduce){.places{background:#171b26}#seek{background:#0b0e16}}
+@media(forced-colors:active){.places{border:1px solid CanvasText}.places>[aria-current]{forced-color-adjust:none;background:Highlight;color:HighlightText}#seek{border:1px solid CanvasText}#seek .fld{border:1px solid ButtonText}}

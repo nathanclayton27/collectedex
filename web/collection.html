@@ -17,9 +17,18 @@
 <link rel="stylesheet" href="web/compare.css">
 <link rel="stylesheet" href="web/collection.css">
 <link rel="stylesheet" href="web/shelf.css">
+<link rel="stylesheet" href="web/places.css" media="(max-width:559px)">
+<link rel="stylesheet" href="web/bento.css" media="(max-width:559px)">
+<script>
+// On a phone every part of this page is a page of its own (bento.js). Which one the address asks for is known before anything is drawn.
+window.roomOf = function (hash) { var id = hash.slice(1); return id === 'series' ? 'worth' : /^(leave|account)$/.test(id) ? 'settings' : /^(worth|numbers|near|shelf|wished|spare|settings|share|bring|safe)$/.test(id) ? id : 'home'; };
+document.documentElement.dataset.room = roomOf(location.hash);
+</script>
+<link rel="stylesheet" href="web/casedoor.css">
 </head>
 <body>
 <div id="room" aria-hidden="true"></div>
+<div id="inroom"><button type="button" data-shut aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h2 tabindex="-1"></h2></div>
 <header>
  <div class="wrap">
   <a class="back" href="./" aria-label="{{site}}, all binders"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6.5L3.500 12l6.500 6.500"/></svg><b><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">{{site}}</b></a>
@@ -40,6 +49,16 @@
  </div>
 </header>
 <main class="wrap">
+ <section id="keep" class="card" hidden></section>
+ <nav id="bento" aria-label="My collection">
+ <a class="bt" data-k="worth" href="#worth"><span><b>My collection</b><small></small></span></a>
+ <a class="bt" data-k="numbers" href="#numbers"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span><b>Add cards</b><small></small></span></a>
+ <a class="bt" data-k="near" href="#near"><span><b>Closest</b><small></small></span></a>
+ <a class="bt" data-k="shelf" href="#shelf"><span><b>Shelf</b><small></small></span><span class="spines" aria-hidden="true"></span></a>
+ <a class="bt" data-k="wished" href="#wished"><span><b>Wish list</b><small></small></span><span class="pics" aria-hidden="true"></span></a>
+ <a class="bt" data-k="spare" href="#spare"><span><b>Trades</b><small></small></span><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></i></a>
+ <a class="bt" data-k="settings" href="#settings"><span><b>Settings</b><small></small></span><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.200a3.200 3.200 0 1 0 0-6.400a3.200 3.200 0 0 0 0 6.400zM12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/></svg></i></a>
+ </nav>
  <section id="none" hidden>
   <h2>No cards yet</h2>
   <p>Type their numbers below, open a card and choose “Add to my collection”, or press “Mark owned” in a binder to add many at once. Have a list in another app? <a href="#bring">Add it here</a>. This page then shows what you have, what it’s worth and which binders are closest to complete.</p>
@@ -52,6 +71,12 @@
    <button type="button" class="big plain" id="pick" hidden>Choose the picture</button><a class="big plain" href="plan">New binder</a></div>
   <div class="boards"></div>
   <p class="sub note"></p>
+  <p class="under small-only"><a class="big plain" href="case">Display case</a><a class="big plain" href="wall">All Pokémon on a wall</a></p>
+ </section>
+ <section id="showing" class="card" hidden>
+  <h2>Show them off</h2>
+  <div class="doors"><a class="door" id="todisplay" href="case"><i class="few" aria-hidden="true"></i><span><b>Display case</b><small>Your best cards on a stage, to show with a link</small></span></a>
+   <a class="door" id="towall" href="wall"><canvas aria-hidden="true"></canvas><span><b>All 1,025 on one wall</b><small>One card for every Pokémon, yours in color</small></span></a></div>
  </section>
  <section id="numbers" class="card">
   <h2>Add cards by number</h2>
@@ -65,6 +90,7 @@
   <div id="each" class="seg" role="group" aria-label="Which cards" hidden><button type="button" data-each="1">Every version</button><button type="button" data-each="0">One per card</button></div>
   <div id="set" role="group" aria-label="The cards of this set" hidden></div>
   <a id="inbinder" hidden>Open this set’s binder</a>
+  <p class="sub small-only">Have a list in another app? <a href="#bring">Add it here</a>.</p>
  </section>
  <section id="worth" class="card" hidden>
   <h2>Worth over time</h2>
@@ -114,6 +140,7 @@
   <div class="set"><div><h3 id="t-3d">3D pages</h3><p>Pages that bend and catch the light. Turn this off if flipping them isn’t smooth.</p></div>
    <button type="button" class="switch" role="switch" data-switch="3d" aria-labelledby="t-3d"><i></i></button></div>
  </section>
+ <nav id="further" class="small-only" aria-label="More settings"><a href="#safe"><b>Back up your cards</b><small>A copy, a spreadsheet, or bring a copy back</small></a><a href="#bring"><b>Cards from another app</b><small>TCGplayer, Collectr and most others</small></a></nav>
  <section id="bring" class="card">
   <h2>Add cards from another app</h2>
   <p class="sub">Export your list there as a CSV file and open it here. TCGplayer, Collectr and most other card apps can do that. The file stays on your device.</p>
@@ -157,6 +184,7 @@ addEventListener('error', function (e) {
 </script>
 <!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
 <!--end--><script type="module" src="web/collection.js"></script>
+<script type="module" src="web/places.js"></script>
 {{{visits}}}
 </body>
 </html>

@@ -6,7 +6,10 @@ import { copies, putCopies } from './copies.js';
 import { fromGoogle, toGoogle } from './google.js';
 
 const LIBRARY = new URL('./vendor/supabase-2.121.0.min.js', import.meta.url).href;
-const yes = v => typeof v === 'boolean', SETTINGS = { cond: v => ['nm', 'lp', 'mp', 'any'].includes(v), prizes: yes, prints: yes, shelf: v => typeof v === 'string' && /^(own|one)(:[\w@-]{0,80}:\d{0,3})?$/.test(v) };
+// The database takes 2,000 bytes for all settings together, or 24,000 once "roomy" stands in site/cloud.json. One byte too many and nothing would be saved any more, so each has a limit of its own.
+let roomy = false; export const takes = cloud => { roomy = cloud?.roomy === true; };
+const small = (v, most) => !!v && typeof v === 'object' && !Array.isArray(v) && new TextEncoder().encode(JSON.stringify(v)).length <= most;
+const yes = v => typeof v === 'boolean', SETTINGS = { case: v => small(v, 500), wall: v => roomy && small(v, 20_000), cond: v => ['nm', 'lp', 'mp', 'any'].includes(v), prizes: yes, prints: yes, shelf: v => typeof v === 'string' && /^(own|one)(:[\w@-]{0,80}:\d{0,3})?$/.test(v) };
 const WATCHED = new Set(['binder-have', 'binder-wish', 'binder-pins', 'binder-made', 'binder-copies', 'binder-since', ...Object.keys(SETTINGS).map(k => 'binder-' + k)]);
 const id = x => /^[0-9a-z-]+$/.test(x), read = k => { try { return JSON.parse(store.get('binder-' + k)); } catch { return null; } }, write = (k, v) => store.set('binder-' + k, JSON.stringify(v));
 const settings = o => Object.fromEntries(Object.entries(SETTINGS).map(([k, fits]) => [k, o[k]]).filter(([k, v]) => SETTINGS[k](v)));
@@ -34,7 +37,7 @@ const load = () => library ??= new Promise((ok, no) => {
 
 // cloud: what site/cloud.json says. The rest goes to startSync.
 export async function account(o) {
-  const back = fromGoogle(), { createClient } = await load(), sync = await startSync({ createClient, back, signIn: toGoogle, store, local, ...o });
+  takes(o.cloud); const back = fromGoogle(), { createClient } = await load(), sync = await startSync({ createClient, back, signIn: toGoogle, store, local, ...o });
   addEventListener('kept', e => { if (WATCHED.has(e.detail)) sync.changed(); });
   return sync;
 }

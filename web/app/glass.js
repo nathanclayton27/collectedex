@@ -1,7 +1,7 @@
 // The binder's pages in 3D: clear sheets that bend as they turn, and foil on every card that answers to one light.
 // It draws only the open pages, on a canvas between the backdrop and the page's own elements, which stay on top as click targets.
 // One unit is one pixel, and the camera looks the way CSS perspective does, so both line up exactly.
-import { $, $$, app, calm, clamp, dlg, limit, mix, picture, S, store } from './base.js';
+import { $, $$, app, calm, clamp, dlg, inPocket, limit, mix, phone, picture, S, store } from './base.js';
 import { bendAt, covers } from './bend.js';
 import { byId } from './data.js';
 import { badgePicture, symbolsOf } from './symbols.js';
@@ -56,12 +56,12 @@ const CARD = HEAD + FOILFX + AREA + GLOSS + `
     if (ghost > .5) { c = mix(c * .82, vec3(1.), .2); a *= .6; } // the card behind an empty slot
     gl_FragColor = vec4(c, a);
   }`;
-// A dashed line just outside a card someone doesn't have. Part of the scene, so it bends and leans with the card.
+// A dashed line just outside a card someone doesn't have. Part of the scene, so it bends and leans with the card. Finer where the cards are small (thin).
 const DASH = HEAD + `
-  uniform vec2 size; uniform float room;
+  uniform vec2 size; uniform float room, thin;
   void main(){
-    if (vS < veil || pair > .5 && rear()) discard; vec2 p = vUv * size, c = p - size * .5, b = size * .5 - room; float d = box(c, b, (size.x - room * 2.) * .046), px = fwidth(d) + .001, on = 1. - smoothstep(.55, .55 + px * 1.3, abs(d - 2.2));
-    vec2 q = abs(c) - b; float along = q.x > q.y ? c.y : c.x, w = fwidth(along) / 7.5, f = abs(fract(along / 7.5) - .5); on *= 1. - smoothstep(.29 - w, .29 + w, f);
+    if (vS < veil || pair > .5 && rear()) discard; vec2 p = vUv * size, c = p - size * .5, b = size * .5 - room; float d = box(c, b, (size.x - room * 2.) * .046), px = fwidth(d) + .001, on = 1. - smoothstep(.55 * thin, .55 * thin + px * 1.3, abs(d - 2.2 * thin)), every = 7.5 * thin;
+    vec2 q = abs(c) - b; float along = q.x > q.y ? c.y : c.x, w = fwidth(along) / every, f = abs(fract(along / every) - .5); on *= 1. - smoothstep(.29 - w, .29 + w, f);
     if (on < .02) discard; gl_FragColor = vec4(1., 1., 1., on * .86);
   }`;
 // The shadow of a card that lies on another one.
@@ -149,7 +149,7 @@ function keep() { for (const [name, frag] of Object.entries({ SHEET, DASH, FLAT,
   if (!made.has('plain')) { const m = new T.Mesh(quad(12), material(CARD, { defines: { FX: 0 } })), s = new T.Scene(); made.set('plain', m); s.add(m); gl.compile(s, cam); } }
 const boxOf = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 // Where a card sits in its pocket; not measured from the picture, which has no size until it's loaded.
-const fit = p => { const w = Math.min(p.w * .94, p.h * .96 * 63 / 88), h = w * 88 / 63; return { x: p.x + (p.w - w) / 2, y: p.y + (p.h - h) / 2, w, h }; };
+const fit = p => { const [fw, fh] = inPocket(), w = Math.min(p.w * fw, p.h * fh * 63 / 88), h = w * 88 / 63; return { x: p.x + (p.w - w) / 2, y: p.y + (p.h - h) / 2, w, h }; };
 
 function pageOf(el, right) {
   const g = new T.Group(), P = boxOf(el), own = { th0: right ? 0 : Math.PI, kap: 0, W: P.w, gap: sides() === 2 ? 7 : 0, pageH: P.h, back: right ? 0 : 1 }, slots = $$('.pocket', el).map(boxOf), one = slots[0], across = slots.length ? S.cols : 0;
@@ -159,7 +159,7 @@ function pageOf(el, right) {
   g.cards = $$('.pocket[data-card],.pocket.gap', el).filter(s => s.dataset.paper || byId.get(s.dataset.card ?? s.dataset.behind)?.img).map(s => {
     const r = fit(boxOf(s)), gap = !s.dataset.card, c = byId.get(s.dataset.card ?? s.dataset.behind), paper = s.dataset.paper, small = texture(paper ?? c.img), m = add(new T.Mesh(quad(12), material(CARD, { ...own, map: small.map, ready: small.there ? 1 : 0, size: new T.Vector2(r.w, r.h), rect: v4([r.x - P.x, r.y - P.y, r.w, r.h]), lift: 1.8, ...foilOf(c), ghost: gap ? 1 : 0, ...((gap || paper || !made.get(patternOf(c))) && { defines: { FX: 0 } }) })), 1), u = m.material.uniforms; if (!gap && !paper && !made.get(patternOf(c))) m.wants = c;
     if (!gap && !paper) outline(u, c);
-    if (!gap && !paper) { const k = 6; m.dash = add(new T.Mesh(quad(14), material(DASH, { ...own, room: k, size: new T.Vector2(r.w + k * 2, r.h + k * 2), rect: v4([r.x - P.x - k, r.y - P.y - k, r.w + k * 2, r.h + k * 2]), lift: 2 })), 2); m.dash.visible = false; }
+    if (!gap && !paper) { const k = 6; m.dash = add(new T.Mesh(quad(14), material(DASH, { ...own, room: k, thin: phone.matches ? .68 : 1, size: new T.Vector2(r.w + k * 2, r.h + k * 2), rect: v4([r.x - P.x - k, r.y - P.y - k, r.w + k * 2, r.h + k * 2]), lift: 2 })), 2); m.dash.visible = false; }
     if (!gap) {
       const box = boxOf(s), icon = parseFloat(getComputedStyle(s).getPropertyValue('--icon')) || 20, unit = icon / 26, top = box.y + box.h * .97 - icon - 3 * unit - P.y;
       const flat = (keys, x) => { const f = add(new T.Mesh(quad(4), material(FLAT, { ...own, map: mark(keys), rect: v4([x - P.x, top, (keys.length * 29 + 3) * unit, 32 * unit]), lift: 2.6 })), 3); f.visible = false; return f; };
