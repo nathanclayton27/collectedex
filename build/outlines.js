@@ -17,26 +17,26 @@ const MODEL = { url: 'https://github.com/danielgatis/rembg/releases/download/v0.
 const RULE = { limit: .94, mu: [0.4269, 0.04106, -0.9135, 0.3811, 0.03644, 0.7946, 0.9274, 0.8797, 6.665, 6.435, 0.726, 0.5376, 0.9888, 0.2255, 0.1559, 0.01318, 0.04571, 0.06528, 2.486, 0.6661, 0.3701, 1.305, 0.4053, 0.1798, 9.37], sd: [0.1875, 0.06256, 0.5189, 0.1883, 0.05606, 0.2008, 0.1403, 0.1807, 2.514, 10.36, 0.1029, 0.1282, 0.07073, 0.3452, 0.2536, 0.08768, 0.1098, 0.09947, 0.5269, 0.7575, 0.33, 0.6455, 0.491, 0.3032, 7.825], w: [0.3527, -0.8476, 1.069, 0.3489, -0.2827, 0.1375, -0.1042, 0.255, 0.285, -0.1825, 0.3435, 0.4761, 0.1144, 0.2279, -0.2338, 0.1112, 0.003773, -0.001615, -0.256, -0.2086, -0.1602, -0.6171, 0.1935, 0.05391, 0.08149, 2.541] };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-async function bytes(url) { const r = await fetch(url, { headers: { 'user-agent': AGENT }, signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return Buffer.from(await r.arrayBuffer()); }
+export async function bytes(url) { const r = await fetch(url, { headers: { 'user-agent': AGENT }, signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return Buffer.from(await r.arrayBuffer()); }
 async function modelFile(dir, log) {
   const file = path.join(dir, 'model.onnx'), good = b => crypto.createHash('sha256').update(b).digest('hex') === MODEL.sha256;
   if (fs.existsSync(file)) { const b = fs.readFileSync(file); if (good(b)) return b; }
   const b = await bytes(MODEL.url); if (!good(b)) throw new Error('the model isn’t the file it was'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, b); log(`outlines: model fetched (${(b.length / 1e6).toFixed(1)} MB)`); return b;
 }
 
-// A PNG with 8 bits per color → { w, h, rgb }
+// A PNG with 8 bits per color → { w, h, rgb, alpha }. alpha: how solid each point is, 0 to 255.
 export function png(b) {
-  if (b.length < 40 || b.readUInt32BE(0) !== 0x89504e47) throw new Error('not a PNG'); let at = 8, head, palette; const data = [];
-  while (at < b.length) { const n = b.readUInt32BE(at), kind = b.toString('latin1', at + 4, at + 8), part = b.subarray(at + 8, at + 8 + n); if (kind === 'IHDR') head = part; else if (kind === 'PLTE') palette = part; else if (kind === 'IDAT') data.push(part); else if (kind === 'IEND') break; at += n + 12; }
+  if (b.length < 40 || b.readUInt32BE(0) !== 0x89504e47) throw new Error('not a PNG'); let at = 8, head, palette, clear = []; const data = [];
+  while (at < b.length) { const n = b.readUInt32BE(at), kind = b.toString('latin1', at + 4, at + 8), part = b.subarray(at + 8, at + 8 + n); if (kind === 'IHDR') head = part; else if (kind === 'PLTE') palette = part; else if (kind === 'tRNS') clear = part; else if (kind === 'IDAT') data.push(part); else if (kind === 'IEND') break; at += n + 12; }
   const w = head.readUInt32BE(0), h = head.readUInt32BE(4), type = head[9], per = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[type]; if (head[8] !== 8 || !per || w * h > 9e6) throw new Error('a kind of PNG this can’t read');
-  const raw = zlib.inflateSync(Buffer.concat(data), { maxOutputLength: (w * per + 1) * h + 8 * (w + h) * per }), rgb = new Uint8Array(w * h * 3); let from = 0;
+  const raw = zlib.inflateSync(Buffer.concat(data), { maxOutputLength: (w * per + 1) * h + 8 * (w + h) * per }), rgb = new Uint8Array(w * h * 3), alpha = new Uint8Array(w * h).fill(255); let from = 0;
   // From coarse to fine in seven goes (first column, first row, every …th of each), or all at once.
   for (const [l, t, dx, dy] of head[12] ? [[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]] : [[0, 0, 1, 1]]) {
     const W = Math.ceil((w - l) / dx), H = Math.ceil((h - t) / dy), line = W * per; if (W < 1 || H < 1) continue; let above = new Uint8Array(line);
     for (let y = 0; y < H; y++) { const f = raw[from++], px = new Uint8Array(line);
       for (let x = 0; x < line; x++) { const a = x >= per ? px[x - per] : 0, u = above[x], c = x >= per ? above[x - per] : 0; let v = 0; if (f === 1) v = a; else if (f === 2) v = u; else if (f === 3) v = (a + u) >> 1; else if (f === 4) { const p = a + u - c, i = Math.abs(p - a), j = Math.abs(p - u), k = Math.abs(p - c); v = i <= j && i <= k ? a : j <= k ? u : c; } px[x] = raw[from++] + v; }
-      for (let x = 0; x < W; x++) for (let j = 0; j < 3; j++) rgb[((t + y * dy) * w + l + x * dx) * 3 + j] = type === 3 ? palette[px[x] * 3 + j] : px[x * per + (per < 3 ? 0 : j)]; above = px; } }
-  return { w, h, rgb };
+      for (let x = 0; x < W; x++) { const to = (t + y * dy) * w + l + x * dx; for (let j = 0; j < 3; j++) rgb[to * 3 + j] = type === 3 ? palette[px[x] * 3 + j] : px[x * per + (per < 3 ? 0 : j)]; if (type > 3) alpha[to] = px[x * per + per - 1]; else if (type === 3) alpha[to] = clear[px[x]] ?? 255; } above = px; } }
+  return { w, h, rgb, alpha };
 }
 // A part of a picture in another size, each point the average of what it covers. 0 to 255.
 export function part({ w, h, rgb }, [l, t, r, b], W, H) {

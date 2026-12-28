@@ -67,6 +67,7 @@ All of it is in `site/`. The number in a card's TCGplayer address is its product
 | A card's name or number | `build/catalog.js` | `NAMES`, `TITLES` and `NUMBERS` at the top |
 | Artist, texts, HP | `facts/<set>.json` | One line per card |
 | A scan whose copy at Scrydex shows something else | `twins.json`, under `not` | The folder and number from TCGdex's address: `"en/me/me06":"012"` |
+| The color of a set’s little bar on “Every set by year” | `years.json`, under `logos` | `"hidden-legends": "red"`, or `gold`, `green`, `blue`, `pink`, `gray`. New sets get theirs from their logo by themselves (`build/years.js`) |
 | The first lists on the front page | `popular.json` | `set=newest` is always the newest set |
 
 If a file isn't valid afterwards, the build fails, you get a mail, and the site stays as it was.

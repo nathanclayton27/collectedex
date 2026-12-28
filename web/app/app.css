@@ -749,6 +749,8 @@ body:has(.marker) #say{bottom:84px}
 #q:placeholder-shown{text-overflow:ellipsis}
 /* phones: era and order of the sets side by side */
 @container app (max-width:559px){#app[data-look=art] .narrow .pick:has(+ .pick),#app[data-look=art] .narrow .pick + .pick{flex:1 1 40%;& select{width:100%}}}
+/* Sets: three buttons in one row */
+@container app (max-width:559px){#app[data-look=art] .narrow:has([href=sets]) .versus{padding:0 12px}}
 /* opened card: the column fades at the bottom while there's more */
 @media (min-width:860px){#card[data-look=art] .pane{padding-bottom:30px;mask-image:linear-gradient(#000 calc(100% - 34px),#0000)}}
 /* messages on the front page: above the cards, not on top of the two rows at the bottom */

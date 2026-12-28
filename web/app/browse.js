@@ -36,7 +36,7 @@ const VIEW = {
   },
   set() {
     const has = s => !state.era || s.era === state.era, list = f => index.sets.filter(s => has(s) && f(s)).reverse().map(s => binderOf(`set=${s.slug}`)), small = s => !s.mixed && SMALL.test(s.name), eras = [...index.eras].reverse().filter(e => index.sets.some(s => s.era === e.slug));
-    const by = `<button type="button" class="versus" data-signs aria-pressed="${!!state.signs}">Find by symbol</button>`;
+    const by = `<button type="button" class="versus" data-signs aria-pressed="${!!state.signs}">Find by symbol</button><a class="versus" href="sets">By year</a>`;
     if (state.signs) return { signs: true, bar: `${pick('era', [['', 'Every era'], ...eras.map(e => [e.slug, e.name])], state.era)}${by}`, parts: eras.map(e => [e.name, list(s => s.era === e.slug && !s.mixed && (s.symbol || s.slug === 'base-set'))]) };
     return { bar: `${pick('era', [['', 'Every era'], ...eras.map(e => [e.slug, e.name])], state.era)}${sorting('Newest first')}${by}`,
       parts: state.sort ? [['', order(list(() => true))]] : [...eras.map(e => [e.name, list(s => s.era === e.slug && !s.mixed && !small(s))]), ['Promos and small sets', list(small)], ['Stamped, prize and deck versions', list(s => s.mixed)]] };

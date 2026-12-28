@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every Pokémon card set by year · {{site}}</title>
+<meta name="description" content="{{sets}} English Pokémon card sets from {{from}} to today, one strip for each year: when each came out, its logo and its number of cards.">
+<meta name="theme-color" content="#07090e">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#07090e}</style>
+<link rel="preconnect" href="https://assets.tcgdex.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/years.css">
+<link rel="stylesheet" href="web/years-rail.css" media="(max-width:{{rail}}px)">
+<link rel="stylesheet" href="web/places.css" media="(max-width:559px)">
+</head>
+<body>
+<header class="hbar">
+ <a class="back" href="./" aria-label="All binders"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg></a>
+ <h1 class="foil">{{sets}} sets</h1>
+ <p>Every English set, year by year</p>
+</header>
+<main class="rows" id="years" style="--of:{{strips}}">
+{{{years}}}
+</main>
+<script>
+// Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
+addEventListener('error', function (e) {
+  if (window.fits || !(e.error instanceof SyntaxError) || !/import|export|module/i.test(e.message)) return;
+  try { if (sessionStorage.getItem('binder-again')) return; sessionStorage.setItem('binder-again', 1); } catch (x) { return; }
+  Promise.all(performance.getEntriesByType('resource').filter(function (r) { return /\.js$/.test(r.name); }).map(function (r) { return fetch(r.name, { cache: 'reload' }); })).then(function () { location.reload(); });
+}, true);
+</script>
+<script type="module" src="web/years.js"></script>
+<script type="module" src="web/places.js"></script>
+{{{visits}}}
+</body>
+</html>
