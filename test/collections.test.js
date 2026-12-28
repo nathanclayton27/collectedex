@@ -68,6 +68,9 @@ test('groups of Pokémon take every card one of them is on', () => {
 test('character cards go on with new sets', () => {
   const c = build([card(3020, 'TG01/TG30', 'Flareon', { sp: [136] }), card(3020, 'TG29/TG30', 'Urshifu VMAX', { sp: [892] }), card(3020, 'TG24/TG30', "Acerola's Premonition"), card(99999, '183/159', "N's Reshiram", { sp: [643], tags: ['owned', 'illustration-rare'], d: 202801 }), card(99999, '12/159', "N's Reshiram", { sp: [643], tags: ['owned'], d: 202801 })]);
   assert.deepEqual(names(c.get('pokemon-with-trainers')), ['Flareon TG01', "N's Reshiram 183"]);
+  // Since 2025 the full arts and gold cards of Trainers' Pokémon show both, too. Those of 2004 don't.
+  const later = build([card(9, '175/159', "N's Zoroark ex", { sp: [571], tags: ['owned', 'full-art'], d: 202503 }), card(9, '189/159', "N's Zoroark ex", { sp: [571], tags: ['owned', 'gold'], d: 202503 }), card(9, '98/159', "N's Zoroark ex", { sp: [571], tags: ['owned', 'double-rare'], d: 202503 }), card(8, '99/109', "Rocket's Mewtwo ex", { sp: [150], tags: ['owned', 'ultra-rare', 'full-art'], d: 200411 })]);
+  assert.deepEqual(names(later.get('pokemon-with-trainers')), ["N's Zoroark ex 175", "N's Zoroark ex 189"]);
 });
 test('the first card of each Pokémon: from a regular set, its own before a shared one, in Pokédex order', () => {
   const promo = card(1418, '1/53', 'Ivysaur', { sp: [2], d: 199901 }), shared = card(604, '3/102', 'Bulbasaur & Ivysaur', { sp: [1, 2], d: 199901 }), ivy = card(604, '30/102', 'Ivysaur', { sp: [2], d: 199901 }), first = { ...ivy, id: 'first', vo: 3 }, bulba = card(635, '44/64', 'Bulbasaur', { sp: [1], d: 199906 }), later = card(635, '45/64', 'Bulbasaur', { sp: [1], d: 199906 });

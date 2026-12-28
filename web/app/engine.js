@@ -69,7 +69,7 @@ function pageHTML(b, p) {
 export function spreadEl(b, s) {
   const el = document.createElement('div'), k = sides();
   el.className = 'spread'; el.innerHTML = leaves(b).slice(s * k, s * k + k).map(p => pageHTML(b, p)).join('');
-  for (const n of $$('[data-count]', el)) n.textContent = (b.whole ?? b.cards).filter(owned).length.toLocaleString('en-US');
+  for (const n of $$('[data-count]', el)) n.textContent = tally(b, n.dataset.count);
   S.paper?.fill(el); return el;
 }
 
@@ -289,9 +289,11 @@ function wishAll() {
   refresh();
 }
 // Everything that shows a count, a page number or a tick.
+// what: "versions", "cards" or "Pokémon"
+function tally(b, what) { const all = b.whole ?? b.cards, n = all.filter(owned).length; return n && n === all.length ? n === 1 ? 'You have the only one here.' : `You have all ${count(n)} ${what} here.` : `You have ${count(n)} of the ${count(all.length)} ${what} here.`; }
 export function refresh() {
   const b = S.b;
-  for (const el of $$('[data-count]')) el.textContent = (b.whole ?? b.cards).filter(owned).length.toLocaleString('en-US');
+  for (const el of $$('[data-count]')) el.textContent = tally(b, el.dataset.count);
   for (const el of $$('.pocket[data-card]')) { const c = byId.get(el.dataset.card); el.classList.toggle('have', owned(c)); el.classList.toggle('lack', !el.dataset.paper && lacks(c)); el.setAttribute('aria-label', wordsOf(c) + (el.dataset.paper ? ', prints as a paper card' : '')); if (S.marking) el.setAttribute('aria-pressed', owned(c)); }
   for (const el of $$('button[data-mode]')) el.setAttribute('aria-pressed', el.dataset.mode === S.mode);
   for (const el of $$('[data-pin]')) { const on = pinned(b); el.setAttribute('aria-pressed', on); $('span', el).textContent = on ? 'Pinned' : 'Pin'; el.title = on ? 'Pinned to the front page. Click to unpin.' : 'Pin to the front page'; }

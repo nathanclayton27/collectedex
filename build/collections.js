@@ -104,9 +104,9 @@ export function buildCollections({ pockets, species, sets, facts = {}, lists = J
   for (const l of lists.pokemon.flatMap(l => l.slug === 'paldea-starters' ? [l, ...newStarters(species)] : [l])) { const forms = new Set(l.pokemon.filter(s => s.includes(':')).map(s => { const [slug, form] = s.split(':'); return `${slugs.get(slug)}:${form}`; })), ids = new Set([...l.pokemon.filter(s => !s.includes(':')).map(s => slugs.get(s)), ...species.filter(s => s.rank && s.rank === RANKS[l.slug]).map(s => s.id)]); add(l.slug, l.name, l.group, l.words, l.about, pockets.filter(c => c.sp.some((id, i) => ids.has(id) || forms.has(`${id}:${c.forms?.[i]}`))).sort(byDate)); }
   for (const l of lists.cards.filter(c => !c.draft)) {
     const ids = new Set(Object.keys(l.cards).map(Number));
-    // Character cards go on: the numbers TG1 to TG23 of a Trainer Gallery that show a Pokémon, and Trainers' Pokémon as illustration rares.
+    // Character cards go on: the numbers TG1 to TG23 of a Trainer Gallery that show a Pokémon, and Trainers' Pokémon as illustration rares, full arts and gold cards since Journey Together (2025).
     const also = l.slug === 'pokemon-with-trainers' ? c => c.sp.length > 0 && ((CHARACTERS.has(c.gid) && no(c) <= 23) || (c.gid === COSMIC_ECLIPSE && no(c) >= 237 && no(c) <= 248)
-      || (c.tags.includes('owned') && (c.tags.includes('illustration-rare') || c.tags.includes('special-illustration-rare')))) : () => false;
+      || (c.tags.includes('owned') && (c.tags.includes('illustration-rare') || c.tags.includes('special-illustration-rare') || (c.d >= 202503 && (c.tags.includes('full-art') || c.tags.includes('gold')))))) : () => false;
     const grps = new Set(pockets.filter(c => ids.has(main(c)) || also(c)).map(c => c.grp));
     add(l.slug, l.name, l.group, l.words, l.about, pockets.filter(c => grps.has(c.grp)).sort(byDate));
   }

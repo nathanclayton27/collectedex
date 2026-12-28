@@ -92,9 +92,61 @@ test('versions are worded one way', () => {
     'Gible - 6/50 (Test Stamped)': 'Test stamp', 'Gible - 6/50 (Toys R Us)': 'Toys R Us promo', 'Gible - 6/50': 'Special version',
   };
   for (const [title, expected] of Object.entries(want)) assert.equal(label(title), expected, title);
-  assert.equal(label('Gible - 6/50 (Non-Holo)', 'Deck Exclusives'), 'Non-holo (deck exclusive)');
+  assert.equal(label('Gible - 6/50 (Non-Holo)', 'Deck Exclusives', {}, new Map([[1, { Holofoil: { market: 1 } }], [2, { Normal: { market: 1 } }]])), 'Non-holo (deck exclusive)');
+  assert.equal(label('Gible - 6/50 (Non-Holo)', 'Deck Exclusives', {}, new Map([[1, { Normal: { market: 1 } }], [2, { Normal: { market: 1 } }]])), 'Deck exclusive', 'the card in the set is no holo either');
   assert.equal(label('Gible - 6/50 (#16 Pikachu Stamped)', 'Battle Academy'), 'Battle Academy · Pikachu stamp no. 16');
+  assert.equal(label('Gible (Darkrai)', 'Battle Academy 2024'), 'Battle Academy · Darkrai deck');
   assert.equal(label('Gible - 6/50 [Platinum]', 'Burger King Promos', {}, new Map([[2, { 'Reverse Holofoil': { market: 1 } }]])), 'Burger King promo · Reverse Holo');
+});
+
+test('where a version is from comes first, then the year, then how it shines', () => {
+  const label = title => catalog([[1, 'Gible', '6/50']], [[2, title, '6/50']]).get('2').variant;
+  const want = {
+    'Gible - 6/50 (Cosmos Holo) (Gamestop Exclusive)': 'GameStop exclusive · Cosmos holo', 'Gible - 6/50 (Gamestop Exclusive) (Cosmos Holo)': 'GameStop exclusive · Cosmos holo', 'Gible - 6/50 (Non-Holo Gamestop Exclusive)': 'GameStop exclusive · Non-holo',
+    'Gible - 6/50 (Non-Holo DVD Promo)': 'DVD promo · Non-holo', 'Gible - 6/50 (Target Non-Holo)': 'Target promo · Non-holo', 'Gible - 6/50 (Non-Holo Movie Exclusive)': 'Movie exclusive · Non-holo', 'Gible - 6/50 (Non-Holo)': 'Non-holo',
+    'Gible - 6/50 (Wave Foil) (2017)': 'Wave holo · 2017', 'Gible - 6/50 (Battle Road Spring 2012)': 'Battle Road Spring · 2012', 'Gible - 6/50 (Thank You Promo)': 'Thank You',
+  };
+  for (const [title, expected] of Object.entries(want)) assert.equal(label(title), expected, title);
+});
+
+test('a title that says nothing: the set’s own logo, what’s known about the card, or a Cosmos holo', () => {
+  const only = (id, title, { finish, prices } = {}) => [...catalog([[1, 'Gible', '6/50']], [[id, title, '6/50']], { finish, prices }).values()].find(p => p.pid === id).variant;
+  assert.equal(only(2, 'Gible (EX Test)'), 'Test stamp');
+  assert.equal(only(694712, 'Gible - 6/50'), 'Gym Challenge stamp');
+  assert.equal(only(599652, 'Gible - 6/50', { prices: new Map([[599652, { 'Reverse Holofoil': { market: 1 } }]]) }), 'Reverse Cosmos holo');
+  assert.equal(only(2, 'Gible - 6/50', { finish: { cosmos: [2] }, prices: new Map([[2, { Holofoil: { market: 1 } }]]) }), 'Cosmos holo');
+});
+
+test('a Basic Energy from another set says which, also if its title only names the finish', () => {
+  const energy = { ...trainer, 'Card Type': 'Basic Grass Energy' }, product = (id, name, Number) => ({ id, name, ext: { Number, Rarity: 'Common', ...energy } });
+  const groups = [{ id: 1, name: 'SVE: Scarlet & Violet Energies', date: '2023-03-31', products: [product(1, 'Basic Grass Energy', '1')] }, { id: 2, name: 'SV: Shrouded Fable', date: '2024-08-02', products: [product(2, 'Basic Grass Energy (Reverse Holofoil)', '1'), product(3, 'Basic Fire Energy', '99/64'), product(4, 'Basic Water Energy', '98/64')] }];
+  const got = buildCatalog({ groups, prices: new Map([[2, { 'Reverse Holofoil': { market: 1 } }]]), species, fixed: { dates: nothing, forms: {}, refs: new Map() } }).find(p => p.pid === 2);
+  assert.equal(got.variant, 'Shrouded Fable · Reverse Holo');
+});
+
+test('a price of our own only stands in for one that’s missing or can’t be right', () => {
+  const at = (row, ref) => { const p = buildCatalog({ groups: [{ id: 1, name: 'EX Test', date: '2005-02-01', products: [{ id: 1, name: 'Gible', ext: { Number: '6/50', 'Card Type': 'Dragon', Rarity: 'Rare', HP: '60' } }] }], species, prices: new Map([[1, row]]), fixed: { dates: nothing, forms: {}, refs: new Map([[1, [ref]]]), known: { 1: ['Holofoil'] } } }); return Object.fromEntries(p.map(x => [x.id, [x.price, x.saved]])); };
+  const pin = { pin: true, ref: 44, source: 'pricecharting', subTypes: ['Normal'] };
+  assert.deepEqual(at({ Normal: { low: 120, mid: 200, market: 148 } }, pin)['1-n'], [148, undefined], 'TCGplayer has a sound one');
+  assert.deepEqual(at({ Normal: { low: 120, mid: 200, market: null } }, pin)['1-n'], [44, 'pinned']);
+  assert.deepEqual(at({ Normal: { low: 9000, mid: 9000, market: 500 } }, pin)['1-n'], [44, 'pinned'], 'far under the cheapest copy');
+  // A price for the holo stays with the holo, even while TCGplayer only lists the reverse.
+  assert.deepEqual(at({ 'Reverse Holofoil': { low: 30, mid: 32, market: 30 } }, { ...pin, subTypes: ['Holofoil'] }), { '1-h': [44, 'pinned'], '1-r': [30, undefined] });
+});
+
+test('a rainbow card is a Rainbow Rare, whatever its set called it', () => {
+  const got = catalog([[1, 'Gible VMAX', '51/50', { Rarity: 'Secret Rare' }], [2, 'Gabite VMAX', '52/50', { Rarity: 'Secret Rare' }], [3, 'Gible', '3', { Rarity: 'Promo' }]], [], { date: '2020-08-14', finish: { rainbow: [1, 3] } });
+  assert.deepEqual(['1', '2', '3'].map(id => got.get(id).type), ['Rainbow Rare', 'Secret Rare', 'Promo']);
+  for (const tag of ['rainbow', 'secret-rare', 'full-art']) assert.ok(got.get('1').tags.includes(tag), tag);
+});
+
+test('a reprint looks like the first card, and a Gold Star is one in any year', () => {
+  const p = (id, name, Number, Rarity) => ({ id, name, ext: { Number, Rarity, 'Card Type': 'Dragon', HP: '60' } });
+  const groups = [{ id: 1, name: 'EX Test', date: '2011-04-25', products: [p(1, 'Gible', '1/2', 'Amazing Rare'), p(2, 'Gabite (Full Art)', '2/2', 'Ultra Rare'), p(3, 'Garchomp', '3/2', 'Rare')] }, { id: 2, name: 'Test: Classic Collection', date: '2021-10-08', products: [p(4, 'Gible', '1/2', 'Classic Collection'), p(5, 'Gabite', '2/2', 'Classic Collection'), p(6, 'Garchomp', '3/2', 'Classic Collection'), p(7, 'Gible Star', '17/17', 'Classic Collection')] }];
+  const got = new Map(buildCatalog({ groups, prices: new Map(), species, fixed: { dates: nothing, forms: {}, refs: new Map() } }).map(c => [c.pid, c.tags]));
+  assert.deepEqual([4, 5, 6].map(id => ['amazing', 'full-art'].filter(t => got.get(id).includes(t)).join()), ['amazing', 'full-art', '']);
+  assert.ok(got.get(5).indexOf('full-art') < got.get(5).indexOf('classic-collection'), 'in the usual order');
+  assert.ok(got.get(7).includes('gold-star') && got.get(7).includes('shiny'));
 });
 
 test('a card that only exists as a version says which one it is', () => {

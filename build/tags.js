@@ -11,7 +11,7 @@ const kind = (...names) => p => names.includes(p.kind);
 const label = pattern => p => pattern.test(p.variant);
 const form = pattern => p => p.forms.some(f => pattern.test(f));
 
-const GOLD_STAR = p => p.pokemon && / Star$/.test(p.base) && !/Prism/.test(p.base) && p.d < 200801;
+const GOLD_STAR = p => p.pokemon && / Star$/.test(p.base) && !/Prism/.test(p.base); // 2004 to 2007, a reprint, and Greninja in 2021
 const RAINBOW = p => p.finish.rainbow.has(p.pid) || /^Rainbow/.test(p.rarity);
 const ALT = title(/^(\d+ )?Alternat(e|ive)( Full)? Art/i);
 // Promos numbered 115a or 152b have another picture than card 115 or 152. The two halves of Aquapolis' 74a and 74b (2003) are something else.
@@ -129,6 +129,9 @@ export function addRarities(groups) {
   }
 }
 export const tagsOf = p => LIST.filter(([, , , , is]) => is(p)).map(([slug]) => slug);
+// The looks a card shares with its reprint, although the reprint's title and rarity don't say so.
+export const LOOKS = ['full-art', 'alt-art', 'amazing'];
+export const inOrder = tags => LIST.map(([slug]) => slug).filter(t => tags.includes(t));
 
 // TCGplayer writes card types in many ways: "Trainer - Item", "Trainer — Item", "Pokemon Tool", "Dark", "Lighnting", "Fighting/Darkness".
 const ENERGY = { Dark: 'Darkness', Electric: 'Lightning', Lighnting: 'Lightning', Normal: 'Colorless' };

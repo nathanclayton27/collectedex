@@ -103,9 +103,10 @@ const tidy = card => Object.fromEntries(Object.entries(card).filter(([, v]) => v
 const ILLUSTRATOR = {
   'Tokumi Akabane': 'Takumi Akabane', 'aky GG Works': 'aky CG Works', 'akyCG Works': 'aky CG Works', 'NG Empire': 'NC Empire', 'Kazumasa Yasukunio': 'Kazumasa Yasukuni', 'Natsumi Yashida': 'Natsumi Yoshida',
   'Mori You': 'Mori Yuu', 'UKUMO viti': 'UKUMO uiti', okawamatakatoshi: 'okayamatakatoshi', Takuyoa: 'takuyoa', '"Big Mama" Tagawa"': '"Big Mama" Tagawa', '"Big Mama" Tagawa"Big Mama" Tagawa': '"Big Mama" Tagawa', '—': '', 'N/A': '',
+  'Saino Misaki': 'saino misaki', 'K Hoshiba': 'K. Hoshiba',
 };
 const illustrator = name => {
-  const clean = (name ?? '').normalize('NFC').replace(/\s+/g, ' ').replace(/^Illus\. (& Direc\. )?/, '').trim();
+  const clean = (name ?? '').normalize('NFC').replace(/\s+/g, ' ').replace(/^Illus\. (& Direc\. )?/, '').replace(/Pokemon/g, 'Pokémon').trim();
   return ILLUSTRATOR[clean] ?? clean;
 };
 
@@ -142,8 +143,9 @@ export const readTcgdex = c => {
   });
 };
 
-// The same for a card from pokemontcg.io's data set.
-export const readPokemontcg = c => facts({ kind: c.supertype, artist: c.artist, flavor: c.flavorText, hp: c.hp, types: c.types, sub: c.subtypes ?? [], dex: c.nationalPokedexNumbers });
+// The same for a card from pokemontcg.io's data set. It gives some Energies no kind, and calls the Pokémon ex of the first promos EX.
+const energy = (title, list = []) => list.some(s => /^(Basic|Special)$/.test(s)) ? list : [BASIC.test(title) ? 'Basic' : 'Special'];
+export const readPokemontcg = c => facts({ kind: c.supertype, artist: c.artist, flavor: c.flavorText, hp: c.hp, types: c.types, sub: c.supertype === 'Energy' ? energy(c.name, c.subtypes) : / ex$/.test(c.name) ? (c.subtypes ?? []).map(s => s === 'EX' ? 'ex' : s) : c.subtypes ?? [], dex: c.nationalPokedexNumbers });
 
 // ---------- Cardmarket ----------
 
@@ -256,9 +258,9 @@ export function cardmarketIds(card) {
 
 const TYPE = { Lighnting: 'Lightning', Electric: 'Lightning', Dark: 'Darkness', Normal: 'Colorless' };
 // For a card nobody else has: what TCGplayer's "Card Type" says. Its HP is typed by hand and wrong now and then, so that stays out.
-export function readTcgplayer(ext) {
+export function readTcgplayer(ext, title = '') {
   const type = ext?.['Card Type'] ?? '';
-  if (/Energy/i.test(type)) return { sub: [/Special/.test(type) ? 'Special Energy' : /Basic/.test(type) ? 'Basic Energy' : 'Energy'] };
+  if (/Energy/i.test(type)) return { sub: [/Special/.test(type) ? 'Special Energy' : /Basic/.test(type) || BASIC.test(title) ? 'Basic Energy' : 'Energy'] };
   const trainer = [[/Supporter/, 'Supporter'], [/Stadium/, 'Stadium'], [/Tool/, 'Pokémon Tool'], [/Item/, 'Item'], [/Trainer/, 'Trainer']].find(([p]) => p.test(type));
   if (trainer) return { sub: [trainer[1]] };
   const types = type.split(/[ /]+/).map(t => TYPE[t] ?? t).filter(t => Object.values(ENERGY).includes(t));
@@ -269,10 +271,10 @@ export function readTcgplayer(ext) {
 // cm has ids: { n, h } instead of id where Cardmarket lists the two finishes apart.
 // Versions of a card (stamped, prerelease, pattern) have the card's own facts. eur is keyed by the printing at the end of a pocket's id.
 export function factFiles({ pockets, cards, cardmarket, products = [], guide = null }) {
-  const files = {}, ext = new Map(products.flatMap(g => g.products.map(p => [p.id, p.ext])));
+  const files = {}, listed = new Map(products.flatMap(g => g.products.map(p => [p.id, p])));
   const printing = p => p.id.split('-')[1] ?? '';
   for (const [pid, prints] of Map.groupBy(pockets, p => p.pid)) {
-    const { gid, sp, grp } = prints[0], main = +grp.split('-').at(-1), { artist, flavor, hp, types, sub } = cards.get(main) ?? readTcgplayer(ext.get(main));
+    const { gid, sp, grp } = prints[0], main = +grp.split('-').at(-1), { artist, flavor, hp, types, sub } = cards.get(main) ?? readTcgplayer(listed.get(main)?.ext, readName(listed.get(main)?.name ?? '').base);
     const link = cardmarket.get(pid), eur = {}, cm = typeof link === 'number' ? { id: link } : link?.id ? { id: link.id } : link ? { ids: link } : null;
     if (guide && link && !link.shared) for (const p of prints) {
       const reverse = printing(p) === 'r', id = cm.id ?? cm.ids[printing(p)];

@@ -2,7 +2,7 @@
 // A pocket is one printing of one product. Printings of the same card share a grp, as in data/binders/.
 
 import { absurd, contradicted, independent, pickType, lonely } from './prices.js';
-import { readType, tagsOf } from './tags.js';
+import { LOOKS, inOrder, readType, tagsOf } from './tags.js';
 
 const POKEMON_TYPE = /^(Psychic|Water|Grass|Colorless|Fighting|Lightning|Lighnting|Electric|Fire|Darkness|Dark|Metal|Dragon|Fairy|Normal)\b(?!.*Energy)/;
 // Everything else there is. A type that's in neither list is a new type of Pokémon, if the card has HP.
@@ -23,6 +23,8 @@ const VERSION_LABEL = [
 ];
 // Titles that leave out what tells the card apart.
 const TITLES = { 95964: 'Nidoran F', 85097: 'Eevee (Delta Species)' };
+// Versions whose title says nothing, or only the set: the stamp or pattern they have. From TCGdex's list of printings and the cards listed right beside them; a Cosmos holo goes into site/finish.json.
+const LACKS = { 599652: 'Reverse Cosmos holo', 599653: 'Reverse Cosmos holo', 602872: 'Pokémon Horizons stamp', 602873: 'Pokémon Horizons stamp', 602876: 'Pokémon Horizons stamp', 694712: 'Gym Challenge stamp' };
 const TYPOS = { drowsee: 'drowzee', exeggcutor: 'exeggutor' };
 // Mistyped numbers, which would keep a version away from its card. HP and Pokémon are those of the card with this number.
 const NUMBERS = { 133845: '55/145', 169759: '71/147', 251243: '3/106', 498192: '14/202', 556821: '164/198', 556920: '188/198', 556921: '188/198', 556942: '77/198', 556943: '77/198', 161753: '26', 607818: '8/53', 696103: '1/53', 168249: '71/111', 98024: '29/30', 152852: '3/30', 125129: '85/95', 168219: '119/149', 168222: '119/149', 85868: '124/147', 89514: '10/17', 87065: '26/75' };
@@ -213,7 +215,7 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
       const pokemon = POKEMON_TYPE.test(type) || (!type && (+p.ext.HP > 0 || (p.ext.Number && !/ (Spirit Link|Doll|Fossil)/.test(p.name)))) || (+p.ext.HP > 0 && !OTHER_TYPE.test(type));
       const ids = pokemon ? find(base) : [];
       if (!ids.length && (!(p.ext.Number || p.ext.Rarity) || p.ext.Rarity === 'Code Card')) continue;
-      mine.push({ pid: p.id, title: p.name, base, tags, number: NUMBERS[p.id] ?? (deck ? `${deck} ` : '') + withSize(plainNumber(p.ext.Number || number), group.id), printed: printedNumber(p.ext.Number), titled: plainNumber(number), ids, group, type, rarity: rarities.get(p.id) ?? p.ext.Rarity ?? '', hp: p.ext.HP });
+      mine.push({ pid: p.id, title: p.name, base, tags, number: NUMBERS[p.id] ?? (deck ? `${deck} ` : '') + withSize(plainNumber(p.ext.Number || number), group.id), printed: printedNumber(p.ext.Number), titled: plainNumber(number), ids, group, type, rarity: rarities.get(p.id) ?? (p.ext.Rarity === 'Secret Rare' && finish.rainbow.has(p.id) ? 'Rainbow Rare' : p.ext.Rarity ?? ''), hp: p.ext.HP });
     }
     const sized = mine.some(c => c.ids.length) ? mine.filter(c => c.ids.length) : mine;
     const size = mostCommon(sized.map(c => total(c.number)));
@@ -313,15 +315,15 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
     const delta = when.d < 201000 || /Classic Collection|Sword & Shield Promo/.test(main.group.name) ? main.tags.some(t => /Delta/.test(t)) : false;
     const name = `${title}${letter}${person ? ` (${person})` : ''}${delta ? ' δ' : ''}${number ? ` ${number}` : ''}`;
     const card = { base: title, delta, titles: main.tags, rarity: main.rarity, ...typeOf(main), no: number, of: total(main.number), group: main.group.name, d: when.d, forms, pokemon: main.ids.length > 0, pid: main.pid, finish };
-    let extra = 10;
+    let extra = 10, plainMain = false;
     const used = new Set();
     for (const c of versions.sort((a, b) => (a !== main) - (b !== main) || a.pid - b.pid)) {
       const all = Object.entries({ ...Object.fromEntries((fixed.known?.[c.pid] ?? []).map(s => [s, {}])), ...prices.get(c.pid) }), made = all.filter(([s]) => !fixed.notPrinted?.[c.pid]?.includes(s));
       const listed = (made.length ? made : all).sort((a, b) => (RANK[a[0]] ?? 5) - (RANK[b[0]] ?? 5));
       const types = listed.length ? listed : [[null, {}]];
       const shadowless = /Shadowless/.test(c.group.name) && c !== main;
-      const own = c === main, has = t => types.some(([s]) => s === t);
-      const refs = fixed.refs.get(c.pid) ?? [], mine = c === main ? shot : fixed.pictures?.[c.pid] ?? shot ?? picture(c);
+      const own = c === main, has = t => types.some(([s]) => s === t); if (own) plainMain = has('Normal');
+      const refs = fixed.refs.get(c.pid) ?? [], printed = Object.fromEntries(listed), mine = c === main ? shot : fixed.pictures?.[c.pid] ?? shot ?? picture(c);
       // Cards that only exist as a version of something, such as a League Energy, say which one they are.
       const label = isVersions(main.group) ? versionLabel(c, null, setNamed) : own ? ownLabel(c) : versionLabel(c, main, setNamed);
       for (const [subType, p] of types) {
@@ -338,13 +340,16 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
           vo = /^1st/.test(subType) ? 4 : 2;
         } else {
           // The ball, Energy and Rocket patterns are printed as reverse holos.
-          variant = !/reverse/i.test(label) && ((finish === 'Reverse Holo' && !/ pattern$/.test(label)) || (finish === 'Cosmos holo' && !/cosmos/i.test(label)) || types.length > 1) ? `${label} · ${finish}` : label === 'Deck exclusive' ? deckOnly(finish) : label;
+          variant = label === 'Special version' && finish === 'Cosmos holo' ? finish : !/reverse/i.test(label) && ((finish === 'Reverse Holo' && !/ pattern$/.test(label)) || (finish === 'Cosmos holo' && !/cosmos/i.test(label)) || types.length > 1) ? `${label} · ${finish}` : label === 'Deck exclusive' ? deckOnly(finish) : label;
+          // "Non-holo" only says something if the card in the set is a holo.
+          if (plainMain && variant === 'Non-holo (deck exclusive)') variant = 'Deck exclusive';
           vo = extra++;
         }
         if (used.has(variant)) variant = `${variant}${variant ? ' · ' : ''}${detail(c)}`;
         used.add(variant);
-        const ref = refs.find(m => pickType(prices.get(c.pid) ?? {}, m.subTypes, m.ref) === subType), market = absurd(p) ? null : p.market, odd = market ? contradicted(p) : null;
-        const saved = ref?.pin ? 'pinned' : odd && ref && independent(ref) ? 'doubtful' : null;
+        const ref = refs.find(m => pickType(printed, m.subTypes, m.ref) === subType), market = absurd(p) ? null : p.market, odd = market ? contradicted(p) : null;
+        // A price of our own stands in where TCGplayer has none, or one that can't be right.
+        const saved = !ref || (market && !odd) ? null : ref.pin ? 'pinned' : odd && independent(ref) ? 'doubtful' : null;
         pockets.push({
           id: `${c.pid}${subType ? '-' + codeOf(subType) : ''}`, sp: main.ids, gid: c.group.id, grp, vo, name, no: main.number, ...(main.printed && { pn: main.printed }), set: IN[main.pid] ?? setName(main.group.name), d: when.d, ...(when.about && { about: 1 }),
           type: main.rarity, variant, forms, pid: c.pid, img: mine, tags: tagsOf({ ...card, version: { pid: c.pid, rarity: c.rarity, group: c.group.name }, printing: subType ?? '', variant }), ...(!own && { stamp: 1 }), ...(/LEGEND/i.test(title) && /top/i.test(main.tags.join()) && { pairStart: true }),
@@ -352,6 +357,12 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
         });
       }
     }
+  }
+  // A reprint in a Classic Collection has the picture of the first card, so it looks the same way: full art stays full art.
+  const tagsBy = new Map(pockets.filter(p => !p.stamp).map(p => [p.pid, p.tags]));
+  for (const c of cards) if (isReprints(c.group) && c.number) {
+    const first = [...regular.get(key(c))?.values() ?? []].map(plainest).filter(o => agrees(c, o) && o.group.date < c.group.date), looks = LOOKS.filter(t => first.some(o => tagsBy.get(o.pid)?.includes(t)));
+    if (looks.length) for (const p of pockets) if (p.pid === c.pid) p.tags = inOrder([...p.tags, ...looks]);
   }
   return pockets;
 }
@@ -368,14 +379,17 @@ const WORDING = [
   [/^(HGSS|XY) \w+ (- )?(?=Cracked|Prerelease)/, ''], [/^(Cracked Ice|Wave) ?(Foil)?$/, '$1 holo'], [/ Holo(foil)?$/, ' holo'], [/^Cosmos? (Foil|holo)$/i, 'Cosmos holo'], [/^Reverse holo$/, 'Reverse Holo'], [/\bNon-Holo\b/, 'Non-holo'], [/^Mirror Reverse holo$/, 'Mirror reverse holo'],
   [/ Stamp(ed)?$/, ' stamp'], [/ Stamped with Red Cheeks$/, ' stamp · Red cheeks'], [/^#(\d+) (\w+) stamp$/, '$2 stamp no. $1'], [/^STAFF$/, 'Staff'], [/^(GYM|Gym stamp Asia Exclusive)$/i, 'Gym stamp (Asia)'],
   [/\bGame ?stop\b/i, 'GameStop'], [/\bEBGames\b/, 'EB Games'], [/^Toys R'? Us( Promo)?$/, 'Toys R Us promo'], [/^General Mills$/, 'General Mills promo'], [/^(GameStop|EB Games|Best Buy|Pokémon Center)$/, '$1 exclusive'], [/\bBuild-a-Bear\b/, 'Build-A-Bear'],
-  [/ Exclusive APAC$/, ' exclusive (Asia-Pacific)'], [/ (Kit|(?:Theme )?Deck) Exclusive$/, (_, w) => ' ' + w.toLowerCase() + ' exclusive'], [/^Non-holo Movie Exclusive$/, 'Non-holo · Movie exclusive'], [/ Exclusive( Promo)?$/, ' exclusive'], [/\bMetal Card$/, 'metal card'], [/^(Celebrations )?metal card$/, 'Metal card'], [/^Gold Bordered\b/, 'Gold-bordered'], [/^Regional Stamp promo$/i, 'Regional stamp'], [/ Promo$/, ' promo'], [/^(San Diego Comic Con|SDCC)\b/, 'San Diego Comic-Con'], [/^No E[- ]Reader$/, 'No e-Reader strip'], [/^Holofoil$/, 'Holo'], [/^Base Set Shadowless$/, 'Shadowless'], [/^Blue Border$/, 'Blue border'], [/^Black Dot Error$/, 'Black dot error'], [/^Japanese Exclusive Print$/, 'Japanese print'], [/^GEN CON$/, 'Gen Con'], [/ Copyright Date$/, ' copyright'],
+  [/ Exclusive APAC$/, ' exclusive (Asia-Pacific)'], [/ (Kit|(?:Theme )?Deck) Exclusive$/, (_, w) => ' ' + w.toLowerCase() + ' exclusive'], [/^Target Non-holo$/, 'Target promo · Non-holo'], [/^Non-holo (\S.*)$/i, '$1 · Non-holo'], [/ Exclusive( Promo)?(?=$| · )/i, ' exclusive'], [/\bMetal Card$/, 'metal card'], [/^(Celebrations )?metal card$/, 'Metal card'], [/^Gold Bordered\b/, 'Gold-bordered'], [/^Regional Stamp promo$/i, 'Regional stamp'], [/ Promo(?=$| · )/, ' promo'], [/^Thank You promo$/, 'Thank You'], [/^(Battle Road (?:Spring|Summer|Autumn|Winter)) (\d{4})$/, '$1 · $2'], [/^(San Diego Comic Con|SDCC)\b/, 'San Diego Comic-Con'], [/^No E[- ]Reader$/, 'No e-Reader strip'], [/^Holofoil$/, 'Holo'], [/^Base Set Shadowless$/, 'Shadowless'], [/^Blue Border$/, 'Blue border'], [/^Black Dot Error$/, 'Black dot error'], [/^Japanese Exclusive Print$/, 'Japanese print'], [/^GEN CON$/, 'Gen Con'], [/ Copyright Date$/, ' copyright'],
   [/ Thirty-Two$/, ' 32'], [/ Sixteen$/, ' 16'], [/Quarter[- ]Finalist/, 'Quarterfinalist'], [/Semi[- ]Finalist/, 'Semifinalist'], [/^(Regional|State|National) Championship( promo)?$/, '$1 Championships'], [/^Player Rewards?$/, 'Player Rewards'],
   [/^Play! Pokémon( promo)?$/, 'Play! Pokémon stamp'],
   // The year goes last: "2014 Champion", "2011 Play! Pokemon", "2006 Unnumbered".
   [/ ?\bUnnumbered\b/, ''], [/^WotC (?=League)/, ''], [/^(?:WotC )?(\d{4}(?:-\d{4})?) (?!copyright)(.+)$/, '$2 · $1'], [/^D\/P Style Non-holo/, 'Diamond & Pearl style'], [/^HGSS Style Non-holo/, 'HeartGold SoulSilver style'], [/^Play! Pokémon ·/, 'Play! Pokémon stamp ·'], [/^Pokémon League promo/, 'Pokémon League'], [/(?<=\S) Staff$/, ' · Staff'], [/(\d{4})-(\d{4})/, '$1–$2'],
   [/^(GameStop|EB Games|Store) promo$/, '$1 exclusive'], [/^Premium Collection$/, 'Premium Collection promo'], [/^League$/, 'Pokémon League'],
 ];
-const YEARS = /^\d{4}(–\d{4})?$/, PLAIN = /^(\d{4}(–\d{4})?|Holo|Non-holo)$/;
+const YEARS = /^\d{4}(–\d{4})?$/, PLAIN = /^(\d{4}(–\d{4})?|Holo|Non-holo|Reverse Holo)$/;
+// Where a version is from comes first, then the year, then how it shines: "GameStop exclusive · Cosmos holo". With nothing but a year beside it, the finish is the name: "Wave holo · 2017".
+const FINISH = /(^| )holo$|^Non-holo$/i;
+const finishLast = tags => { const named = tags.some(t => !YEARS.test(t) && !FINISH.test(t)), rank = t => YEARS.test(t) ? 1 : named && FINISH.test(t) ? 2 : 0; return tags.sort((a, b) => rank(a) - rank(b)); };
 const worded = tag => WORDING.reduce((t, [from, to]) => t.replace(from, to), tag);
 
 // "#21, Alolan Sandslash Half-Deck", "20 - Suicune Deck" and "#20 Latios" are cards of one half of a trainer kit.
@@ -388,20 +402,20 @@ const ownLabel = c => c.group.name === 'My First Battle' ? c.tags.filter(t => /^
 // main: the card this is a version of, or null for a card that has no regular print.
 function versionLabel(c, main, setNamed) {
   const own = new Set(main?.tags.map(plain)), kit = /Trainer Kit/.test(c.group.name), battle = /Battle Academy/.test(c.group.name), season = c.title.match(/ - (\d{4}-\d{4})/)?.[1];
-  const tags = [...c.tags, ...(season ? [season] : [])].filter(t => !own.has(plain(t)) && (/^(199|20[0-3])\d(-\d{4})?$/.test(t) || !/^#?\d+$|^[A-Z]{0,5}\d+(-\d+)?$/.test(t)) && !setNamed(t, main?.group ?? c.group)
+  const tags = finishLast([...c.tags, ...(season ? [season] : [])].filter(t => !own.has(plain(t)) && (/^(199|20[0-3])\d(-\d{4})?$/.test(t) || !/^#?\d+$|^[A-Z]{0,5}\d+(-\d+)?$/.test(t)) && !setNamed(t, main?.group ?? c.group)
     && !/^(SM|XY) - |^(Diamond & Pearl|Platinum)$| (Cloak|Forme|Sea)$/.test(t) && !/^(Full Art|Secret|Secret Rare|Delta Species|Team Plasma|Shiny|Prime|Alternate Full Art|Special|Supporter|(Prize Pack )?Series \d+)$/i.test(t) && !/^\d+ (Full Art|Secret Rare|Secret|Delta)$/.test(t) && t !== onIt(c.title) && !(battle && /^[A-Z]\w+( \d+)?$/.test(t)))
-    .map(t => kit ? half(t) : c.group.name === 'My First Battle' && /^(Bulbasaur|Charmander|Pikachu|Squirtle)$/.test(t) ? `${t} deck` : worded(t)).flatMap(t => t.split(' · ')).filter(Boolean).sort((a, b) => YEARS.test(a) - YEARS.test(b));
-  const deck = battle && c.title.match(/(?: - |\()(?:([A-Z]\w+) (\d+)\)?$|(\w+) Deck$)/);
+    .map(t => kit ? half(t) : c.group.name === 'My First Battle' && /^(Bulbasaur|Charmander|Pikachu|Squirtle)$/.test(t) ? `${t} deck` : worded(t)).concat(LACKS[c.pid] ?? []).flatMap(t => t.split(' · ')).filter(Boolean));
+  const deck = battle && c.title.match(/(?: - |\()(?:([A-Z]\w+) (\d+)\)?$|(\w+)(?: Deck|\))$)/);
   if (deck) tags.push(deck[1] ? `${deck[1]} stamp no. ${deck[2]}` : `${deck[3]} deck`);
   const group = VERSION_LABEL.find(([p]) => p.test(c.group.name))?.[1];
   if (/Prize Pack|Trick or Trade|Battle Academy/.test(c.group.name)) return [...new Set([battle && tags.length ? 'Battle Academy' : group, ...tags.filter(t => !/Prize Pack|Celebration/.test(t))])].join(' · ');
-  const deckOnly = /Deck Exclusives/.test(c.group.name), usual = group ?? (deckOnly ? 'Deck exclusive' : null);
+  const deckOnly = /Deck Exclusives/.test(c.group.name), elsewhere = main && !kit && !VERSIONS.test(c.group.name) ? setName(c.group.name) : null, usual = group ?? (deckOnly ? 'Deck exclusive' : null), from = usual ?? (main?.group === c.group ? null : elsewhere);
   if (deckOnly && tags.length === 1 && /^(Holo|Non-holo)$/.test(tags[0])) return `${tags[0]} (deck exclusive)`;
-  if (tags.length) return [...new Set(usual && tags.every(t => PLAIN.test(t)) ? [usual, ...tags] : tags)].join(' · ');
+  if (tags.length) return [...new Set(from && tags.every(t => PLAIN.test(t)) ? [from, ...tags] : tags)].join(' · ');
   if (usual) return usual;
   if (kit) return 'Trainer kit';
-  // A Basic Energy from a set that has no numbers for them goes with the set of Energies, and says where it's from.
-  return main ? VERSIONS.test(c.group.name) ? 'Special version' : setName(c.group.name) : '';
+  // A Basic Energy from a set that has no numbers for them goes with the set of Energies, and says where it's from. "Latias ex (Surging Sparks)" among the versions is the one with the logo of its set.
+  return elsewhere ?? (!main ? '' : c.tags.some(t => setNamed(t, main.group)) ? `${setName(main.group.name)} stamp` : 'Special version');
 }
 
 // Matches TCGplayer sets to TCGdex sets by how many cards share a number and a Pokémon, then finds each card's picture.

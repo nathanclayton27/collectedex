@@ -75,6 +75,11 @@ test('both sources read the same way', () => {
   assert.deepEqual(readTcgdex({ category: 'Pokemon', name: 'Arceus VSTAR', stage: 'VSTAR', suffix: 'V' }).sub, ['VSTAR']);
   assert.deepEqual(readTcgdex({ category: 'Trainer', name: 'Air Balloon', trainerType: 'Tool' }), { sub: ['Pokémon Tool'] });
   assert.deepEqual(['Fire Energy', 'Basic Water Energy', 'Shadowy Darkness Energy'].map(name => readTcgdex({ category: 'Energy', name, energyType: 'Normal' }).sub[0]), ['Basic Energy', 'Basic Energy', 'Special Energy']);
+  // What pokemontcg.io's data leaves open or calls by another name.
+  assert.deepEqual([['Nitro Fire Energy', undefined], ['Fire Energy', undefined], ['Fire Energy', ['Basic']], ['Rainbow Energy', ['Special']]].map(([name, subtypes]) => readPokemontcg({ supertype: 'Energy', name, subtypes }).sub[0]), ['Special Energy', 'Basic Energy', 'Basic Energy', 'Special Energy']);
+  assert.deepEqual(['Kyogre ex', 'Kyogre-EX'].map(name => readPokemontcg({ supertype: 'Pokémon', name, subtypes: ['Basic', 'EX'] }).sub), [['Basic', 'ex'], ['Basic', 'EX']]);
+  assert.deepEqual(['Saino Misaki', 'K Hoshiba', 'Pokemon Rumble'].map(artist => readPokemontcg({ supertype: 'Trainer', name: 'x', artist }).artist), ['saino misaki', 'K. Hoshiba', 'Pokémon Rumble']);
+  assert.deepEqual([readTcgplayer({ 'Card Type': 'Energy' }, 'Fire Energy'), readTcgplayer({ 'Card Type': 'Energy' }, 'Odd Energy')], [{ sub: ['Basic Energy'] }, { sub: ['Energy'] }]);
   assert.deepEqual([{ 'Card Type': 'Dark Lighnting' }, { 'Card Type': 'Trainer - Item' }, { 'Card Type': 'Basic Fire Energy' }, {}].map(readTcgplayer), [{ types: ['Darkness', 'Lightning'] }, { sub: ['Item'] }, { sub: ['Basic Energy'] }, {}]);
 });
 
@@ -181,6 +186,14 @@ test('the committed facts', () => {
     if (card.flavor) assert.equal(cleanText(card.flavor), card.flavor, pid);
     if (card.sub?.includes('ex')) assert.equal(card.flavor, undefined, pid);
   }
+  for (const [pid, { sub, flavor, artist }] of all) {
+    assert.notDeepEqual(sub, ['Energy'], `${pid}: which kind of Energy?`);
+    if (flavor) assert.ok(/^[“‘_(\dA-ZÉ]/.test(flavor) && flavor.split('“').length === flavor.split('”').length, `${pid}: ${flavor}`);
+    assert.ok(!/Pokemon/.test(artist ?? ''), pid);
+  }
+  // One artist, one spelling: apart from capitals, points and who's named first, no two are the same.
+  const names = Map.groupBy(new Set(all.map(([, c]) => c.artist).filter(Boolean)), a => a.toLowerCase().split(/ \+ | & |, /).map(s => s.replace(/[^\p{L}\p{N}]/gu, '')).sort().join('+'));
+  assert.deepEqual([...names.values()].filter(l => l.length > 1), []);
   const of = pid => all.find(([p]) => +p === pid)[1], cm = json('cardmarket.json');
   assert.equal(of(88636).artist, 'Masakazu Fukuda');
   assert.equal(cm[88636], 276510, 'Rayquaza Gold Star, not the plain Rayquaza');
