@@ -55,6 +55,19 @@ export function ahead(popular) {
     `<script>try{if(!location.search&&!location.hash&&(localStorage.getItem('binder-pins')||'[]')==='[]')for(const u of ${JSON.stringify(pictures).replace(/</g, '\\u003c')}){const l=document.createElement('link');l.rel='preload';l.as='image';l.crossOrigin='anonymous';l.fetchPriority='high';l.href=u;document.head.append(l)}}catch{}</script>`].join('\n');
 }
 
+// The other pages: every script theirs needs, all the way down, so the browser asks for them at once instead of finding out level by level (each level is a trip there and back).
+export function scriptsOf(entry) {
+  const l = new Set([entry]); for (const f of l) for (const [, to] of read(f).matchAll(/\b(?:from|import) '(\.[^']+\.js)'/g)) l.add(path.posix.join(path.posix.dirname(f), to));
+  l.delete(entry); return [...l];
+}
+// And the data it starts with. My collection only asks for it if there's a collection.
+const STARTS = { 'compare.html': ['data/compare.json'], 'collection.html': ['data/all.json', 'data/shelves.json', 'data/pokemon.json'] };
+export function early(html, f) {
+  const entry = html.match(/<script type="module" src="([^"]+)"/)?.[1]; if (!entry || html.includes('rel="modulepreload"')) return html; const data = STARTS[f] ?? [];
+  const ask = f === 'collection.html' ? `<script>try{if((localStorage.getItem('binder-have')||'[]')!=='[]')for(const u of ${JSON.stringify(data)}){const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.append(l)}}catch{}</script>` : data.map(u => `<link rel="preload" as="fetch" crossorigin href="${u}">`).join('\n');
+  return html.replace('</head>', () => [...scriptsOf(entry).map(u => `<link rel="modulepreload" href="${u}">`), ask, '</head>'].filter(Boolean).join('\n'));
+}
+
 // Scripts go out without the lines that are nothing but a comment: a sixth less to load. The comments in the pieces of shader go the same way.
 export const light = (file, text) => file.endsWith('.js') ? text.replace(/^[ \t]*\/\/.*\n/gm, '') : text;
 
@@ -131,7 +144,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
   const is = { visits, repo, email, both: repo && email, contact: repo || email, paid: own.tcgplayer || own.ebay, cloud: cloud.url }, IF = /<!--if (\w+)-->((?:(?!<!--if |<!--end-->)[\s\S])*)<!--end-->/g;
   const chosen = html => { for (let was = ''; was !== html;) { was = html; html = html.replace(IF, (_, x, inner) => is[x] ? inner : ''); } return html; };
   const fill = f => Object.entries(slots).reduce((html, [slot, value]) => html.includes(slot) ? html.replaceAll(slot, () => value(f)) : html, chosen(read(`web/${f === ROOM.file ? 'index.html' : f}`)));
-  const whole = f => { const html = fill(f); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
+  const whole = f => { const html = early(fill(f), f); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
   return Object.fromEntries([...['index.html', 'compare.html', 'collection.html', 'plan.html', 'trade.html', 'want.html', 'about.html', 'privacy.html', '404.html'].map(f => [f, whole(f)]), ...binders.map(b => [`${pathOf(b.key)}.html`, room(empty, b, { domain, name, words: words?.of(b) })])]);
 }
 

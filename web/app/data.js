@@ -7,7 +7,7 @@ import { foilClip, foilOf } from '../foil.js';
 import { KEY, makeCardSearch, makeSearch } from '../search.js';
 import { esc, S, store } from './base.js';
 import { decode, setsWith } from '../share.js';
-import { fromLink, madeOne, pagesOf as slotsOf, perPage, resize } from '../made.js';
+import { fromLink, made, madeOne, nameless, ownBy, pagesOf as slotsOf, perPage, resize } from '../made.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const when = d => d % 100 ? `${MONTHS[d % 100 - 1]} ${Math.floor(d / 100)}` : `${Math.floor(d / 100)}`;
@@ -248,5 +248,8 @@ export function search(text) {
   // Single cards lead when a number was typed or nothing else fits, else they follow the binders.
   const cards = (findCards?.(text) ?? []).map(x => ({ b: binderOf(x.key), card: x, name: x.name.replace(/ Star$/, ' ★'), set: index.sets.find(s => s.slug === cardSets[x.set]) })).filter(x => x.b && x.set), first = cards.length && (r.close || /\d/.test(text) && !/^[a-z]+\d+$/i.test(text.trim())), alone = first && r.close && (cards[0].card.read || /^[a-z]{0,5}[ -]?\d{1,3}[a-z]?(\/\w+)?$/i.test(text.trim()));
   const list = r.top.map(({ what, item, pair: p }) => { if (!p) return { b: binderOf(`${KEY[what]}=${item.slug}`) }; const base = binderOf(p.pokemon ? `p=${p.pokemon.slug}` : p.collection ? `c=${p.collection.slug}` : `set=${p.set.slug}`); return { b: base, kind: p.kind, name: `${base.name}: ${p.kind.name}`, n: p.cards }; }).filter(x => x.b);
-  return { close: r.close && !cards.length, list: [...(first ? cards : []), ...(alone ? [] : list), ...(first ? [] : cards)] };
+  const all = [...(first ? cards : []), ...(alone ? [] : list), ...(first ? [] : cards)], own = ownBy(text, [...made().map(x => [`made=${x.id}`, x.name || nameless, x.slots.filter(Boolean).length]), ['mine=all', 'My collection', have.list().length, 'my cards owned'], ['wish=all', 'My wish list', wish.list().length, 'wishlist wanted wants']]).map(x => ({ b: binderOf(x.key), own: x.n, first: x.first })).filter(x => x.b);
+  if (!own.length) return { close: r.close && !cards.length, list: all };
+  // Asked for by name: in front, and without guesses behind them. Else after the best answer.
+  const lead = own.filter(x => x.first), more = own.filter(x => !x.first), rest = r.close && !cards.length ? [] : all; return { close: false, list: [...lead, ...rest.slice(0, 1), ...more, ...rest.slice(1)] };
 }

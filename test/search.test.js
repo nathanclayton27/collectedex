@@ -88,6 +88,7 @@ test('a single card by its title with a set or a number', () => {
   assert.deepEqual(got('umbreon vmax evs 95'), ['n=umbreon-vmax Evolving Skies 095/203']);
   assert.deepEqual(got('mew 151'), ['p=mew 151 151/165']);
   assert.deepEqual(got('charizard'), []);
+  assert.deepEqual(makeCardSearch({ sets, titles: [{ key: 'n=shining-genesect', name: 'Shining Genesect' }], cards: ['0.9/73'] })('gen 9'), []);
 });
 test('the corner of a card as a phone reads it', () => {
   const sets = [{ name: '151', code: 'SV MEW', d: 202309 }, { name: 'Chilling Reign', code: 'SWSH06 CRE', d: 202106 }, { name: 'Scarlet & Violet Base Set', code: 'SV01 SVI', d: 202303 }, { name: 'Scarlet & Violet Promos', code: 'SVP', d: 202301 }, { name: 'Neo Genesis', code: 'N1', d: 200012 }];

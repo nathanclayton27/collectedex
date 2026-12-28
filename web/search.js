@@ -30,6 +30,7 @@ export function makeCardSearch({ titles, cards, sets }) {
   const about = sets.map(s => new Set([...words(s.name), ...words(s.code ?? ''), ...words((s.code ?? '').replace(/([A-Z])0+(\d)/g, '$1$2')), ...(s.parts ?? []).flatMap(words), String(Math.floor(s.d / 100))]));
   const list = titles.map((t, i) => ({ ...t, words: new Set(words(t.name)), i })), starts = (set, w) => { if (/^\d+$/.test(w)) return set.has(w); for (const x of set) if (x.startsWith(w)) return true; return false; };
   const typed = (text, most) => {
+    if (/^gen(eration)?s?[ -]?\d$/i.test(text.trim())) return []; // a generation, not a Genesect with that number
     // The versions of a card are one click away once it's found, so the words for them don't count here.
     const wanted = split(said(text)).filter(w => !IGNORE.has(w) && !VERSION.has(w)).map(single), out = [], number = text.trim().match(/^([a-z]{0,4}\d{1,3})\/([a-z]{0,4}\d{1,3})$/i), code = text.trim().match(/^([a-z]{1,5})[ -]?0*(\d{1,3}[a-z]?)$/i);
     // "SWSH061", "TG05" or "SVP 85" alone, the way promos and gallery cards are numbered.

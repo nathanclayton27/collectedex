@@ -20,7 +20,7 @@ img{display:block;max-width:100%}
 .page{position:relative;height:100%;overflow:hidden}
 .page .grid{position:absolute;inset:3.4% 4.2%;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr);gap:var(--gap)}
 .pocket{position:relative;display:grid;place-items:center;border-radius:4% / 3%}
-.pocket img{width:94%;height:auto;max-height:96%;aspect-ratio:63/88;object-fit:contain;border-radius:4.5% / 3.3%;pointer-events:none}
+.pocket img{color:#0000;width:94%;height:auto;max-height:96%;aspect-ratio:63/88;object-fit:contain;border-radius:4.5% / 3.3%;pointer-events:none}
 .away img{visibility:hidden}
 
 /* The opened card */
@@ -549,7 +549,7 @@ body:has(#card[open]) #fx{visibility:hidden}
   .like{margin-top:9px;font-size:15px;color:var(--dim)}
   .price span{padding-bottom:3px}
   .past:empty{min-height:285px;@media(max-width:430px){min-height:315px}} /* the place of the line, until it's there (past.css) */
-  .bars{display:grid;gap:9px;margin-top:20px;& li{display:grid;grid-template-columns:8em minmax(0,1fr) 5.6em;align-items:center;gap:12px;font-size:16px;color:var(--dim)} & b{text-align:right;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+  .bars{display:grid;gap:9px;margin-top:20px;& li{display:grid;grid-template-columns:8em minmax(0,1fr) 5.6em;align-items:center;gap:12px;font-size:16px;color:rgb(255 255 255/.9)} & b{text-align:right;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
     & i{height:8px;transform:skewX(-14deg);background:rgb(255 255 255/.2);overflow:hidden;position:relative;&::after{content:'';position:absolute;inset:0;transform-origin:0 0;transform:scaleX(var(--n));background:#fff}} & .now i::after{background:linear-gradient(90deg,#ff9ecf,#ffe08a 28%,#9dffc4 52%,#8fd3ff 76%,#d5b3ff)}}
   .odd{margin-top:14px;padding:11px 15px;border-radius:12px;background:#ffd54a1f;color:#ffe59a;box-shadow:inset 0 0 0 1px #ffd54a66;font-weight:500;font-size:16px;line-height:1.4}
   .big .nopic{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;padding:12%;background:#171b22;color:#fff}
@@ -618,7 +618,7 @@ body:has(#card[open]) #fx{visibility:hidden}
 
 /* After the visual check: small windows, rows that slide, words on empty cards */
 [data-look=art]{
-  .top .what{margin:0;font-size:16px;color:rgb(255 255 255/.8);white-space:nowrap}
+  .top .what{margin:0;font-size:16px;color:rgb(255 255 255/.9);white-space:nowrap}
   .foot .at{display:flex;gap:10px;align-items:baseline;justify-content:center}
   [data-worth]{display:none;font-size:15px}
   .plate h2{white-space:normal!important}.plate h2 span{display:block;white-space:nowrap;line-height:1.02}

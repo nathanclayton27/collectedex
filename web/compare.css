@@ -71,3 +71,10 @@ main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*,#charts{max-width
   .choose .seg:first-child{padding-right:30px;mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}
   .pick input{height:44px;border-radius:22px}#picked button{height:44px;border-radius:22px}
 }
+
+/* On paper: black on white. Browsers leave out the backgrounds and only make white text pale gray. */
+@media print{
+  :root{color-scheme:light;--dim:#000;--line:#999}html,body{background:#fff!important}
+  body *{color:#000!important;-webkit-text-fill-color:currentcolor!important;text-shadow:none!important}body text{fill:#000!important}h1{background:none!important}
+  body :is(input,select,button),.seg{background:none!important}.back,dialog,#room{display:none!important}
+}

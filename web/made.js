@@ -21,6 +21,11 @@ export function tidy(b) {
 }
 export const listOf = l => (Array.isArray(l) ? l : []).map(tidy).filter((b, i, all) => b && all.findIndex(x => x?.id === b.id) === i);
 export const made = () => { try { return listOf(JSON.parse(store.get(KEY))); } catch { return []; } };
+// Someone's own lists that fit what was typed, by every word of it: { key, name, n, first }. first: it's asked for by its name, so it leads. lists: [key, name, how many cards, other words for it].
+export function ownBy(text, lists) {
+  const cut = s => s.normalize('NFD').replace(/[\u0300-\u036f’']/g, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean), said = cut(text); if (said.join('').length < 3) return [];
+  return lists.flatMap(([key, name, n, more = '']) => { const w = cut(name), all = [...w, ...cut(more)]; return n && said.every(s => all.some(x => x.startsWith(s))) ? [{ key, name, n, first: !!more || w.every(x => said.includes(x)) }] : []; });
+}
 export const madeOne = id => made().find(b => b.id === id) ?? null;
 // Read again before every change, so two open tabs don't undo each other's. Both say whether it was saved.
 export const keepMade = b => { const l = made(), i = l.findIndex(x => x.id === b.id), t = tidy(b); if (!t) return false; if (i < 0) l.unshift(t); else l[i] = t; return store.set(KEY, JSON.stringify(l)); };

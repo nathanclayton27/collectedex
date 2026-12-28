@@ -1,7 +1,7 @@
 // Binders someone puts together themselves: their pockets, how they're kept, and as a link.
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { addPage, dropMade, dropPage, empty, fromLink, keepMade, linkOf, listOf, made, madeOne, MOST, movePage, nameless, newId, perPage, pour, put, resize, tidy, whole } from '../web/made.js';
+import { addPage, dropMade, dropPage, empty, fromLink, keepMade, linkOf, listOf, made, madeOne, MOST, movePage, nameless, newId, ownBy, perPage, pour, put, resize, tidy, whole } from '../web/made.js';
 
 const box = new Map(); globalThis.localStorage = { getItem: k => box.get(k) ?? null, setItem: (k, v) => { box.set(k, String(v)); } }; beforeEach(() => box.clear());
 const ids = n => Array.from({ length: n }, (_, i) => `${500000 + i * 37 % 9973}-${['n', 'r', 'h', '1h'][i % 4]}`), A = '100-n', B = '200-r', C = '300-h', card = l => l.filter(Boolean);
@@ -44,4 +44,9 @@ test('a link opens the same binder, and says nothing else', () => {
 test('a broken link opens nothing, and can’t bring anything along', () => {
   for (const x of ['', '~', '!!!', 'AAAA', '____________', 'AP__', 'x'.repeat(5000)]) { const b = fromLink(x); assert.ok(b === null || b.slots.length <= MOST, x.slice(0, 20)); }
   assert.equal(fromLink(`${linkOf({ slots: [A], size: '3', name: '<script>alert(1)</script>' }).slice(5)}`).name.includes('<'), false);
+});
+test('one’s own lists by their name', () => {
+  const l = [['made=a', 'Théo’s dogs & cats', 12], ['made=b', 'Charizards I want', 40], ['made=c', 'Empty one', 0], ['mine=all', 'My collection', 300, 'my cards owned'], ['wish=all', 'My wish list', 7, 'wishlist wanted wants']], got = t => ownBy(t, l).map(x => x.key + (x.first ? '!' : '')).join(' ');
+  assert.equal(got('theos dogs'), 'made=a'); assert.equal(got("Théo's dogs & cats"), 'made=a!'); assert.equal(got('charizard'), 'made=b'); assert.equal(got('charizard 4/102'), ''); assert.equal(got('empty'), '', 'nothing in it');
+  for (const t of ['my collection', 'collection', 'my cards']) assert.equal(got(t), 'mine=all!', t); for (const t of ['wish list', 'my wish', 'wishlist']) assert.equal(got(t), 'wish=all!', t); assert.equal(got('my'), '', 'too short to mean anything'); assert.equal(got(''), '');
 });
