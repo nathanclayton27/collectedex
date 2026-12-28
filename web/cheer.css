@@ -1,0 +1,20 @@
+/* The moment a page is full (cheer.js). It lies above the binder and lets every press through. */
+.cheer{position:fixed;inset:0;z-index:60;pointer-events:none;transition:opacity .4s}.cheer.gone{opacity:0}
+.cheer>*{position:absolute}
+.cheer .falls{opacity:0;transform-origin:50% 60%}.cheer .falls img{display:block;width:100%;height:100%;object-fit:contain;border-radius:4.5%/3.2%}
+.cheer .falls.go{animation:cheer-fall .62s cubic-bezier(.3,0,.2,1) both}
+@keyframes cheer-fall{0%{opacity:0;transform:translateY(-34%) scale(1.42) rotate(-5deg);filter:drop-shadow(0 46px 30px #000c)}22%{opacity:1}56%{transform:none;filter:drop-shadow(0 0 0 #0000)}72%{transform:scale(1.035)}88%,100%{transform:none;opacity:1}}
+/* The light goes from the lower left to the upper right, like the names. The page's edge lights up as it passes. */
+.cheer .foil{overflow:hidden;border-radius:7px;mix-blend-mode:screen;animation:cheer-edge 1.5s var(--late) both}
+.cheer .foil::before{content:'';position:absolute;inset:-30%;background:linear-gradient(115deg,#0000 32%,#ff8fc23d 38%,#ffb3d6a6 42%,#ffe58fb8 46%,#ffffffd9 50%,#9bffd0b0 54%,#93eeffa6 58%,#bfa6ff4d 63%,#0000 69%);animation:cheer-run 1.15s var(--late) cubic-bezier(.45,.05,.35,1) both}
+@keyframes cheer-run{from{transform:translateX(-85%)}to{transform:translateX(85%)}}
+@keyframes cheer-edge{0%{box-shadow:inset 0 0 0 1px #fff0,0 0 0 #fff0}45%{box-shadow:inset 0 0 0 2px #fffc,0 0 44px #ffffff4d}100%{box-shadow:inset 0 0 0 1px #fff0,0 0 70px #fff0}}
+.cheer .words{display:grid;place-items:center;opacity:0}
+.cheer.say .words{opacity:1;transition:opacity .25s .12s}
+.cheer .words::before{content:'';position:absolute;left:-6%;right:-6%;top:50%;height:min(58%,300px);translate:0 -50%;background:radial-gradient(closest-side,#07090edb,#07090e9e 52%,#07090e00)}
+.cheer b{position:relative;max-width:94%;padding:.12em .1em .2em;text-align:center;text-wrap:balance;font:650 clamp(30px,5.4vw,68px)/1.02 Anybody,'Arial Black',sans-serif;letter-spacing:-.005em;
+  background:linear-gradient(100deg,#ffb3d6,#ffe58f 20%,#fff 42% 58%,#93eeff 80%,#bfa6ff) 100% 0/230% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:#0000;color:#fff}
+.cheer.say b{animation:cheer-words 1.9s cubic-bezier(.2,.8,.2,1) both}.cheer.all b{font-size:clamp(38px,8vw,112px)}
+@keyframes cheer-words{from{transform:scale(.86);background-position:100% 0}40%{transform:none}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.cheer.say b{animation:none;background-position:50% 0}.cheer,.cheer.say .words{transition:none}}
+@media(forced-colors:active){.cheer .words::before{background:Canvas}.cheer b{-webkit-text-fill-color:CanvasText;background:none}}

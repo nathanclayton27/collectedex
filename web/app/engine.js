@@ -76,7 +76,7 @@ let queued = 0;
 function beginTurn(dir, next = S.spread + dir) {
   const b = S.b, book = $('.book', app);
   if (!book || S.mode === 'list' || S.busy || turning || next < 0 || next >= spreads(b)) return null;
-  const from = $('.spread', book), to = spreadEl(b, next);
+  cheers?.hush(); const from = $('.spread', book), to = spreadEl(b, next);
   book.append(to);
   turning = { had: from.contains(document.activeElement), dir, next, from, to, t: 0, fx: look.turn({ book, from, to, dir, next, binder: b }) };
   turning.fx.set(0);
@@ -220,7 +220,7 @@ export const pinSwitch = () => `<div class="acts">${markSwitch()}<button class="
 export function setSize(cols, rows) {
   if (cols === S.cols && rows === S.rows) return;
   if (S.busy || turning) { setTimeout(setSize, 90, cols, rows); return; }
-  const first = S.spread && cardsOn(S.b, S.spread)[0]; Object.assign(S, { cols, rows }); store.set('size', sizeName(cols, rows)); S.spread = first ? spreadOf(S.b, first) : 0;
+  const first = S.spread && cardsOn(S.b, S.spread)[0]; Object.assign(S, { cols, rows }); store.set('size', sizeName(cols, rows)); if (pinned(S.b)) { S.b.filter.size = sizeName(cols, rows); keepPin(S.b); } /* on the shelf it's as tall as its pages */ S.spread = first ? spreadOf(S.b, first) : 0;
   redraw(() => {}).then(() => { look.resized($('.book', app)); sizeShown(); });
 }
 onSize(setSize); [S.cols, S.rows] = sizeFrom(store.get('size', 3));
@@ -325,10 +325,28 @@ function keepSides() { const k = sides(); if (k !== was) { was = k; S.spread = s
 // A card or its tick changed.
 const full = () => S.b?.cards.length > 4 && !S.b.ids && !S.b.now?.filtered && S.b.cards.every(owned);
 function celebrate() { if (dlg.open) say(`Complete: you have all ${S.b.cards.length.toLocaleString('en-US')} ${S.prints ? 'versions' : 'cards'} of ${titleOf(S.b)}!`); else { say(`Complete: you have all ${S.b.cards.length.toLocaleString('en-US')} ${S.prints ? 'versions' : 'cards'} of ${titleOf(S.b)}!`); } look.party?.(); }
+// A page is full: the card drops in and light runs over the page (cheer.js), once for each page. With a card open it waits until that's back in its pocket. Without movement or 3D effects there are only the words.
+const cheered = new Set(store.get('cheered', [])); let due = null, cheers;
+function filled(cards, whole) {
+  if (dlg.open && whole) setTimeout(celebrate, 60);
+  const b = S.b, mine = new Set(cards), pages = S.view === 'binder' && b && !b.ids && !b.filter.own && S.mode !== 'list' && S.cols * S.rows > 3 ? pagesOf(b) : [], id = l => `${b.key} ${l.find(Boolean).id} ${l.filter(Boolean).length}`;
+  const now = pages.flatMap((l, i) => l.some(c => mine.has(c)) && l.filter(Boolean).length > 2 && l.every(c => !c || owned(c)) && !cheered.has(id(l)) ? [i] : []);
+  for (const i of now) cheered.add(id(pages[i])); if (now.length) store.set('cheered', [...cheered].slice(-500));
+  if (now.length || whole) { due = { b, pages: now, mine, whole }; if (!dlg.open) setTimeout(moment, 60); }
+}
+async function moment() {
+  const d = due; due = null; if (!d || S.b !== d.b || S.view !== 'binder' || dlg.open) return;
+  const seen = $$('.page[data-p]', app).filter(p => d.pages.includes(+p.dataset.p) || d.whole), n = d.pages.map(i => i + 1), still = calm.matches || store.get('3d', true) === false;
+  if (d.whole && (still || !seen.length || S.mode === 'list')) return celebrate(); if (!seen.length) return;
+  const here = seen.map(p => +p.dataset.p + 1).sort((x, y) => x - y), words = d.whole ? `${titleOf(S.b)} is complete` : here.length > 1 ? `Pages ${here[0]} and ${here.at(-1)} are complete` : `Page ${here[0]} is complete`;
+  if (still) return say(words);
+  try { cheers ??= await import('../cheer.js'); } catch { return say(words); }
+  if (S.b === d.b && !dlg.open && seen[0].isConnected) cheers.cheer({ pages: seen, pockets: seen.flatMap(p => $$('.pocket[data-card]', p)).filter(p => d.mine.has(byId.get(p.dataset.card))), words, all: d.whole, light: force => d.whole ? look.party?.() : look.flash?.(force) });
+}
 // Said once: a browser that saves nothing would lose the cards without a word.
 let warned = false; const warn = above => { if (warned || have.kept() && wants.kept()) return; warned = true; setTimeout(say, 80, 'This browser isn’t saving your cards. They’ll be gone when you close this page.', 5000, above); };
-function mark(c, on) { const was = full(); have.mark(c, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on && wants.has(c)) { wants.mark(c, false); say('Added to your collection and taken off your wish list.'); } refresh(); }
-useMarking({ mark(cards, on) { const was = full(); have.markAll(cards, on); warn(); if (on && !was && full()) setTimeout(celebrate, 60); if (on) wants.markAll(cards.filter(wants.has), false); }, turn: dir => turn(dir), wished: wants.has, wish: cards => wants.markAll(cards, true), refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
+function mark(c, on) { const was = full(); have.mark(c, on); warn(); if (on) filled([c], !was && full()); if (on && wants.has(c)) { wants.mark(c, false); say('Added to your collection and taken off your wish list.'); } refresh(); }
+useMarking({ mark(cards, on) { const was = full(); have.markAll(cards, on); warn(); if (on) filled(cards, !was && full()); if (on) wants.markAll(cards.filter(wants.has), false); }, turn: dir => turn(dir), wished: wants.has, wish: cards => wants.markAll(cards, true), refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
 const setMarking = on => { if (S.busy) return; redraw(() => { S.marking = on; startMarking(); }).then(() => { if (document.activeElement === document.body) $('[data-marking]', app)?.focus({ preventScroll: true }); }); };
 
 // ── routes ── ?p=charizard&line=1&kind=gold, ?set=delta-reign, ?kind=gold-star, ?t=misty, ?artist=…
@@ -357,7 +375,7 @@ export async function fromAddress() {
   if (!b) { look.setPlace(history.state?.place); S.view = 'home'; draw(); if (key) { say(/^mine=/.test(key) ? 'No cards here yet. Open a card and choose “Add to my collection”.' : /^wish=/.test(key) ? 'Your wish list is empty. Open a card and choose “Add to wish list”.' : 'There’s no binder at this address.'); history.replaceState(history.state, '', ROOT); } return; }
   Object.assign(b.filter, filtersFrom(q, key));
   try { await load(b); if (mine !== opening) return; } catch (e) { console.error(e); if (mine !== opening) return; S.view = 'home'; draw(); say('The cards didn’t load. Please try again.'); return; }
-  S.view = 'binder'; S.b = b; choose(b); S.spread = spreadOfFirst(history.state?.first);
+  [S.cols, S.rows] = sizeFrom(pinned(b) && b.filter.size || store.get('size', 3)); S.view = 'binder'; S.b = b; choose(b); S.spread = spreadOfFirst(history.state?.first);
   const id = q.get('card'), c = id && /^\d+(-\w+)?$/.test(id) && b.all.find(x => x.id === id);
   if (c && b.cards.includes(c)) S.spread = spreadOf(b, c); draw(); keepSpread();
   history.replaceState(history.state, '', addressOf(b)); // as this site writes it: else closing a card with Back draws the whole binder again
@@ -388,7 +406,7 @@ export async function openBinder(key, tile, filter, card, first) {
   if (filter || !pinned(b)) Object.assign(b.filter, { by: '', own: '' }, filter ?? { line: false, form: '', kind: '' });
   const slow = setTimeout(() => tile?.classList.add('waiting'), 250);
   try { await load(b); } catch (e) { console.error(e); if (mine === opening) { S.busy = loading = false; say('The cards didn’t load. Please try again.'); } return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
-  if (mine !== opening) return; loading = false;
+  if (mine !== opening) return; loading = false; [S.cols, S.rows] = sizeFrom(pinned(b) && b.filter.size || store.get('size', 3));
   const c = card && cardIn(b, ...card);
   const show = () => { if (panelNow()) leavePanel(); S.view = 'binder'; S.b = b; const at = c && (b.cards.includes(c) ? c : b.cards.find(x => x.grp === c.grp)); S.spread = at ? spreadOf(b, at) : first ? spreadOfFirst(first) : 0; draw(); S.busy = true; route(); return $('.view', app); };
   if (!calm.matches) await safely(look.enter({ b, tile, show })); else show();
@@ -400,7 +418,7 @@ export async function openBinder(key, tile, filter, card, first) {
 export async function goHome(popped) {
   if (loading) drop(); if (S.busy) { soon(() => S.view === 'binder' && goHome(popped)); return; } S.busy = true; opening++; if (popped) look.setPlace(history.state?.place); else look.forget?.();
   const show = () => { S.view = 'home'; draw(); S.busy = true; if (!popped) { const over = !!history.state?.paper; if (over) history.replaceState({}, ''); route(over); } return $('.view', app); };
-  if (!calm.matches) await safely(look.exit({ b: S.b, show })); else show();
+  cheers?.hush(); if (!calm.matches) await safely(look.exit({ b: S.b, show })); else show();
   S.busy = false;
 }
 
@@ -507,11 +525,11 @@ async function closeCard(popped) {
   for (const q of $$('.away')) if (q !== p) q.classList.remove('away');
   p?.classList.add('away'); dlg.scrollTop = 0;
   if (!calm.matches) await safely(look.close({ c, big: $('.big', dlg), pane: $('.pane', dlg), rect }));
-  dlg.close(); S.card = null; p?.classList.remove('away'); S.busy = false; p?.focus({ preventScroll: true }); refresh(); keepSpread(); look.settled?.();
+  dlg.close(); S.card = null; p?.classList.remove('away'); S.busy = false; p?.focus({ preventScroll: true }); refresh(); keepSpread(); look.settled?.(); if (due) setTimeout(moment, 60);
 }
 // The browser closed the dialog by itself (Escape twice in Chrome).
 dlg.addEventListener('close', () => listen(false));
-dlg.addEventListener('close', () => { if (!S.card || dlg.open) return; S.card = null; S.busy = false; for (const p of $$('.away')) p.classList.remove('away'); goBack(ours); refresh(); look.settled?.(); });
+dlg.addEventListener('close', () => { if (!S.card || dlg.open) return; S.card = null; S.busy = false; for (const p of $$('.away')) p.classList.remove('away'); goBack(ours); refresh(); look.settled?.(); if (due) setTimeout(moment, 160); });
 function stepCard(dir) {
   const list = S.mode === 'list' ? sorted(S.b) : S.b.cards, at = list.findIndex(x => x.id === S.card);
   // Another version of a card may not be in the binder itself: go on from where its card is.
@@ -595,7 +613,7 @@ document.addEventListener('click', e => {
   else if (turning && at('.book')) { if (landNow()) { const p = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pocket[data-card]'); if (p) openCard(p.dataset.card, p); } }
   else if (el = at('[data-card]')) openCard(el.dataset.card, el);
   else if (el = at('[data-open]')) { e.preventDefault(); openBinder(el.dataset.open, el, el.dataset.kind ? { kind: el.dataset.kind, line: false, form: '' } : undefined, el.dataset.in && [el.dataset.in, el.dataset.no, $('#q', app)?.value]); }
-  else if (at('[data-pin]')) { const on = !pinned(S.b); pin(S.b, on); refresh(); say(on ? 'Pinned to the front page.' : 'Unpinned.'); }
+  else if (at('[data-pin]')) { const on = !pinned(S.b); if (on) S.b.filter.size = sizeName(S.cols, S.rows); pin(S.b, on); refresh(); say(on ? 'Pinned to the front page.' : 'Unpinned.'); }
   else if (at('[data-home]')) { if (performance.now() - closed > 500) goHome(); }
   else if (el = at('[data-turn]')) turn(+el.dataset.turn);
   else if (dlg.open && at('#card') && !at('.pane, .big')) closeCard();

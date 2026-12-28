@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="web/fonts.css">
 <link rel="stylesheet" href="web/compare.css">
 <link rel="stylesheet" href="web/collection.css">
+<link rel="stylesheet" href="web/shelf.css">
 </head>
 <body>
 <div id="room" aria-hidden="true"></div>
@@ -43,6 +44,13 @@
   <h2>No cards yet</h2>
   <p>Type their numbers below, open a card and choose “Add to my collection”, or press “Mark owned” in a binder to add many at once. Have a list in another app? <a href="#bring">Add it here</a>. This page then shows what you have, what it’s worth and which binders are closest to complete.</p>
   <p><a class="big" href="./">Find your first binder</a></p>
+ </section>
+ <section id="shelf" class="card" hidden>
+  <div class="row"><h2>Your shelf</h2>
+   <div class="seg" role="group" aria-label="What the spines show"><button type="button" data-spine="own">Own art</button><button type="button" data-spine="one">One picture</button></div>
+   <button type="button" class="big plain" id="pick" hidden>Choose the picture</button></div>
+  <div class="boards"></div>
+  <p class="sub note"></p>
  </section>
  <section id="numbers" class="card">
   <h2>Add cards by number</h2>
@@ -122,6 +130,13 @@
  </section><!--end-->
  <p class="ways"><a href="./">All binders</a><a href="compare">Compare binders</a><a href="about">About</a><a href="privacy">Privacy</a></p>
 </main>
+<dialog id="pickart" aria-labelledby="pickart-name">
+ <header><h2 id="pickart-name">Choose the picture</h2><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+ <div class="peek" aria-hidden="true"></div>
+ <label>Move it<input type="range" min="0" max="100" aria-label="Move the picture up or down"></label>
+ <form><input type="search" aria-label="Search for a card" placeholder="Pokémon, set or card" autocomplete="off" enterkeyhint="search"><p class="found" role="status"></p></form>
+ <div class="arts" role="group" aria-label="Cards"></div>
+</dialog>
 <script>
 // Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
 addEventListener('error', function (e) {

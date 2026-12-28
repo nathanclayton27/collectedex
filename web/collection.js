@@ -17,7 +17,7 @@ const show = (id, on) => { document.getElementById(id).hidden = !on; };
 let someone; // who's signed in
 let near = read('near', 'set'), long = false, now = null;
 async function draw() {
-  const ids = have.list(), wants = wish.list();
+  const ids = have.list(), wants = wish.list(); $('.hero').classList.toggle('full', ids.length > 0);
   for (const id of ['worth', 'near', 'series', 'acts']) show(id, ids.length); show('share', ids.length || wants.length); show('wished', wants.length); show('none', !ids.length && !wants.length); show('which', ids.length && wants.length); for (const id of ['sheet', 'clear']) document.getElementById(id).disabled = !ids.length; $('#save').disabled = !ids.length && !wants.length;
   if (wants.length) wishes(wants).catch(() => {});
   if (!ids.length) { $('#sum').textContent = 'The cards you have, all in one place.'; $('#fan').innerHTML = ''; fanned = ''; now = null; return; }
@@ -27,7 +27,16 @@ async function draw() {
   $('#sum').innerHTML = `<b>${usd(t.value)}</b>for ${some(t.versions, 'card')}${t.versions > t.cards ? `, ${count(t.cards)} of them different` : ''}<small>TCGplayer market prices as of ${day}${t.unpriced ? `, ${some(t.unpriced, 'card')} without a price` : ''}</small>`;
   const then = since(read('past', []), all.asOf.slice(0, 10), now.best); write('past', then.past);
   if (then.from && Math.abs(then.change) >= .01) $('#sum').insertAdjacentHTML('beforeend', `<small>${then.change > 0 ? 'Up' : 'Down'} ${usd(Math.abs(then.change))} since ${new Date(`${then.from}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small>`);
-  tiles(); eras(); fan(); earlier(all.asOf.slice(0, 10), shelves.sets);
+  tiles(); eras(); fan(); stand(); earlier(all.asOf.slice(0, 10), shelves.sets);
+}
+// The pinned binders on their shelf (shelf.js), or the sets with the most of someone's cards while nothing is pinned.
+let standing;
+function stand() {
+  const box = $('#shelf'), pins = () => { const l = read('pins', []); return Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; };
+  if (standing) { standing.then(s => s?.draw()).catch(e => console.warn(e)); return; }
+  // Its place is kept free until it's there, so nothing below it jumps.
+  const n = Math.min(40, pins().length || Math.min(10, now?.sets.length ?? 0)); if (n) { box.hidden = false; const b = $('.boards', box), wide = b.clientWidth; b.style.minHeight = `${Math.ceil(n * 68 / wide) * (wide < 560 ? 300 : 440)}px`; }
+  standing = import('./shelf.js').then(m => m.shelf(box, { read, write, esc, pins, prints: () => read('prints', true) !== false, spare: () => (now?.sets ?? []).toSorted((a, b) => b.have - a.have).slice(0, 10).map(s => s.key) })).catch(e => { standing = null; box.hidden = true; console.warn(e); });
 }
 // The same cards on earlier days (past.js). It loads their prices when its place on the page is near.
 let line;

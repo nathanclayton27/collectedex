@@ -4,7 +4,7 @@ import { startSync } from './sync.js';
 import { fromGoogle, toGoogle } from './google.js';
 
 const LIBRARY = new URL('./vendor/supabase-2.121.0.min.js', import.meta.url).href;
-const yes = v => typeof v === 'boolean', SETTINGS = { cond: v => ['nm', 'lp', 'mp', 'any'].includes(v), prizes: yes, prints: yes };
+const yes = v => typeof v === 'boolean', SETTINGS = { cond: v => ['nm', 'lp', 'mp', 'any'].includes(v), prizes: yes, prints: yes, shelf: v => typeof v === 'string' && /^(own|one)(:[\w@-]{0,80}:\d{0,3})?$/.test(v) };
 const WATCHED = new Set(['binder-have', 'binder-wish', 'binder-pins', ...Object.keys(SETTINGS).map(k => 'binder-' + k)]);
 const id = x => /^[0-9a-z-]+$/.test(x), read = k => { try { return JSON.parse(store.get('binder-' + k)); } catch { return null; } }, write = (k, v) => store.set('binder-' + k, JSON.stringify(v));
 const settings = o => Object.fromEntries(Object.entries(SETTINGS).map(([k, fits]) => [k, o[k]]).filter(([k, v]) => SETTINGS[k](v)));

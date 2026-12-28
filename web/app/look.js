@@ -660,7 +660,8 @@ export const look = {
   keepPlace: () => H ? back = { browse: app.scrollTop > H.h * .3, top: Math.round(app.scrollTop), at: clamp(H.goal || Math.max(H.at, 0) || 0, 0, H.sets.length - 1), q: $('#q', H.view)?.value || undefined } : back,
   setPlace(p) { back = p ?? null; },
   forget() { if (back) back.q = undefined; },
-  // A binder is complete: the lamp bursts a few times.
+  // A page is complete: the lamp bursts once. A binder is: a few times.
+  flash(force = 1) { if (!calm.matches) bd.burst(force); },
   party() { if (calm.matches) return; const at = dlg.open ? room : bd; [0, 260, 620].forEach((ms, i) => setTimeout(() => at.burst(1.6 - i * .3), ms)); if (dlg.open) sweep($('.big:not(.ghost)', dlg), 900); },
 
   home() {
