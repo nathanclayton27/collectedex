@@ -1,19 +1,42 @@
-// The shelf on "My collection": pinned binders as spines, as tall as their pages and as thick as they have many. The card art on a spine is gray and fills with color, card by card.
+// The shelf on "My collection": pinned binders as spines, as tall as their pages and as thick as they have many. The card art on a spine is tinted in one color and gets its own back from below, card by card.
 // Two designs: each binder with its own art, or one picture across all of them, a card someone picks. What was chosen is kept as "own", or "one:<card>:<up or down, 0 to 100>".
 import { pathOf } from './share.js';
 import { made } from './made.js';
+import { getJson } from './pages.js';
 
 const count = n => n.toLocaleString('en-US');
-const TALL = { 1: .62, 2: .74, 3: .88, 4: 1 }, GAP = 3;
-// How much of its spine's art a card gives: left, top, right, bottom of its picture, and where on it to look (faces are above the middle). A full art ends where its attacks begin.
+const TALL = { 1: .62, 2: .74, 3: .88, 4: 1 }, GAP = 4;
+// How much of its spine's art a card gives: left, top, right, bottom of its picture, and where on it to look (faces are above the middle). A full art begins under its name and ends where its attacks begin.
 export function framed(c) {
-  const full = c.tags?.includes('full-art') || c.tags?.includes('alt-art') || c.area?.kind === 'full' || !c.area?.box, [l, t, r, b] = full ? [.045, .035, .955, .58] : c.area.box;
-  return { l, t, r, b, at: .4 };
+  const is = t => c.tags?.includes(t), full = is('full-art') || is('alt-art') || c.area?.kind === 'full' || !c.area?.box, [l, t, r, b] = full ? [.045, .125, .955, .57] : c.area.box;
+  return { l, t: Math.max(t, under(is, full, c.d)), r, b, at: .4 };
 }
-// The picture's size and place so that a strip of it, wide × high, is filled. at: 0 shows the top of the art, 1 the bottom.
-export function strip({ l, t, r, b, at }, wide, high, y = at) {
-  const w = Math.max(wide / (r - l), high / ((b - t) * 1.3968)), h = w * 1.3968, room = (b - t) * h - high;
-  return { w, x: -(l * w + ((r - l) * w - wide) / 2), y: -(t * h + room * Math.min(1, Math.max(0, y))) };
+// Where the lines of text over the art end: "Evolves from" since Diamond & Pearl, and on full arts the rule of a LV.X, a Tera Pokémon, a Pokémon Tool, a Mega or two people at once, "Dynamax", "Ancient", and a trainer's name, which stood lower until 2016.
+const under = (is, full, d) => is('lv-x') ? .15 : !full ? d >= 200705 ? .124 : 0 : is('tool') ? .2 : is('ex-old') ? .178 : is('tag-team') && is('trainer') || is('ex') && d >= 202303 ? .17 : d >= 201103 && d < 201702 || is('trainer') && is('alt-art') ? .16 : is('vmax') ? .155 : is('gx') || d >= 202303 ? .146 : .13;
+// The picture's size and place so that a strip of it, wide × high, is filled. y: 0 shows the top of the art, 1 the bottom. Where the strip is so high that it shows all of the art from top to bottom, y goes from left to right. Without y it's where faces are.
+export function strip({ l, t, r, b, at }, wide, high, y = null) {
+  const w = Math.max(wide / (r - l), high / ((b - t) * 1.3968)), h = w * 1.3968, side = (r - l) * w - wide, down = (b - t) * h - high, go = (room, at) => room * Math.min(1, Math.max(0, y ?? at));
+  return { w, x: -(l * w + go(side, .5)), y: -(t * h + go(down, at)), at: down > side ? at : .5 };
+}
+// Upright on a spine of its own: the art as high as the spine's upper part, with what's at `mid` (0 left, 1 right) in the middle.
+export const PART = .73;
+export function upright(c, wide, high, mid = .5) {
+  const f = framed(c), w = Math.max(high * PART / ((f.b - f.t) * 1.3968), wide / (f.r - f.l)), left = Math.min(f.r * w - wide, Math.max(f.l * w, (f.l + (f.r - f.l) * mid) * w - wide / 2));
+  return { w, x: -left, y: -f.t * w * 1.3968 };
+}
+// Where to look in a picture so small that only the big things are left: the part of that width with the most going on, rather high up and rather in the middle, which is where faces are.
+export function busiest(px, w, h, share) {
+  const col = new Float64Array(w), at = (x, y, i) => px[(y * w + x) * 4 + i];
+  for (let y = 1; y < h - 1; y++) { const weight = Math.exp(-(((y / h - .4) / .32) ** 2)); for (let x = 1; x < w - 1; x++) { let d = 0; for (let i = 0; i < 3; i++) d += Math.abs(at(x + 1, y, i) - at(x - 1, y, i)) + Math.abs(at(x, y + 1, i) - at(x, y - 1, i)); col[x] += Math.min(d, 420) * weight; } }
+  const n = Math.max(1, Math.min(w, Math.round(share * w))); let sum = 0, best = -1, mid = .5; for (let x = 0; x < w; x++) { sum += col[x] - (x >= n ? col[x - n] : 0); if (x < n - 1) continue; const m = (x + 1 - n / 2) / w, s = (sum + 1) * (1 - .5 * Math.abs(m - .5)); if (s > best) { best = s; mid = m; } }
+  return mid;
+}
+// The middle of what's to be seen in a loaded picture, for a spine that shows this share of the art's width. Only for cards that aren't in site/faces.json, where someone has looked.
+const mids = new Map();
+export function middle(img, c, share) {
+  const k = `${c.img} ${share.toFixed(1)}`; if (mids.has(k)) return mids.get(k); let m = .5;
+  try { const { l, r, b, t } = framed(c), w = 48, h = Math.max(8, Math.round(48 * (b - t) * 1.3968 / (r - l))), cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(img, l * img.naturalWidth, t * img.naturalHeight, (r - l) * img.naturalWidth, (b - t) * img.naturalHeight, 0, 0, w, h); m = busiest(x.getImageData(0, 0, w, h).data, w, h, share); } catch {}
+  mids.set(k, m); return m;
 }
 // Which spines stand on which board, so that they're as large as they can be: { rows: [[spine]], k } for a board of that width.
 export function boards(spines, width, tall) {
@@ -28,16 +51,17 @@ export function boards(spines, width, tall) {
 export function shade(px) {
   let x = 0, y = 0, sat = 0, n = 0;
   for (let i = 0; i < px.length; i += 4) { const [r, g, b] = [px[i], px[i + 1], px[i + 2]].map(v => v / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; if (d < .06) continue; const h = (hi === r ? (g - b) / d + 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) * Math.PI / 3, w = d * d; x += Math.cos(h) * w; y += Math.sin(h) * w; sat += d * w; n += w; }
-  if (!n) return ['hsl(220 12% 34%)', 'hsl(220 14% 14%)']; const h = Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360), s = Math.round(Math.min(62, 18 + sat / n * 60)); return [`hsl(${h} ${s}% 36%)`, `hsl(${h} ${s}% 15%)`];
+  if (!n) return ['hsl(220 12% 40%)', 'hsl(220 14% 14%)']; const h = Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360), s = Math.round(Math.min(78, 26 + sat / n * 74)); return [`hsl(${h} ${s}% 43%)`, `hsl(${h} ${Math.min(66, s)}% 15%)`];
 }
 
-const wide = c => c.tags?.includes('full-art') || c.tags?.includes('alt-art') ? 1 : 0;
+// Which art looks best over a whole shelf: an alternate art or a special illustration, then another full art.
+const wide = c => ['alt-art', 'special-illustration-rare'].some(t => c.tags?.includes(t)) ? 2 : c.tags?.includes('full-art') ? 1 : 0;
 export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   const [data, base, sizes] = await Promise.all([import('./app/data.js'), import('./app/base.js'), import('./app/sizes.js')]), { S } = base;
   const board = box.querySelector('.boards'), $ = q => box.querySelector(q), saved = () => { const [kind, id = '', y = ''] = String(read('shelf', 'own')).split(':'); return { one: kind === 'one', id, y: /^\d+$/.test(y) ? Math.min(100, +y) / 100 : null }; };
-  let list = [], drawn = 0;
+  let list = [], drawn = 0, rowsNow = [];
   await data.needIndex();
-  const best = b => { const all = (b.whole ?? b.cards).filter(c => c.img), rich = [...all].sort((x, y) => (y.price ?? 0) - (x.price ?? 0)); return rich.find(c => c.area) ?? rich[0]; };
+  const faces = await getJson('data/faces.json').catch(() => ({})), best = b => { const any = (b.whole ?? b.cards).filter(c => c.img), up = any.filter(c => !/break|legend|v-union/.test(c.tags)), all = up.length ? up : any, alone = b.key.startsWith('p=') ? all.filter(c => c.sp?.length === 1) : [], rich = (alone.length ? alone : [...all]).sort((x, y) => (y.price ?? 0) - (x.price ?? 0)); return rich.slice(0, 8).find(c => faces[c.pid]) ?? rich[0]; };
 
   async function gather() {
     const own = made().filter(m => m.slots.some(Boolean)).map(m => ({ key: `made=${m.id}` })), mine = [...own, ...pins().filter(p => !/^(made|plan)=/.test(p.key))], keys = mine.length ? mine : spare().map(key => ({ key })); S.prints = prints();
@@ -58,31 +82,47 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
     const { one, id, y } = saved(), W = board.clientWidth; if (!W || !list.length) return;
     for (const b of box.querySelectorAll('[data-spine]')) b.setAttribute('aria-pressed', (b.dataset.spine === 'one') === one); $('#pick').hidden = !one;
     board.style.minHeight = ''; const tall = W < 560 ? 264 : 330, rows = boards(list, W - 12, tall); board.className = `boards ${one ? 'one' : 'own'}`;
-    board.innerHTML = rows.map((r, n) => `<div class="board">${r.map(s => `<div class="bk${s.p === 1 ? ' full' : ''}" data-key="${esc(s.key)}" style="--w:${s.w}px;--h:${s.h}px;--cw:${Math.round(s.h * Math.min(1.05, s.cols / s.rows * .8))}px;--c:${s.hero};--d:${s.dark}"><button type="button" class="sp" aria-expanded="false" aria-label="${esc(`${s.name}, ${count(s.got)} of ${count(s.all)}`)}"><span class="art gray"></span><span class="tint"><span class="art"></span></span><span class="edge"></span><span class="t">${esc(s.name)}</span><span class="n"${s.p * s.h > 1 && s.p * s.h < 29 ? ` style="bottom:${Math.round(s.p * s.h + 7)}px"` : ''}>${Math.floor(s.p * 100)}%</span></button><a class="cv" href="${esc(pathOf(s.key))}" tabindex="-1"><i></i><strong>${esc(s.name)}</strong><span>${count(s.got)} of ${count(s.all)}, ${s.cols}×${s.rows} pages</span><b>Open</b></a></div>`).join('')}</div>`).join('');
-    const spines = rows.flat(), els = [...board.querySelectorAll('.bk')]; requestAnimationFrame(() => els.forEach((e, i) => e.style.setProperty('--p', spines[i].p)));
-    if (one) picture(rows, id, y); else spines.forEach(async (s, i) => { const src = await find(picOf(s.card)); if (!src || !els[i].isConnected) return; const a = strip(framed(s.card), s.h, s.w); for (const x of els[i].querySelectorAll('.art')) Object.assign(x.style, { backgroundImage: `url("${src}")`, backgroundSize: `${a.w}px`, backgroundPosition: `${a.x}px ${a.y}px` }); els[i].classList.add('on'); });
+    board.innerHTML = rows.map((r, n) => `<div class="board">${r.map(s => `<div class="bk${s.p === 1 ? ' full' : s.p ? '' : ' none'}" data-key="${esc(s.key)}" style="--w:${s.w}px;--h:${s.h}px;--cw:${Math.round(s.h * Math.min(1.05, s.cols / s.rows * .8))}px;--c:${s.hero};--d:${s.dark}"><button type="button" class="sp" aria-expanded="false" aria-label="${esc(`${s.name}, ${count(s.got)} of ${count(s.all)}`)}"><span class="duo"><span class="art"></span></span><span class="real"><span class="art"></span></span><span class="veil"></span><span class="t"><span>${esc(s.name)}</span></span><span class="tk"></span><span class="n">${Math.floor(s.p * 100)}%</span></button><a class="cv" href="${esc(pathOf(s.key))}" tabindex="-1"><i></i><strong>${esc(s.name)}</strong><span>${count(s.got)} of ${count(s.all)}, ${s.cols}×${s.rows} pages</span><b>Open</b></a></div>`).join('')}</div>`).join('');
+    const spines = rowsNow = rows.flat(), els = [...board.querySelectorAll('.bk')]; requestAnimationFrame(() => els.forEach((e, i) => e.style.setProperty('--p', spines[i].p)));
+    if (one) picture(rows, id, y); else spines.forEach(async (s, i) => { const pic = await base.picture(picOf(s.card)), src = pic?.src; if (!src || !els[i].isConnected) return; const plain = upright(s.card, s.w, s.h), { l, r } = framed(s.card), a = upright(s.card, s.w, s.h, faces[s.card.pid]?.[0] / 100 || middle(pic, s.card, s.w / plain.w / (r - l))); for (const x of els[i].querySelectorAll('.art')) Object.assign(x.style, { backgroundImage: `url("${src}")`, backgroundSize: `${a.w}px`, backgroundPosition: `${a.x}px ${a.y}px` }); els[i].classList.add('on'); });
     spines.forEach(async (s, i) => { const pic = await base.picture(s.card.img); if (!pic || !els[i].isConnected) return; els[i].querySelector('.cv i').style.backgroundImage = `url("${pic.src}")`; const two = colorOf(pic, s.card); if (two) { els[i].style.setProperty('--c', two[0]); els[i].style.setProperty('--d', two[1]); } });
     fit(els); document.fonts?.ready.then(() => fit(els));
   }
   // One picture: every board shows it whole, each spine its own part.
   async function picture(rows, id, y) {
-    const c = data.byId.get(id) ?? (await kept(id)) ?? list.map(s => s.card).sort((a, b) => wide(b) - wide(a) || (b.price ?? 0) - (a.price ?? 0))[0], src = c && await find(picOf(c)); if (!src) return;
+    const c = data.byId.get(id) ?? (await kept(id)) ?? list.map(s => s.card).sort((a, b) => wide(b) - wide(a) || (b.price ?? 0) - (a.price ?? 0))[0], pic = c && await base.picture(picOf(c)), src = pic?.src; if (!src) return; const two = colorOf(pic, c); if (two) { board.style.setProperty('--c1', two[0]); board.style.setProperty('--d1', two[1]); }
     const lines = [...board.querySelectorAll('.board')], view = framed(c); shown = c; peek(src, view, rows[0], y);
     rows.forEach((r, n) => {
-      const wide = r.reduce((a, s) => a + s.w + GAP, -GAP), tall = Math.max(...r.map(s => s.h)), a = strip(view, wide, tall, y ?? view.at); let x = 0;
+      const wide = r.reduce((a, s) => a + s.w + GAP, -GAP), tall = Math.max(...r.map(s => s.h)), a = strip(view, wide, tall, y); let x = 0;
       r.forEach((s, i) => { const e = lines[n]?.children[i]; if (!e) return; for (const q of e.querySelectorAll('.art')) Object.assign(q.style, { backgroundImage: `url("${src}")`, backgroundSize: `${a.w}px`, backgroundPosition: `${a.x - x}px ${a.y - (tall - s.h)}px` }); e.classList.add('on'); x += s.w + GAP; });
     });
   }
   let shown = null;
   // The same small, in full color, over the cards to choose from.
   function peek(src, view, row, y) {
-    const e = document.querySelector('#pickart .peek'), W = e.clientWidth || 600, wide = row.reduce((a, s) => a + s.w + GAP, -GAP), tall = Math.max(...row.map(s => s.h)), k = Math.min(W / wide, 150 / tall), a = strip(view, wide * k, tall * k, y ?? view.at); let x = 0;
+    const e = document.querySelector('#pickart .peek'), W = e.clientWidth || 600, wide = row.reduce((a, s) => a + s.w + GAP, -GAP), tall = Math.max(...row.map(s => s.h)), k = Math.min(W / wide, 150 / tall), a = strip(view, wide * k, tall * k, y); let x = 0; slide.value = (y ?? a.at) * 100;
     e.innerHTML = row.map(s => { const w = s.w * k, h = s.h * k, o = `<i style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;background:url(&quot;${esc(src)}&quot;) ${(a.x - x).toFixed(1)}px ${(a.y - (tall * k - h)).toFixed(1)}px/${a.w.toFixed(1)}px"></i>`; x += w + GAP * k; return o; }).join(''); e.style.gap = `${GAP * k}px`;
   }
   // A card chosen on another day: its set's file has it. The choice says which one: "543954-r@temporal-forces".
   async function kept(id) { const [cid, set] = id.split('@'); if (!set) return null; if (data.byId.has(cid)) return data.byId.get(cid); try { const b = await data.findBinder(`set=${set}`); if (b) await data.load(b); } catch {} return data.byId.get(cid) ?? null; }
-  // Names get narrower letters first, then smaller ones, until they fit.
-  function fit(els) { for (const e of els) { const t = e.querySelector('.t'), room = e.offsetHeight - 46 - Math.max(0, (parseFloat(e.querySelector('.n')?.style.bottom) || 9) - 9); let s = Math.min(26, e.offsetWidth * .44), x = 106; const set = () => { t.style.fontSize = `${s}px`; t.style.fontStretch = `${x}%`; }; set(); while (t.offsetHeight > room && x > 52) { x -= 6; set(); } while (t.offsetHeight > room && s > 12) { s -= .5; set(); } } }
+  // Names: as large as the spine is thick, with narrower letters until they fit below the art, then on two or three lines if that makes them larger, then smaller ones, then further up over it. Short ones get wide letters.
+  const STEPS = [50, 75, 100, 125];
+  // How long each name is per point of its size, at four widths. All of them at once: the page is laid out four times, not four times each.
+  function measure(all) { for (const a of all) { a.long = []; a.s.style.fontSize = '20px'; } for (const x of STEPS) { for (const a of all) a.s.style.fontStretch = `${x}%`; for (const a of all) a.long.push(a.s.offsetHeight / 20); } }
+  // A name on n lines, as even as its words allow.
+  function lines(words, n) { if (n === 1) return [words.join(' ')]; let best = null, least = Infinity; for (let i = 1; i <= words.length - n + 1; i++) { const l = [words.slice(0, i).join(' '), ...lines(words.slice(i), n - 1)], long = Math.max(...l.map(x => x.length)); if (long < least) { least = long; best = l; } } return best; }
+  function fit(els) {
+    const all = els.map((e, i) => ({ e, s: e.querySelector('.t span'), name: rowsNow[i].name, w: e.offsetWidth, h: e.offsetHeight, n: 1 })), foot = 46, room = a => a.h * (1 - PART + .19) - foot, big = a => Math.min(a.w * [.56, .37, .27][a.n - 1], 46), size = a => Math.min(big(a), room(a) / a.long[0]);
+    for (const a of all) a.s.textContent = a.name; measure(all);
+    const put = a => { a.s.innerHTML = lines(a.name.split(' '), a.n).map(esc).join('<br>'); };
+    for (const n of [2, 3]) { const more = all.filter(a => a.n === n - 1 && size(a) < big(a) * .8 && a.name.split(' ').length >= n); if (!more.length) break; for (const a of more) { a.was = [a.long, size(a)]; a.n = n; put(a); } measure(more); for (const a of more) if (size(a) < a.was[1] * 1.12) { a.n = n - 1; a.long = a.was[0]; put(a); } }
+    for (const a of all) {
+      const long = x => { const i = Math.min(2, Math.floor((x - 50) / 25)); return a.long[i] + (a.long[i + 1] - a.long[i]) * (x - STEPS[i]) / 25; }; let px = size(a), up = room(a), x = 75;
+      const least = Math.min(big(a), 17); if (px < least) { up = Math.min(a.h - foot - 14, long(50) * least); px = Math.min(least, up / long(50)); }
+      while (x > 50 && long(x) * px > up) x -= 2.5; while (x < 125 && long(x + 2.5) * px <= up) x += 2.5;
+      a.s.style.fontSize = `${px.toFixed(1)}px`; a.s.style.fontStretch = `${x}%`; a.e.style.setProperty('--top', `${Math.round(a.h - foot - up)}px`);
+    }
+  }
 
   // A touch pulls a binder out and turns its cover to the front; the cover opens it.
   const down = but => { for (const e of board.querySelectorAll('.up')) if (e !== but) { e.classList.remove('up'); e.querySelector('.sp').setAttribute('aria-expanded', false); e.querySelector('.cv').tabIndex = -1; } };
@@ -108,9 +148,9 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
     if (turn === asked) offer([...l.slice(0, l.exact), ...l.slice(l.exact).sort((x, y) => wide(y) - wide(x))]);
   }
   let later; field.addEventListener('input', () => { clearTimeout(later); later = setTimeout(look, 220); }); dlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(later); look(); });
-  grid.addEventListener('click', e => { const b = e.target.closest('[data-art]'); if (!b) return; for (const x of grid.children) x.setAttribute('aria-pressed', x === b); slide.value = framed(cards[b.dataset.art]).at * 100; keep(cards[b.dataset.art], null); });
+  grid.addEventListener('click', e => { const b = e.target.closest('[data-art]'); if (!b) return; for (const x of grid.children) x.setAttribute('aria-pressed', x === b); keep(cards[b.dataset.art], null); });
   slide.addEventListener('input', () => keep(null, slide.value / 100));
-  $('#pick').addEventListener('click', () => { slide.value = (saved().y ?? (shown ? framed(shown).at : .4)) * 100; field.value = ''; dlg.showModal(); first(); lay(); });
+  $('#pick').addEventListener('click', () => { field.value = ''; dlg.showModal(); first(); lay(); });
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.close')) dlg.close(); });
 
   let last = 0; new ResizeObserver(() => { const w = board.clientWidth; if (Math.abs(w - last) > 12) { last = w; lay(); } }).observe(board);

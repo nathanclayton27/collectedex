@@ -266,6 +266,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     write('data/compare.json', { asOf, ...compareRows({ pokemon: index.pokemon, pockets, sets, kinds, artists, trainers, collections }) });
     write('data/all.json', { asOf, ...everyCard(sets, pockets) }); write('data/where.json', productSets(sets));
     // What TCGplayer calls its sets, for lists from other apps (web/importer.js).
+    write('data/faces.json', json('site/faces.json').cards); // for the shelf's spines
     write('data/groups.json', prices.cache.sets.map(g => [g.name, (sets.find(s => !s.mixed && s.groups.includes(g.groupId)) ?? sets.find(s => s.groups.includes(g.groupId)))?.slug]).filter(g => g[1]));
     // For messengers: a page for each card worth sending to someone.
     for (const [file, html] of doors({ sets, domain, name, day: new Date(asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) })) write(file, html);

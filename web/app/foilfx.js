@@ -192,7 +192,7 @@ export const FOILFX = `
   }
   // A sign as a line drawing: x how much of it lies here, y its outline, w wide (as a part of the sign).
   vec2 fxEdge(vec2 q, float i, float px, float w){
-    vec2 k = clamp(q, -.6, .6); float row = floor(i / 8. + .01), s = texture2D(signs, vec2((i - row * 8. + .5 + k.x * .75) / 8., 1. - (row + .5 + k.y * .75) / 4.)).r, d = min(.40, w * 8.), soft = clamp(9. / px, .04, .45), here = step(max(abs(q.x), abs(q.y)), .56);
+    vec2 k = clamp(q, -.6, .6); float row = floor(i / 8. + .01), s = texture2D(signs, vec2((i - row * 8. + .5 + k.x * .75) / 8., 1. - (row + .5 + k.y * .75) / 8.)).r, d = min(.40, w * 8.), soft = clamp(9. / px, .04, .45), here = step(max(abs(q.x), abs(q.y)), .56);
     return vec2(smoothstep(.5 - soft, .5 + soft, s), (1. - smoothstep(max(0., d - soft), d + soft, abs(s - .5))) * min(1., 1.3 * d / soft)) * here;
   }
   // From the nearest point of a grid of rows that needn't be upright: a and b lead to its neighbors.
