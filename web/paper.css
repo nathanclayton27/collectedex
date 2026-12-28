@@ -23,7 +23,7 @@ body.papering{--panel:clamp(340px,28vw,400px)}
 #paper .strip{min-height:112px;align-content:start}#paper .strip div{display:flex;gap:8px;overflow:hidden}#paper .strip canvas{flex:none;aspect-ratio:auto;box-shadow:0 4px 14px #0008}
 #paper .more-set{display:flex;align-items:center;gap:18px}
 #paper .pick{position:relative;display:inline-flex;align-items:center;height:44px;border-radius:22px;box-shadow:inset 0 0 0 1px #ffffff8c}
-#paper select{appearance:none;height:100%;padding:0 38px 0 17px;font:600 16px/1 'Hanken Grotesk',system-ui,sans-serif;color:#fff;background:none;border:0;border-radius:22px;cursor:pointer}#paper option{color:#000}
+#paper select{appearance:none;height:100%;padding:0 38px 0 17px;font:600 16px/1.4 'Hanken Grotesk',system-ui,sans-serif;color:#fff;background:none;border:0;border-radius:22px;cursor:pointer}#paper option{color:#000}
 #paper .pick::after{content:"";position:absolute;right:17px;width:8px;height:8px;margin-top:-4px;border:solid;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);pointer-events:none}
 #paper .tick-it{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
 #paper .tick-it i{width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 2px #fff}

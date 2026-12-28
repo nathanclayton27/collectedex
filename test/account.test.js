@@ -7,3 +7,10 @@ test('the display case goes with the account, the wall only once the database ha
   const all = Object.fromEntries(Array.from({ length: 1025 }, (_, i) => [i + 1, '1234567-n'])); put('wall', all); assert.equal(Object.keys(local.get().settings.wall).length, 1025, 'a full wall fits'); assert.ok(JSON.stringify(local.get().settings).length < 24_000);
   local.set({ settings: { case: { name: 'From elsewhere', cards: ['9-n'] }, wall: 'nonsense' } }, ['settings']); assert.equal(JSON.parse(store.get('binder-case')).name, 'From elsewhere'); assert.equal(Object.keys(JSON.parse(store.get('binder-wall'))).length, 1025, 'and nonsense from there changes nothing');
 });
+test('two devices\u2019 choices for the wall are put together per Pokémon, everything else in the settings stays one thing', async () => {
+  const { merge } = await import('../web/sync.js'), at = settings => ({ cards: [], wishes: [], pins: [], settings, own: [], copies: {}, since: {} }), of = (last, mine, theirs) => merge(last && at(last), at(mine), at(theirs)).settings;
+  assert.deepEqual(of({ wall: { 25: '1-n' } }, { wall: { 25: '1-n', 1: '2-n' } }, { wall: { 25: '9-h', 7: '3-n' } }), { wall: { 25: '9-h', 1: '2-n', 7: '3-n' } });
+  assert.deepEqual(of(null, { wall: { 25: '7-n', 150: '8-n' }, cond: 'any' }, { wall: { 25: '1-n' }, cond: 'nm' }), { wall: { 25: '1-n', 150: '8-n' }, cond: 'nm' }, 'with nothing to compare to, the account wins');
+  assert.deepEqual(of({}, { wall: { 1: '2-n' } }, { cond: 'mp' }), { wall: { 1: '2-n' }, cond: 'mp' }, 'only here'); assert.deepEqual(of({ wall: { 1: '2-n' } }, {}, { wall: { 1: '2-n' }, cond: 'mp' }).cond, 'mp');
+  assert.deepEqual(of({ case: { name: 'a', cards: ['1-n'] } }, { case: { name: 'b', cards: ['1-n'] } }, { case: { name: 'a', cards: ['1-n', '2-n'] } }), { case: { name: 'b', cards: ['1-n'] } }, 'the display case is one thing');
+});

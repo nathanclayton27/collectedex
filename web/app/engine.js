@@ -68,7 +68,7 @@ function pageHTML(b, p) {
 export function spreadEl(b, s) {
   const el = document.createElement('div'), k = sides();
   el.className = 'spread'; el.innerHTML = leaves(b).slice(s * k, s * k + k).map(p => pageHTML(b, p)).join('');
-  for (const n of $$('[data-count]', el)) n.textContent = tally(b, n.dataset.count);
+  for (const n of $$('[data-count]', el)) n.textContent = tally(b, n.dataset.count); wishWords(b, el); // whole before it's seen: what comes later moves the rest
   S.paper?.fill(el); return el;
 }
 
@@ -282,7 +282,7 @@ export function draw() {
 }
 // The cards the last click on "Add all to my wish list" put there, so a second click takes only those off again.
 let wished = { key: '', cards: [] };
-const toWish = () => S.b.cards.filter(c => !wants.has(c) && !owned(c)); // one that was marked since the page was drawn isn't missing anymore
+const toWish = (b = S.b) => b.cards.filter(c => !wants.has(c) && !owned(c)); // one that was marked since the page was drawn isn't missing anymore
 function wishAll() {
   const list = toWish(), n = list.length, some = n => `${n.toLocaleString('en-US')} card${n === 1 ? '' : 's'}`;
   if (n) { wants.markAll(list, true); wished = { key: S.b.key, cards: list }; warn(true); say(`${some(n)} added to your wish list.`, 5000, true); } else if (wished.key === S.b.key) { wants.markAll(wished.cards, false); say(`${some(wished.cards.length)} taken off your wish list.`, 5000, true); wished = { key: '', cards: [] }; }
@@ -292,8 +292,8 @@ function wishAll() {
 // what: "versions", "cards" or "Pokémon"
 function tally(b, what) { const all = b.whole ?? b.cards, n = all.filter(owned).length; return n && n === all.length ? n === 1 ? 'You have the only one here.' : `You have all ${count(n)} ${what} here.` : `You have ${count(n)} of the ${count(all.length)} ${what} here.`; }
 // "Add all to my wish list": on the title page, under the page and in a phone's options.
-function wishWords(b = S.b) {
-  const all = $$('[data-wish-all]'); if (all.length) { const n = toWish().length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key, missing = b.filter.own === 'no', some = n.toLocaleString('en-US'), whole = missing || lacking === b.cards.length;
+function wishWords(b = S.b, root = document) {
+  const all = $$('[data-wish-all]', root); if (all.length) { const n = toWish(b).length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key, missing = b.filter.own === 'no', some = n.toLocaleString('en-US'), whole = missing || lacking === b.cards.length;
     for (const el of all) {
       el.hidden = !lacking; el.disabled = !n && !mine;
       if (!el.matches('.enter')) { (el.matches('.row') ? $('span', el) : el).textContent = !lacking ? '' : n ? n < lacking ? `Add the other ${some} to my wish list` : whole ? 'Add all to my wish list' : 'Add the rest to my wish list' : mine ? 'All on my wish list. Undo' : 'All on my wish list'; continue; }

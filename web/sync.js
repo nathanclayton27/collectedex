@@ -33,10 +33,12 @@ const byKey = pins => Object.fromEntries((Array.isArray(pins) ? pins : []).filte
 // Binders someone put together: by their id, each with its name, size and pockets as one thing.
 const byId = own => Object.fromEntries((Array.isArray(own) ? own : []).filter(b => typeof b?.id === 'string').map(({ id, ...b }) => [id, b])), asOwn = map => Object.entries(map).map(([id, b]) => ({ id, ...b }));
 const object = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list = v => Array.isArray(v) ? v : [], parsed = t => { try { return JSON.parse(t); } catch { return null; } };
+// The settings, each as one thing, except the wall: there every Pokémon’s card is a choice of its own.
+const mergeSettings = (last, mine, theirs) => { const all = mergeMap(last, mine, theirs); if (mine.wall && theirs.wall) all.wall = mergeMap(last && object(last.wall), object(mine.wall), object(theirs.wall)); return all; };
 export function merge(last, mine, theirs) {
   return {
     cards: mergeList(last?.cards ?? [], mine.cards, theirs.cards), wishes: mergeList(last?.wishes ?? [], mine.wishes, theirs.wishes),
-    pins: asPins(mergeMap(last && byKey(last.pins), byKey(mine.pins), byKey(theirs.pins))), settings: mergeMap(last && object(last.settings), mine.settings, theirs.settings),
+    pins: asPins(mergeMap(last && byKey(last.pins), byKey(mine.pins), byKey(theirs.pins))), settings: mergeSettings(last && object(last.settings), mine.settings, theirs.settings),
     own: asOwn(mergeMap(last && byId(last.own), byId(mine.own), byId(theirs.own))), copies: mergeMap(last && object(last.copies), object(mine.copies), theirs.copies), since: mergeMap(last && object(last.since), object(mine.since), object(theirs.since)),
   };
 }
@@ -96,7 +98,7 @@ export async function startSync({ createClient, cloud, back, signIn, store, loca
       if (!verdict.yes) { aside = { user: saved.user ?? 'nobody', mine: verdict.then }; if (!remember({ user: aside.user, aside }) && !local.bare()) { matched = undefined; throw new Error('No room to set the cards aside.'); } }
     // An account without anything saved has nothing to compare to, whatever this browser remembers.
     // Then what's here is the same person's, unless it came from someone else's account: a day the account doesn't have comes along.
-    } else all = other ? { ...theirs, settings: { ...mine.settings, ...theirs.settings }, since: saved.user && saved.user !== 'nobody' ? theirs.since : { ...mine.since, ...theirs.since } } : merge(data && saved.user === me.id ? saved.last : null, mine, theirs);
+    } else all = other ? { ...theirs, settings: mergeSettings(null, mine.settings, theirs.settings), since: saved.user && saved.user !== 'nobody' ? theirs.since : { ...mine.since, ...theirs.since } } : merge(data && saved.user === me.id ? saved.last : null, mine, theirs);
 
     // Too many pins or binders for the database stay in this browser, and don't hold up the cards.
     const here = differs(all, mine), many = Object.keys(ROOM).filter(k => k !== no && new TextEncoder().encode(JSON.stringify(all[k])).length > ROOM[k]), there = differs(all, theirs).filter(k => !many.includes(k));
