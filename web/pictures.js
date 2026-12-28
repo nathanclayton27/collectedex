@@ -4,6 +4,8 @@ import { GALLERY, NONE, SETS } from './second.js';
 // The same picture at Scrydex, for when TCGdex is slow or away. Both addresses of a pair know each other.
 const TCGDEX = 'https://assets.tcgdex.net/', twins = new Map(), bare = src => src?.startsWith(TCGDEX) && !/\.\w{3,4}$/.test(src);
 export const other = url => twins.get(url) ?? null;
+// A picture in the page that's missing at one is asked for at the other. (The build uses this file too, without a page.)
+globalThis.document?.addEventListener?.('error', e => { const i = e.target; if (i.tagName !== 'IMG' || i.dataset.again) return; const twin = other(i.src); if (!twin) return; i.dataset.again = '1'; e.stopImmediatePropagation(); i.src = twin; }, true);
 function pair(src, size, theirs, swap) {
   const own = `${src}/${size}.webp`, at = src.lastIndexOf('/'), set = src.slice(TCGDEX.length, at), n = src.slice(at + 1), code = /^[A-Z]/.test(n) && GALLERY[set] || SETS[set];
   if (!code || NONE[set]?.split(' ').includes(n)) return own;

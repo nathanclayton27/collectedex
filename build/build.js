@@ -8,6 +8,7 @@ import { foilOf } from '../web/foil.js';
 import { buildCatalog, CODE, noteShared } from './catalog.js';
 import { buildCollections } from './collections.js';
 import { addStamps, checkLogos, logosOf } from './stamps.js';
+import { needed, worker } from './offline.js';
 import { keepAddresses, keepPrintings, renamer } from './addresses.js';
 import { addEras } from './eras.js';
 import { factFiles, loadFacts } from './facts.js';
@@ -125,7 +126,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
   const chosen = html => { for (let was = ''; was !== html;) { was = html; html = html.replace(IF, (_, x, inner) => is[x] ? inner : ''); } return html; };
   const fill = f => Object.entries(slots).reduce((html, [slot, value]) => html.includes(slot) ? html.replaceAll(slot, () => value(f)) : html, chosen(read(`web/${f === ROOM.file ? 'index.html' : f}`)));
   const whole = f => { const html = fill(f); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
-  return Object.fromEntries([...['index.html', 'compare.html', 'collection.html', 'plan.html', 'about.html', 'privacy.html', '404.html'].map(f => [f, whole(f)]), ...binders.map(b => [`${pathOf(b.key)}.html`, room(empty, b, { domain, name })])]);
+  return Object.fromEntries([...['index.html', 'compare.html', 'collection.html', 'plan.html', 'trade.html', 'want.html', 'about.html', 'privacy.html', '404.html'].map(f => [f, whole(f)]), ...binders.map(b => [`${pathOf(b.key)}.html`, room(empty, b, { domain, name })])]);
 }
 
 // The prices, refreshed if they can be. Otherwise the ones from before: the pages say what day they're from.
@@ -269,6 +270,9 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     log(`past prices: ${past.all.days.length} days${past.all.days.length ? `, ${past.all.days[0]} to ${past.all.days.at(-1)}` : ''}, ${past.weeks.days.length} of them not in the project yet`);
     log(`all cards: ${pockets.length} pockets in ${Object.keys(files).length} lines, ${sets.length} sets, ${kinds.length} kinds, ${artists.length} artists and ${trainers.length} trainers`);
   }
+
+  // What a device keeps of the want list, for someone who saves it there. Last, when every file is what it will be.
+  write('sw.js', worker(read('build/sw.js'), needed(out, 'want.html')));
 
   return prices.status();
 }

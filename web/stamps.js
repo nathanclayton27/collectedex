@@ -83,6 +83,8 @@ function heal(x, w, h, kind) {
   for (let y = 0, k = 0; y < H; y++) for (let q = n; q < W - n; q++) { const f = q / (W - 1), g = grain[(k = (k * 16807 + 11 + q) % 2147483647) % grain.length]; for (const c of [0, 1, 2]) p[(y * W + q) * 4 + c] = L[y][c] * (1 - f) + R[y][c] * f + g[c] * .7; }
   x.putImageData(d, l, t);
 }
+// Where a set's logo is: its address, or its name at TCGdex.
+export const logoAt = words => /^https:/.test(words) ? words : `https://assets.tcgdex.net/en/${words}/logo.webp`;
 // Paints the layers of `key` over a picture that's already on the canvas. find(address): a picture, or null.
 // Where a stamp is, the picture gets a trace see-through (250 of 255, nobody sees it): that's how the foil's shader knows that there's ink on top of it (inked in foilfx.js).
 const UNDER = /^(leaguefoil)$/; // this one is in the foil itself
@@ -90,7 +92,7 @@ export async function stampOn(canvas, key, find) {
   const x = canvas.getContext('2d'), w = canvas.width, h = canvas.height; let all = true;
   for (const { name, side, x: at, y, w: wide, words } of layersOf(key)) {
     if (name === 'heal') { heal(x, w, h, side); continue; }
-    const pic = await find(name === 'logo' ? (/^https:/.test(words) ? words : `https://assets.tcgdex.net/en/${words}/logo.webp`) : 'data:image/svg+xml,' + encodeURIComponent(svgOf(name, words))); if (!pic) { all = false; continue; }
+    const pic = await find(name === 'logo' ? logoAt(words) : 'data:image/svg+xml,' + encodeURIComponent(svgOf(name, words))); if (!pic) { all = false; continue; }
     const W = wide * w, H = W * pic.naturalHeight / pic.naturalWidth; x.imageSmoothingQuality = 'high'; const place = [pic, side === 'r' ? at * w - W : at * w, y * h - H, W, H]; x.drawImage(...place);
     if (!UNDER.test(name)) { x.save(); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = .021; x.drawImage(...place); x.restore(); }
   }

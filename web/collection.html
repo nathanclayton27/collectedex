@@ -58,7 +58,7 @@
   <form><label class="pickset"><span class="sr">Set</span><select disabled><option>Loading…</option></select></label>
    <input id="nos" placeholder="25 173 25r 175 to 178" aria-label="Card numbers" aria-describedby="lit" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
    <button class="big" id="add" disabled>Add cards</button></form>
-  <p id="litrow"><span id="lit" role="status"></span> <button type="button" class="soft" id="unadd" hidden>Undo</button></p>
+  <p id="litrow"><span id="lit" role="status"></span> <button type="button" class="soft" id="unadd" hidden>Undo</button> <button type="button" class="soft" id="again" hidden></button></p>
   <div id="versions" role="group" hidden></div>
   <div id="set" role="group" aria-label="The cards of this set" hidden></div>
  </section>
@@ -78,7 +78,13 @@
   <h2>Wish list</h2>
   <p class="sub" id="wishes"></p>
   <div id="want"></div>
-  <p class="under"><a class="big" href="./?wish=all">View as a binder</a><button type="button" class="big plain" data-to="share" data-list="wish">Share</button><button type="button" class="big plain" id="text">Copy as text</button></p>
+  <p class="under"><a class="big" href="./?wish=all">View as a binder</a><button type="button" class="big plain" data-to="share" data-list="wish">Share</button><button type="button" class="big plain" id="text">Copy as text</button><a class="big plain" href="want">For card shows</a></p>
+ </section>
+ <section id="spare" class="card" hidden>
+  <h2>Spares</h2>
+  <p class="sub" id="sparing"></p>
+  <div id="extra"></div>
+  <p class="under"><a class="big" href="trade">Trade with someone</a></p>
  </section>
  <section id="series" class="card" hidden>
   <h2>By era</h2>

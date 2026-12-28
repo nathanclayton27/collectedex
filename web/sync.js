@@ -34,19 +34,19 @@ export function merge(last, mine, theirs) {
   return {
     cards: mergeList(last?.cards ?? [], mine.cards, theirs.cards), wishes: mergeList(last?.wishes ?? [], mine.wishes, theirs.wishes),
     pins: asPins(mergeMap(last && byKey(last.pins), byKey(mine.pins), byKey(theirs.pins))), settings: mergeMap(last && object(last.settings), mine.settings, theirs.settings),
-    own: asOwn(mergeMap(last && byId(last.own), byId(mine.own), byId(theirs.own))),
+    own: asOwn(mergeMap(last && byId(last.own), byId(mine.own), byId(theirs.own))), copies: mergeMap(last && object(last.copies), object(mine.copies), theirs.copies),
   };
 }
 // What isn't the same in two of them. The order of cards and pins doesn't count.
-const alike = { cards: v => [...v].sort().join(), wishes: v => [...v].sort().join(), pins: v => word(byKey(v)), settings: word, own: v => word(byId(v)) };
-const COLUMN = { pins: JSON.stringify, settings: JSON.stringify, own: JSON.stringify }; // written as text
-const ROOM = { pins: 190_000, own: 290_000 }; // the longest text the database takes for these, with some room
+const alike = { cards: v => [...v].sort().join(), wishes: v => [...v].sort().join(), pins: v => word(byKey(v)), settings: word, own: v => word(byId(v)), copies: v => word(object(v)) };
+const COLUMN = { pins: JSON.stringify, settings: JSON.stringify, own: JSON.stringify, copies: JSON.stringify }; // written as text
+const ROOM = { pins: 190_000, own: 290_000, copies: 290_000 }; // the longest text the database takes for these, with some room
 export const differs = (a, b) => Object.keys(alike).filter(k => alike[k](a[k]) !== alike[k](b[k]));
 
 // createClient: the library's. local: get() and set(state, changed) for what's in this browser, kept(): whether the browser really stored it. redraw(changed): after something came from the account.
 // back: what someone came back from Google with (google.js), if they did. signIn: how to get there.
 // ask({ cards, pins, own }, email): whether what's in this browser and not in the account belongs there. Promise of true, false, or undefined for no answer. Left out where nobody can be asked.
-// tell({ user, state, problem }): for whoever shows it. problem: cancelled or failed, after a sign-in that didn't work. crowded: which of these are too many to be saved: pins, own. state: out, getting, waiting (for that answer), saving, saved or failed.
+// tell({ user, state, problem }): for whoever shows it. problem: cancelled or failed, after a sign-in that didn't work. crowded: which of these are too many to be saved: pins, own, copies. state: out, getting, waiting (for that answer), saving, saved or failed.
 export async function startSync({ createClient, cloud, back, signIn, store, local, redraw, ask, tell = () => {} }) {
   const db = createClient(cloud.url, cloud.key, {
     auth: { detectSessionInUrl: false, storageKey: SESSION }, // nothing in an address signs anyone in
@@ -75,11 +75,11 @@ export async function startSync({ createClient, cloud, back, signIn, store, loca
   async function match() {
     const me = user;
     if (!me) return;
-    const { data, error } = await rows().select('cards, wishes, pins, settings, own, updated_at').eq('user_id', me.id).maybeSingle();
+    const { data, error } = await rows().select('cards, wishes, pins, settings, own, copies, updated_at').eq('user_id', me.id).maybeSingle();
     if (error) throw error;
     if (user !== me) return; // signed out, or in as someone else, while waiting
 
-    const saved = remembered(), mine = local.get(), theirs = { cards: list(data?.cards), wishes: list(data?.wishes), pins: list(parsed(data?.pins)), settings: object(parsed(data?.settings)), own: list(parsed(data?.own)) };
+    const saved = remembered(), mine = local.get(), theirs = { cards: list(data?.cards), wishes: list(data?.wishes), pins: list(parsed(data?.pins)), settings: object(parsed(data?.settings)), own: list(parsed(data?.own)), copies: object(parsed(data?.copies)) };
     // This browser belongs to someone else's account, or never belonged to one while this account has something already.
     const other = saved.user !== me.id && !!(saved.user || data), owned = new Set(theirs.cards), wished = new Set(theirs.wishes), pinned = byKey(theirs.pins);
     const extra = other ? { cards: [...mine.cards.filter(id => !owned.has(id)), ...mine.wishes.filter(id => !owned.has(id) && !wished.has(id))].length, pins: mine.pins.filter(p => !Object.hasOwn(pinned, p.key) && !p.key.startsWith('made=')).length, own: mine.own.filter(b => !Object.hasOwn(byId(theirs.own), b.id)).length } : {}; // the pin of an own binder goes with it

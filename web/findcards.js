@@ -1,5 +1,5 @@
 // Single cards for what someone typed, for pages where a card is chosen (shelf.js, plan.js): those of the first few binders the search finds.
-import { binderOf, cardIn, load, loadTitles, search, slugOfSet } from './app/data.js';
+import { binderOf, cardIn, load, loadTitles, needIndex, search, slugOfSet } from './app/data.js';
 
 const once = l => { const seen = new Set(); return l.filter(c => c && !seen.has(c.id) && seen.add(c.id)); };
 // Throws when the lists for the search don't load.
@@ -13,5 +13,7 @@ export async function findCards(text, most = 4) {
   const found = got.map((g, i) => ({ one: !!list[i].card, cards: g.value ?? [] })), dear = l => [...l].sort((x, y) => (y.price ?? 0) - (x.price ?? 0));
   return once([...found.filter(f => f.one).flatMap(f => f.cards), ...found.filter(f => !f.one).flatMap(f => dear(f.cards))]);
 }
+// The cards with these ids.
+export async function cardsWith(ids) { if (!ids.length) return []; await needIndex(); const b = { key: '', slug: 'all', filter: {}, ids: () => ids }; await load(b); return b.all; }
 // Cards of a list by itself: "mine=all" or "wish=all".
 export async function cardsOf(key) { const b = binderOf(key); await load(b); return [...b.all].sort((x, y) => (y.price ?? 0) - (x.price ?? 0)); }

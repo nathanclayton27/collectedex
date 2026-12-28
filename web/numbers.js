@@ -1,5 +1,6 @@
 // "Add cards by number" on My collection: pick a set, type the numbers on the cards, and each one lights up among the set's cards.
 // Everything up to `numbers` works without a page, for the tests.
+import { addCopies } from './copies.js';
 import { address } from './pictures.js';
 
 const bare = s => String(s ?? '').split('/')[0].trim().toUpperCase().replace(/^([A-Z]*)0+(?=\d)/, '$1');
@@ -30,8 +31,8 @@ export function readNumbers(text, numbers) {
 
 // api: file(address), some(n, one), usd, esc, have, wish, store, changed()
 export function numbers(box, { file, some, usd, esc, have, wish, store, changed }) {
-  const $ = q => box.querySelector(q), pick = $('select'), field = $('#nos'), grid = $('#set'), say = $('#lit'), add = $('#add'), undo = $('#unadd'), sub = $('#versions'), calm = matchMedia('(prefers-reduced-motion:reduce)');
-  let map = new Map(), chosen = new Set(), typed = new Set(), shown = null, undone = null, asked = 0;
+  const $ = q => box.querySelector(q), pick = $('select'), field = $('#nos'), grid = $('#set'), say = $('#lit'), add = $('#add'), undo = $('#unadd'), again = $('#again'), sub = $('#versions'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  let twice = [], map = new Map(), chosen = new Set(), typed = new Set(), shown = null, undone = null, asked = 0;
   const label = c => c.variant || (end(c) === 'r' ? 'Reverse Holo' : /h$/.test(end(c)) ? 'Holo' : 'Normal'), name = c => c.no && c.name.endsWith(` ${bare(c.no)}`) ? c.name.slice(0, -bare(c.no).length - 1) : c.name;
 
   // The sets, newest first, by era.
@@ -63,8 +64,12 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed 
   function tellAll({ unknown = [], none = [] } = {}) {
     const { fresh, sum, old } = draw(), parts = []; if (fresh.length) parts.push(`${some(fresh.length, 'new card')}${sum ? `, ${usd(sum)}` : ''}.`); if (old) parts.push(`You already have ${old === 1 && !fresh.length ? 'that one' : some(old, 'other')}.`);
     if (unknown.length) parts.push(`No ${unknown.slice(0, 5).join(', ')}${unknown.length > 5 ? ' and more' : ''} in this set.`); for (const [n, v] of none.slice(0, 3)) parts.push(`${n} has no ${LETTER[v]}.`);
+    offer([...chosen].filter(have.has));
     say.textContent = parts.join(' '); undo.hidden = !undone; if (parts.length) { undone = null; undo.hidden = true; }
   }
+  // Those there already: pulled once more, they're spares.
+  function offer(l) { twice = l; again.hidden = !l.length; again.textContent = l.length === 1 ? 'Count it as a spare' : `Count those ${l.length} as spares`; }
+  again.addEventListener('click', () => { const l = twice; addCopies(l.map(c => c.id)); for (const c of l) { chosen.delete(c); typed.delete(c); } if (!chosen.size) field.value = ''; draw(); changed(); offer([]); say.textContent = `${some(l.length, 'spare')} added.`; field.focus({ preventScroll: true }); });
   // What changed in the text changes what's chosen. Cards someone tapped stay as they are.
   function read() {
     const r = readNumbers(field.value, map), now = new Set(r.cards); for (const c of typed) if (!now.has(c)) chosen.delete(c); for (const c of now) if (!typed.has(c)) chosen.add(c); typed = now; tellAll(r);
@@ -79,10 +84,10 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed 
   grid.addEventListener('click', e => { const t = e.target.closest('[data-n]'); if (!t) return; const l = map.get(t.dataset.n), on = l.filter(c => chosen.has(c)); if (!on.length) chosen.add(l[0]); else if (l.length < 2 || open === t.dataset.n) for (const c of on) chosen.delete(c); tellAll(); versions(l.some(c => chosen.has(c)) ? t.dataset.n : null); });
   sub.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const c = map.get(open)[b.dataset.v]; chosen.has(c) ? chosen.delete(c) : chosen.add(c); b.setAttribute('aria-pressed', chosen.has(c)); tellAll(); });
   $('form').addEventListener('submit', e => {
-    e.preventDefault(); const fresh = [...chosen].filter(c => !have.has(c)); if (!fresh.length) return; const wished = fresh.filter(wish.has); have.markAll(fresh, true); if (wished.length) wish.markAll(wished, false);
+    e.preventDefault(); const fresh = [...chosen].filter(c => !have.has(c)), had = [...chosen].filter(have.has); if (!fresh.length) return; const wished = fresh.filter(wish.has); have.markAll(fresh, true); if (wished.length) wish.markAll(wished, false);
     for (const c of fresh) tile(bare(c.no))?.classList.add('new'); setTimeout(() => { for (const t of grid.querySelectorAll('.new')) t.classList.remove('new'); }, 1500);
-    field.value = ''; chosen.clear(); typed.clear(); versions(null); draw(); changed(); undone = { fresh, wished }; undo.hidden = false; field.focus({ preventScroll: true });
-    say.textContent = have.kept() ? `${some(fresh.length, 'card')} added.` : 'This browser isn’t saving your cards. They’ll be gone when you close this page.';
+    field.value = ''; chosen.clear(); typed.clear(); versions(null); draw(); changed(); undone = { fresh, wished }; undo.hidden = false; offer(had); field.focus({ preventScroll: true });
+    say.textContent = have.kept() ? `${some(fresh.length, 'card')} added.${had.length ? ` You had ${had.length === 1 ? 'the other one' : `the other ${had.length}`} already.` : ''}` : 'This browser isn’t saving your cards. They’ll be gone when you close this page.';
   });
   undo.addEventListener('click', () => { if (!undone) return; have.markAll(undone.fresh, false); if (undone.wished.length) wish.markAll(undone.wished, true); for (const c of undone.fresh) chosen.add(c); undone = null; changed(); tellAll(); field.focus({ preventScroll: true }); });
   return { draw: () => shown && draw(), open: load };

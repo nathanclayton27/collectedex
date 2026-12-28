@@ -15,6 +15,7 @@ import { rest } from './base.js';
 import { lean, listen } from './lean.js';
 import { frontTitle, hasDoor, keyIn, pathOf, PLACES } from '../share.js';
 import { keepMade, newId } from '../made.js';
+import { copies, copiesOf, forget, MANY, remember, setCopies } from '../copies.js';
 let look;
 export const useLook = l => { look = l; };
 
@@ -302,7 +303,7 @@ export function refresh() {
     if (S.mode === 'list') drawSums(b); else drawLegend();
     const all = $('[data-wish-all]', app); if (all) { const n = toWish().length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key; all.textContent = !lacking ? '' : n ? n === lacking ? 'Add all to my wish list' : `Add the other ${n.toLocaleString('en-US')} to my wish list` : mine ? 'All on my wish list. Undo' : 'All on my wish list'; all.disabled = !n && !mine; }
   }
-  if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = on ? 'In my collection' : 'Add to my collection'; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
+  if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = on ? 'In my collection' : 'Add to my collection'; } const m = $('.many', dlg); if (m) { const n = copiesOf(c); m.hidden = !on; $('b', m).textContent = n === 1 ? '1 copy' : `${n} copies`; $('[data-copies="-1"]', m).disabled = n < 2; $('[data-copies="1"]', m).disabled = n >= MANY; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
   look.refresh(); (S.paper ?? S.poster)?.refresh();
 }
 // ── a panel beside the binder ── Print, where the empty pockets fill with paper (paper.js), or a picture of the open page (poster.js). Each module comes when it's first asked for.
@@ -348,8 +349,8 @@ async function moment() {
 }
 // Said once: a browser that saves nothing would lose the cards without a word.
 let warned = false; const warn = above => { if (warned || have.kept() && wants.kept()) return; warned = true; setTimeout(say, 80, 'This browser isn’t saving your cards. They’ll be gone when you close this page.', 5000, above); };
-function mark(c, on) { const was = full(); have.mark(c, on); warn(); if (on) filled([c], !was && full()); if (on && wants.has(c)) { wants.mark(c, false); say('Added to your collection and taken off your wish list.'); } refresh(); }
-useMarking({ mark(cards, on) { const was = full(); have.markAll(cards, on); warn(); if (on) filled(cards, !was && full()); if (on) wants.markAll(cards.filter(wants.has), false); }, turn: dir => turn(dir), wished: wants.has, wish: cards => wants.markAll(cards, true), refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
+function mark(c, on) { const was = full(); have.mark(c, on); on ? remember([c.id]) : forget([c.id]); warn(); if (on) filled([c], !was && full()); if (on && wants.has(c)) { wants.mark(c, false); say('Added to your collection and taken off your wish list.'); } refresh(); }
+useMarking({ mark(cards, on) { const was = full(), ids = cards.map(c => c.id); have.markAll(cards, on); on ? remember(ids) : forget(ids); warn(); if (on) filled(cards, !was && full()); if (on) wants.markAll(cards.filter(wants.has), false); }, turn: dir => turn(dir), wished: wants.has, wish: cards => wants.markAll(cards, true), refresh: () => refresh(), open: () => cardsOn(S.b, S.spread), list: () => S.mode === 'list' ? sorted(S.b) : S.b.cards });
 const setMarking = on => { if (S.busy) return; redraw(() => { S.marking = on; startMarking(); }).then(() => { if (document.activeElement === document.body) $('[data-marking]', app)?.focus({ preventScroll: true }); }); };
 
 // ── routes ── ?p=charizard&line=1&kind=gold, ?set=delta-reign, ?kind=gold-star, ?t=misty, ?artist=…
@@ -483,7 +484,7 @@ export const part = {
   flavor: c => c.facts?.flavor ? `<blockquote class="flavor">${esc(c.facts.flavor)}</blockquote>` : '',
   like: c => c.like ? `<p class="like">${esc(c.like)}</p>` : '',
   artist: c => { const name = c.facts?.artist, a = name && index.artists.find(x => x.name === name); return name ? `<p class="artist">Art by ${a ? `<button type="button" class="to" data-open="artist=${esc(a.slug)}">${esc(name)}</button>` : esc(name)}</p>` : ''; },
-  have: () => '<button class="have-it" data-have aria-pressed="false"><i aria-hidden="true"></i><span></span></button>',
+  have: () => '<button class="have-it" data-have aria-pressed="false"><i aria-hidden="true"></i><span></span></button><div class="many" role="group" aria-label="How many copies you have" hidden><button data-copies="-1" aria-label="One less">−</button><b role="status"></b><button data-copies="1" aria-label="One more">+</button></div>',
   wish: () => '<button class="wish-it" data-wish aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z"/></svg><span></span></button>',
   odd: c => c.odd ? `<p class="odd">${oddly(c)}</p>` : '',
   bars(c) {
@@ -606,6 +607,7 @@ document.addEventListener('click', e => {
   else if (at('[data-print]')) print();
   else if (el = at('[data-symbol]')) say(meaning(el.dataset.symbol), 7000, true);
   else if (el = at('[data-wish]')) { const c = byId.get(S.card), on = !wants.has(c); wants.mark(c, on); warn(); refresh(); if (on && !calm.matches) $('svg', el).animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.35)', offset: .45 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
+  else if (el = at('[data-copies]')) { const c = byId.get(S.card), n = copiesOf(c) + +el.dataset.copies; if (n > 0) { setCopies(c.id, n); warn(); refresh(); if (el.disabled) $('[data-copies="1"]', dlg)?.focus({ preventScroll: true }); } }
   else if (at('[data-have]')) { const c = byId.get(S.card), on = !owned(c); mark(c, on); look.got(dlg, on); }
   else if (el = at('[data-tick]')) { const c = byId.get(el.dataset.tick); mark(c, !owned(c)); }
   else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) { const panel = panelNow(); redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }).then(() => { if (panel) stepOut(); }); } }
@@ -651,7 +653,7 @@ have.list(); wants.list();
 wants.watch(() => { wants.list(); refresh(); });
 // With "Missing only" the open pages stay as they are until something is chosen, as they do after a mark in this tab.
 addEventListener('pageshow', e => { if (e.persisted && S.view === 'binder' && S.b?.slots) location.reload(); }); // it may have been changed on the page for that
-const cardsAgain = () => { have.list(); if (S.b && (S.view === 'home' || !S.b.filter.own)) choose(S.b); refresh(); };
+const cardsAgain = () => { have.list(); copies(); if (S.b && (S.view === 'home' || !S.b.filter.own)) choose(S.b); refresh(); };
 have.watch(cardsAgain);
 // Something another device changed came from the account (account.js).
 export function fromAccount(changed) {
@@ -659,8 +661,7 @@ export function fromAccount(changed) {
   if (changed.includes('settings')) { const on = store.get('prints', true) !== false, prizes = store.get('prizes', false) === true; S.cond = store.get('cond', 'mp'); if (prizes !== S.prizes) setPrizes(prizes); if (on !== S.prints) { if (S.view === 'binder') redraw(() => { S.prints = on; S.spread = 0; }); else S.prints = on; } }
   cardsAgain();
 }
-// The pictures in the page get their second address too: at once when one is missing, and after a moment when it's late.
-document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || i.dataset.again) return; const twin = other(i.src); if (!twin) return; i.dataset.again = '1'; e.stopImmediatePropagation(); i.src = twin; }, true);
+// The pictures in the page get their second address too: at once when one is missing (pictures.js), and below after a moment when it's late.
 // And the stamps of their versions, once the scan is there.
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.src.includes('#v=')) return; const src = i.src; picture(src).then(x => { if (x && i.src === src && x.src !== src) i.src = x.src; }); }, true);
 const since = new WeakMap();

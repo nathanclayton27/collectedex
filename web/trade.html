@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trades · {{site}}</title>
+<meta name="description" content="Share your spare Pokémon cards and your wish list with one link, and see right away what two people could swap.">
+<meta name="theme-color" content="#090b0f">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#090b0f}</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/compare.css">
+<link rel="stylesheet" href="web/trade.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="back" href="collection" aria-label="My collection"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><b>My collection</b></a>
+  <h1>Trades</h1>
+  <p id="lead" role="status">Loading…</p>
+ </div>
+</header>
+<main class="wrap">
+ <section id="both" hidden>
+  <div class="two">
+   <section aria-labelledby="t-give"><h2 id="t-give"></h2><p class="sub"></p><div class="list" id="give"></div></section>
+   <section aria-labelledby="t-take"><h2 id="t-take"></h2><p class="sub"></p><div class="list" id="take"></div></section>
+  </div>
+  <div id="sum"><p role="status"></p><button type="button" class="big" id="message">Copy as a message</button></div>
+ </section>
+ <section id="mine" class="card" hidden>
+  <h2 id="t-mine">Your trade link</h2>
+  <p class="sub">It holds your spares, your wish list and your name, if you add one. Whoever opens it sees what you two could swap.</p>
+  <form id="link"><label for="who">Your name (optional)</label><input id="who" maxlength="24" autocomplete="off"><button class="big">Make a link</button></form>
+  <p id="made" hidden><input id="url" readonly aria-label="The link"><button type="button" class="big" id="copy">Copy</button><button type="button" class="big plain" id="send" hidden>Send</button></p>
+  <p id="said" role="status"></p>
+ </section>
+ <section id="spares" class="card" hidden>
+  <h2>Your spares</h2>
+  <p class="sub"></p>
+  <div class="list wide" id="own"></div>
+ </section>
+ <p class="ways"><a href="./">All binders</a><a href="collection">My collection</a><a href="about">About</a><a href="privacy">Privacy</a></p>
+</main>
+<script>
+// Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
+addEventListener('error', function (e) {
+  if (!(e.error instanceof SyntaxError) || !/import|export|module/i.test(e.message)) return;
+  try { if (sessionStorage.getItem('binder-again')) return; sessionStorage.setItem('binder-again', 1); } catch (x) { return; }
+  Promise.all(performance.getEntriesByType('resource').filter(function (r) { return /\.js$/.test(r.name); }).map(function (r) { return fetch(r.name, { cache: 'reload' }); })).then(function () { location.reload(); });
+}, true);
+</script>
+<!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
+<!--end--><script type="module" src="web/trade.js"></script>
+{{{visits}}}
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Want list · {{site}}</title>
+<meta name="description" content="Your wish list for card shows: by set, with pictures and prices, and it works without internet once it’s saved.">
+<meta name="theme-color" content="#090b0f">
+<meta name="robots" content="noindex">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#090b0f}</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/compare.css">
+<link rel="stylesheet" href="web/want.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="back" href="collection" aria-label="My collection"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><b>My collection</b></a>
+  <h1>Want list</h1>
+  <p id="lead" role="status">Loading…</p>
+  <p id="from" hidden>There’s no internet right now, so your want list opened instead. <a href="./">Try the other page again</a></p>
+  <div id="keep" hidden><p role="status"></p><button type="button" class="big">Save for offline</button><i class="bar" aria-hidden="true" hidden><i></i></i></div>
+  <p id="find" hidden><label class="sr" for="q">Find a card or a set on your list</label><input id="q" type="search" placeholder="Find a card or a set" autocomplete="off" enterkeyhint="search"></p>
+ </div>
+</header>
+<main class="wrap">
+ <div id="list"></div>
+ <p class="ways"><a href="./?wish=all">View as a binder</a><a href="./">All binders</a><a href="collection">My collection</a><a href="privacy">Privacy</a></p>
+</main>
+<dialog id="large" aria-label="The card, larger"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><figure><img alt=""><figcaption></figcaption></figure></dialog>
+<script>
+// Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
+addEventListener('error', function (e) {
+  if (!(e.error instanceof SyntaxError) || !/import|export|module/i.test(e.message)) return;
+  try { if (sessionStorage.getItem('binder-again')) return; sessionStorage.setItem('binder-again', 1); } catch (x) { return; }
+  Promise.all(performance.getEntriesByType('resource').filter(function (r) { return /\.js$/.test(r.name); }).map(function (r) { return fetch(r.name, { cache: 'reload' }); })).then(function () { location.reload(); });
+}, true);
+</script>
+<!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
+<!--end--><script type="module" src="web/want.js"></script>
+{{{visits}}}
+</body>
+</html>

@@ -36,7 +36,7 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   const [data, base, sizes] = await Promise.all([import('./app/data.js'), import('./app/base.js'), import('./app/sizes.js')]), { S } = base;
   const board = box.querySelector('.boards'), $ = q => box.querySelector(q), saved = () => { const [kind, id = '', y = ''] = String(read('shelf', 'own')).split(':'); return { one: kind === 'one', id, y: /^\d+$/.test(y) ? Math.min(100, +y) / 100 : null }; };
   let list = [], drawn = 0;
-  if (!data.index.ready) await data.loadIndex();
+  await data.needIndex();
   const best = b => { const all = (b.whole ?? b.cards).filter(c => c.img), rich = [...all].sort((x, y) => (y.price ?? 0) - (x.price ?? 0)); return rich.find(c => c.area) ?? rich[0]; };
 
   async function gather() {

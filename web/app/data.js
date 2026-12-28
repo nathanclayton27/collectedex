@@ -48,6 +48,9 @@ export async function loadIndex() {
   searchIn = { pokemon, ...shelves }; // the search itself is made when it's first used
   index.popular = home.popular.map(({ key, fan }) => { const b = binderOf(key); if (b) b.fan = fan.map(p => toCard(p, b)); return b; }).filter(Boolean);
 }
+// For pages that only need it now and then: loaded once, whoever asks first.
+let loading;
+export const needIndex = async () => { if (!index.ready) await (loading ??= loadIndex().catch(e => { loading = null; throw e; })); };
 // Which kinds of card each Pokémon and set has, and what else people call a binder: for the search, and for kinds that are put together from the sets.
 let tags;
 const loadTags = () => tags ??= getJson('data/tags.json').then(t => { for (const p of index.pokemon) p.tags = t.p[p.slug] ?? {}; for (const s of index.sets) s.tags = t.set[s.slug] ?? {}; for (const c of index.collections) c.tags = t.c?.[c.slug] ?? {}; searchIn.nicknames = t.nicknames; }).catch(e => { tags = null; throw e; });

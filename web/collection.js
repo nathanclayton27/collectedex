@@ -7,6 +7,7 @@ import { encode, pathOf } from './share.js';
 import { collect, totalsOf, since } from './tally.js';
 import { numbers } from './numbers.js';
 import { addMade, made } from './made.js';
+import { copies, copiesOf, forget, putCopies, remember, spares } from './copies.js';
 
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], count = n => n.toLocaleString('en-US'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: v < 100 ? 2 : 0 }), some = (n, one, more = one + 's') => `${count(n)} ${n === 1 ? one : more}`;
@@ -19,8 +20,8 @@ let someone; // who's signed in
 let near = read('near', 'set'), long = false, now = null;
 async function draw() {
   const ids = have.list(), wants = wish.list(); $('.hero').classList.toggle('full', ids.length > 0);
-  for (const id of ['worth', 'near', 'series', 'acts']) show(id, ids.length); show('share', ids.length || wants.length); show('wished', wants.length); show('none', !ids.length && !wants.length); show('which', ids.length && wants.length); for (const id of ['sheet', 'clear']) document.getElementById(id).disabled = !ids.length; $('#save').disabled = !ids.length && !wants.length && !made().length;
-  if (wants.length) wishes(wants).catch(() => {});
+  copies(); for (const id of ['worth', 'near', 'series', 'acts', 'spare']) show(id, ids.length); show('share', ids.length || wants.length); show('wished', wants.length); show('none', !ids.length && !wants.length); show('which', ids.length && wants.length); for (const id of ['sheet', 'clear']) document.getElementById(id).disabled = !ids.length; $('#save').disabled = !ids.length && !wants.length && !made().length;
+  if (wants.length) wishes(wants).catch(() => {}); if (ids.length) extra().catch(e => console.warn(e));
   const chosen = made().length > 0 || read('pins', []).length > 0; if (chosen || !ids.length) stand(); // otherwise it shows the sets with the most cards, which come with the figures
   if (!ids.length) { $('#sum').textContent = 'The cards you have, all in one place.'; $('#fan').innerHTML = ''; fanned = ''; now = null; return; }
   let all, shelves, dex; try { [all, shelves, dex] = await Promise.all(['data/all.json', 'data/shelves.json', 'data/pokemon.json'].map(file)); } catch { $('#sum').textContent = 'The prices didn’t load. Your cards are still saved here. Please reload the page.'; return; }
@@ -45,6 +46,13 @@ let line;
 function earlier(day, sets) {
   const list = now.best, groups = list.every(b => b.set) ? [...new Set(sets.filter(s => now.in.includes(s.slug)).flatMap(s => s.groups))] : null;
   line ??= import('./past.js').then(m => m.allPast($('#worth .past'))); line.then(l => { if (now?.best === list) l.set(list, groups, day); }).catch(e => { line = null; console.warn(e); });
+}
+// What there's more than one of, the dearest first.
+async function extra() {
+  const l = spares(), n = l.reduce((a, x) => a + x[1], 0); $('#sparing').textContent = n ? `${some(n, 'card')} you have more than you need.` : 'Have a card more than once? Open it and set how many you have. Then a link shows a friend what you could swap.'; if (!n) { $('#extra').innerHTML = ''; return; }
+  const { cardsWith } = await import('./findcards.js'), by = new Map((await cardsWith(l.map(x => x[0]))).map(c => [c.id, c])), all = l.filter(x => by.has(x[0])).sort((x, y) => (by.get(y[0]).price ?? 0) - (by.get(x[0]).price ?? 0)), worth = all.reduce((a, [id, k]) => a + (by.get(id).price ?? 0) * k, 0);
+  $('#sparing').textContent = `${some(n, 'card')} you have more than you need, ${usd(worth)} at today’s market prices.`;
+  $('#extra').innerHTML = all.slice(0, 12).map(([id, k]) => { const c = by.get(id); return `<a href="trade">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(c.img.split('#')[0])}" alt="">` : '<i class="no"></i>'}<b>${esc(c.name)}</b><span>${esc([c.set, c.no].filter(Boolean).join(' '))}<br>${k} spare${c.price == null ? '' : `, ${usd(c.price)}`}</span></a>`; }).join('');
 }
 // The dearest wishes, in a row to push along.
 async function wishes(ids) {
@@ -121,14 +129,14 @@ const kept = text => { $('#kept').textContent = text; }, done = text => kept(hav
 // Safari, on iPhones, iPads and Macs. Added to the home screen the site isn't part of Safari anymore.
 { const ua = navigator.userAgent; $('#safari').hidden = !/Safari/.test(ua) || !/iPhone|iPad|Macintosh/.test(ua) || /Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\//.test(ua) || navigator.standalone === true; }
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
-$('#save').addEventListener('click', () => { const cards = have.list(); download(`my-binders-${today()}.json`, JSON.stringify({ kind: 'binder-collection', version: 1, saved: new Date().toISOString(), cards, wishes: wish.list(), pins: read('pins', []), made: made() }), 'application/json'); kept(`Saved ${some(cards.length, 'card')}${wish.list().length ? ` and a wish list of ${count(wish.list().length)}` : ''} to your downloads.`); });
+$('#save').addEventListener('click', () => { const cards = have.list(); download(`my-binders-${today()}.json`, JSON.stringify({ kind: 'binder-collection', version: 1, saved: new Date().toISOString(), cards, wishes: wish.list(), pins: read('pins', []), made: made(), copies: copies() }), 'application/json'); kept(`Saved ${some(cards.length, 'card')}${wish.list().length ? ` and a wish list of ${count(wish.list().length)}` : ''} to your downloads.`); });
 $('#sheet').addEventListener('click', async e => {
   const b = e.currentTarget; b.disabled = true; kept('Making the spreadsheet…');
   try {
     // A cell that starts with = or the like would be run as a formula by some programs.
     const cell = v => { const s = String(v ?? ''), safe = /^[=+\-@]/.test(s) ? `'${s}` : s; return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; };
-    const want = new Set(have.list()), rows = [], seen = new Set(); for (const set of now.in) for (const c of (await file(`data/sets/${set}.json`)).cards) if ((want.has(c.id) || want.has(String(c.pid))) && !seen.has(c.id) && seen.add(c.id)) rows.push([c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? c.name.slice(0, -c.no.split('/')[0].length - 1) : c.name, c.pn ?? c.no, c.set, c.variant || '', c.type, c.price ?? '', `https://www.tcgplayer.com/product/${c.pid}`]);
-    download(`my-cards-${today()}.csv`, '\ufeff' + [['Name', 'Number', 'Set', 'Version', 'Rarity', 'Market price (USD)', 'TCGplayer'], ...rows].map(r => r.map(cell).join(',')).join('\r\n'), 'text/csv'); kept(`Saved ${some(rows.length, 'card')} to your downloads.`);
+    const want = new Set(have.list()), rows = [], seen = new Set(); for (const set of now.in) for (const c of (await file(`data/sets/${set}.json`)).cards) if ((want.has(c.id) || want.has(String(c.pid))) && !seen.has(c.id) && seen.add(c.id)) rows.push([c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? c.name.slice(0, -c.no.split('/')[0].length - 1) : c.name, c.pn ?? c.no, c.set, c.variant || '', c.type, c.price ?? '', `https://www.tcgplayer.com/product/${c.pid}`, Math.max(1, copiesOf(c))]);
+    download(`my-cards-${today()}.csv`, '\ufeff' + [['Name', 'Number', 'Set', 'Version', 'Rarity', 'Market price (USD)', 'TCGplayer', 'Quantity'], ...rows].map(r => r.map(cell).join(',')).join('\r\n'), 'text/csv'); kept(`Saved ${some(rows.length, 'card')} to your downloads.`);
   } catch { kept('That didn’t work. Please try again.'); }
   b.disabled = false;
 });
@@ -140,7 +148,7 @@ function ask(text, answers, box = $('#ask'), field = $('#file')) {
 $('#file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; let data; try { if (f.size > 5e6) throw 0; data = JSON.parse(await f.text()); } catch { kept('That file isn’t a copy from this site.'); return; }
   const ids = list => [...new Set((Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && /^\d+(-\w{1,3})?$/.test(x)))], cards = ids(Array.isArray(data) ? data : data?.cards), wants = ids(data?.wishes), mine = have.list();
-  const own = addMade(data?.made, true), addPins = () => { if (own) addMade(data.made); if (!Array.isArray(data?.pins)) return; const l = read('pins', []), here = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; write('pins', [...here, ...data.pins.filter(p => typeof p?.key === 'string' && !here.some(x => x.key === p.key)).map(p => ({ key: p.key, filter: p.filter && typeof p.filter === 'object' ? p.filter : {} }))]); };
+  const own = addMade(data?.made, true), addPins = () => { if (own) addMade(data.made); if (data?.copies) { const was = copies(), more = { ...was }; for (const [id, n] of Object.entries(data.copies)) if (n > (was[id] ?? 1)) more[id] = n; putCopies(more); } if (!Array.isArray(data?.pins)) return; const l = read('pins', []), here = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; write('pins', [...here, ...data.pins.filter(p => typeof p?.key === 'string' && !here.some(x => x.key === p.key)).map(p => ({ key: p.key, filter: p.filter && typeof p.filter === 'object' ? p.filter : {} }))]); };
   if (!cards.length && wants.length) { wish.replace([...new Set([...wish.list(), ...wants])]); addPins(); done(`Done. ${some(wants.length, 'card')} from the file added to your wish list.`); draw(); return; }
   if (!cards.length && own) { addPins(); kept(`Done. ${some(own, 'binder')} of your own from the file added.`); draw(); return; }
   if (!cards.length) { kept('There are no cards in that file.'); return; }
@@ -162,10 +170,12 @@ $('#csv').addEventListener('change', async e => {
   }
   if (!ids.length) { say(`None of the ${some(list.rows.length, 'line')} fit a card here.${also}`); return; }
   say(`Found ${some(ids.length, 'different card')} in ${some(list.rows.length, 'line')}${fresh.length < ids.length ? `, ${count(fresh.length)} of them new here` : ''}.${open ? ` For ${count(open)} the file doesn’t say which version, so the ordinary one is taken.` : ''}${also}`);
-  if (!fresh.length) return;
-  ask(`Add ${some(fresh.length, 'card')} to your collection?`, [['Add them', () => { const wished = wish.list(); have.replace([...new Set([...have.list(), ...fresh])]); wish.replace(wish.list().filter(id => !fresh.includes(id))); draw(); say(have.kept() ? `Added. You have ${some(have.list().length, 'card')} now.` : 'This browser isn’t saving your cards. They’ll be gone when you close this page.'); ask('Added by mistake?', [['Undo', () => { have.replace(have.list().filter(id => !fresh.includes(id))); wish.replace([...new Set([...wish.list(), ...wished])]); draw(); say('Undone.'); }, true], ['Done', null, true]], box, $('#csv')); }], ['Cancel', () => say(''), true]], box, $('#csv'));
+  // How many the file says of each, where that's more than what's here.
+  const many = {}; for (const { row, id } of r.found) many[id] = (many[id] ?? 0) + Math.max(1, Math.floor(row.count)); const was = copies(), more = Object.entries(many).filter(([id, n]) => n > 1 && n > (was[id] ?? 1)), take = () => { if (more.length) putCopies({ ...copies(), ...Object.fromEntries(more) }); }, extras = more.length ? ` The file has more than one of ${some(more.length, 'card')}; the extra ones become spares.` : '';
+  if (!fresh.length) { if (more.length) ask(`Take over how many you have? It’s more than one of ${some(more.length, 'card')}.`, [['Yes', () => { take(); draw(); say('Done. The extra ones are your spares.'); }], ['No', () => say(''), true]], box, $('#csv')); return; }
+  ask(`Add ${some(fresh.length, 'card')} to your collection?${extras}`, [['Add them', () => { const wished = wish.list(); take(); have.replace([...new Set([...have.list(), ...fresh])]); wish.replace(wish.list().filter(id => !fresh.includes(id))); draw(); say(have.kept() ? `Added. You have ${some(have.list().length, 'card')} now.` : 'This browser isn’t saving your cards. They’ll be gone when you close this page.'); ask('Added by mistake?', [['Undo', () => { putCopies(was); have.replace(have.list().filter(id => !fresh.includes(id))); wish.replace([...new Set([...wish.list(), ...wished])]); draw(); say('Undone.'); }, true], ['Done', null, true]], box, $('#csv')); }], ['Cancel', () => say(''), true]], box, $('#csv'));
 });
-$('#clear').addEventListener('click', () => { const was = have.list(), past = read('past', []); ask(`Remove all ${some(was.length, 'card')} from this browser${someone ? ' and your account' : ''}?`, [['Remove them', () => { have.replace([]); write('past', []); draw(); kept(''); ask('Removed.', [['Undo', () => { have.replace(was); write('past', past); draw(); }], ['Done', null, true]]); }], ['Keep them', null, true]]); });
+$('#clear').addEventListener('click', () => { const was = have.list(), past = read('past', []); ask(`Remove all ${some(was.length, 'card')} from this browser${someone ? ' and your account' : ''}?`, [['Remove them', () => { forget(was); have.replace([]); write('past', []); draw(); kept(''); ask('Removed.', [['Undo', () => { have.replace(was); remember(was); write('past', past); draw(); }], ['Done', null, true]]); }], ['Keep them', null, true]]); });
 
 // ── wiring ──
 document.addEventListener('click', e => {
@@ -190,7 +200,7 @@ if (cloud) {
     someone = user?.email; enter.hidden = !!user; out.hidden = !user; show('leave', user); $('#safari').hidden = safari || !!user;
     $('#only').textContent = user ? 'Your cards are also saved in your account. A copy of your own is still good to have.' : only;
     if (!user) { $('#whose').hidden = true; answer?.(); }
-    me.textContent = user ? `${user.email}: ${{ getting: 'getting your cards…', waiting: 'one question first.', saving: 'saving…', saved: crowded?.length ? `everything but your ${crowded.map(k => k === 'own' ? 'own binders' : 'pins').join(' and ')} is saved to your account. There are too many of them.` : 'everything is saved to your account.', failed: 'your account can’t be reached right now. Your cards are still saved in this browser.' }[state]}`
+    me.textContent = user ? `${user.email}: ${{ getting: 'getting your cards…', waiting: 'one question first.', saving: 'saving…', saved: crowded?.length ? `everything but your ${crowded.map(k => ({ own: 'own binders', copies: 'spares' })[k] ?? 'pins').join(' and ')} is saved to your account. There are too many of them.` : 'everything is saved to your account.', failed: 'your account can’t be reached right now. Your cards are still saved in this browser.' }[state]}`
       : problem ? problem === 'cancelled' ? 'You’re not signed in.' : 'Signing in didn’t work. Please try again.' : 'Have the same cards, wish list and binders on all your devices. The site works without an account too.';
   };
   // Cards of another account, or of someone else, are in this browser.
