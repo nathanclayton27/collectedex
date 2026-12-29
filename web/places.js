@@ -48,7 +48,7 @@ function build() {
 // The part of the screen a keyboard leaves: --y and --h, and --k is how much it takes.
 export function keyboard(box) { const v = visualViewport, fit = () => { if (v && v.scale > 1.01) return; const h = v?.height ?? innerHeight, y = Math.max(0, v?.offsetTop ?? 0); for (const [k, n] of [['--h', h], ['--y', y], ['--k', Math.max(0, innerHeight - h - y)]]) box.style.setProperty(k, `${n}px`); box.classList.toggle('keys', !!v && innerHeight - v.height > 120); }; for (const on of ['resize', 'scroll']) v?.addEventListener(on, fit); addEventListener('resize', fit); fit(); box.fit = fit; }
 const load = () => came ??= import(SEEK).then(m => { m.start(box, phone); return m; }).catch(e => { came = null; console.warn(e); box.querySelector('.before').innerHTML = `<p>${navigator.onLine === false ? 'There’s no internet right now, and the search needs it.' : 'The search didn’t load. Please try again.'}</p>`; return { typed() {}, open() {} }; });
-const SEEK = './seek.js', QUICK = './dock-add.js', HAND = './dock.js', ENGINE = './app/engine.js'; // not written into the import: the want list keeps all files it names for offline (build/offline.js), and these are of no use there
+const SEEK = './seek.js', QUICK = './dock-add.js', HAND = './dock.js', ENGINE = './app/engine.js', FRESH = './fresh.js'; // not written into the import: the want list keeps all files it names for offline (build/offline.js), and these are of no use there
 function show(at) { box.fit(); if (phone.matches) box.showModal(); else box.show(); shade(!phone.matches); at.focus({ preventScroll: true }); }
 export function find(words, back) {
   if (!box) build(); if (box.open) return;
@@ -87,6 +87,9 @@ export async function kind(name) {
   if (app.dataset.view === 'binder') { const { goHome } = await import(ENGINE); await goHome(); }
   const tab = document.querySelector(`.view.home [data-tab="${KINDS[name]}"]`); tab?.click(); document.querySelector('.view.home .browse')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' }); tab?.focus({ preventScroll: true });
 }
+
+// A tab that stays open over an update of the site: fresh.js. The want list doesn't need it, it keeps its own files (sw.js).
+if (document.querySelector('meta[name=version]')) addEventListener('load', () => setTimeout(() => import(FRESH).catch(() => {}), 4000));
 
 fits(); mark(); if (history.state?.hand) history.back(); // loaded again while the hand was up: it isn't any more
 // The front page has its field from the start, as before. What was open when the page was left or loaded again opens again.

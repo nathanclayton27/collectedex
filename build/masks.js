@@ -4,6 +4,14 @@
 import { foilOf } from '../web/foil.js';
 import { chance, near, outlineOf } from '../web/app/foilfx.js';
 
+// Stamped versions and the like have the picture of a card that was looked at: they get its outline, if their foil is in the same place. → all outlines, with those
+export function withTwins({ pockets, masks }) {
+  const seen = new Map(), out = { ...masks }, place = p => { const { subject, at } = foilOf(p); return p.img && subject && `${p.img} ${at}`; };
+  for (const p of pockets) { const t = masks[p.pid], k = t && place(p); if (k && !seen.has(k)) seen.set(k, t[0] === '=' ? t : `=${p.pid}`); }
+  for (const p of pockets) if (!(p.pid in out)) { const t = seen.get(place(p)); if (t) out[p.pid] = t; }
+  return out;
+}
+
 // data/masks/<group>.json, one for every group with such cards, also when it has no outline yet: then nobody asks for a file that isn't there.
 export function maskFiles({ pockets, masks }) {
   const files = {};

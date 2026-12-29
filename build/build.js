@@ -19,7 +19,7 @@ import { finderFiles } from './finder.js';
 import { drawings, fillPictures, loadOpenList } from './newsets.js';
 import { joinPictures } from './joined.js';
 import { doors, room, ROOM, roomsOf } from './doors.js';
-import { maskFiles } from './masks.js';
+import { maskFiles, withTwins } from './masks.js';
 import { addToday, loadPast, pastFiles, write as pastText } from './past.js';
 import { findOutlines } from './outlines.js';
 import { address } from '../web/pictures.js';
@@ -75,6 +75,8 @@ export function early(html, f) {
 }
 
 // Scripts go out without the lines that are nothing but a comment: a sixth less to load. The comments in the pieces of shader go the same way.
+// Which scripts, styles and pages these are, and what made the data they read: tells a tab that was open before an update that it's an older one (web/fresh.js).
+export const VERSION = (() => { const h = createHash('sha256'); for (const d of ['web', 'web/app', 'build']) for (const f of fs.readdirSync(path.join(ROOT, d)).sort()) if (/\.(js|css|html)$/.test(f)) h.update(`${d}/${f}\n`).update(read(`${d}/${f}`)); return h.digest('hex').slice(0, 12); })();
 export const light = (file, text) => file.endsWith('.js') ? text.replace(/^[ \t]*\/\/.*\n/gm, '') : text;
 
 async function firstThatLoads(list, loads) {
@@ -156,7 +158,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
   const fill = f => Object.entries(slots).reduce((html, [slot, value]) => html.includes(slot) ? html.replaceAll(slot, () => value(f)) : html, chosen(read(`web/${f === ROOM.file ? 'index.html' : f}`)));
   // An address that begins with two slashes (somebody typed it) finds the page too, but all its links would keep them, and the browser doesn't let the app change such an address. So first of all: to the proper one. (404.html does it by itself.)
   const SLASHES = "<script>if (/^\\/\\//.test(location.pathname)) location.replace(location.pathname.replace(/^\\/+/, '/') + location.search + location.hash);</script>";
-  const whole = f => { const html = early(fill(f), f).replace('{{{policy}}}', () => f === '404.html' ? '{{{policy}}}' : `{{{policy}}}\n${SLASHES}`); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
+  const whole = f => { const html = early(fill(f), f).replace('{{{policy}}}', () => f === '404.html' ? '{{{policy}}}' : `{{{policy}}}\n${SLASHES}${f === 'want.html' ? '' : `\n<meta name="version" content="${VERSION}">`}`); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
   return Object.fromEntries([...['index.html', 'compare.html', 'collection.html', 'plan.html', 'trade.html', 'want.html', 'case.html', 'wall.html', 'sets.html', 'foils.html', 'about.html', 'privacy.html', '404.html'].map(f => [f, whole(f)]), ...binders.map(b => [`${pathOf(b.key)}.html`, room(empty, b, { domain, name, words: words?.of(b) })])]);
 }
 
@@ -196,7 +198,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   // The pages, once more when the first list on the front page is known.
   const front = (popular, binders, words, foils, years) => { for (const [f, html] of Object.entries(pages({ cloud, base, popular, binders, words, foils, years }))) write(f, html); };
   front();
-  const { address: domain, name } = json('site/settings.json'); if (domain) write('CNAME', domain);
+  const { address: domain, name } = json('site/settings.json'); if (domain) write('CNAME', domain); write('data/version.json', { v: VERSION });
   // So phones can put the site on their home screen like an app.
   write('site.webmanifest', { name, short_name: name.length > 14 ? 'Binders' : name, description: 'Every English Pokémon card on binder pages.', start_url: './', scope: './', display: 'standalone', background_color: '#090b0f', theme_color: '#090b0f',
     icons: [['icon-192', 192], ['icon-512', 512], ['icon-512-full', 512, 'maskable']].map(([f, n, purpose]) => ({ src: `web/icons/${f}.png?2`, sizes: `${n}x${n}`, type: 'image/png', ...(purpose && { purpose }) })) });
@@ -252,7 +254,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     // Evolved Pokémon with the little picture of what they evolve from: no foil there.
     for (const p of pockets) { const stage = facts[p.gid]?.[p.pid]?.sub?.find(x => /^(Stage [12]|Restored)$/.test(x)); if (stage && foilOf({ ...p, stage }).badge) p.stage = stage; const sub = facts[p.gid]?.[p.pid]?.sub ?? []; if (sub.includes('Tera')) p.tera = 1; if (sub.includes('Ancient') || sub.includes('Future')) p.paradox = 1; }
     // The outlines of Pokémon that aren't foil on a foil background (site/masks.json), one small file per set.
-    const outlines = json('site/masks.json'), found = online ? await findOutlines({ pockets, masks: outlines, dir, log }) : {};
+    const outlines = withTwins({ pockets, masks: json('site/masks.json') }), found = online ? await findOutlines({ pockets, masks: outlines, dir, log }) : {};
     for (const [gid, all] of Object.entries(maskFiles({ pockets, masks: { ...found, ...outlines } }))) write(`data/masks/${gid}.json`, all);
     // With today's lowest and typical listing for every printing: lm = { n: [low, mid], r: … }, keyed like the end of a pocket's id.
     for (const p of pockets) {
