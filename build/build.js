@@ -30,6 +30,7 @@ import { loadSpecies } from './species.js';
 import { addRarities, ERAS } from './tags.js';
 import { addTwins, codesOf, readTwins, secondJs } from './twins.js';
 import { writer } from './written.js';
+import { findCovers, tilesFile, tilesOf } from './covers.js';
 import { findColors, yearsPage } from './years.js';
 import { lastChanged, mark } from './changed.js';
 
@@ -281,6 +282,8 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     write('data/all.json', { asOf, ...everyCard(sets, pockets) }); write('data/where.json', productSets(sets));
     // What TCGplayer calls its sets, for lists from other apps (web/importer.js).
     write('data/faces.json', json('site/faces.json').cards); // for the shelf's spines
+    // The covers of its binders: the leather of each set's, and two colors of every card.
+    const first = json('site/covers.json'), given = { leather: first.leather, tiles: tilesOf(Buffer.from(first.tiles, 'base64')) }, covers = online ? await findCovers({ sets: shelves.sets, pockets, known: given, dir, log }) : given; write('data/covers.json', covers.leather); fs.writeFileSync(path.join(out, 'data/covers.bin'), tilesFile(covers.tiles));
     write('data/groups.json', prices.cache.sets.map(g => [g.name, (sets.find(s => !s.mixed && s.groups.includes(g.groupId)) ?? sets.find(s => s.groups.includes(g.groupId)))?.slug]).filter(g => g[1]));
     // One card for each Pokémon, for the wall.
     const wall = wallOf({ pockets, first: collections.find(c => c.slug === 'first-cards').cards, pokemon: index.pokemon, looks: json('site/wall.json').looks }); write('data/wall.json', { asOf, of: wall }); fs.writeFileSync(path.join(out, 'data/wall-dots.bin'), dotsFile(wall, json('site/wall-dots.json')));

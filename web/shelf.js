@@ -59,7 +59,7 @@ const wide = c => ['alt-art', 'special-illustration-rare'].some(t => c.tags?.inc
 export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   const [data, base, sizes] = await Promise.all([import('./app/data.js'), import('./app/base.js'), import('./app/sizes.js')]), { S } = base;
   const board = box.querySelector('.boards'), $ = q => box.querySelector(q), saved = () => { const [kind, id = '', y = ''] = String(read('shelf', 'own')).split(':'); return { one: kind === 'one', id, y: /^\d+$/.test(y) ? Math.min(100, +y) / 100 : null }; };
-  let list = [], drawn = 0, rowsNow = [];
+  let list = [], drawn = 0, rowsNow = [], fixed = Infinity; // fixed: how many of them, from the left, aren't pins and stay where they are
   await data.needIndex();
   const faces = await getJson('data/faces.json').catch(() => ({})), best = b => { const any = (b.whole ?? b.cards).filter(c => c.img), up = any.filter(c => !/break|legend|v-union/.test(c.tags)), all = up.length ? up : any, alone = b.key.startsWith('p=') ? all.filter(c => c.sp?.length === 1) : [], rich = (alone.length ? alone : [...all]).sort((x, y) => (y.price ?? 0) - (x.price ?? 0)); return rich.slice(0, 8).find(c => faces[c.pid]) ?? rich[0]; };
 
@@ -67,10 +67,11 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
     const own = made().filter(m => m.slots.some(Boolean)).map(m => ({ key: `made=${m.id}` })), mine = [...own, ...pins().filter(p => !/^(made|plan)=/.test(p.key))], keys = mine.length ? mine : spare().map(key => ({ key })); S.prints = prints();
     const found = await Promise.allSettled(keys.slice(0, 40).map(async p => { const b = await data.findBinder(p.key); if (!b) return null; const { by, own, size, ...rest } = p.filter ?? {}; Object.assign(b.filter, { line: false, form: '', kind: '', by: '', own: '' }, rest); await data.load(b); return { b, size }; }));
     list = found.map(f => f.value).filter(x => x?.b.cards?.length).map(({ b, size }) => {
-      const all = b.whole ?? b.cards, got = all.filter(data.owned).length, [cols, rows] = sizes.sizeFrom(b.size ?? size ?? read('size', 3)), c = best(b); return c && { key: b.key, name: data.titleOf(b), got, all: all.length, p: got / all.length, cols, rows, pages: Math.ceil(all.length / cols / rows), card: c, hero: b.hero, dark: b.heroDark };
+      const all = b.whole ?? b.cards, got = all.filter(data.owned).length, [cols, rows] = sizes.sizeFrom(b.size ?? size ?? read('size', 3)), c = best(b); return c && { key: b.key, name: data.titleOf(b), got, all: all.length, p: got / all.length, cols, rows, pages: Math.ceil(all.length / cols / rows), card: c, hero: b.hero, dark: b.heroDark, logo: b.logo, of: all, two: [b.hero, b.heroDark] };
     }).filter(Boolean);
-    return mine.length > 0;
+    fixed = mine.length > own.length ? list.filter(s => s.key.startsWith('made=')).length : Infinity; return mine.length > 0;
   }
+  let kit = null; // cover.js, once someone has reached for a binder
   const picOf = c => c.big ?? c.img, find = async src => (await base.picture(src))?.src, shades = new Map();
   function colorOf(i, c) { if (!shades.has(c.img)) { let two = null; try { const { l, t, r, b } = framed(c), k = Object.assign(document.createElement('canvas'), { width: 16, height: 12 }), x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(i, l * i.naturalWidth, t * i.naturalHeight, (r - l) * i.naturalWidth, (b - t) * i.naturalHeight, 0, 0, 16, 12); two = shade(x.getImageData(0, 0, 16, 12).data); } catch {} shades.set(c.img, two); } return shades.get(c.img); }
 
@@ -82,11 +83,21 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
     const { one, id, y } = saved(), W = board.clientWidth; if (!W || !list.length) return;
     for (const b of box.querySelectorAll('[data-spine]')) b.setAttribute('aria-pressed', (b.dataset.spine === 'one') === one); $('#pick').hidden = !one;
     board.style.minHeight = ''; const tall = W < 560 ? 264 : 330, rows = boards(list, W - 12, tall); board.className = `boards ${one ? 'one' : 'own'}`;
-    board.innerHTML = rows.map((r, n) => `<div class="board">${r.map(s => `<div class="bk${s.p === 1 ? ' full' : s.p ? '' : ' none'}" data-key="${esc(s.key)}" style="--w:${s.w}px;--h:${s.h}px;--cw:${Math.round(s.h * Math.min(1.05, s.cols / s.rows * .8))}px;--c:${s.hero};--d:${s.dark}"><button type="button" class="sp" aria-expanded="false" aria-label="${esc(`${s.name}, ${count(s.got)} of ${count(s.all)}`)}"><span class="duo"><span class="art"></span></span><span class="real"><span class="art"></span></span><span class="veil"></span><span class="t"><span>${esc(s.name)}</span></span><span class="tk"></span><span class="n">${Math.floor(s.p * 100)}%</span></button><a class="cv" href="${esc(pathOf(s.key))}" tabindex="-1"><i></i><strong>${esc(s.name)}</strong><span>${count(s.got)} of ${count(s.all)}, ${s.cols}×${s.rows} pages</span><b>Open</b></a></div>`).join('')}</div>`).join('');
-    const spines = rowsNow = rows.flat(), els = [...board.querySelectorAll('.bk')]; requestAnimationFrame(() => els.forEach((e, i) => e.style.setProperty('--p', spines[i].p)));
-    if (one) picture(rows, id, y); else spines.forEach(async (s, i) => { const pic = await base.picture(picOf(s.card)), src = pic?.src; if (!src || !els[i].isConnected) return; const plain = upright(s.card, s.w, s.h), { l, r } = framed(s.card), a = upright(s.card, s.w, s.h, faces[s.card.pid]?.[0] / 100 || middle(pic, s.card, s.w / plain.w / (r - l))); for (const x of els[i].querySelectorAll('.art')) Object.assign(x.style, { backgroundImage: `url("${src}")`, backgroundSize: `${a.w}px`, backgroundPosition: `${a.x}px ${a.y}px` }); els[i].classList.add('on'); });
-    spines.forEach(async (s, i) => { const pic = await base.picture(s.card.img); if (!pic || !els[i].isConnected) return; els[i].querySelector('.cv i').style.backgroundImage = `url("${pic.src}")`; const two = colorOf(pic, s.card); if (two) { els[i].style.setProperty('--c', two[0]); els[i].style.setProperty('--d', two[1]); } });
-    fit(els); document.fonts?.ready.then(() => fit(els));
+    board.innerHTML = rows.map((r, n) => `<div class="board">${r.map(s => `<div class="bk${s.p === 1 ? ' full' : s.p ? '' : ' none'}" data-key="${esc(s.key)}" style="--w:${s.w}px;--h:${s.h}px;--c:${s.hero};--d:${s.dark}"><button type="button" class="sp" aria-expanded="false"${s.key.startsWith('made=') || list.length - fixed < 2 ? '' : ' title="Drag to move it, or press Shift and an arrow key" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"'} aria-label="${esc(`${s.name}, ${count(s.got)} of ${count(s.all)}`)}"><span class="duo"><span class="art"></span></span><span class="real"><span class="art"></span></span><span class="veil"></span><span class="t"><span>${esc(s.name)}</span></span><span class="tk"></span><span class="n">${Math.floor(s.p * 100)}%</span></button></div>`).join('')}</div>`).join('');
+    rowsNow = rows; const spines = rows.flat(), els = [...board.querySelectorAll('.bk')]; requestAnimationFrame(() => els.forEach((e, i) => e.style.setProperty('--p', spines[i].p)));
+    if (one) picture(rows, id, y); else spines.forEach(async (s, i) => { const pic = await base.picture(picOf(s.card)), src = pic?.src; if (!src || !els[i].isConnected) return; const plain = upright(s.card, s.w, s.h), { l, r } = framed(s.card), a = upright(s.card, s.w, s.h, faces[s.card.pid]?.[0] / 100 || middle(pic, s.card, s.w / plain.w / (r - l))); for (const x of els[i].querySelectorAll('.art')) Object.assign(x.style, { backgroundImage: `url("${src}")`, backgroundSize: `${a.w}px`, backgroundPosition: `${a.x}px ${a.y}px` }); els[i].classList.add('on'); s.right = r * a.w; kit?.art(els[i]); });
+    spines.forEach(async (s, i) => { const pic = await base.picture(s.card.img); if (!pic || !els[i].isConnected) return; const two = colorOf(pic, s.card); if (two) { s.two = two; els[i].style.setProperty('--c', two[0]); els[i].style.setProperty('--d', two[1]); } });
+    fit(els); kit?.laid(); document.fonts?.ready.then(() => fit(els));
+  }
+  // The same spines in another order: they only move, nothing is drawn again. order: the old places.
+  const shelves = order => { const all = rowsNow.flat(), W = board.clientWidth; return boards(order.map(i => ({ ...all[i], i })), W - 12, W < 560 ? 264 : 330).map(r => r.map(s => s.i)); };
+  function put(order) {
+    const all = rowsNow.flat(), els = [...board.querySelectorAll('.bk')], rows = shelves(order); data.orderPins(order.map(i => all[i].key)); list = order.map(i => list[i]); rowsNow = rows.map(r => r.map(i => all[i]));
+    while (board.children.length < rows.length) board.append(Object.assign(document.createElement('div'), { className: 'board' })); while (board.children.length > rows.length) board.lastChild.remove(); rows.forEach((r, n) => board.children[n].replaceChildren(...r.map(i => els[i]))); const { one, id, y } = saved(); if (one) picture(rowsNow, id, y);
+  }
+  // Where each of them would stand, for the one that's on its way (shelfmove.js): on the boards there are, or on one more below.
+  function spots(order) {
+    const all = rowsNow.flat(), top = board.getBoundingClientRect().top, lines = [...board.children].map(e => Math.round(e.getBoundingClientRect().bottom - top)), step = lines.length > 1 ? lines.at(-1) - lines.at(-2) : lines[0], out = []; shelves(order).forEach((r, n) => { let x = (board.clientWidth - r.reduce((a, i) => a + all[i].w + GAP, -GAP)) / 2; for (const i of r) { out[i] = [x, lines[n] ?? lines.at(-1) + step * (n - lines.length + 1)]; x += all[i].w + GAP; } }); return out;
   }
   // One picture: every board shows it whole, each spine its own part.
   async function picture(rows, id, y) {
@@ -94,7 +105,7 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
     const lines = [...board.querySelectorAll('.board')], view = framed(c); shown = c; peek(src, view, rows[0], y);
     rows.forEach((r, n) => {
       const wide = r.reduce((a, s) => a + s.w + GAP, -GAP), tall = Math.max(...r.map(s => s.h)), a = strip(view, wide, tall, y); let x = 0;
-      r.forEach((s, i) => { const e = lines[n]?.children[i]; if (!e) return; for (const q of e.querySelectorAll('.art')) Object.assign(q.style, { backgroundImage: `url("${src}")`, backgroundSize: `${a.w}px`, backgroundPosition: `${a.x - x}px ${a.y - (tall - s.h)}px` }); e.classList.add('on'); x += s.w + GAP; });
+      r.forEach((s, i) => { const e = lines[n]?.children[i]; if (!e) return; for (const q of e.querySelectorAll('.art')) Object.assign(q.style, { backgroundImage: `url("${src}")`, backgroundSize: `${a.w}px`, backgroundPosition: `${a.x - x}px ${a.y - (tall - s.h)}px` }); e.classList.add('on'); s.right = view.r * a.w; kit?.art(e); x += s.w + GAP; });
     });
   }
   let shown = null;
@@ -112,7 +123,7 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   // A name on n lines, as even as its words allow.
   function lines(words, n) { if (n === 1) return [words.join(' ')]; let best = null, least = Infinity; for (let i = 1; i <= words.length - n + 1; i++) { const l = [words.slice(0, i).join(' '), ...lines(words.slice(i), n - 1)], long = Math.max(...l.map(x => x.length)); if (long < least) { least = long; best = l; } } return best; }
   function fit(els) {
-    const all = els.map((e, i) => ({ e, s: e.querySelector('.t span'), name: rowsNow[i].name, w: e.offsetWidth, h: e.offsetHeight, n: 1 })), foot = 46, room = a => a.h * (1 - PART + .19) - foot, big = a => Math.min(a.w * [.56, .37, .27][a.n - 1], 46), size = a => Math.min(big(a), room(a) / a.long[0]);
+    const names = rowsNow.flat(), all = els.map((e, i) => ({ e, s: e.querySelector('.t span'), name: names[i].name, w: e.offsetWidth, h: e.offsetHeight, n: 1 })), foot = 46, room = a => a.h * (1 - PART + .19) - foot, big = a => Math.min(a.w * [.56, .37, .27][a.n - 1], 46), size = a => Math.min(big(a), room(a) / a.long[0]);
     for (const a of all) a.s.textContent = a.name; measure(all);
     const put = a => { a.s.innerHTML = lines(a.name.split(' '), a.n).map(esc).join('<br>'); };
     for (const n of [2, 3]) { const more = all.filter(a => a.n === n - 1 && size(a) < big(a) * .8 && a.name.split(' ').length >= n); if (!more.length) break; for (const a of more) { a.was = [a.long, size(a)]; a.n = n; put(a); } measure(more); for (const a of more) if (size(a) < a.was[1] * 1.12) { a.n = n - 1; a.long = a.was[0]; put(a); } }
@@ -124,15 +135,13 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
     }
   }
 
-  // A touch pulls a binder out and turns its cover to the front; the cover opens it.
-  const down = but => { for (const e of board.querySelectorAll('.up')) if (e !== but) { e.classList.remove('up'); e.querySelector('.sp').setAttribute('aria-expanded', false); e.querySelector('.cv').tabIndex = -1; } };
-  board.addEventListener('click', e => {
-    const sp = e.target.closest('.sp'); if (!sp) return; const bk = sp.parentNode, on = !bk.classList.contains('up'); down(bk);
-    if (on) { const r = bk.getBoundingClientRect(), W = board.getBoundingClientRect(), cw = parseFloat(bk.style.getPropertyValue('--cw')), left = r.left - W.left, past = left + r.width * .8 + cw * .95 - W.width; bk.style.setProperty('--dx', `${Math.round(past > 0 ? -Math.min(past, left) : 0)}px`); }
-    bk.classList.toggle('up', on); sp.setAttribute('aria-expanded', on); const cv = bk.querySelector('.cv'); cv.tabIndex = on ? 0 : -1; if (on && e.detail === 0) cv.focus({ preventScroll: true });
-  });
-  box.addEventListener('keydown', e => { if (e.key === 'Escape') { const u = board.querySelector('.up .sp'); down(null); u?.focus({ preventScroll: true }); } });
-  box.addEventListener('click', e => { const b = e.target.closest('[data-spine]'); if (b) { const { id, y } = saved(); write('shelf', b.dataset.spine === 'one' ? `one:${id}:${y === null ? '' : Math.round(y * 100)}` : id ? `own:${id}:${y === null ? '' : Math.round(y * 100)}` : 'own'); lay(); } else if (!e.target.closest('.bk')) down(null); });
+  // A touch pulls a binder out and turns its cover to the front (cover.js). It's asked for when a hand or the focus comes near a spine.
+  let asking; const need = () => asking ??= import('./cover.js').then(async m => { await m.loaded(); kit = m.covers(box, { board, spines: () => rowsNow.flat(), base, data, faces, pathOf }); kit.ahead = m.ahead; return kit; }).catch(e => { asking = null; throw e; }), near = e => { const el = e.target.closest?.('.bk'), i = el ? [...board.querySelectorAll('.bk')].indexOf(el) : -1; if (i >= 0) need().then(k => { const s = rowsNow.flat()[i]; if (s) k.ahead(s); }, () => {}); };
+  for (const ev of ['pointerover', 'pointerdown', 'focusin']) board.addEventListener(ev, near, { passive: true });
+  board.addEventListener('click', e => { const sp = e.target.closest('.sp'); if (sp) need().then(k => k.press(sp.parentNode, e.detail === 0), () => { location.href = pathOf(sp.parentNode.dataset.key); }); });
+  box.addEventListener('keydown', e => { if (e.key === 'Escape' && kit?.close(true)) e.stopPropagation(); });
+  box.addEventListener('click', e => { const b = e.target.closest('[data-spine]'); if (b) { const { id, y } = saved(); write('shelf', b.dataset.spine === 'one' ? `one:${id}:${y === null ? '' : Math.round(y * 100)}` : id ? `own:${id}:${y === null ? '' : Math.round(y * 100)}` : 'own'); lay(); } });
+  addEventListener('click', e => { if (kit && !e.target.closest?.('#shelf .bk, #shelf .seg, #pickart') && !kit.inside(e.target)) kit.close(); });
 
   // ── choosing the picture ──
   const dlg = document.getElementById('pickart'), grid = dlg.querySelector('.arts'), field = dlg.querySelector('input[type=search]'), slide = dlg.querySelector('input[type=range]'); let asked = 0, cards = [];
@@ -154,5 +163,6 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.close')) dlg.close(); });
 
   let last = 0; new ResizeObserver(() => { const w = board.clientWidth; if (Math.abs(w - last) > 12) { last = w; lay(); } }).observe(board);
-  await draw(); return { draw };
+  import('./shelfmove.js').then(m => m.start(board, { fixed: () => fixed, spots, put, ready: () => kit?.close(), name: i => rowsNow.flat()[i].name, calm: base.calm }), () => {});
+  await draw(); if (history.state?.out) need().then(k => k.laid(), () => {}); return { draw };
 }

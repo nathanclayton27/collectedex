@@ -1,6 +1,6 @@
-// The order of pinned binders: where a dragged one lands (web/app/pinrow.js), and that it goes to every device of an account (web/sync.js).
-import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-const { mergePins, differs } = await import('../web/sync.js'), code = fs.readFileSync(new URL('../web/app/pinrow.js', import.meta.url), 'utf8'), { moved, place } = await import(`data:text/javascript,${encodeURIComponent(code.replace(/^import .*$/gm, ''))}`);
+// The order of pinned binders: where a dragged one lands (web/changeplaces.js), and that it goes to every device of an account (web/sync.js).
+import { test } from 'node:test'; import assert from 'node:assert/strict';
+import { mergePins, differs } from '../web/sync.js'; import { moved, place } from '../web/changeplaces.js';
 const p = s => [...s].map(k => ({ key: `p=${k}`, filter: {} })), k = l => l.map(x => x.key.slice(2)).join('');
 
 test('a dragged name lands where its middle has passed the others', () => {

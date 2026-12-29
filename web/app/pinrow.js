@@ -1,11 +1,7 @@
 // Pinned binders change places in the row of names at the bottom of the front page: dragged with a mouse, held and then dragged with a finger, or with Shift and an arrow key.
 import { calm } from './base.js';
 import { say } from './engine.js';
-
-// The order after one of n goes from place `from` to place `to`, as a list of the old places, for all of them.
-export const moved = (all, from, to) => { const l = Array.from({ length: all }, (_, i) => i); l.splice(to, 0, ...l.splice(from, 1)); return l; };
-// Where it lands: as many places over as names whose middle it has passed. mid: the middles of all pinned names, at: the middle of the one on its way, now.
-export const place = (mid, from, at) => { let to = from; while (to < mid.length - 1 && at > mid[to + 1]) to++; while (to > 0 && at < mid[to - 1]) to--; return to; };
+import { moved, place } from '../changeplaces.js';
 
 // row: the names, n of them pinned, in front. put(order): makes it so.
 export function start(row, n, put) {
