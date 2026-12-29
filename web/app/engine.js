@@ -21,8 +21,11 @@ let look;
 export const useLook = l => { look = l; };
 
 // What's asked for while something moves isn't lost: the latest wish runs as soon as it can.
-let wish = null, watching = 0;
-function soon(f) { wish = f; watching ||= setInterval(() => { if (S.busy) return; clearInterval(watching); watching = 0; const w = wish; wish = null; w?.(); }, 40); }
+let wish = null, watching = 0; const chores = new Set();
+const mind = () => { watching ||= setInterval(() => { for (const f of chores) { if (S.busy) return; chores.delete(f); f(); } if (S.busy) return; clearInterval(watching); watching = 0; const w = wish; wish = null; w?.(); }, 40); };
+function soon(f) { wish = f; mind(); }
+// What the page itself has to do, because the window has another size or someone went back: all of it, and nobody's wish is lost over it.
+function chore(f) { chores.add(f); mind(); }
 
 // ── pages ──
 // The width is asked for once, and again after a change of size: asking makes the browser lay out the page at once.
@@ -549,7 +552,7 @@ function pullUp(on, popped) {
 function pulled() { dlg.classList.toggle('pulled', more); const s = $('.more', dlg); if (s) s.inert = !more; for (const x of $$(':scope > :is(.close,.prev,.next,.layout),.pull', dlg)) x.inert = more; $('.pull', dlg)?.setAttribute('aria-expanded', more); }
 // After the card has been drawn: a version that's chosen is in view, and the sheet follows the finger.
 function reach() { pulled(); const now = $('.others [aria-current]', dlg), row = now?.parentNode; if (row) row.scrollLeft = now.offsetLeft - (row.clientWidth - now.offsetWidth) / 2; sheets().then(m => { const s = $('.more', dlg); if (s && !s.led) { s.led = true; m?.follow(s, { up: [$('.pull', dlg), $('.layout', dlg)], open: () => more, set: pullUp }); } }); }
-slim.addEventListener?.('change', function again() { if (!dlg.open || !S.card) return; if (S.busy) { soon(again); return; } pullUp(false); closeOver(); fillCard(byId.get(S.card)); });
+slim.addEventListener?.('change', function again() { if (!dlg.open || !S.card) return; if (S.busy) { chore(again); return; } pullUp(false); closeOver(); fillCard(byId.get(S.card)); });
 async function closeCard(popped) {
   if (!dlg.open) return; closeOver(); if (S.busy) return new Promise(done => soon(() => closeCard(popped).then(done))); S.busy = true;
   if (!popped) goBack(ours); if (more) { more = false; pulled(); }
@@ -685,7 +688,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('cancel', e => { if (isHidden(e.target)) { e.preventDefault(); leaveHidden(); } }, true);
 dlg.addEventListener('cancel', e => { e.preventDefault(); if (overCard()) unjoin(); else if (more) pullUp(false); else closeCard(); });
 function agree() {
-  if (S.busy) { soon(agree); return; }
+  if (S.busy) { wish = null; chore(agree); return; } // what was asked for before Back is over
   if (kit?.optionsOpen() && !history.state?.options) { hideOptions(true); return; }
   if (dlg.open) { if (!history.state?.card) closeCard(true).then(agree); return; }
   if (!history.state?.hidden) leaveHidden(true);
@@ -730,7 +733,7 @@ addEventListener('beforeprint', () => $('.list .rows', app)?.whole?.());
 let was;
 function resized() {
   const book = $('.book', app); if (book) sizeIcons(book); const k = sides(); if (k === was) return;
-  if (S.busy) { soon(resized); return; } const had = was; was = k; if (!had || S.view !== 'binder') return;
+  if (S.busy) { chore(resized); return; } const had = was; was = k; if (!had || S.view !== 'binder') return;
   if (turning) landNow(); S.spread = spreadOfFirst(first); draw(); // first stays, so turning the phone back shows the same page again
 }
 new ResizeObserver(resized).observe(app);

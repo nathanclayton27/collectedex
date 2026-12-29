@@ -245,7 +245,7 @@ img{display:block;max-width:100%}
   /* the page turn without 3D: one stiff sheet around the rings */
   .board{z-index:3}
   .leaf{position:absolute;transform-style:preserve-3d;will-change:transform}
-  .leaf-side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;&.rear{transform:rotateY(180deg)}
+  .leaf-side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(0deg);&.rear{transform:rotateY(180deg)} /* Firefox only hides the back of what has a turn of its own */
     & > i{display:none}& .page{position:absolute;inset:0}
     &.blank{border-radius:7px;background:rgb(255 255 255/.14);box-shadow:inset 0 0 0 1px rgb(255 255 255/.3)}}
   .leaf .sheen{position:absolute;inset:0;border-radius:7px;opacity:0;pointer-events:none;background:linear-gradient(112deg,rgb(255 255 255/.5),rgb(255 255 255/.06) 34%,rgb(255 255 255/.3) 58%,rgb(255 255 255/0) 82%)}
@@ -264,7 +264,7 @@ img{display:block;max-width:100%}
   /* cards on their way */
   .deal{z-index:8;overflow:hidden}
   .flyer{position:absolute;transform-style:preserve-3d;will-change:transform;
-    & img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4.6%/3.3%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 26px -4px rgb(0 0 0/.45)}
+    & img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4.6%/3.3%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(0deg);box-shadow:0 10px 26px -4px rgb(0 0 0/.45)}
     & img:last-child:not(:first-child){transform:rotateY(180deg)}}
 
   /* ── the opened card ── */

@@ -202,6 +202,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   write('site.webmanifest', { name, short_name: name.length > 14 ? 'Binders' : name, description: 'Every English Pokémon card on binder pages.', start_url: './', scope: './', display: 'standalone', background_color: '#090b0f', theme_color: '#090b0f',
     icons: [['icon-192', 192], ['icon-512', 512], ['icon-512-full', 512, 'maskable']].map(([f, n, purpose]) => ({ src: `web/icons/${f}.png?2`, sizes: `${n}x${n}`, type: 'image/png', ...(purpose && { purpose }) })) });
   for (const d of ['fonts', 'vendor', 'icons']) fs.cpSync(path.join(ROOT, 'web', d), path.join(out, 'web', d), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'web/icons/favicon.ico'), path.join(out, 'favicon.ico')); // where chats, search engines and browsers look for it on their own, as with the page of a shared card
   for (const f of fs.readdirSync(path.join(ROOT, 'web/app'))) write(`web/app/${f}`, light(f, read(`web/app/${f}`)));
   for (const f of fs.readdirSync(path.join(ROOT, 'web'))) if (/\.(js|css)$/.test(f)) write(`web/${f}`, light(f, read(`web/${f}`)));
 

@@ -8,7 +8,7 @@ const isWant = url => /^want(\.html)?$/.test(url.split(/[?#]/)[0].slice(registra
 addEventListener('install', e => e.waitUntil(caches.open(PAGE).then(c => c.addAll(Object.entries(FILES).map(([f, integrity]) => new Request(at(f), { cache: 'reload', integrity })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil((async () => {
   for (const name of await caches.keys()) if (name.startsWith('want-page-') && name !== PAGE) await caches.delete(name);
-  await registration.navigationPreload?.enable(); await clients.claim();
+  await registration.navigationPreload?.[/Firefox/.test(navigator.userAgent) ? 'disable' : 'enable'](); /* in Firefox a page whose early request fails never gets here, so without internet nothing would open */ await clients.claim();
 })()));
 
 const kept = async (name, url) => (await caches.open(name)).match(url, { ignoreVary: true });
