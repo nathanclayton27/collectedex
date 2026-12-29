@@ -100,6 +100,8 @@ test('foil all over', () => {
   assert.deepEqual([kind(pocket('Mimikyu 245|Cosmic Eclipse|201911|Secret Rare|h')), foilOf(pocket('Mimikyu 245|Cosmic Eclipse|201911|Secret Rare|h')).edge[0] > .02], ['full', true]);
   // Basic Energy since Sword & Shield shines only in its picture; those of Shrouded Fable find their parts by themselves (foilart.js, chains).
   const sve = (variant, how = 'h') => foilOf({ ...pocket(`Basic Grass Energy 1|Scarlet & Violet Energies|202303|Common|${how}|${variant}`, trainer), no: '1' }); for (const v of ['Cosmos holo', 'Play! Pokémon stamp · Cosmos holo']) assert.deepEqual([sve(v).kind, sve(v).subject, sve(v).box[1]], ['window', 'plain', .136], v); assert.equal(sve('Shrouded Fable · Reverse Holo', 'r').kind, 'full');
+  // photo of Voltaic Lightning Energy 84, reverse: only the field with the text
+  assert.deepEqual([['Voltaic Lightning Energy 84|Pitch Black|202607|Uncommon|r', 1], ['Jet Energy 190|Paldea Evolved|202306|Uncommon|r', 1], ['Jet Energy 190|Paldea Evolved|202306|Uncommon|n', undefined], ['Misty’s Vitality 80|Pitch Black|202607|Uncommon|r', undefined]].map(([p, low]) => [foilOf(pocket(p, trainer)).low, low]).filter(([a, b]) => a !== b), []);
   { const f = foilOf(pocket('Darkness Energy 158|Crown Zenith|202301|Ultra Rare|h', trainer)); assert.deepEqual([f.kind, f.subject, f.box[1]], ['window', 'plain', .068]); }
   // A reverse holo Energy from the years when the border was foil too.
   for (const c of ['Fire Energy 108|Ruby and Sapphire|200306|Common|r|Reverse Holo']) assert.deepEqual([kind(pocket(c, trainer)), foilOf(pocket(c, trainer)).edge], ['full', [0, 0, 1, 1]], c);

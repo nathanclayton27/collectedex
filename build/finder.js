@@ -102,10 +102,10 @@ export function foilFacts(p, known = {}, only = false) {
     where === 'no' ? 'none' : kind && known.looks?.[kind[0]] !== undefined ? known.looks[kind[0]] : kind?.[1] ?? null;
   // "Holo" on a stamped version or one from a deck doesn't say which foil it is, unless a set list does (decks of 2014 to 2019)
   const told = where === 'no' || sign || !p.stamp || plain || only || parts.some(x => NAMED.test(x) || x === 'Reverse Cosmos holo') || kind?.[0] === 'xy-sm-decks';
-  return { where: sure && !/-many$/.test(look ?? '') ? own ?? where : null, look: sure && told ? look : null, sign: sign ?? '', kind: kind?.[0], edge: area.half ? 'half' : area.kind === 'frame' ? 'edge' : MORE.test(kind?.[0] ?? '') && (/Rare/.test(p.type ?? '') || !p.sp?.length) ? 'more' : 'pic', ...(area.kind === 'reverse' && area.box[0] <= 0 && area.box[1] <= 0 && { low: 1 }) };
+  return { where: sure && !/-many$/.test(look ?? '') ? own ?? where : null, look: sure && told ? look : null, sign: sign ?? '', kind: kind?.[0], edge: area.half ? 'half' : area.kind === 'frame' ? 'edge' : MORE.test(kind?.[0] ?? '') && (/Rare/.test(p.type ?? '') || !p.sp?.length) ? 'more' : 'pic', ...(area.kind === 'reverse' && (area.low || area.box[0] <= 0 && area.box[1] <= 0) && { low: 1 }) };
 }
 
-// low: a reverse holo whose foil begins below the picture, with none beside its name (Trainers and Special Energy of Sword & Shield). Since Scarlet & Violet a holo's gray border shines along with the picture. some: they differ in that, or there's more that shines than the picture
+// low: a reverse holo whose foil begins below the picture, with none beside its name (Trainers and Special Energy of Sword & Shield, Special Energy since). Since Scarlet & Violet a holo's gray border shines along with the picture. some: they differ in that, or there's more that shines than the picture
 const WHERE = { no: 'Nowhere', pic: 'Only in the picture', edge: 'In the picture and the border', half: 'In the picture and behind some of the words', some: 'In the picture', not: 'Everywhere but the picture', low: 'Only below the picture', all: 'All over the card', any: 'It shines' };
 // How a pattern looks, for those that the foil room has no sentence for (site/foilrooms.json: tells). Balls and symbols: which of them it is, since that's what tells the versions apart.
 const LOOK = {

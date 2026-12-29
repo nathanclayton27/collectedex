@@ -90,7 +90,7 @@ export const KINDS = [
   ['unproven', 'sheen', { among: among({ 'HGSS Promos': '14' }) }], // Lapras is in no list
   ['promos-2003-2010', 'cosmos', { print: 'holo', set: /^(Nintendo|Diamond & Pearl|HGSS|Pikachu World Collection) Promos$/ }],
   // ── versions of set cards from prereleases, leagues, shops and boxes, one by one ──
-  ['stamped-cosmos', 'cosmos', { ...PICTURE, apart: true, among: among({ 'Ruby & Sapphire': '93 94', Sandstorm: '1 93', Dragon: '15 19 98-100', 'POP Series 1': '3', 'HeartGold SoulSilver': '28', Undaunted: '17', 'Darkness Ablaze': '156', 'Vivid Voltage': '131', 'Battle Styles': '82' }), version: /^(?!.*(EB Games|Play! Pok))/i }], ['stamped-cosmos', 'cosmos', { id: [125567] }], // the last is the League's Rainbow Energy (photo)
+  ['stamped-cosmos', 'cosmos', { ...PICTURE, apart: true, among: among({ 'Ruby & Sapphire': '93 94', Sandstorm: '1 93', Dragon: '15 19 98-100', 'POP Series 1': '3', 'HeartGold SoulSilver': '28', Unleashed: '13', Undaunted: '17', Triumphant: '20', 'Call of Legends': '33', 'Darkness Ablaze': '156', 'Vivid Voltage': '131', 'Battle Styles': '82' }), version: /^(?!.*(EB Games|Play! Pok))/i }], ['stamped-cosmos', 'cosmos', { id: [125567] }], // the last is the League's Rainbow Energy (photo)
   ['stamped-tinsel', 'tinsel', { ...PICTURE, among: among({ 'Black & White': '25', 'Emerging Powers': '53', 'Noble Victories': '43', 'Next Destinies': '12' }), version: /prerelease/i }],
   ['stamped-sheen', 'sheen', { ...PICTURE, apart: true, among: among({ 'XY Base Set': '17 86', 'Phantom Forces': '95' }) }], ['stamped-sheen', 'sheen', { ...PICTURE, among: among({ Evolutions: '11 34 51 53 59' }), version: /prerelease|league/i }],
   ['battle-arena', 'sheen', { print: 'holo', set: /^Alternate Art Promos$/, code: /^(92A\/108|98A\/122|107A\/122|146A\/162)$/ }], ['battle-arena', 'sheen', { print: 'holo', tag: BASIC, set: /^Deck Exclusives$/, version: /2013/ }], // Trainers and Energy cards from the decks of 2014 to 2016
@@ -125,7 +125,7 @@ export const KINDS = [
   ['rotom', 'ice', { print: 'reverse', set: /^Rising Rivals$/, code: /^RT\d/ }], ['pop9-raichu', 'ice', { print: 'reverse', set: /^POP Series 9$/, no: numbers('3') }],
   ['nintendo-reverse', 'rainbow', { print: 'reverse', set: /^Nintendo Promos$/ }], // also Scizor 10, from the time of the little energy symbols
   ['energy-holo', 'symbols', { print: 'reverse', set: /^Black & White$/, version: /^Energy holo/i }], // three from a set of 2012, with that year's reverse holo
-  ['league-logo', 'plain', { print: 'reverse', from: 202303, version: /^League promo|^Pokémon Day 2026$/i }], // the Play! Pokémon logo is in the foil behind the text (web/stamps.js draws it), and nothing else
+  ['league-logo', 'plain', { print: 'reverse', from: 202303, version: /^League promo|^Pokéween|^Pokémon Day 2026$/i }], // the Play! Pokémon logo is in the foil behind the text (web/stamps.js draws it), and nothing else
   ['championship-logo', 'mirror', { print: 'reverse', from: 201702, before: 202303, pokemon: false, version: INTERNATIONALS }], ['championship-logo', 'plain', { print: 'reverse', from: 202303, before: 202503, pokemon: false, version: INTERNATIONALS }], // the same on the Trainers of the International Championships (photos of 14), also on Choice Band 121A and Pokémon Communication 152A, whose lists say 2021 and 2020
   ['professor-cosmos', 'cosmos', { print: 'reverse', version: /professor|\b(top \d|finalist|champion|staff)\b/i, among: among({ 'Twilight Masquerade': '146', 'Prismatic Evolutions': '109', 'Perfect Order': '84' }) }], // the set's tiles or nothing is printed on it
   ['paradox', 'plain', { print: 'reverse', is: 'paradox' }], // Ancient and Future cards have rock layers and pixels printed there, and no symbols in the foil
@@ -195,7 +195,7 @@ export const KINDS = [
   ['textured-rares', 'grooves', { from: 201104, rarity: /Black White|RGB|Futuristic|Mega Attack|Shiny Ultra|ACE SPEC/ }],
   ['full-art', 'etched', { from: 201202, tag: ['full-art'], without: ['illustration-rare'] }],
   // ── the other holos ──
-  ['deck-ice', 'ice', { ...PICTURE, version: /deck exclusive/i, among: among({ 'Call of Legends': '34', 'Emerging Powers': '40 62', 'Boundaries Crossed': '100 102', 'Plasma Storm': '62 94', 'Plasma Freeze': '11 23' }) }],
+  ['deck-ice', 'ice', { ...PICTURE, version: /deck exclusive/i, among: among({ 'Call of Legends': '34', 'Emerging Powers': '40 62', 'Boundaries Crossed': '100 102', 'Plasma Storm': '62 94', 'Plasma Freeze': '11 23', 'Plasma Blast': '10 13' }) }],
   ['delta-decks', 'rainbow', { ...PICTURE, set: /^Holon Phantoms$/, version: /deck/i }], ['delta-decks', 'rainbow', { ...PICTURE, set: /^POP Series 5$/, no: numbers('14 15') }],
   ['deck-holos', 'cosmos', { ...PICTURE, version: /deck/i, before: 201104 }], // cracked ice ones say so
   // nobody has shown or described these

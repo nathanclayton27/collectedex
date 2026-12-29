@@ -233,6 +233,25 @@
       "shows": "TCGplayer’s photos of the cards (product 688892)"
      }
     ]
+   },
+   {
+    "title": "The Gym, Great Ball League and Ultra Ball League stamps of Southeast Asia",
+    "look": "The same dots in the picture and in the gray border.",
+    "where": "picture and gray border",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://pokecardvalues.co.uk/sets/sv7/stellar-crown/",
+      "shows": "photos of Glass Trumpet 135, Area Zero Underdepths 131 and Crispin 133 with the Gym stamp, all three with dots and discs"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Mega_Signal_(M-P_Promo_8)",
+      "shows": "text: the League’s Mega Signal of Malaysia, the Philippines and Singapore is a Cosmos Holofoil; the League’s Iris’s Fighting Spirit and Lillie’s Determination are holofoil"
+     },
+     {
+      "shows": "not settled: eleven Trainers of Mega Evolution, and Eelektrik 31 and Air Balloon 79 of Black Bolt with the Gym stamp. TCGplayer lists most of them as Normal, and there’s no photo, so they’re shown without foil"
+     }
+    ]
    }
   ],
   "league-logo": [
@@ -248,6 +267,10 @@
      },
      {
       "shows": "TCGplayer’s photo of Bulbasaur 1, Pokémon Day 2026 (product 678169)"
+     },
+     {
+      "url": "https://pokecardvalues.co.uk/sets/me4/chaos-rising/",
+      "shows": "photos of Zubat 49, Golbat 50 and Crobat 51 with the pumpkin, and of Spiritomb 87 of Mega Evolution: the logo behind the words, on plain foil"
      }
     ]
    },
@@ -1374,6 +1397,14 @@
      {
       "url": "https://bleedingcool.com/games/what-has-changed-in-the-new-pokemon-tcg-mega-evolution-era",
       "shows": "Ralts 58, reverse, lit"
+     },
+     {
+      "url": "https://pokecardvalues.co.uk/sets/me4/chaos-rising/",
+      "shows": "photo of AZ’s Tranquility 76, reverse: the name’s bar, the frame of the picture and the silver rim of the rule at the foot are flat, the strips beside the picture and all below it foil"
+     },
+     {
+      "url": "https://pokecardvalues.co.uk/sets/me5/pitch-black/",
+      "shows": "photos of Misty’s Vitality 80 and Voltaic Lightning Energy 84, reverse: on special Energy only the field with the text is foil"
      }
     ]
    },
@@ -4917,6 +4948,26 @@
       "shows": "TCGplayer’s photos of the cards (product 125567)"
      }
     ]
+   },
+   {
+    "title": "Prereleases of Unleashed, Triumphant and Call of Legends: Blastoise 13, Electivire 20, Snorlax 33",
+    "look": "Cosmos, the finer one of their time.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://pokecardvalues.co.uk/sets/hgss4/triumphant/",
+      "shows": "photos of both Electivire: a disc and white dust in the background"
+     },
+     {
+      "url": "https://pokecardvalues.co.uk/sets/hgss2/unleashed/",
+      "shows": "photos of both Blastoise: white dust"
+     },
+     {
+      "url": "https://pokecardvalues.co.uk/sets/col1/call-of-legends/",
+      "shows": "calls both Snorlax holo; its photos are too small to see which. Listings elsewhere say “Cosmos Holo”"
+     }
+    ]
    }
   ],
   "stamped-tinsel": [
@@ -5311,6 +5362,10 @@
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
       "shows": "Scolipede and Krookodile, Black and White Kyurem, Giratina and others from theme decks"
+     },
+     {
+      "url": "https://pokecardvalues.co.uk/sets/bw10/plasma-blast/",
+      "shows": "photos of Genesect 10 and Volcarona 13, “Holo Cracked”, from the two theme decks of Plasma Blast"
      }
     ]
    }

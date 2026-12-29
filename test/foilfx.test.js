@@ -93,6 +93,13 @@ test('cosmos of little squares since 2023, round before, and of squares until 20
   const s = look({ pid: 565448, d: 202311, set: 'Paradox Rift', name: 'Vanilluxe 45', stage: 'Stage 2' }); assert.equal(s.defines.BADGE, 1); assert.equal(s.disc.length, 3); assert.match(AREA, /vec3 inked/, 'stamps lie on top of the foil');
 });
 
+test('reverse holo Trainers and special Energy since 2023 have the same flat bars in every pattern', () => {
+  const at = (set, d, tags, more = {}) => foilFx({ pid: 1, id: '1-r', set, d, name: 'Energy Switch', rarity: 'Uncommon', variant: 'Reverse Holo', sp: [], tags, area: { kind: 'reverse' }, ...more });
+  for (const [set, d, key] of [['Paldea Evolved', 202306, 'tiles'], ['Shrouded Fable', 202408, 'chains'], ['Chaos Rising', 202605, 'plain']]) { const t = at(set, d, ['trainer', 'supporter']); assert.deepEqual([t.key, t.plate, at(set, d, ['special-energy']).plate, at(set, d, [], { name: 'Absol 63', sp: [359] }).plate], [key, 1, 2, 0], set); }
+  assert.equal(at('Prismatic Evolutions', 202501, ['trainer'], { variant: 'Poké Ball pattern' }).plate, 1); assert.equal(at('Black Bolt', 202507, ['trainer'], { variant: 'Poké Ball pattern' }).plate, 0, 'its balls lie on top of the ink');
+  assert.equal(at('Lost Origin', 202209, ['trainer']).plate, 0); assert.equal(at('Chaos Rising', 202605, ['trainer'], { area: { kind: 'frame' }, variant: 'Holo', id: '1-h' }).plate, 0, 'only on reverse holos'); assert.match(FOILFX, /fxLast\(c, u, F, lit, m\); m \*= fxPlate\(c, u\);/);
+});
+
 test('reverse holo Trainers and special Energy of 2007 to 2011: which bars are flat', () => {
   const at = (set, d, tags, more = {}) => { const x = foilFx({ pid: 1, id: '1-r', set, d, name: 'Energy Switch', rarity: 'Uncommon', variant: 'Reverse Holo', sp: [], tags, area: { kind: 'reverse' }, ...more }); assert.equal(x.key, 'mirror'); return x.a[1]; };
   assert.equal(at('Diamond & Pearl', 200705, ['trainer']), 4); assert.equal(at('Rising Rivals', 200905, ['special-energy']), 5); assert.equal(at('HeartGold SoulSilver', 201002, ['special-energy']), 6); assert.equal(at('Call of Legends', 201102, ['trainer']), 7); assert.equal(at('Black & White', 201104, ['trainer']), 8);

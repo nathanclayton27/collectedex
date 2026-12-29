@@ -206,6 +206,7 @@ export function foilOf(card) {
   if (/ LV\.? ?X\b/i.test(card.name) && shape === 'frame' && key === 'dp') foil.gem = share(LEVELUP);
   if (how === 'h' && shape === 'window' && part === 't' && card.d >= 201311 && /^bw/.test(key)) foil.gem = [...share(fitted(RULEBAR, LAYOUTS.bw.e, layout.e)), -9, -9, 2, 2]; // the 2: its letters are dark
   foil.how = how; if (part === 's' && foil.kind === 'reverse' && key === 'swsh' && ABOVE(card)) foil.edge[3] = .930;
+  if (part === 's' && foil.kind === 'reverse' && key === 'sv') foil.low = 1; // only the field with the text is foil (photo of Voltaic Lightning Energy 84); foilfx.js draws it, with the letters of the bar at the top
   if (card.paradox && shape === 'frame') foil.half = 1; // Ancient and Future cards: the rock layers and pixels in the right half behind the text are printed on bare foil (photos of Koraidon 119, Scream Tail 77 and the Ancient Booster Energy Capsule)
   if (/\bLEGEND\b(?! box)/i.test(card.name) && card.d >= 201002 && card.d < 201104) foil.edge[UPPER(card) ? 2 : 0] = UPPER(card) ? 1 : 0; // no border where the two halves meet
   // Reverse holos with an Ancient Trait: only the name's bar and the bottom quarter are foil (Bulbapedia, Holofoil). The picture goes on behind the text there.

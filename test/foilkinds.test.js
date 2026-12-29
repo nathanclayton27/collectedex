@@ -32,6 +32,8 @@ const PROVEN = [
   ['cosmos', 'Rebel Clash', 202005, 'Rebel Clash stamp · Cosmos holo', '91/192'], ['cosmos', 'Rebel Clash', 202005, 'League promo · Cosmos holo', '87/192'], ['cosmos', 'Sword & Shield Base Set', 202002, 'League promo · Cosmos holo', '61/202'], ['cosmos', 'Battle Styles', 202103, 'EB Games exclusive · Cosmos holo', '82/163'],
   // scans of December 2026: Bronzong XY21, whose splinters are printed, Alolan Sandslash SM127, Regigigas SM243, Eevee 101A
   ['sheen', 'XY Promos', 201411, 'Staff', 'XY21'], ['web', 'SM Promos', 201807, 'Holo', 'SM127 SM128'], ['cosmos', 'SM Promos', 201912, '', 'SM194 SM243'], ['cosmos', 'Alternate Art Promos', 201811, 'Alternate art promo', '101A/149'],
+  // photos of December 2026: the prereleases of Unleashed, Triumphant and Call of Legends; the theme decks of Plasma Blast; Pokéween
+  ['cosmos', 'Unleashed', 201005, 'Prerelease', '13/95'], ['cosmos', 'Triumphant', 201011, 'Prerelease · Staff', '20/102'], ['cosmos', 'Call of Legends', 201102, 'Prerelease', '33/95'], ['ice', 'Plasma Blast', 201308, 'Holo (deck exclusive)', '10/101 13/101'], ['plain', 'Chaos Rising', 202605, 'Pokéween 2026 · Reverse Holo', '49/86'],
   // nobody has shown these, or two sources disagree
   ['sheen', 'SM Promos', 201701, '', 'SM4'], ['mirage', 'Paldea Evolved', 202306, 'GameStop exclusive', '105/193'],
 ];

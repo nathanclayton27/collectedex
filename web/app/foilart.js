@@ -226,16 +226,16 @@ export const ART = {
   // The mosaic of Scarlet & Violet's reverse holos: signs is the sheet of the card's type here (mosaic.js). Under a scanner the joints are darker than the stones; where a lamp shines on it they get as bright and it dissolves.
   tiles: { name: 'Pebble tiles', rest: 0.82, tint: .55, last: `
       if (fxa.z > 2.5) lit = fxLetters(c, lit, u);
-      { // what isn't foil, as in the masks: outside of the frame with its round corners, and the picture with its frame. On a Pokémon the silver bars, the type at the top, weakness and retreat, what's white. Trainers have no foil at the top but in the letters of the bar, special Energy only there and behind the text.
-        float s = .8 / fxW, lo = min(c.r, min(c.g, c.b)), one = step(1.5, fxa.z), gray = 1. - step(.75, abs(fxa.x - 7.5)); vec2 q = vec2(u.x - .7375, u.y - 1.2224), b = abs(u - vec2(.4986, mix(.3642, .4161, one))) - vec2(.427, mix(.3643, .2851, one)), o = max(abs(u - vec2(.4988, .6987)) - vec2(.4433, .6425), 0.);
-        m *= fxDown(.018 + s, .018 - s, length(o)) * (1. - fxDown(s, -s, max(b.x, b.y)));
+      { // what isn't foil, as in the masks: outside of the frame with its round corners, and the picture with its frame. On a Pokémon the silver bars, the type at the top, weakness and retreat, what's white. Trainers and special Energy: fxPlate.
+        float s = .8 / fxW, lo = min(c.r, min(c.g, c.b)), one = step(1.5, fxa.z), gray = 1. - step(.75, abs(fxa.x - 7.5)); vec2 q = vec2(u.x - .7375, u.y - 1.2224), b = abs(u - vec2(.4986, .4161)) - vec2(.427, .2851), o = max(abs(u - vec2(.4988, .6987)) - vec2(.4433, .6425), 0.);
+        m *= fxDown(.018 + s, .018 - s, length(o)) * (1. - one * fxDown(s, -s, max(b.x, b.y)));
         if (one > .5) {
           float n = clamp(floor(q.x / .0395 + .5), 0., 3.), flat1 = max(fxDown(.0041 + s, .0041 - s, abs(abs(q.y) - .0259)), fxDown(s, -s, abs(q.y) - .026) * max(fxDown(.021 + s, .021 - s, abs(u.x + 1.3 * q.y - .580)), fxDown(.003 + s, .003 - s, abs(u.x - .287))));
           flat1 = max(flat1, fxDown(.0353 + s, .0353 - s, length(u - vec2(.9134, .0845))));
           // the circles of retreat and resistance, as many as the picture has: a circle is there where its sign is dark next to its light ground
           flat1 = max(flat1, fxDown(.0165 + s, .0165 - s, length(q - vec2(n * .0395, 0.))) * fxDark(vec2(.7265 + n * .0395, 1.2169), vec2(.7375 + n * .0395, 1.2224))); flat1 = max(flat1, fxDown(.0165 + s, .0165 - s, length(q + vec2(.3005, 0.))) * fxDark(vec2(.4245, 1.2184), vec2(.4445, 1.2284)));
           if (fxa.x < 8.5) flat1 = max(flat1, fxDown(.0165 + s, .0165 - s, length(q + vec2(.5648, 0.)))); m *= (1. - fxBar(u)) * (1. - flat1) * (1. - fxFlat(c, u) * (1. - gray));
-        } else m *= max(fxDown(.62, .46, lo) * step(max(abs(u.x - .5) - .45, abs(u.y - .066) - .028), 0.), fxa.y > .5 ? fxDown(s, -s, abs(u.y - 1.0995) - .1965) : step(.191, u.y));
+        }
       }
     `, draw: `
       vec2 T = texture2D(signs, vec2(u.x, 1. - (u.y - .0955 * fxa.y) * .7159)).rg; float w = clamp(210. / fxW, .08, .5), stone = smoothstep(.5 - w, .5 + w, T.r), box = max(fxa.y, step(.057, u.x) * step(.70, u.y) * step(u.y, fxa.z < 1.5 ? 1.255 : 1.203));

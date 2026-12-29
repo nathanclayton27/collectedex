@@ -1,7 +1,7 @@
 // What a card's foil looks like: its pattern, and the set's logo stamped on reverse holos from 2004 to 2007. Where the foil lies is in ../foil.js.
 //
 //   patternOf(card) → a key of PATTERNS
-//   foilFx(card)    → { key, n, a: [sign, layout, 1, seed], stamp: { url, box, color } or null, mark: [x, y, size, sign] or null, sign -1 or -2: one of its own (largeSign), gild }
+//   foilFx(card)    → { key, n, a: [sign, layout, 1, seed], stamp: { url, box, color } or null, mark: [x, y, size, sign] or null, sign -1 or -2: one of its own (largeSign), gild, plate }
 //   FOILFX          the shader part: vec3 foiled(vec3 color, vec2 p, vec2 size, vec2 at, float m). It reads the card's picture too: uniform sampler2D map has to stand before it
 //   maskOf(card)    → a promise for the outline of what's in the picture, { w, h, data }, or null
 //   signSheet(card, size)   a canvas for the shader's `signs`: the energy symbols and balls, or the reverse holo sheet of the card's type: from 2011 to 2019 its signs (typesheet.js), for Scarlet & Violet its mosaic (mosaic.js), or the balls and symbols of special sets (balls.js)
@@ -48,7 +48,7 @@ function stampOf(c) {
 }
 
 export function foilFx(c) {
-  const key = patternOf(c), a = [typeOf(c), 0, 1, hash(c.pid ?? c.id)], out = { key, n: NUMBER.get(key), a, stamp: null, mark: null, gild: 0 }, set = (c.set ?? '').replace(/^EX /, ''), rare = /^(Rare|Holo Rare)$/.test(c.rarity), rev = isReverse(c), v = c.variant ?? '';
+  const key = patternOf(c), a = [typeOf(c), 0, 1, hash(c.pid ?? c.id)], out = { key, n: NUMBER.get(key), a, stamp: null, mark: null, gild: 0, plate: 0 }, set = (c.set ?? '').replace(/^EX /, ''), rare = /^(Rare|Holo Rare)$/.test(c.rarity), rev = isReverse(c), v = c.variant ?? '';
   if (key === 'none') return out;
   if (key === 'energies') { a[1] = set === 'Hidden Legends' ? 1 : 0; if (rev && rare && c.sp?.length) { if (set === 'Hidden Legends' && a[0] >= 0) out.mark = [.55, .965, .36, a[0]]; if (/^FireRed/.test(set)) out.mark = [.595, .995, .574, 21]; } }
   if (key === 'glitter') { a[0] = c.area?.round ? 1 : 0; a[1] = c.area?.kind === 'full' ? /LEGEND/.test(c.name) ? 3 : /&/.test(c.name) ? 2 : 1 : 0; } // the e-Reader frame; full art, with a flat yellow frame
@@ -101,6 +101,8 @@ export function foilFx(c) {
   if (key === 'future') a[1] = /RGB/.test(c.rarity ?? '') ? 1 : 0; // the three Mew look smoother (photo of the red one)
   if (key === 'tera') a[1] = /^Mega /.test(c.name) ? 1 : / ex\b/.test(c.name) || set !== 'Scarlet & Violet Promos' ? 0 : 2; // 2: the grain of 1, only in the foil (Sprigatito 191)
   if (key === 'etched') a[1] = c.d >= 201104 && c.d < 201612 ? 1 : c.d >= 202002 && c.d < 202303 && !c.tags?.includes('gx') ? c.tags?.includes('gallery') ? 5 : c.tags?.includes('vstar') ? 4 : c.tags?.includes('vmax') || / Energy\b/.test(c.name) ? 3 : 2 : 0; // since 2020 (photos): ridges in waves on full arts, 3 straight and finer ones on Pokémon VMAX, 4 only grain on VSTAR, 5 faint ones in the galleries
+  // Reverse holos since 2023: 1 a Trainer, 2 special Energy (fxPlate). The balls of Black Bolt and White Flare lie on top of the ink, so nothing hides them.
+  if (c.d >= 202303 && c.area?.kind === 'reverse' && c.sp?.length === 0 && !(key === 'parallel' && !a[1])) out.plate = c.tags?.includes('special-energy') ? 2 : c.tags?.includes('trainer') ? 1 : 0;
   const s = rev && STAMPS[set];
   if (s) {
     const [n, l, t, r, b] = s, box = c.area?.box, dx = box ? box[2] - PICTURE[0] : 0, dy = box ? box[3] - PICTURE[1] : 0;
@@ -215,7 +217,7 @@ export const FOILFX = `
   #else
   #define fxSay 0.
   #endif
-  uniform float gild, stampColor, masked; uniform vec4 fxa, stampBox, mark, lay; uniform sampler2D signs, stamp;
+  uniform float gild, plate, stampColor, masked; uniform vec4 fxa, stampBox, mark, lay; uniform sampler2D signs, stamp;
   float fxSilver = 1.; // where the silver of loud lies on a dark card (parallel): only on the ball
   vec3 fxTop = vec3(0.); // light of what's pressed on top of the ink: that shines everywhere, also where the print is solid
   float fxHalf = 0.; // how much of the bare foil in the right half of Ancient and Future cards is here (foilAt)
@@ -291,6 +293,16 @@ export const FOILFX = `
   float fxEdge(vec2 u){ return step(min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y)), .038); }
   // The silver bar with number, height and weight under a Pokémon's picture and the tag at the top left are printed flat. fxa.z: 2 when there is one.
   float fxBar(vec2 u){ return fxa.z < 1.5 ? 0. : max(fxDown(.0225, .0205, abs(u.y - .6815)) * fxDown(.964, .960, u.x + max(0., u.y - .672) * 1.1) * fxDown(-.044, -.047, -u.x - max(0., u.y - .690) * .8), fxDown(.196, .190, u.x + (u.y - .042) * .8) * fxDown(.0245, .0225, abs(u.y - .064))); }
+  // A box with round ends that lean to the left at the foot, as the rule on a Trainer has it. m: its middle's height, half its height, where its ends begin; r: how far they reach.
+  float fxLozenge(vec2 u, vec4 m, vec2 r){ float s = .8 / fxW, y = u.y - m.x, w = sqrt(max(0., 1. - y * y / (m.y * m.y))), x = u.x + .21 * y; return fxDown(s, -s, abs(y) - m.y) * smoothstep(-s, s, x - m.z + r.x * w) * smoothstep(-s, s, m.w + r.y * w - x); }
+  // What is foil on a reverse holo Trainer since 2023, whatever its pattern: the letters of the bar at the top, the strips beside the picture, and all below it but for the silver rim of the rule. Of special Energy only those letters and the field with the text. The name's bar is flat, and so is the frame of the picture (photos of AZ's Tranquility 76, Misty's Vitality 80 and Voltaic Lightning Energy 84).
+  float fxPlate(vec3 c, vec2 u){
+    if (plate < .5) return 1.;
+    float s = .8 / fxW, top = fxDown(.62, .46, min(c.r, min(c.g, c.b))) * step(max(abs(u.x - .5) - .45, abs(u.y - .066) - .028), 0.);
+    if (plate > 1.5) return max(top, fxDown(s, -s, abs(u.y - 1.0995) - .1965));
+    vec2 b = abs(u - vec2(.4986, .3642)) - vec2(.427, .3643);
+    return max(top, step(.191, u.y) * (1. - fxDown(s, -s, max(b.x, b.y))) * (1. - fxLozenge(u, vec4(1.2817, .0664, .3894, .8993), vec2(.0711, .0785)) * (1. - fxLozenge(u, vec4(1.2806, .0619, .3894, .8993), vec2(.0508, .0600)))));
+  }
   // White letters are opaque ink: they stay white also where nothing shines.
   vec3 fxLetters(vec3 c, vec3 lit, vec2 u){ return mix(lit, max(lit, c), smoothstep(.90, .98, min(c.r, min(c.g, c.b))) * max(smoothstep(.70, .74, u.y), fxDown(.15, .12, u.y))); }
   // Opaque ink on a dull or dark ground: white letters, the energy symbols.
@@ -414,7 +426,7 @@ ${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = 
     vec3 base = c * mix(1., .93, L) * (.97 + .8 * (f.a - fxRest())), lit = fxDodge(base, F * (1. - .42 * L)) * (1. - (top - F) * white * TINT);
     // The printing over foil is thin: also where it's dark, some light comes back. Most where only the Pokémon is foil: scans show it black, but in the hand it lights up.
     lit += F * (masked > 1.995 ? .42 : .17 * (1. - words)) * (1. - lit) * (1. - .6 * L);
-    fxLast(c, u, F, lit, m);
+    fxLast(c, u, F, lit, m); m *= fxPlate(c, u);
     #ifdef LOUD // small pictures that have to show where the foil is ("Which one is yours?"): x how much more of it, y silver on dark cards, below 0 gray on white ones
     lit -= c; c += m * (max(lit, 0.) * loud.x + min(lit, 0.)); c = clamp(c + m * loud.y * (loud.y > 0. ? fxSilver * (1. - c) : c), 0., 1.);
     #else
@@ -499,7 +511,7 @@ export const GLOSS = `
 export function foilUniforms(c) {
   const a = c.area, b = a.badge, f = foilFx(c), none = [0, 0, 0, 0], thirty = f.n ? stampOf(c) : null;
   return { kind: { none: 0, window: 1, frame: 2, reverse: 3, full: 4 }[a.kind], area: a.box, edge: a.edge, corner: b ? [b.x, b.y, b.at === 'top' ? 1 : 2, b.top ?? 0] : a.round ? [...a.round, 3, 0] : none, strip: b?.strip ?? 0, ...(b?.disc && { disc: b.disc }), masked: 0, maskAt: a.at ?? [0, 0, 1, 1],
-    fx: f.n, fxa: f.a, ...(f.lay && { lay: f.lay }), gild: f.gild, mark: f.mark ?? none, stampBox: f.stamp?.box ?? none, stampColor: f.stamp?.color ?? 0, stampUrl: f.stamp?.url ?? null, ...(a.gem && { gem: a.gem.slice(0, 4), gem2: a.gem.length > 4 ? a.gem.slice(4) : [-9, -9, 1, 1] }), ...(thirty && { thirty }), defines: { FX: f.n, ...((f.stamp || f.mark || f.gild) && { FXMORE: 1 }), ...(a.gem && { GEM: 1 }), ...(a.half && { HALF: 1 }), ...(b?.disc && { BADGE: 1 }), ...(thirty && { THIRTY: 1 }) } };
+    fx: f.n, fxa: f.a, ...(f.lay && { lay: f.lay }), gild: f.gild, plate: f.plate, mark: f.mark ?? none, stampBox: f.stamp?.box ?? none, stampColor: f.stamp?.color ?? 0, stampUrl: f.stamp?.url ?? null, ...(a.gem && { gem: a.gem.slice(0, 4), gem2: a.gem.length > 4 ? a.gem.slice(4) : [-9, -9, 1, 1] }), ...(thirty && { thirty }), defines: { FX: f.n, ...((f.stamp || f.mark || f.gild) && { FXMORE: 1 }), ...(a.gem && { GEM: 1 }), ...(a.half && { HALF: 1 }), ...(b?.disc && { BADGE: 1 }), ...(thirty && { THIRTY: 1 }) } };
 }
 
 // ── one card on a canvas of its own ── For the opened card, over its picture. null without WebGL: then the foil made with CSS stays.
