@@ -2,6 +2,7 @@
 // Every page has an address (#shelf, #settings …), so Back, a reload and a link work. collection.js tells what's in the tiles: part('value', …).
 import { large } from './pictures.js';
 import { badge } from './pending.js';
+import { bring } from './keepplace.js';
 const html = document.documentElement, $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], phone = matchMedia('(max-width:559px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
 const NAMES = { worth: 'What they’re worth', numbers: 'Add cards', near: 'Closest to complete', shelf: 'Shelf', wished: 'Wish list', spare: 'Trades', show: 'Show them off', settings: 'Settings', share: 'Share', bring: 'From another app', safe: 'Back up' };
 import { address } from './pictures.js';
@@ -11,13 +12,14 @@ badge($('b', tile('spare'))); // how many trades are pending
 
 // ── from tile to page and back ──
 let now = roomOf(location.hash), aim = now, opened = {}; const from = new Map(); // from: which tile or button a page was opened with
+const ys = new Map(); // how far down each page was
 function show(room, { focus = true, stay } = {}) {
-  now = aim = html.dataset.room = room; const home = room === 'home'; $('h2', bar).textContent = NAMES[room] ?? ''; document.title = home ? whole : `${NAMES[room]} · ${whole}`; if (!stay) scrollTo(0, 0); opened[room]?.();
+  now = aim = html.dataset.room = room; const home = room === 'home'; $('h2', bar).textContent = NAMES[room] ?? ''; document.title = home ? whole : `${NAMES[room]} · ${whole}`; opened[room]?.(); if (!stay) { const y = ys.get(room) ?? 0; scrollTo({ top: y, behavior: 'instant' }); if (y) bring(y, 500); }
   dispatchEvent(new Event('room')); if (focus && !home) $('h2', bar).focus({ preventScroll: true });
 }
 // The tile grows into the page, and the page goes back into its tile. Browsers that can't do that yet let it fade in.
 function swap(room, el, back, seen) {
-  if (room === aim) return; aim = room; const change = () => { show(room, { focus: !back }); if (back) el?.focus?.({ preventScroll: true }); };
+  if (room === aim) return; ys.set(aim, Math.round(scrollY)); aim = room; const change = () => { show(room, { focus: !back }); if (back) el?.focus?.({ preventScroll: true }); };
   if (calm.matches || seen || document.hidden) return change();
   if (!document.startViewTransition || !el?.isConnected) { change(); $('main').animate([{ opacity: 0, translate: back ? '0 -12px' : '0 22px' }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: 'cubic-bezier(.16,.9,.24,1)' }); return; }
   const page = document.body, name = (e, on) => { e.style.viewTransitionName = on ? 'room' : ''; }; name(back ? page : el, true); html.classList.toggle('closing', back);
@@ -25,8 +27,10 @@ function swap(room, el, back, seen) {
 }
 // up: the entry before this one in the browser's history is the page it belongs to, so X can go back there.
 export function open(room, el) {
+  // The search or Add cards over the page closes first, with its entry in the history. Then it goes on from the page under it.
+  const { seek, add } = history.state ?? {}; if (typeof seek === 'string' || add === true) { addEventListener('popstate', () => setTimeout(open, 0, room, el), { once: true }); history.back(); return; }
   if (room === now) { scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } const up = above(room) === now || room === 'share' && now !== 'home';
-  const own = el && !el.closest('.places,.hand') && el; if (own) from.set(room, own); else from.delete(room); history.pushState({ room, up, was: now }, '', room === 'home' ? location.pathname + location.search : `#${room}`); swap(room, own, false);
+  ys.delete(room); const own = el && !el.closest('.places,.hand') && el; if (own) from.set(room, own); else from.delete(room); history.pushState({ room, up, was: now }, '', room === 'home' ? location.pathname + location.search : `#${room}`); swap(room, own, false);
 }
 function shut() { const { up, seek, add, hand } = history.state ?? {}; if (up || typeof seek === 'string' || add === true || hand) { history.back(); return; } /* what the bar has opened closes first */ const to = above(now), was = now; history.replaceState({ room: to }, '', to === 'home' ? location.pathname + location.search : `#${to}`); swap(to, from.get(was) ?? tile(was), true); }
 const follow = e => { const to = roomOf(location.hash); if (to === aim) return; const back = to === 'home' || above(now) === to || now === 'share', was = now; /* Back and a new hash both call this */ swap(to, back ? from.get(was) ?? tile(was) : from.get(to) ?? tile(to), back, e?.hasUAVisualTransition); };

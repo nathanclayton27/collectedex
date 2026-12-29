@@ -54,10 +54,10 @@ const dearestFirst = cards => cards.filter(c => c.img && c.odd !== 'high').sort(
 // For the page's head: the app's files, the index, and the pictures of the first list on the front page, so nothing waits for a script to ask for it.
 // Those pictures only if the front page is what's opened, and no binder of someone's own stands first.
 export function ahead(popular) {
-  const app = fs.readdirSync(path.join(ROOT, 'web/app')).filter(f => f.endsWith('.js') && f !== 'main.js').map(f => `web/app/${f}`);
-  const shared = [...new Set(app.concat('web/app/main.js', 'web/pictures.js').flatMap(f => [...read(f).matchAll(/ from '\.\.?\/([\w-]+\.js)'/g)].map(m => `web/${m[1]}`)))].filter(f => fs.existsSync(path.join(ROOT, f)));
+  // The page's own scripts too: they stand behind the style files, which hold up what comes after them.
+  const scripts = new Set([...read('web/index.html').matchAll(/<script type="module" src="([^"]+)"/g)].flatMap(([, f]) => [f, ...scriptsOf(f)]));
   const pictures = popular?.[0]?.fan.map(c => address(c.img)) ?? [];
-  return [...[...shared, ...app].map(f => `<link rel="modulepreload" href="${f}">`), ...[...(read('web/app/data.js').match(/function loadIndex\(\)[\s\S]*?\]\.map/)?.[0] ?? '').matchAll(/'((?:data|api)\/[\w-]+\.json)'/g)].map(m => m[1]).map(f => `<link rel="preload" as="fetch" crossorigin href="${f}">`),
+  return [...[...scripts].map(f => `<link rel="modulepreload" href="${f}">`), ...[...(read('web/app/data.js').match(/function loadIndex\(\)[\s\S]*?\]\.map/)?.[0] ?? '').matchAll(/'((?:data|api)\/[\w-]+\.json)'/g)].map(m => m[1]).map(f => `<link rel="preload" as="fetch" crossorigin href="${f}">`),
     `<script>try{if(!location.search&&!location.hash&&(localStorage.getItem('binder-pins')||'[]')==='[]')for(const u of ${JSON.stringify(pictures).replace(/</g, '\\u003c')}){const l=document.createElement('link');l.rel='preload';l.as='image';l.crossOrigin='anonymous';l.fetchPriority='high';l.href=u;document.head.append(l)}}catch{}</script>`].join('\n');
 }
 

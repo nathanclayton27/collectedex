@@ -4,13 +4,12 @@ import { have } from '../pages.js';
 import { $, $$, app, calm, clamp, count, dlg, esc, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
 import { rel } from '../shops.js';
 import { browseHTML, browseReady } from './browse.js';
-import { binderOf, fillPins, front, index, load, orderPins, owned, pinned, sparesOf, titleOf, worth, years } from './data.js';
+import { binderOf, choose, fillPins, front, index, load, orderPins, owned, pinned, sparesOf, titleOf, worth, years } from './data.js';
 import { joinedButton } from './joined.js';
 import { cardsOn, faceOf, filterRow, home, legendRow, part, pinIcon, pinSwitch, searchHTML, say, shops, sides, underShops, turning, viewSwitch, farButton } from './engine.js';
-import { foilOn } from './foilfx.js';
 import { sizeSwitch } from './sizes.js';
 import { covers } from './bend.js';
-import { Glass } from './glass.js';
+import { foilOn, Glass } from './later.js';
 import { under } from './under.js';
 import { resting as lying, through } from './through.js';
 import { lay, part as cutRings, shape, slide } from './rings.js';
@@ -927,6 +926,8 @@ export const look = {
   },
 
   refresh() {
+    // Cards added above the bar or in another tab count in the pinned binders in front, too.
+    if (S.view === 'home' && H) for (const s of H.sets) if (pinned(s.b) && s.b.every) { choose(s.b); const f = figures(s.b); if (f !== s.said) { s.said = s.figs.innerHTML = f; s.tile.setAttribute('aria-label', `Open ${nameOf(s.b)}: ${brief(s.b)}`); } }
     if (S.view !== 'binder' || !S.b) return;
     const b = S.b;
     $('.view', app)?.classList.toggle('titled', sides() === 2 && !S.spread && S.mode === 'pages'); // the first spread carries the name itself

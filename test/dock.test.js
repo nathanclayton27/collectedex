@@ -44,5 +44,5 @@ test('Add cards above the bar has every part the page’s own has', () => {
   const ids = t => [...t.matchAll(/ id="([^"]+)"/g)].map(m => m[1]).sort(), page = read('collection.html'), a = page.indexOf('<section id="numbers"'), js = read('dock-add.js'); assert.deepEqual(ids(js.slice(js.indexOf('const HTML'), js.indexOf('</section>`'))), ids(page.slice(a, page.indexOf('</section>', a))));
 });
 test('nothing of the hand, the search or Add cards is loaded with a page', () => {
-  assert.doesNotMatch(read('places.js'), /^import /m); assert.doesNotMatch(read('places.js'), /import\('/); for (const f of pages) assert.doesNotMatch(read(f), /(dock|seek)[\w-]*\.(js|css)/, f);
+  assert.deepEqual([...read('places.js').matchAll(/^import .*'([^']+)';$/gm)].map(m => m[1]), ['./keepplace.js']); assert.ok(read('keepplace.js').length < 5000, 'small, as it comes with every page'); assert.doesNotMatch(read('places.js'), /import\('/); for (const f of pages) assert.doesNotMatch(read(f), /(dock|seek)[\w-]*\.(js|css)/, f);
 });

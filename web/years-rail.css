@@ -17,4 +17,5 @@
 @media(max-width:369px){:root{--rail:92px}.bars{gap:1px}:is(.tile,.many .tile){grid-template-columns:54px minmax(0,1fr);gap:0 7px}:is(.ring,.none .ring,.many .ring){left:67px}.hbar p{font-size:14px}}
 /* a tablet: the same, with more room for the pictures */
 @media(min-width:640px){:root{--most:128px}.hbar{padding-right:18px}.hbar p{font-size:16px}:is(.tile,.many .tile){padding:6px 14px;gap:0 18px;grid-template-columns:150px minmax(0,1fr)}.owns :is(.tile,.many .tile){padding-bottom:9px}:where(main) .tx b,:is(.bare,.many .bare) .tx b{font-size:18px}:where(main) .tx em{font-size:15px}:is(.ring,.none .ring,.many .ring,.owns .many .ring){left:182px;right:14px;bottom:5px}.tiles{gap:7px}}
-@media(min-width:560px){body{padding-bottom:0}} /* years.css: here it is --foot that leaves the room for the bar */
+@media(min-width:560px){:root{--H:max(100vh,522px + var(--foot))}@supports(height:100dvh){:root{--H:max(100dvh,522px + var(--foot))}} /* a phone on its side, or 200 %: the years stay high enough for their numbers, and the page scrolls */
+  body{padding-bottom:0}} /* years.css: here it is --foot that leaves the room for the bar */

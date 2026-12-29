@@ -72,7 +72,7 @@ html:not(.guest) .quiet,.guest .places{display:none!important}
   #made .big{flex:1 1 40%}#url{flex:1 0 100%}#send{margin-top:26px}
   #pick{width:100%;height:100%;border-radius:0;box-shadow:none}#pick .all{gap:10px 8px;padding-inline:14px}
 }
-@media(forced-colors:active){.who span,#empty h2{background:none;-webkit-text-fill-color:CanvasText}:where(header,main,#pick) .big,:where(header,main,#pick) .soft,.free,:where(header,main,#pick) .x,.go{border:1px solid ButtonText}.slot[aria-current],#pick [aria-pressed=true]{outline:3px solid Highlight}}
+@media(forced-colors:active){.who span,#empty h2{background:none;-webkit-text-fill-color:CanvasText}:where(header,main,#pick) .big,:where(header,main,#pick) .soft,.free,:where(header,main,#pick) .x,.go{border:1px solid ButtonText}.slot[aria-current],#pick [aria-pressed=true]{outline:3px solid Highlight}/* signs drawn as a background */:where(header,main,#pick) .x::before,:where(header,main,#pick) .x::after,.free::before,.free::after,.dots button::before{background:ButtonText}.dots [aria-current]::before{background:Highlight}}
 /* larger windows: the way back and the places are at the bottom (places.css). The stage ends above them, or, where it's wide, only its empty lower edge is under them. */
 @media(min-width:560px){:root{--ends:262px;--under:0px}header.edit{padding-top:clamp(12px,2.4vh,26px)}html:not(.guest) .podium{height:clamp(480px,100vh - var(--ends) - var(--places) + var(--under),900px);height:clamp(480px,100svh - var(--ends) - var(--places) + var(--under),900px)}}
 @media(min-width:1240px){:root{--under:44px}}

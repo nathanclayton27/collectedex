@@ -735,16 +735,24 @@ function agree() {
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
-addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = deep(history.state); if (overCard() && !history.state?.joined) { const mine = closeOver(); if (history.state?.card) { if (mine) turnTo(mine, 1); return; } } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop(); agree(); });
+addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = deep(history.state); if (overCard() && !history.state?.joined) { const mine = closeOver(); if (history.state?.card) { if (mine) turnTo(mine, 1); return; } } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop();
+  // Forward, to a card that was closed: its entry leads nowhere now, so it's left again. Else Back would do nothing the next time.
+  if (ours && S.view === 'binder' && !S.busy && !dlg.open && keyFrom(query()) === S.b.key) { goBack(ours); return; }
+  agree(); });
 // Reloaded with a card or the print panel open: their entries lead nowhere now.
 { const s = history.state, n = deep(s) + !!s?.paper + !!s?.hidden + !!s?.options; if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }
 // A reload keeps the place too.
 addEventListener('pagehide', () => { if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, ''); });
 have.list(); wants.list();
-wants.watch(() => { wants.list(); refresh(); });
+// Someone's own cards or wishes as a binder: what was added somewhere else (above the bar, in another tab, on another device) gets its pocket at once, and the open page keeps its first card. What was taken out stays until something is chosen, as after a mark in this tab.
+async function ownAgain() {
+  const b = S.b; if (S.view !== 'binder' || !b?.ids || b.slug !== 'all' || panelNow()) return; const had = new Set(b.got?.key.split(',')); if (b.ids().every(id => had.has(id))) return;
+  if (dlg.open) { dlg.addEventListener('close', ownAgain, { once: true }); return; } const at = S.spread ? cardsOn(b, S.spread)[0]?.id : null; await redraw(async () => { try { await load(b); } catch (e) { console.warn(e); } S.spread = spreadOfFirst(at); });
+}
+wants.watch(() => { wants.list(); refresh(); ownAgain(); });
 // With "Missing only" the open pages stay as they are until something is chosen, as they do after a mark in this tab.
 addEventListener('pageshow', e => { if (e.persisted && S.view === 'binder' && S.b?.slots) location.reload(); }); // it may have been changed on the page for that
-const cardsAgain = () => { have.list(); copies(); if (S.b && (S.view === 'home' || !S.b.filter.own)) choose(S.b); refresh(); };
+const cardsAgain = () => { have.list(); copies(); if (S.b && (S.view === 'home' || !S.b.filter.own)) choose(S.b); refresh(); ownAgain(); };
 have.watch(cardsAgain); watchCopies(cardsAgain);
 // Something another device changed came from the account (account.js).
 export function fromAccount(changed) {

@@ -71,11 +71,11 @@ function more() { const n = pages(), next = addPage(b.slots, per(), n); if (next
 
 // ── the cards to put in ──
 let turn = 0;
-async function gather() {
+async function gather(stay) { // stay: the same list once more, with what was added since
   const text = $('#q').value.trim(), mine = ++turn, note = $('#tally'); for (const s of $$('[data-from]')) s.setAttribute('aria-pressed', !text && s.dataset.from === from);
   $('.seg').hidden = !have.list().length && !wish.list().length; const slow = setTimeout(() => { note.textContent = 'Looking…'; }, 250); let l, failed;
   try { l = text ? await findCards(text) : from === 'popular' || !(from === 'mine' ? have : wish).list().length ? index.popular.flatMap(x => x.fan ?? []) : await cardsOf(`${from}=all`); } catch (e) { console.warn(e); failed = true; } clearTimeout(slow); if (mine !== turn) return;
-  list = l ?? []; shown = SHOWN; note.textContent = failed ? 'The cards didn’t load. Please try again.' : text ? list.length ? `${count(list.length)} found` : 'Nothing found.' : from !== 'popular' && !(from === 'mine' ? have : wish).list().length ? from === 'mine' ? 'You haven’t marked any cards yet. These are popular.' : 'Your wish list is empty. These cards are popular.' : from === 'popular' ? 'Popular cards' : `${count(list.length)} ${list.length === 1 ? 'card' : 'cards'}`; tray.scrollTo(0, 0); cards();
+  list = l ?? []; if (stay !== true) shown = SHOWN; note.textContent = failed ? 'The cards didn’t load. Please try again.' : text ? list.length ? `${count(list.length)} found` : 'Nothing found.' : from !== 'popular' && !(from === 'mine' ? have : wish).list().length ? from === 'mine' ? 'You haven’t marked any cards yet. These are popular.' : 'Your wish list is empty. These cards are popular.' : from === 'popular' ? 'Popular cards' : `${count(list.length)} ${list.length === 1 ? 'card' : 'cards'}`; if (stay !== true) tray.scrollTo(0, 0); cards();
 }
 function cards() {
   tray.innerHTML = list.slice(0, shown).map(c => `<button type="button" class="card" data-id="${esc(c.id)}" aria-label="${esc([nameOf(c), c.set, c.variant, c.price == null ? '' : usd(c.price)].filter(Boolean).join(', '))}">${img(c, 'loading="lazy"')}<span><b>${esc(c.no || c.name)}</b>${c.price == null ? '' : `<i>${usd(c.price)}</i>`}<em>${esc(c.variant && c.variant !== 'Regular' ? c.variant : c.set)}</em></span></button>`).join('') + (list.length > shown ? '<button type="button" class="further">Show more</button>' : ''); pictures(tray); used();
@@ -135,6 +135,9 @@ globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch
 wide.addEventListener('change', () => { spread = Math.floor(spread * (wide.matches ? .5 : 2)); draw(); });
 // Another tab or another device changed it, or the browser brought back this page from before a change.
 function again() { const now = !fresh && madeOne(b.id); if (now && JSON.stringify(now) !== JSON.stringify({ ...b, name: b.name || nameless })) { b = now; undo = []; fetchCards().then(draw); } }
+// Cards added above the bar or in another tab are there to put in.
+const added = which => { if (drag?.ghost) { setTimeout(added, 400, which); return; } if (from === 'popular' && (which === 'mine' ? have : wish).list().length) from = which; $('.seg').hidden = !have.list().length && !wish.list().length; if (from === which && !$('#q').value.trim()) gather(true); };
+have.watch(() => added('mine')); wish.watch(() => added('wish'));
 addEventListener('storage', e => { if (e.key === 'binder-made') again(); }); addEventListener('pageshow', e => { if (e.persisted) again(); });
 async function fetchCards() { const x = !fresh && filled().some(id => !byId.has(id)) && binderOf(`made=${b.id}`); if (!x) return; await load(x); if (x.slots.some((id, i) => id !== b.slots[i])) b = { ...b, slots: x.slots }; }
 if (asked && !kept) { say('That binder isn’t saved in this browser. This is a new one.', 6000); history.replaceState(null, '', 'plan'); }
