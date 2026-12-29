@@ -11,6 +11,7 @@ import { large } from '../web/pictures.js';
 import { pack, SIZE } from './masks.js';
 import { net } from './model.js';
 import { AGENT, load, save } from './net.js';
+import { refine, tidy } from './refine.js';
 
 // U²-Net-p by Xuebin Qin and others, Apache-2.0, as the project rembg keeps it. Only this very file is used.
 const MODEL = { url: 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx', sha256: '309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8' };
@@ -78,7 +79,8 @@ export function cut(px, seen, W, H) {
   const x = [a, sq(a - .35), Math.log(a + .02), inNN, sq(inNN - .35), same, kept, sq(kept), rim, sq(rim - 7), sureness, sq(sureness), peak, 0, 0, 0, a - inNN, Math.abs(a - inNN), apart, sides.reduce((a, b) => a + b), Math.max(...sides), count, 0, 0, rim * count];
   return { mask, area: a, sure: a < .035 || a > .93 ? 0 : 1 / (1 + Math.exp(-x.reduce((s, v, k) => s + RULE.w[k] * (v - RULE.mu[k]) / RULE.sd[k], RULE.w.at(-1)))) };
 }
-export function outline(run, pic, box) { const shape = box[3] - box[1] > .9 ? 't' : 'w', [W, H] = SIZE[shape], { mask, area, sure } = cut(part(pic, box, W * 2, H * 2), look(run, pic, box, W, H), W, H); return { text: sure >= RULE.limit ? pack(mask, shape) : '', area, sure }; }
+export function outline(run, pic, box) { const shape = box[3] - box[1] > .9 ? 't' : 'w', [W, H] = SIZE[shape], px = part(pic, box, W * 2, H * 2), { mask, area, sure } = cut(px, look(run, pic, box, W, H), W, H); if (sure < RULE.limit) return { text: '', area, sure };
+  const twice = Uint8Array.from({ length: W * H * 4 }, (_, i) => mask[(i / (W * 4) | 0) * W + (i % (W * 2) >> 1)]); return { text: pack(tidy(refine(px, twice, W * 2, H * 2), W * 2, H * 2, 60, 40), shape.toUpperCase()), area, sure }; }
 
 // → { product number: text } of what's been found so far. masks: the ones of site/masks.json. At most `most` pictures and `minutes` a day, the dearest cards first; the rest is for the next day.
 export async function findOutlines({ pockets, masks, dir, now = new Date(), most = 40, minutes = 5, log = console.log, model = async () => net(await modelFile(dir, log)), picture = bytes, pause = 300 }) {

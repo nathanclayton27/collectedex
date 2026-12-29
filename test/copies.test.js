@@ -20,6 +20,12 @@ test('a link has the spares, how many, the wishes and the name', () => {
   const me = { spares: [[C, 1], [A, 3], [B, 12]], wishes: ['500-1h', '450-n'], name: 'Zoë & Sam' }, link = tradeLink(me), back = fromTrade(new URLSearchParams(link).get('trade')); assert.deepEqual(back, { spares: [[A, 3], [B, 12], [C, 1]], wishes: ['450-n', '500-1h'], name: 'Zoë & Sam' });
   assert.deepEqual(fromTrade(tradeLink({ spares: [], wishes: [A], name: '' }).slice(6)), { spares: [], wishes: [A], name: '' }); const many = Array.from({ length: 400 }, (_, i) => [`${500000 + i * 31}-n`, 1 + i % 3]); assert.deepEqual(fromTrade(tradeLink({ spares: many, wishes: [], name: '' }).slice(6)).spares, many);
 });
+test('conditions are in the link where they were said, and links from before have none', () => {
+  const link = tradeLink({ spares: [[C, 1], [A, 3], [B, 1]], wishes: [D], name: 'Sam', wear: { [A]: 'LP', [C]: 'DM', '9-n': 'HP' } }).slice(6), back = fromTrade(link); assert.deepEqual(back, { spares: [[A, 3], [B, 1], [C, 1]], wishes: [D], name: 'Sam', wear: { [A]: 'LP', [C]: 'DM' } }); assert.match(link, /~0\.3~0L2D$/); assert.match(tradeLink({ spares: [[A, 1]], wishes: [], name: '', wear: { [A]: 'NM' } }), /~~0~0N$/);
+  assert.equal(fromTrade(link.split('~').slice(0, 4).join('~')).wear, undefined); assert.equal(fromTrade(link.replace(/~[^~]*$/, '~zzL!!<b>0Q')).wear, undefined);
+  // As they were made before: these are out in the world.
+  assert.deepEqual(fromTrade('oQbBDJEN~gBk~Zo%C3%AB~0.3_2.b'.replace('%C3%AB', 'ë')), fromTrade('oQbBDJEN~gBk~Zoë~0.3_2.b')); assert.deepEqual(fromTrade('oQagBqAG~gBk~~0').spares, [[A, 1], ['200-n', 1], ['300-n', 1]]);
+});
 test('a broken link opens nothing and brings nothing along', () => { for (const x of ['', '~~', '!!~??', '~~Sam']) assert.equal(fromTrade(x), null, x); assert.ok(!/[<>]/.test(fromTrade(`${tradeLink({ spares: [[A, 1]], wishes: [], name: '' }).slice(6)}<script>`)?.name ?? '')); });
 test('what fits both ways, and what’s left of the other list', () => {
   const f = fit({ spares: [[A, 2], [B, 1]], wishes: [C], owned: [A, B, '700-n'] }, { spares: [[C, 1], [B, 2], ['800-n', 1]], wishes: [A, '700-n', '900-n'] }); assert.deepEqual(f, { give: [[A, 2]], take: [[C, 1]], only: ['700-n'], new: [['800-n', 1]] });

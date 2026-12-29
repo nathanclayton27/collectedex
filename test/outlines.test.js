@@ -21,13 +21,13 @@ test('a PNG gives its colors, in one go or from coarse to fine', () => {
   assert.throws(() => png(Buffer.from('<html>'.repeat(20)))); assert.deepEqual([...part({ w: 2, h: 1, rgb: Uint8Array.of(0, 0, 0, 100, 100, 100) }, [0, 0, 1, 1], 1, 1)], [50, 50, 50]);
 });
 test('the outline follows the colors', () => {
-  const box = [.1, .1, .9, .5], { text, area } = outline(model, png(picture()), box); assert.ok(Math.abs(area - Math.PI * 45 ** 2 / (W * .8 * H * .4)) < .02, `${area}`); assert.match(text, /^w/);
-  const a = unpack(text); let wrong = 0; for (let y = 0; y < 64; y++) for (let x = 0; x < 96; x++) wrong += a[y * 96 + x] !== +inside((.1 + .8 * (x + .5) / 96) * W, (.1 + .4 * (y + .5) / 64) * H); assert.ok(wrong < 90, `${wrong} of 6144`);
+  const box = [.1, .1, .9, .5], { text, area } = outline(model, png(picture()), box); assert.ok(Math.abs(area - Math.PI * 45 ** 2 / (W * .8 * H * .4)) < .02, `${area}`); assert.match(text, /^W/);
+  const a = unpack(text); let wrong = 0; for (let y = 0; y < 128; y++) for (let x = 0; x < 192; x++) wrong += a[y * 192 + x] !== +inside((.1 + .8 * (x + .5) / 192) * W, (.1 + .4 * (y + .5) / 128) * H); assert.ok(wrong < 180, `${wrong} of 24576`);
 });
 test('only new cards without an outline are looked at, once', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'outlines-')), now = new Date('2027-02-10'), asked = [], card = (pid, o) => ({ id: `${pid}-h`, pid, gid: 1, name: 'Mew', set: 'Some New Set', d: 202701, type: 'Holo Rare', variant: '', sp: [151], img: `https://assets.tcgdex.net/en/me/me09/${pid}`, ...o });
   const pockets = [card(1), card(2), card(3, { d: 202001 }), card(4, { img: null }), card(5, { id: '5-n', type: 'Common' })], go = o => findOutlines({ pockets, masks: { 2: 'wAB' }, dir, now, pause: 0, log: () => {}, model: async () => model, picture: async u => { asked.push(u); return picture(); }, ...o });
-  const found = await go(); assert.deepEqual(Object.keys(found), ['1']); assert.match(found[1], /^w/); assert.deepEqual(asked, ['https://assets.tcgdex.net/en/me/me09/1/high.png']);
+  const found = await go(); assert.deepEqual(Object.keys(found), ['1']); assert.match(found[1], /^W/); assert.deepEqual(asked, ['https://assets.tcgdex.net/en/me/me09/1/high.png']);
   assert.deepEqual(await go(), found); assert.equal(asked.length, 1); assert.deepEqual(await go({ masks: { 1: 'wCD', 2: 'wAB' } }), {}, 'site/masks.json comes first');
   fs.rmSync(dir, { recursive: true });
 });

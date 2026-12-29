@@ -1,6 +1,6 @@
 // The outlines of what's printed in the picture, for foil that only shines around it, or only on it (web/foil.js says which; web/app/foilfx.js draws it).
-// site/masks.json has one for each card that was looked at, by product number: "w…" for the picture alone, 96 × 64 points, "t…" for the whole card, 64 × 90, or "=…", the same as that card's.
-// They were found once, with a small model and by looking for the foil's own dots in the scans, and then checked by eye. A card that isn't in it shines all over, as before.
+// site/masks.json has one for each card that was looked at, by product number: "W…" for the picture alone, 192 × 128 points, "T…" for the whole card, 128 × 180, or "=…", the same as that card's. ("w…" and "t…" are half as large.)
+// They were found once, with a small model and by looking for the foil's own dots in the scans, then made exact along the picture's own edges (refine.js), and every one was looked at. The ones that were wrong are drawn by hand. A card that isn't in it shines all over, as before.
 import { foilOf } from '../web/foil.js';
 import { chance, near, outlineOf } from '../web/app/foilfx.js';
 
@@ -20,6 +20,6 @@ export function encode(a, w, h) {
   while (out.length && !out.at(-1)) out.pop();
   return btoa(String.fromCharCode(...out)).replace(/=+$/, '');
 }
-export const SIZE = { w: [96, 64], t: [64, 90] };
+export const SIZE = { w: [96, 64], t: [64, 90], W: [192, 128], T: [128, 180] };
 export const pack = (a, shape) => shape + encode(a, ...SIZE[shape]);
 export const unpack = t => outlineOf(t.slice(1), ...SIZE[t[0]]);

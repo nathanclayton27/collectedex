@@ -5,7 +5,7 @@
 {{{policy}}}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trades · {{site}}</title>
-<meta name="description" content="Share your spare Pokémon cards and your wish list with one link, and see right away what two people could swap.">
+<meta name="description" content="Trade spare Pokémon cards through each other’s binders: page through what the other one has, take cards out, and swap them on the table between you.">
 <meta name="theme-color" content="#090b0f">
 {{{address}}}
 {{{icons}}}
@@ -18,35 +18,52 @@
 <link rel="stylesheet" href="web/places.css" media="(max-width:559px)">
 </head>
 <body>
-<header>
- <div class="wrap">
-  <a class="back" href="collection" aria-label="My collection"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><b>My collection</b></a>
-  <h1>Trades</h1>
+<header class="top"><a class="back" href="collection" aria-label="My collection"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><b>My collection</b></a><h1>Trades</h1></header>
+<main>
+ <section id="table" class="books loading" data-mode="alone" data-side="sam" aria-label="The trade table">
+  <div class="art me" aria-hidden="true"></div><div class="art sam" aria-hidden="true"></div>
   <p id="lead" role="status">Loading…</p>
+  <div class="tabs seg" role="group" aria-label="Whose binder"><button type="button" data-tab="sam" aria-pressed="true">Their binder</button><button type="button" data-tab="me" aria-pressed="false">Your binder</button></div>
+  <section class="shelf me" data-s="me" aria-labelledby="h-me">
+   <div class="lead"><h2 class="foil" id="h-me">Your spares</h2><button type="button" class="soft wishes" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 20.500S3.500 15.300 3.500 9.300A4.600 4.600 0 0 1 12 6.900a4.600 4.600 0 0 1 8.500 2.400c0 6-8.500 11.200-8.500 11.200z"/></svg><b>0</b></button><label class="search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500l5 5"/></svg><input type="search" placeholder="Find" aria-label="Find in your spares" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label></div>
+   <div class="desk3"><div class="bk"></div></div>
+   <div class="leafer"><button type="button" class="turner" data-by="-1" aria-label="Previous page" aria-disabled="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.500M11 5.500L4.500 12l6.500 6.500"/></svg></button><span role="status">1 of 1</span><button type="button" class="turner" data-by="1" aria-label="Next page" aria-disabled="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg></button></div>
+  </section>
+  <section class="mid" aria-label="On the table">
+   <div class="pile sam" data-s="sam"><h2><span>You get<i></i></span><b class="foil">$0.00</b></h2><div class="heap bare"></div></div>
+   <div class="between"><p role="status"></p><p class="sum" hidden></p><label class="money"><span>Money on top</span><input inputmode="decimal" placeholder="$0" aria-label="Money you put on top, in dollars" autocomplete="off" enterkeyhint="done" maxlength="12"></label><div class="do"><button type="button" class="white go" disabled>Swap</button><button type="button" class="tell" aria-label="Send this as a message" title="Send this as a message" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 11.500a7.500 7.500 0 0 1-11 6.600L4 19.500l1.500-4.800A7.500 7.500 0 1 1 20.500 11.500zM9 9.500h7M9 13h4.500"/></svg></button></div><p class="hint" hidden>Your collection changes when you press this. You can undo it.</p></div>
+   <div class="pile me" data-s="me"><h2><span>You give<i></i></span><b class="foil">$0.00</b></h2><div class="heap bare"></div></div>
+   <div class="end" hidden></div>
+  </section>
+  <section class="shelf sam" data-s="sam" aria-labelledby="h-sam">
+   <div class="lead"><h2 class="foil" id="h-sam">Their spares</h2><button type="button" class="soft wishes" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 20.500S3.500 15.300 3.500 9.300A4.600 4.600 0 0 1 12 6.900a4.600 4.600 0 0 1 8.500 2.400c0 6-8.500 11.200-8.500 11.200z"/></svg><b>0</b></button><label class="search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500l5 5"/></svg><input type="search" placeholder="Find" aria-label="Find in their spares" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label></div>
+   <div class="desk3"><div class="bk"></div>
+    <div id="ask" class="pg">
+     <h3 class="foil">Bring their binder here</h3>
+     <div id="slot"></div>
+     <form id="open"><label for="theirs">Got their link?</label><div class="row"><input id="theirs" type="text" inputmode="url" placeholder="Paste it here" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="soft">Open</button></div><button type="button" class="soft" id="scan" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500V5a1 1 0 0 1 1-1h3.500M15.500 4H19a1 1 0 0 1 1 1v3.500M20 15.500V19a1 1 0 0 1-1 1h-3.500M8.500 20H5a1 1 0 0 1-1-1v-3.500M4 12h16"/></svg>Scan their code</button><p id="wrong" role="status"></p></form>
+    </div>
+   </div>
+   <div class="leafer"><button type="button" class="turner" data-by="-1" aria-label="Previous page" aria-disabled="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.500M11 5.500L4.500 12l6.500 6.500"/></svg></button><span role="status">1 of 1</span><button type="button" class="turner" data-by="1" aria-label="Next page" aria-disabled="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg></button></div>
+  </section>
+  <div class="air" aria-hidden="true"></div>
+  <div id="said" hidden><p></p><button type="button" class="x" aria-label="Close"></button></div>
+ </section>
+ <div class="wrap below">
+  <section id="mine" class="card" hidden>
+   <h2 id="t-mine">Send your list</h2>
+   <div id="home"><form id="link"><p class="sub"></p><div class="row"><input id="who" maxlength="24" autocomplete="off" aria-label="Your name (optional)" placeholder="Your name (optional)"></div><div class="row"><button class="white" id="copy">Copy your link</button><button type="button" class="soft" id="code"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500M20 14v6h-6M20 20"/></svg>Show as a code</button></div><input id="url" readonly hidden aria-label="Your link"><p id="sent" role="status"></p></form></div>
+  </section>
+  <section id="spares" class="card" hidden>
+   <h2>How many you have</h2>
+   <p class="sub"></p>
+   <div class="list wide" id="own"></div>
+  </section>
+  <p class="ways"><a href="./">All binders</a><a href="collection">My collection</a><a href="about">About</a><a href="privacy">Privacy</a></p>
  </div>
-</header>
-<main class="wrap">
- <section id="both" hidden>
-  <div class="two">
-   <section aria-labelledby="t-give"><h2 id="t-give"></h2><p class="sub"></p><div class="list" id="give"></div></section>
-   <section aria-labelledby="t-take"><h2 id="t-take"></h2><p class="sub"></p><div class="list" id="take"></div></section>
-  </div>
-  <div id="sum"><p role="status"></p><button type="button" class="big" id="message">Copy as a message</button></div>
- </section>
- <section id="mine" class="card" hidden>
-  <h2 id="t-mine">Your trade link</h2>
-  <p class="sub">It holds your spares, your wish list and your name, if you add one. Whoever opens it sees what you two could swap.</p>
-  <form id="link"><label for="who">Your name (optional)</label><input id="who" maxlength="24" autocomplete="off"><button class="big">Make a link</button></form>
-  <p id="made" hidden><input id="url" readonly aria-label="The link"><button type="button" class="big" id="copy">Copy</button><button type="button" class="big plain" id="send" hidden>Send</button></p>
-  <p id="said" role="status"></p>
- </section>
- <section id="spares" class="card" hidden>
-  <h2>Your spares</h2>
-  <p class="sub"></p>
-  <div class="list wide" id="own"></div>
- </section>
- <p class="ways"><a href="./">All binders</a><a href="collection">My collection</a><a href="about">About</a><a href="privacy">Privacy</a></p>
 </main>
+<dialog id="held" aria-label="A card on the table"></dialog>
+<dialog id="shown" aria-label="A code for the other phone"></dialog>
 <script>
 // Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
 addEventListener('error', function (e) {

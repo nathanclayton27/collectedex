@@ -13,4 +13,5 @@ test('two devices\u2019 choices for the wall are put together per Pokémon, ever
   assert.deepEqual(of(null, { wall: { 25: '7-n', 150: '8-n' }, cond: 'any' }, { wall: { 25: '1-n' }, cond: 'nm' }), { wall: { 25: '1-n', 150: '8-n' }, cond: 'nm' }, 'with nothing to compare to, the account wins');
   assert.deepEqual(of({}, { wall: { 1: '2-n' } }, { cond: 'mp' }), { wall: { 1: '2-n' }, cond: 'mp' }, 'only here'); assert.deepEqual(of({ wall: { 1: '2-n' } }, {}, { wall: { 1: '2-n' }, cond: 'mp' }).cond, 'mp');
   assert.deepEqual(of({ case: { name: 'a', cards: ['1-n'] } }, { case: { name: 'b', cards: ['1-n'] } }, { case: { name: 'a', cards: ['1-n', '2-n'] } }), { case: { name: 'b', cards: ['1-n'] } }, 'the display case is one thing');
+  assert.deepEqual(of({ swapped: { aaaaaaaa: 9, bbbbbbbb: -9 } }, { swapped: { aaaaaaaa: 9, bbbbbbbb: -9, cccccccc: 10 } }, { swapped: { bbbbbbbb: -9, dddddddd: 10 } }), { swapped: { bbbbbbbb: -9, cccccccc: 10, dddddddd: 10 } }, 'every trade counts by itself, also one that was taken back');
 });

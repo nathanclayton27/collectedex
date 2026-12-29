@@ -143,9 +143,9 @@ export function signSheet() {
 }
 
 // ── outlines ── On most holos the Pokémon itself is printed over opaque white, and only what's behind it is foil (area.subject in ../foil.js). data/masks/<group>.json
-// has a small outline for each of a group's cards, 0.1 KB each, read when the first card of that group shows. A card without one shines all over.
-// Its first letter is its size: w, the picture, or t, the whole card.
-const SIZES = { w: [96, 64], t: [64, 90] };
+// has a small outline for each of a group's cards, 0.15 KB each, read when the first card of that group shows. A card without one shines all over.
+// Its first letter is its size: W, the picture, or T, the whole card. The small ones are half as large, as all of them once were.
+const SIZES = { w: [96, 64], t: [64, 90], W: [192, 128], T: [128, 180] };
 // How likely a point is part of the subject, given the ten before and above it. Counted on all outlines (build/masks.js), as letters from # to b.
 export const ODDS = '];U=M4K9C2D3C)B0#$1#-.C.8$3#:#<#C@C@C>C;C9C:C8C8.-C67-C3:*C,?(C&^;[EM=M?CCA9FCD87C4)=C=3>C9*CC9$]?aAO5S<CCJ4L8M6H5Q4E7H/H5N/K.J(^<[AX:P>L;K9I2G7=CCCCCCC<)7+7#7#C=CDC;CJC:CCC=C<CCCHCCCCD7C:?&C&[C]GZCVFQCM?KCI=CCCCCCCCCC96:;7$MHQBH@N@CCH@L5J;CCH:CCC=I=F6D,J(^CSBN=HHCCCCCCCC9,=-<5C7;.;0<.=.CCCCCCCCCCCCCCCCC;C;=:C:7+C,?+C*UCUEJCCCCCCCCCCC?C:2CCC;CC:4CC=6CCCHCCCCCCCCCCCCF?K;CCC9H=H-H;C%]=S?X3W>V>L?Q6L;G/K:I;CC?(A0=#=#C=CCCCCCCCCCCCCCOAHDMACEF6C6>(C(WCYFTCWCICQNOCVCHCG=HCCCCC?1B=>,HCHACCCCCCCCCCCHO=SBKCCCF<O7E0M)]CTBP9N8CCH=E4C7=CCCCCCCCCCCCCCCaJCESCC@CCC;K<C=?1C1?3C5?-C1?2C-_C]FNCP@?C@8DCD/CCCCCCCCCCCCHCCCbEbGYF]AK=K:OAL:G5O3A4H0C2Q*D+D(aCHHVCCCLCHHK7H8CCCCCCCCCCCCCCCCQCCCOMCCHCCCRGC@CCCCCCCCC;C;3.C2[CYHTCSKKCOCLCJ?CCCCCCCCCCCC;C=CUNWJTLUJKCPJTIWDCCC:CCCCH=C3A3E)^=ZAO:L>HCCCJCCCG6I7HCC=C:C8D6;8aLCLSFCHCCCCCCCCF8C;D8C:>,C/?&C*bCaFOCM=CCCCCCCCHCHCCCCCECHCCCHCbNbLYKZECCCCJCHHM=Q<G>P9E1J,D-H(^<X?X7P<T=KEQ3Q;N6N9SCHCI4G5D%D+aJCGZKHJSHCC]RCJP@HANBC=G5H3@*H(aH]GXC^HTCWLPC]VRCLCPCDCICGCECFCbKbKbMaNXMXWaRa_UBZBQ@VDN9P7F/I)';
 export const near = (a, w, x, y) => { const v = (X, Y) => X < 0 || Y < 0 || X >= w ? 0 : a[Y * w + X]; return v(x - 1, y) | v(x - 2, y) << 1 | v(x + 2, y - 1) << 2 | v(x + 1, y - 1) << 3 | v(x, y - 1) << 4 | v(x - 1, y - 1) << 5 | v(x - 2, y - 1) << 6 | v(x + 1, y - 2) << 7 | v(x, y - 2) << 8 | v(x - 1, y - 2) << 9; };
@@ -161,7 +161,7 @@ export function maskOf(c) {
   const { gid, pid, area } = c; if (!area?.subject || !gid) return Promise.resolve(null);
   if (!outlines.has(pid)) {
     if (!groups.has(gid)) groups.set(gid, fetch(`data/masks/${gid}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }));
-    outlines.set(pid, groups.get(gid).then(all => { const t = all[pid]; if (!t || (t[0] === 't') !== (area.at[3] - area.at[1] > .9)) return null; const [w, h] = SIZES[t[0]], data = outlineOf(t.slice(1), w, h); for (let i = 0; i < data.length; i++) data[i] *= 255; return { w, h, data }; }).catch(() => { groups.delete(gid); outlines.delete(pid); return null; }));
+    outlines.set(pid, groups.get(gid).then(all => { const t = all[pid]; if (!t || /t/i.test(t[0]) !== (area.at[3] - area.at[1] > .9)) return null; const [w, h] = SIZES[t[0]], data = outlineOf(t.slice(1), w, h); for (let i = 0; i < data.length; i++) data[i] *= 255; return { w, h, data }; }).catch(() => { groups.delete(gid); outlines.delete(pid); return null; }));
   }
   return outlines.get(pid);
 }

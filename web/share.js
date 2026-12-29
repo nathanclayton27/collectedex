@@ -2,7 +2,7 @@
 // Ids are "<TCGplayer product>-<printing>". The products go up, so only the steps between them are written: step × 8 + printing, seven bits at a time.
 import { nowOf } from './moved.js';
 
-const CODES = ['', 'n', 'r', 'h', '1', 'u', '1h', 'uh'];
+export const CODES = ['', 'n', 'r', 'h', '1', 'u', '1h', 'uh'];
 
 // What a search engine shows under the front page's title.
 export const FRONT_ABOUT = 'Every English Pokémon card on binder pages: by Pokémon, set, artist or kind of card. Mark the ones you have and see what the rest cost today.';

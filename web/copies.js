@@ -25,15 +25,18 @@ export const remember = ids => { const back = ids.filter(id => lost.has(id)); if
 copies();
 export const spares = () => { const own = new Set(have.list()); return Object.entries(copies()).filter(([id]) => own.has(id)).map(([id, n]) => [id, n - 1]); };
 
-// ── as a link ── #trade=<spares>~<wishes>~<name>~<how many, for those with more than one spare>. Behind #, where no server sees it.
+// ── as a link ── #trade=<spares>~<wishes>~<name>~<how many, for those with more than one spare>~<condition, for those where it was said>. Behind #, where no server sees it.
+// Links from before December 28, 2026, have no conditions, and the page from before then doesn't mind them.
 const by36 = n => n.toString(36), tame = s => String(s ?? '').replace(/[^\p{L}\p{N}\p{M} &.'’-]/gu, '').replace(/ +/g, ' ').trim().slice(0, 24);
-export function tradeLink({ spares, wishes, name }) {
-  const code = encode(spares.map(s => s[0])), order = decode(code), n = new Map(spares), more = order.flatMap((id, i) => n.get(id) > 1 ? [`${by36(i)}.${by36(n.get(id))}`] : []);
-  return `trade=${code}~${encode(wishes)}~${encodeURIComponent(tame(name))}${more.length ? `~${more.join('_')}` : tame(name) ? '' : '~0'}`;
+const WORN = { NM: 'N', LP: 'L', MP: 'M', HP: 'H', DM: 'D' }, wornOf = k => Object.keys(WORN).find(w => WORN[w] === k);
+export function tradeLink({ spares, wishes, name, wear = {} }) {
+  const code = encode(spares.map(s => s[0])), order = decode(code), n = new Map(spares), more = order.flatMap((id, i) => n.get(id) > 1 ? [`${by36(i)}.${by36(n.get(id))}`] : []), worn = order.map((id, i) => WORN[wear[id]] ? by36(i) + WORN[wear[id]] : '').join('');
+  return `trade=${code}~${encode(wishes)}~${encodeURIComponent(tame(name))}${more.length || worn ? `~${more.join('_') || 0}${worn && `~${worn}`}` : tame(name) ? '' : '~0'}`;
 }
 export function fromTrade(text) {
-  const said = String(text).split('~'), [a = '', b = '', name = '', more = ''] = said, ids = a ? decode(a) : [], wishes = b ? decode(b) : [], n = new Map(more.split('_').map(x => x.split('.').map(y => parseInt(y, 36)))); if (!ids.length && !wishes.length) return null;
-  return { spares: ids.map((id, i) => [id, Math.min(MANY, Math.max(1, n.get(i) || 1))]), wishes, name: tame(name), ...(said.length < 3 && { cut: true }) }; // every link has three parts: one with fewer was cut off on its way
+  const said = String(text).split('~'), [a = '', b = '', name = '', more = '', worn = ''] = said, ids = a ? decode(a) : [], wishes = b ? decode(b) : [], n = new Map(more.split('_').map(x => x.split('.').map(y => parseInt(y, 36)))); if (!ids.length && !wishes.length) return null;
+  const wear = Object.fromEntries([...worn.matchAll(/([0-9a-z]+)([NLMHD])/g)].map(([, i, k]) => [ids[parseInt(i, 36)], wornOf(k)]).filter(([id]) => id));
+  return { spares: ids.map((id, i) => [id, Math.min(MANY, Math.max(1, n.get(i) || 1))]), wishes, name: tame(name), ...(Object.keys(wear).length && { wear }), ...(said.length < 3 && { cut: true }) }; // every link has three parts: one with fewer was cut off on its way
 }
 // What two people could swap: my spares they wish for, and theirs that I do. owned: what I have, for the rest of their lists.
 export function fit({ spares, wishes, owned }, them) {

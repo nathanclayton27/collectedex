@@ -9,7 +9,7 @@ const LIBRARY = new URL('./vendor/supabase-2.121.0.min.js', import.meta.url).hre
 // The database takes 2,000 bytes for all settings together, or 24,000 once "roomy" stands in site/cloud.json. One byte too many and nothing would be saved any more, so each has a limit of its own.
 let roomy = false; export const takes = cloud => { roomy = cloud?.roomy === true; };
 const small = (v, most) => !!v && typeof v === 'object' && !Array.isArray(v) && new TextEncoder().encode(JSON.stringify(v)).length <= most;
-const yes = v => typeof v === 'boolean', SETTINGS = { case: v => small(v, 500), wall: v => roomy && small(v, 20_000), cond: v => ['nm', 'lp', 'mp', 'any'].includes(v), prizes: yes, prints: yes, shelf: v => typeof v === 'string' && /^(own|one)(:[\w@-]{0,80}:\d{0,3})?$/.test(v) };
+const yes = v => typeof v === 'boolean', SETTINGS = { case: v => small(v, 500), wall: v => roomy && small(v, 20_000), swapped: v => small(v, roomy ? 3000 : 700), cond: v => ['nm', 'lp', 'mp', 'any'].includes(v), prizes: yes, prints: yes, shelf: v => typeof v === 'string' && /^(own|one)(:[\w@-]{0,80}:\d{0,3})?$/.test(v) };
 const WATCHED = new Set(['binder-have', 'binder-wish', 'binder-pins', 'binder-made', 'binder-copies', 'binder-since', ...Object.keys(SETTINGS).map(k => 'binder-' + k)]);
 const id = x => /^[0-9a-z-]+$/.test(x), read = k => { try { return JSON.parse(store.get('binder-' + k)); } catch { return null; } }, write = (k, v) => store.set('binder-' + k, JSON.stringify(v));
 const settings = o => Object.fromEntries(Object.entries(SETTINGS).map(([k, fits]) => [k, o[k]]).filter(([k, v]) => SETTINGS[k](v)));
