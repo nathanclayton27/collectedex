@@ -509,15 +509,19 @@ export function foilView() {
   const VERTEX = 'attribute vec2 a; varying vec2 vUv; void main(){ vUv = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }', FRAGMENT = `precision highp float; varying vec2 vUv; uniform sampler2D map; uniform vec2 size, at;${FOILFX}${AREA}${GLOSS}
     void main(){ vec2 q = vec2(vUv.x, 1. - vUv.y), p = q * size, e = abs(p - size * .5) - size * .5 + size.x * .046; float d = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - size.x * .046, a = clamp(.5 - d, 0., 1.);
       vec4 t = texture2D(map, vUv); vec3 c = gloss(inked(t, foiled(t.rgb, p, size, at, foilAt(q))), p, size, at); gl_FragColor = vec4(c * a, a); }`;
-  const programs = new Map(); let now = null; // one for each pattern that was asked for
-  function use(defines) {
+  const programs = new Map(), quick = gl.getExtension('KHR_parallel_shader_compile'), DONE = 0x91B1; let now = null; // one for each pattern that was asked for; COMPLETION_STATUS_KHR
+  // Asking how a program came out waits for it, a tenth of a second or two: only when it's needed
+  function begin(defines) {
     const head = Object.entries(defines).map(([k, v]) => `#define ${k} ${v}\n`).join('');
     if (!programs.has(head)) {
       const prog = gl.createProgram(), [, frag] = [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, head + FRAGMENT]].map(([type, text]) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(prog, s); return s; });
-      gl.bindAttribLocation(prog, 0, 'a'); gl.linkProgram(prog); const ok = gl.getProgramParameter(prog, gl.LINK_STATUS); if (!ok && !gl.isContextLost()) console.warn('Foil:', gl.getShaderInfoLog(frag) || gl.getProgramInfoLog(prog));
-      programs.set(head, ok ? { prog, at: new Map() } : null); if (ok) { gl.useProgram(prog); ['map', 'signs', 'stamp', 'mask'].forEach((k, i) => gl.uniform1i(gl.getUniformLocation(prog, k), i)); }
+      gl.bindAttribLocation(prog, 0, 'a'); gl.linkProgram(prog); programs.set(head, { prog, frag, at: new Map() });
     }
-    now = programs.get(head); if (now) gl.useProgram(now.prog); return !!now;
+    return programs.get(head);
+  }
+  function use(defines) {
+    const p = begin(defines), { prog, frag } = p, asked = 'ok' in p; if (!asked) { p.ok = gl.getProgramParameter(prog, gl.LINK_STATUS); if (!p.ok && !gl.isContextLost()) console.warn('Foil:', gl.getShaderInfoLog(frag) || gl.getProgramInfoLog(prog)); }
+    now = p.ok ? p : null; if (now) { gl.useProgram(prog); if (!asked) ['map', 'signs', 'stamp', 'mask'].forEach((k, i) => gl.uniform1i(gl.getUniformLocation(prog, k), i)); } return !!now;
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const place = k => { if (!now.at.has(k)) now.at.set(k, gl.getUniformLocation(now.prog, k)); return now.at.get(k); }, put = (k, v) => Array.isArray(v) ? gl[`uniform${v.length}fv`](place(k), v) : gl.uniform1f(place(k), v);
@@ -528,6 +532,8 @@ export function foilView() {
   gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, outline); for (const [k, v] of [['MIN_FILTER', gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 1, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array(1));
   return {
     canvas,
+    // Resolves when set() with this card won't hold up the page. Five seconds at most: then set() waits for the rest itself.
+    async prepare(card) { const p = begin(foilUniforms(card).defines), end = performance.now() + 5000; if (quick) while (!('ok' in p) && !gl.isContextLost() && !gl.getProgramParameter(p.prog, DONE) && performance.now() < end) await new Promise(r => setTimeout(r, 16)); },
     // image and logo have to be loaded with crossOrigin; logo is the picture at foilUniforms(card).stampUrl, or nothing. mask is what maskOf(card) finds.
     set(card, image, logo, mask) { const { stampUrl, defines, ...u } = foilUniforms(card); if (!use(defines)) return false; const s = signSheet(card); if (s !== sheet) signs(sheet = s); map(image); stamp(logo ?? null); if (!logo) u.stampBox = [0, 0, 0, 0]; if (mask) { u.masked = maskedAs(card); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, outline); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, mask.w, mask.h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, mask.data); } for (const k in u) put(k, u[k]); return true; },
     // w, h: the size on the page. x, y: where the light is, 0 to 1 over the card.
@@ -545,7 +551,7 @@ export async function foilOn(face, card, owner, picture) {
   let v = views.find(x => !x.face?.isConnected) ?? (views.length < 2 ? null : views[0]);
   if (!v) { v = foilView(); if (!v) { none = true; return false; } v.canvas.className = 'fxc'; v.canvas.setAttribute('aria-hidden', 'true'); v.canvas.addEventListener('webglcontextlost', () => { v.face?.classList.remove('fx'); v.canvas.remove(); views.splice(views.indexOf(v), 1); }); views.push(v); }
   v.face?.classList.remove('fx'); v.canvas.remove(); v.face = face; const mine = () => v.face === face && face.isConnected;
-  const { stampUrl } = foilUniforms(card), later = maskOf(card), logo = stampUrl ? await picture(stampUrl) : null, small = await picture(card.img); let mask = await Promise.race([later, new Promise(r => setTimeout(r, 200))]); if (!mine() || !small) return false;
+  const { stampUrl } = foilUniforms(card), later = maskOf(card), ready = v.prepare(card), logo = stampUrl ? await picture(stampUrl) : null, small = await picture(card.img); await ready; let mask = await Promise.race([later, new Promise(r => setTimeout(r, 200))]); if (!mine() || !small) return false;
   let last = '', now = small; const show = image => { last = ''; const ok = v.set(card, now = image, logo, mask); queueMicrotask(() => mine() && step()); return ok; }; if (!show(small)) return false;
   if (!mask) later.then(m => { if (m && mine()) { mask = m; show(now); } });
   if (card.big && card.big !== card.img) picture(card.big).then(i => i && mine() && show(i));

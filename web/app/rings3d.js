@@ -27,7 +27,7 @@ const PAINT = `
 const FIXED = Object.entries({ EYE, FOOT, SIN, COS }).map(([k, v]) => `#define ${k} ${v.toFixed(5)}\n`).join('');
 
 // light: the lamp's place, glass.js moves it.
-export function rings3d(T, gl, cam, light) {
+export function rings3d(T, light) {
   const map = Object.assign(new T.Texture(), { generateMipmaps: false, minFilter: T.LinearFilter, flipY: false, premultiplyAlpha: true }), v = n => ({ value: n }), both = { light, map: v(map), spot: v(new T.Vector4()), cut: v(new T.Vector4()), R: v(1), off: v(0), pageH: v(1), side: v(1), rise: v(0), hand: v(1) }, group = new T.Group();
   const mesh = (parts, order, half) => {
     const a = [], b = [], index = []; for (const [q, what] of parts) { const n = a.length / 2; a.push(-1, -1, 1, -1, 1, 1, -1, 1); for (let i = 0; i < 4; i++) b.push(q, what); index.push(n, n + 1, n + 2, n, n + 2, n + 3); }
@@ -36,7 +36,6 @@ export function rings3d(T, gl, cam, light) {
   };
   // Under all pages; between the lying pages and the one that turns (glass.js draws those at 0 to 3 and 4 to 7); over all of them.
   mesh([[0, 0], ...AT.map(q => [q, 1])], -2, 0); const upper = AT.map(q => [q, 2]), behind = mesh(upper, 3.5, 1), front = mesh(upper, 9, 0); behind.visible = false;
-  { const s = new T.Scene(); s.add(group); behind.visible = true; gl.compile(s, cam); behind.visible = false; s.remove(group); }
   const me = {
     group, map, s: null, ready: Promise.resolve(), shade: v(new T.Vector4()), // shade: where on the picture a page finds what the rings throw on it: from its upper left corner, and per unit
     // s: shape() of the rings. ratio: pixels per unit. at: where the picture's upper left corner is on the screen, in pixels: it's drawn exactly on them, so it's as sharp as the plain one.

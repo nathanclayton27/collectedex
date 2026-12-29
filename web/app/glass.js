@@ -3,6 +3,7 @@
 // One unit is one pixel, and the camera looks the way CSS perspective does, so both line up exactly.
 import { $, $$, app, calm, clamp, dlg, inPocket, limit, mix, phone, picture, S, store } from './base.js';
 import { bendAt, covers } from './bend.js';
+import { beside } from './beside.js';
 import { byId } from './data.js';
 import { badgePicture, symbolsOf } from './symbols.js';
 import { cardsOn, faceOf, sides, turning } from './engine.js';
@@ -16,7 +17,7 @@ import { AREA, FOILFX, foilUniforms, GLOSS, maskedAs, maskOf, signSheet } from '
 import { rest } from './base.js';
 const THREE_URL = new URL('../vendor/three-r128.min.js', import.meta.url).href, DEPTH = 1700;
 let T, gl, cam, scene, pivot, root, W = 0, H = 0, bx = 0, by = 0, hinge = 0, ratio = 1, pace = pacer(1), loading, failed = false, off = store.get('3d', true) === false;
-let cover = null, pages = [], jobs = [], rings = null, on = false, call = 0, view = null, last = 0, moved = 0, posed = '', ticket = 0, stale = 2, drawn = 0, drew = false; // stale: how many frames have to be drawn, whatever happens
+let cover = null, pages = [], jobs = [], rings = null, side = null, kept = null, on = false, call = 0, view = null, last = 0, moved = 0, posed = '', ticket = 0, stale = 2, drawn = 0, drew = false; // stale: how many frames have to be drawn, whatever happens
 const near = { x: 0, y: 0, tx: 0, ty: 0, t: -1e9 }, share = { light: { value: null }, eye: { value: null }, from: { value: null } };
 
 // ── shaders ──
@@ -156,22 +157,25 @@ function foilOf(c) {
 // The Pokémon that isn't foil though all around it is, or the other way round: its outline, as a small texture.
 const cutouts = new WeakMap();
 function outline(u, c) { maskOf(c).then(m => { if (!m) return; if (!cutouts.has(m)) cutouts.set(m, Object.assign(new T.DataTexture(m.data, m.w, m.h, T.LuminanceFormat), { minFilter: T.LinearFilter, magFilter: T.LinearFilter, needsUpdate: true })); u.mask.value = cutouts.get(m); u.masked.value = maskedAs(c); stale = 2; }); }
-// Each pattern is a small program of its own. Those of the pages around the open ones are made ahead, so no turn waits for one.
-const made = new Map();
+// Each pattern is a small program of its own. Those of the pages around the open ones are made ahead, a few at a time and beside the page (beside.js), so no turn waits for one.
+const made = new Map(); // null: asked for. false: it can't be made here, so its cards stay plain
 function ahead(c) {
   maskOf(c); const { defines } = foilUniforms(c), id = JSON.stringify(defines); if (made.has(id)) return; made.set(id, null);
-  jobs.push(() => made.get(id) || make(id, c)); }
-function make(id, c) { const m = new T.Mesh(quad(12), material(CARD, { th0: 0, kap: 0, W: 1, gap: 0, pageH: 1, back: 0, lift: 0, rect: v4([0, 0, 0, 0]), size: new T.Vector2(1, 1), map: null, ready: 0, ghost: 0, ...foilOf(c) })), s = new T.Scene(); s.add(m); gl.compile(s, cam); made.set(id, m); }
+  const job = () => { if (made.get(id) == null) side.open < 4 ? make(id, c) : jobs.push(job); }; jobs.push(job); }
+function make(id, c) { if (side.has(id)) return; const m = new T.Mesh(quad(12), material(CARD, { th0: 0, kap: 0, W: 1, gap: 0, pageH: 1, back: 0, lift: 0, rect: v4([0, 0, 0, 0]), size: new T.Vector2(1, 1), map: null, ready: 0, ghost: 0, ...foilOf(c) })); side.build(id, m, fine => { made.set(id, fine && m); stale = 2; }); }
 const patternOf = c => JSON.stringify(foilUniforms(c).defines);
-function complete() {
-  const all = pages.flatMap(g => g.cards), first = all.find(m => m.wants); if (!first) return false; const id = patternOf(first.wants); if (!made.get(id)) make(id, first.wants);
-  for (const m of all) if (m.wants && patternOf(m.wants) === id) { const own = m.material.uniforms; m.material.dispose(); m.material = material(CARD, { defines: foilUniforms(m.wants).defines }); m.material.uniforms = own; m.wants = null; }
+const lacking = () => pages.flatMap(g => g.cards).filter(m => m.wants);
+function complete() { // cards whose pattern is there by now get it, one pattern a frame
+  const all = lacking(); for (const m of all) { m.kind ??= patternOf(m.wants); const p = made.get(m.kind); if (p === false) m.wants = null; else if (!p && side.open < 4) make(m.kind, m.wants); }
+  const id = all.find(m => m.wants && made.get(m.kind))?.kind; if (!id) return false;
+  for (const m of all) if (m.wants && m.kind === id) { const own = m.material.uniforms; m.material.dispose(); m.material = material(CARD, { defines: foilUniforms(m.wants).defines }); m.material.uniforms = own; m.wants = null; }
   stale = 2; return true;
 }
 // The programs for sheets, dashes and symbols, kept the same way.
-function keep() { for (const [name, frag] of Object.entries({ SHEET, DASH, FLAT, CAST, LAID })) if (!made.has(name)) { const m = new T.Mesh(quad(4), material(frag, {})), s = new T.Scene(); made.set(name, m); s.add(m); gl.compile(s, cam); }
-  rings ??= rings3d(T, gl, cam, share.light); if (!rings.group.parent) root.add(rings.group);
-  if (!made.has('plain')) { const m = new T.Mesh(quad(12), material(CARD, { defines: { FX: 0 } })), s = new T.Scene(); made.set('plain', m); s.add(m); gl.compile(s, cam); } }
+async function keep() {
+  const mine = rings = rings3d(T, share.light), put = (name, m) => side.build(name, m, fine => { if (!fine) throw Error('no 3D here'); made.set(name, m); }); put('rings', mine.group);
+  for (const [name, frag] of Object.entries({ SHEET, DASH, FLAT, CAST, LAID })) put(name, new T.Mesh(quad(4), material(frag, {}))); put('plain', new T.Mesh(quad(12), material(CARD, { defines: { FX: 0 } }))); await side.settled(); if (mine === rings) root.add(mine.group);
+}
 // A page's cards as an empty pocket over it shows them: blurred, half as large as on the screen. One picture for the left page and one for the right.
 const prints = []; let easel;
 function paint(g) {
@@ -238,7 +242,7 @@ function measure() {
 const resize = to => { ratio = to; gl.setPixelRatio(ratio); gl.setSize(W, H, false); };
 function frame(now) {
   ticket = 0; if (!on) return;
-  if (rest.on && !turning && !stale && !jobs.length) return; // the next touch goes on from here
+  if (rest.on && !turning && !stale && !jobs.length && !side.open) return; // the next touch goes on from here
   ticket = requestAnimationFrame(frame);
   const dt = Math.min(.1, (now - last) / 1000); last = now; if (drew) watch(dt, now);
   const t = now / 1000, idle = now - near.t > 2600 && !calm.matches && !turning && !pace.weak;
@@ -257,7 +261,7 @@ function frame(now) {
   // Drawn only when something is different. The light that wanders by itself is slow: 30 pictures a second are enough for it.
   drew = !!turning || stale > 0 || (seen !== shown && !(idle && now - drawn < 28));
   if (drew) { gl.render(scene, cam); shown = seen; drawn = now; if (stale) stale--; }
-  if (!turning && !complete() && jobs.length) { jobs.shift()(); stale = 2; }
+  if (!turning) { side.poll(); if (!complete() && jobs.length) { jobs.shift()(); stale = 2; } }
 }
 let shown = '', moving = false;
 rest.with(resting => { if (!resting && on && !ticket) { last = performance.now(); drew = false; ticket = requestAnimationFrame(frame); } });
@@ -281,10 +285,10 @@ function bar() {
 function setup() {
   T = window.THREE; const cv = document.createElement('canvas'); cv.className = 'glass-pages'; cv.setAttribute('aria-hidden', 'true');
   gl = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); gl.outputEncoding = T.LinearEncoding; gl.setClearColor(0, 0);
-  cam = new T.PerspectiveCamera(); scene = new T.Scene(); pivot = new T.Group(); root = new T.Group(); scene.add(pivot); pivot.add(root);
+  cam = new T.PerspectiveCamera(); side = beside(T, gl, cam); scene = new T.Scene(); pivot = new T.Group(); root = new T.Group(); scene.add(pivot); pivot.add(root);
   for (const k in share) share[k].value = new T.Vector3();
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; Glass.hide(); bar(); });
-  cv.addEventListener('webglcontextrestored', () => { failed = false; tex.clear(); marks.clear(); logos.clear(); made.clear(); sheets.clear(); prints.length = 0; easel = null; rings && root.remove(rings.group); rings = null; Glass.show(); });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; side.forget(); Glass.hide(); bar(); });
+  cv.addEventListener('webglcontextrestored', () => { failed = false; tex.clear(); marks.clear(); logos.clear(); made.clear(); sheets.clear(); prints.length = 0; easel = null; rings && root.remove(rings.group); rings = kept = null; Glass.show(); });
   addEventListener('pointermove', e => { const a = (view ?? app).getBoundingClientRect(); near.tx = e.clientX - a.left; near.ty = e.clientY - a.top; near.t = performance.now(); }, { passive: true });
   // Also when only the app gets smaller, as when the bar at the bottom comes up.
   let later; new ResizeObserver(() => { if (!on || (view.clientWidth === Math.round(W) && view.clientHeight === Math.round(H))) return; Glass.hide(); clearTimeout(later); later = setTimeout(() => Glass.show(), 160); }).observe(app);
@@ -293,7 +297,7 @@ async function ready() {
   if (failed || off) return false;
   try {
     loading ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = THREE_URL; s.onload = ok; s.onerror = no; document.head.append(s); });
-    await loading; if (!gl) { setup(); await limit(60); } if (!made.has('plain')) keep();
+    await loading; if (!gl) { setup(); await limit(60); } await (kept ??= keep());
   } catch (e) { failed = true; console.warn('Pages without 3D:', e?.message ?? e); }
   return !failed;
 }
@@ -313,7 +317,7 @@ export const Glass = {
     if (!fine()) return;
     view = $('.view', app); measure();
     await Promise.race([Promise.all(pages.flatMap(g => g.cards.map(m => m.ready))), limit(900)]);
-    while (fine() && complete()) await new Promise(r => requestAnimationFrame(r)); // one a frame, behind the plain pages
+    for (const end = performance.now() + 4000; fine() && lacking().length && performance.now() < end; await new Promise(r => requestAnimationFrame(r))) { side.poll(); complete(); } // behind the plain pages
     if (!fine()) return;
     if (view.clientWidth !== Math.round(W) || view.clientHeight !== Math.round(H)) measure();
     await rings.ready; if (!fine()) return;
@@ -335,7 +339,7 @@ export const Glass = {
   },
   hide() {
     cover?.lose(); call++; on = false; if (!view) return;
-    view.classList.remove('glass', 'turning'); gl?.domElement.remove(); pages.forEach(drop); pages = []; jobs = []; for (const [k, m] of made) if (!m) made.delete(k); view = null;
+    view.classList.remove('glass', 'turning'); gl?.domElement.remove(); pages.forEach(drop); pages = []; jobs = []; for (const [k, m] of made) if (m === null) made.delete(k); view = null;
   },
   // The page turn: the leaf leads with its free edge and lands with it last. along(t, over): what else moves with it.
   turn({ from, to, dir, along, ready }) {

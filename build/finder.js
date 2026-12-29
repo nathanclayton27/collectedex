@@ -102,11 +102,11 @@ export function foilFacts(p, known = {}, only = false) {
     where === 'no' ? 'none' : kind && known.looks?.[kind[0]] !== undefined ? known.looks[kind[0]] : kind?.[1] ?? null;
   // "Holo" on a stamped version or one from a deck doesn't say which foil it is, unless a set list does (decks of 2014 to 2019)
   const told = where === 'no' || sign || !p.stamp || plain || only || parts.some(x => NAMED.test(x) || x === 'Reverse Cosmos holo') || kind?.[0] === 'xy-sm-decks';
-  return { where: sure && !/-many$/.test(look ?? '') ? own ?? where : null, look: sure && told ? look : null, sign: sign ?? '', kind: kind?.[0], edge: area.half ? 'half' : area.kind === 'frame' ? 'edge' : MORE.test(kind?.[0] ?? '') && (/Rare/.test(p.type ?? '') || !p.sp?.length) ? 'more' : 'pic' };
+  return { where: sure && !/-many$/.test(look ?? '') ? own ?? where : null, look: sure && told ? look : null, sign: sign ?? '', kind: kind?.[0], edge: area.half ? 'half' : area.kind === 'frame' ? 'edge' : MORE.test(kind?.[0] ?? '') && (/Rare/.test(p.type ?? '') || !p.sp?.length) ? 'more' : 'pic', ...(area.kind === 'reverse' && area.box[0] <= 0 && area.box[1] <= 0 && { low: 1 }) };
 }
 
-// Since Scarlet & Violet a holo's gray border shines along with the picture. some: they differ in that, or there's more that shines than the picture
-const WHERE = { no: 'Nowhere', pic: 'Only in the picture', edge: 'In the picture and the border', half: 'In the picture and behind some of the words', some: 'In the picture', not: 'Everywhere but the picture', all: 'All over the card', any: 'It shines' };
+// low: a reverse holo whose foil begins below the picture, with none beside its name (Trainers and Special Energy of Sword & Shield). Since Scarlet & Violet a holo's gray border shines along with the picture. some: they differ in that, or there's more that shines than the picture
+const WHERE = { no: 'Nowhere', pic: 'Only in the picture', edge: 'In the picture and the border', half: 'In the picture and behind some of the words', some: 'In the picture', not: 'Everywhere but the picture', low: 'Only below the picture', all: 'All over the card', any: 'It shines' };
 // How a pattern looks, for those that the foil room has no sentence for (site/foilrooms.json: tells). Balls and symbols: which of them it is, since that's what tells the versions apart.
 const LOOK = {
   none: 'It doesn’t shine', cosmos: 'Dots, stars and little planets', ice: 'Broken glass', web: 'Waves, like light under water', line: 'Fine upright lines', tinsel: 'Short level stripes', sheen: 'One or two broad slanting bands', mirage: 'Smooth, level bands of the rainbow', sequin: 'Small colored flakes', confetti: 'Small colored flakes', stars: 'Many small stars', starlight: 'Sharp little stars',
@@ -192,7 +192,8 @@ export function questionsFor(all, { differs = {}, hand = {}, logos, known = {}, 
   const signs = new Set(facts.filter(f => f.sign && !/-many$/.test(f.look ?? '')).map(f => f.sign)), none = [...signs].every(x => /^(poke|master)$/.test(x)) ? 'No large ball' : 'Nothing large';
   if (signs.size) part('sign', f => signs.has(f.sign) ? f.sign : 'no', (x, l) => [x === 'no' ? none : LOOK[x], l, LOOKS_AT.sign]); order('sign', a => [none, LOOK.energy, LOOK.poke, LOOK.master].indexOf(a[0]) + 1 || 9);
   const spot = l => { const e = new Set(l.map(i => facts[i].edge)); return WHERE[e.size > 1 || e.has('more') ? 'some' : [...e][0]]; };
-  part('where', f => f.where, (x, l) => [x === 'pic' ? spot(l) : WHERE[x], l, LOOKS_AT.all]); order('where', a => Object.values(WHERE).indexOf(a[0]));
+  const rest = WHERE[facts.every(f => f.where !== 'not' || f.low) ? 'low' : 'not'], at = (x, l) => x === 'pic' ? spot(l) : x === 'not' ? rest : WHERE[x]; // the championships' have another foil, and nobody has shown whether their names are flat: then the words are the ones that are true for both
+  part('where', f => f.where, (x, l) => [at(x, l), l, LOOKS_AT.all]); order('where', a => Object.values(WHERE).indexOf(a[0]));
   if (facts.some(f => f.shadow === 0)) part('shadow', f => f.shadow, (x, l) => [x ? 'Yes, a dark one' : 'No', l, [.87, .3]]);
   // Base Set's Trainers and Energy cards: "©1995, 96, 98 Nintendo" on Unlimited ones, "©1995, 96, 98, 99 Nintendo" on the earlier ones. Read on the scans of all 33 (docs/UPDATES.md). The year before "Wizards" is another matter: 1999 on nearly all of them, whatever the print
   part('year', f => f.year, (x, l) => [x, l, [.385, .945, .28]]);
@@ -201,7 +202,7 @@ export function questionsFor(all, { differs = {}, hand = {}, logos, known = {}, 
   part('look', f => f.sign ? null : f.look, (x, l) => [tell(x, l[0]), l, LOOKS_AT[facts[l[0]].where] ?? LOOKS_AT.all]);
   const card = { v, q, ...(g.length && { g }) }, same = known.same?.[all[0].grp], ours = facts.slice(0, all.length), all_ = k => ours.every(f => f[k] !== null && f[k] === ours[0][k]) && !q.some(x => x.k === k); if (same) card.same = same.map(([ids, say]) => [ids.map(id => v.indexOf(id)), say]);
   // What's the same for all of them isn't asked, but it's something to compare in the end
-  const c = {}; if (every.length) c.stamp = cap(listed(ours[0].stamp.said.filter((_, i) => every.includes(ours[0].stamp.on[i])))); else if (!q.some(x => x.k === 'stamp' || x.k === 'rank')) c.stamp = ours[0].stamp.say; if (all_('where') && !ours[0].sign) { c.where = ours[0].where === 'pic' ? spot([...ours.keys()]) : WHERE[ours[0].where]; if (all_('look') && ours[0].where !== 'no') c.look = lookOf(ours[0].look, known.rooms, all[0]) ?? undefined; } card.c = c;
+  const c = {}; if (every.length) c.stamp = cap(listed(ours[0].stamp.said.filter((_, i) => every.includes(ours[0].stamp.on[i])))); else if (!q.some(x => x.k === 'stamp' || x.k === 'rank')) c.stamp = ours[0].stamp.say; if (all_('where') && !ours[0].sign) { c.where = at(ours[0].where, [...ours.keys()]); if (all_('look') && ours[0].where !== 'no') c.look = lookOf(ours[0].look, known.rooms, all[0]) ?? undefined; } card.c = c;
   const unsaid = v.flatMap((_, i) => facts[i].stamp.maybe.length ? [i] : []); if (unsaid.length) card.m = unsaid; const note = v.flatMap((id, i) => known.notes?.[id] ? [[i, known.notes[id]]] : []); if (note.length) card.note = note;
   const dotted = v.flatMap((_, i) => all[i].type === 'Holo Rare' && all[i].d < DIGITAL ? [i] : []); if (dotted.length) card.d = dotted;
   const two = bothTrue(card, facts, every); if (two) return { why: `two answers: ${two}`, card };
@@ -209,7 +210,7 @@ export function questionsFor(all, { differs = {}, hand = {}, logos, known = {}, 
   const wrong = (step, left, unsure) => {
     if (step.k === 'where' && step.a.some(a => a[0] === WHERE.any)) return 'where: nobody has shown where these shine';
     // Whoever holds one of those that are left has to find an answer that's true for it. Yes or no always has one, and so has: nowhere, in the picture, or everywhere else
-    const open = left.find(i => real(card, i) && !step.q.a.some(a => a[1].includes(i))), says = step.a.map(a => a[0]), whole = step.k === 'shine' || step.k === 'where' && says.includes(WHERE.no) && says.includes(WHERE.not) && says.some(x => /^(Only i|I)n the picture/.test(x)); if (open !== undefined && !(unsure && whole)) return `${step.k}: not certain for ${all[open].variant || 'the regular one'}`;
+    const open = left.find(i => real(card, i) && !step.q.a.some(a => a[1].includes(i))), says = step.a.map(a => a[0]), whole = step.k === 'shine' || step.k === 'where' && says.includes(WHERE.no) && says.includes(rest) && says.some(x => /^(Only i|I)n the picture/.test(x)); if (open !== undefined && !(unsure && whole)) return `${step.k}: not certain for ${all[open].variant || 'the regular one'}`;
     // Whether something shines at all is sure for new sets too. Where, and how, only once somebody has looked at one.
     if (/^(where|look|sign|balls)$/.test(step.k) && all[0].d > (known.until ?? 0)) return 'newer than what was looked at'; if (!/^(look|sign|balls)$/.test(step.k)) return null; if (step.a.some(a => !a[0])) return `no words for ${step.k}`;
     const l = step.a.map(a => facts[a[1].find(x => left.includes(x))]).map(f => step.k === 'look' ? f.look : f.sign ? f.look : '').filter(Boolean);

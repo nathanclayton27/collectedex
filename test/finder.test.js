@@ -34,6 +34,14 @@ test('the questions of a dozen cards, written down by hand', () => {
   assert.deepEqual(ways('Metagross 11'), { Holo: ['Yes', 'Dots and round planets of all sizes, and now and then a spiral galaxy'], 'Reverse Holo': ['Yes', 'Little energy symbols of every type around the Pokémon'], 'Non-holo (deck exclusive)': ['No, or it’s only glossy'] });
 });
 
+// Photo of Professor Laventon 162, scan of Aurora Energy 186: on these reverse holos nothing shines above the picture or beside it. One with another foil among them, and it's the words that are true for both
+test('reverse Trainers and Special Energy of Sword & Shield shine only below the picture', () => {
+  const where = name => plan(card(name)).card.q.find(q => q.k === 'where').a.map(a => a[0]);
+  for (const name of ['Great Ball 164', 'Aurora Energy 186', 'Twin Energy 174', 'Quick Ball 237', 'Friends in Sinnoh 131']) assert.deepEqual(where(name), ['Nowhere', 'Only below the picture'], name); assert.deepEqual(where('Bruno 121'), ['Nowhere', 'Only in the picture', 'Only below the picture']);
+  assert.deepEqual(where('Coalossal 107'), ['Only in the picture', 'Everywhere but the picture'], 'a Pokémon of the same years');
+  const l = card('Bruno 121'), r = l.find(p => p.variant === 'Reverse Holo'), { card: c } = plan([...l, { ...r, id: '1-r', pid: 1, variant: 'Europe Championships · Reverse Holo', stamp: 1 }], { where: { ...known.where, '1-r': 'not' } }); assert.deepEqual(c.q.find(q => q.k === 'where').a.map(a => [a[0], a[1].length]), [['Nowhere', 2], ['Only in the picture', 1], ['Everywhere but the picture', 2]]);
+});
+
 // Nothing of a Trainer or an Energy card has a shadow: what tells Base Set's prints of them apart is the last year before "Nintendo" in the small print (read on the scans of all 33)
 test('Base Set: Pokémon are asked for the shadow, Trainers and Energy cards for the year in the small print', () => {
   const l = sample.cards.filter(l => l[0].set === 'Base Set'), mon = l.filter(l => l[0].sp?.length), rest = l.filter(l => !l[0].sp?.length); assert.ok(mon.length > 2 && rest.length > 3);
@@ -83,7 +91,7 @@ test('every way through, with “Not sure” anywhere: no dead end, and nobody i
   for (const l of sample.cards) { const { card: c } = plan(l), seen = new Set(), go = (left, skip) => {
     const at = `${left}|${skip}`; if (seen.has(at)) return; seen.add(at); assert.ok(left.length, `${called(l)}: nothing left`); assert.ok(left.some(i => real(c, i)) || left.every(i => c.g[i - c.v.length].n.length), `${called(l)}: an end without a name`); const step = next(c, left, skip); if (!step) { ends++; return; } assert.ok(step.a.length > 1);
     // Whoever holds one of those that are left finds an answer that's true for it: its own, or one of a question that has one for every card
-    const says = step.a.map(a => a[0]), whole = step.k === 'shine' || ['Nowhere', 'Everywhere but the picture'].every(x => says.includes(x)) && says.some(x => /^(Only i|I)n the picture/.test(x)); for (const i of left) if (real(c, i) && !step.q.a.some(a => a[1].includes(i))) assert.ok(whole && skip.length, `${called(l)}, not sure about ${skip}: no true answer to ${step.k} for ${c.v[i]}`);
+    const says = step.a.map(a => a[0]), whole = step.k === 'shine' || says.includes('Nowhere') && says.some(x => /^(Everywhere but|Only below) the picture$/.test(x)) && says.some(x => /^(Only i|I)n the picture/.test(x)); for (const i of left) if (real(c, i) && !step.q.a.some(a => a[1].includes(i))) assert.ok(whole && skip.length, `${called(l)}, not sure about ${skip}: no true answer to ${step.k} for ${c.v[i]}`);
     for (const a of step.a) { const to = keep(left, step.q, a); assert.ok(to.length && to.length < left.length, `${called(l)}: “${a[0]}” changes nothing`); go(to, skip); } assert.ok(!skip.includes(step.q.k)); go(left, [...skip, step.q.k]);
   }; go(everyone(c), []); }
   assert.ok(ends > 400, `${ends} ends`);
@@ -91,7 +99,7 @@ test('every way through, with “Not sure” anywhere: no dead end, and nobody i
 
 // A second opinion from the version's name alone: [name, question, answer, whether it has to be that answer or mustn't]. Reverse holos of the EX sets from Hidden Legends to Power Keepers shine in the picture (photos).
 const TRUE = [[/Cosmos holo/, 'look', /^Dots/, 1], [/Cracked Ice/, 'look', /glass/, 1], [/Water Web/, 'look', /pool/, 1], [/Master Ball pattern/, 'sign|balls', /Master Ball/, 1], [/Poké Ball pattern/, 'sign|balls', /Poké Ball/, 1], [/Energy Symbol/, 'sign', /Energy symbol/, 1], [/^(?!.*pattern)/, 'sign|balls', /^(No large|No, or not|Nothing)/, 1],
-  [/^Normal$|Non-holo/, 'where', /^Nowhere$/, 1], [/^(?!.*Non-).*(holo|pattern)/, 'where', /^Nowhere$/, 0], [/^Holo$/, 'where', /picture/, 1], [/^Holo$/, 'where', /but the picture|^Nowhere/, 0], [/^Reverse Holo$/, 'where', p => p.d >= 200406 && p.d < 200703 ? /Rare/.test(p.type) || !p.sp?.length ? /^In the picture$/ : /^Only in the picture$/ : /^Everywhere but|^All over/, 1], [/Staff/, 'stamp', /“STAFF”/, 1], [/^(?!.*Staff)/, 'stamp', /“STAFF”/, 0], [/^1st Edition/, 'stamp', /^“Edition 1”/, 1],
+  [/^Normal$|Non-holo/, 'where', /^Nowhere$/, 1], [/^(?!.*Non-).*(holo|pattern)/, 'where', /^Nowhere$/, 0], [/^Holo$/, 'where', /picture/, 1], [/^Holo$/, 'where', /but the picture|^Nowhere/, 0], [/^Reverse Holo$/, 'where', p => p.d >= 200406 && p.d < 200703 ? /Rare/.test(p.type) || !p.sp?.length ? /^In the picture$/ : /^Only in the picture$/ : p.d >= 202002 && p.d < 202303 && !p.sp?.length ? /^(Everywhere but|Only below) the picture$/ : /^Everywhere but|^All over/, 1], [/Staff/, 'stamp', /“STAFF”/, 1], [/^(?!.*Staff)/, 'stamp', /“STAFF”/, 0], [/^1st Edition/, 'stamp', /^“Edition 1”/, 1],
   [/^(Unlimited|Shadowless|Normal|Holo|(\w+ )?Cosmos holo|.* pattern|Non-holo.*)$/, 'stamp', /^No stamp$/, 1], [/Play! Pokémon stamp/, 'stamp', /Play! Pokémon logo(, nothing else)?$/, 1], [/Battle Academy · (\w+)/, 'stamp', /^A small /, 1], [/^Shadowless/, 'shadow', /^No$/, 1], [/^Unlimited/, 'shadow', /^Yes/, 1], [/^(Shadowless|1st Edition)/, 'year', /^99$/, 1], [/^Unlimited/, 'year', /^98$/, 1], [/Red cheeks/, 'red', /^Red$/, 1]];
 test('no answer says something else than the version’s own name', () => {
   let looked = 0;

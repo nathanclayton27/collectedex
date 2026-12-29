@@ -263,6 +263,7 @@ export async function factsOf(c) {
 
 // ── search ── Binders of every sort, best first; pairs such as "gold charizard" open with the filter set.
 export function search(text) {
+  text = text.slice(0, 160); // no card is asked for in more letters, and a whole page pasted by mistake took half a minute
   if (!find && searchIn) find = makeSearch(searchIn);
   let r = find?.(text); if (!r) return null;
   // "sm 5" and "swsh 7" are sets too, written apart.

@@ -92,7 +92,7 @@ export const tookFrom = list => { const n = new Map(); for (const r of kept()) i
 
 // ── agreed, not traded yet ── "binder-pending": { number: [1 for whoever made it or 0 for whoever got it, day, the trade's word as in its link, who the other one is, their list] }. It goes with the account (account.js).
 const PEND = 'binder-pending', ROOM = 2200; // bytes: about 24 trades of a few cards, or 6 of thirty for thirty. More would take the account's room for everything else (settings_fit), so then one has to be finished first.
-const agreed = () => Object.fromEntries(Object.entries(object(parsed(PEND))).filter(([id, v]) => isId(id) && Array.isArray(v) && Number.isInteger(v[1]) && typeof v[2] === 'string'));
+const sound = o => Object.fromEntries(Object.entries(object(o)).filter(([id, v]) => isId(id) && Array.isArray(v) && Number.isInteger(v[1]) && typeof v[2] === 'string')), agreed = () => sound(parsed(PEND));
 const object = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {}, bytes = o => new TextEncoder().encode(JSON.stringify(o)).length;
 const deal = ([id, [made, day, code, who, list]]) => { const t = unpack(`swap=${code}`); return t?.id === id ? { id, code, day, side: made ? 'made' : 'took', who: typeof who === 'string' && nameOf(who) || (made ? '' : t.name), list: typeof list === 'string' ? list : '', trade: made ? t : turned(t) } : null; };
 // The latest first. trade: as this person sees it. One that's done already, here or on another device, is none anymore.
@@ -140,6 +140,12 @@ export const setUp = (trade, { side, list = '', stock = null, who = '', instead 
 // It's off: nothing has changed, and nothing will. Returns what brings it back (undrop).
 export const drop = id => alone(() => { const o = agreed(), was = o[id]; if (!was) return null; delete o[id]; if (was[0]) store.set(KEY, JSON.stringify([off(id, today()), ...kept().filter(r => r.id !== id)]), false); store.set(PEND, JSON.stringify(o)); return { id, was }; });
 export const undrop = ({ id, was }) => alone(() => { if (doneAs(id)) return; unmarked(id); store.set(PEND, JSON.stringify({ [id]: was, ...agreed() })); });
+
+// From a saved copy (collection.js): the pending trades that aren't known here, not even as done or called off, and the conditions of cards that have none here. Returns how many trades there's no room for.
+export const bring = ({ pending, wear }) => alone(() => {
+  const o = agreed(), next = { ...o }; let left = 0; for (const [id, v] of Object.entries(sound(pending))) { if (next[id] || doneAs(id) || tookBack(id) || !deal([id, v])) continue; if (bytes({ ...next, [id]: v }) > ROOM) left++; else next[id] = v; }
+  if (Object.keys(next).length > Object.keys(o).length) store.set(PEND, JSON.stringify(next)); const mine = wears(), more = { ...tidyWear(wear), ...mine }; if (Object.keys(more).length > Object.keys(mine).length) store.set(WORN, JSON.stringify(more)); return left;
+});
 
 // It happened: takes the trade into the collection. { ok: record } or { no: why }.
 //   off: it isn't pending anymore. done: it's in there already. missing: cards one gave that aren't in the collection (gone: which), unless anyway. full: the browser saves nothing.

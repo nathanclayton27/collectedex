@@ -135,7 +135,7 @@ $('#share').addEventListener('click', async () => {
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
 wide.addEventListener('change', () => { spread = Math.floor(spread * (wide.matches ? .5 : 2)); draw(); });
 // Another tab or another device changed it, or the browser brought back this page from before a change.
-function again() { const now = !fresh && madeOne(b.id); if (now && JSON.stringify(now) !== JSON.stringify({ ...b, name: b.name || nameless })) { b = now; undo = []; fetchCards().then(draw); } }
+function again() { const now = !fresh && madeOne(b.id); if (now && JSON.stringify(now) !== JSON.stringify({ ...b, name: b.name || nameless })) { const was = b.slots[at]; b = now; undo = []; if (at !== null && b.slots[at] !== was) at = nextEmpty(); /* else the next card here would take the place of one that was put in there */ fetchCards().then(draw); } }
 // Cards added above the bar or in another tab are there to put in.
 const added = which => { if (drag?.ghost) { setTimeout(added, 400, which); return; } if (from === 'popular' && (which === 'mine' ? have : wish).list().length) from = which; $('.seg').hidden = !have.list().length && !wish.list().length; if (from === which && !$('#q').value.trim()) gather(true); };
 have.watch(() => added('mine')); wish.watch(() => added('wish'));
