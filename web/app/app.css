@@ -690,6 +690,8 @@ body:has(#card[open]) #fx{visibility:hidden}
 @container app (max-width:859px){#app[data-look=art] .foot .at{flex-wrap:wrap;gap:0 10px;margin-inline:52px;text-align:center}}
 /* F5 the number in the small line of a set list, only where its column is hidden */
 .list .no{display:none}@container app (max-width:700px){.list .no{display:inline}}
+/* Small tablets: without the rarity, or a name lies over the number beside it. */
+@container app (min-width:701px) and (max-width:799px){.list .ty{display:none}}
 /* F6 Done, only where the button above has no word */
 #app[data-look=art] .marker .done{display:none}@container app (max-width:859px){#app[data-look=art] .marker .done{display:inline-block}}
 /* F8 messages as wide as their text */
@@ -845,6 +847,9 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 #app[data-look=art] :is(.got,.only,.dock-it,.dock-views),#app[data-look=art] .marker [data-mark=undo] svg{display:none}
 
 /* "All pages" (allpages.js): beside the book at the bottom right where there's room for it, else beside Pages and List. A phone has it in its options. */
+/* Between phones and computers the bar stands beside the page number, so there are two short lines at most: what the total doesn't count is said on the first page. The binder leaves room for both. */
+@container app (min-width:560px) and (max-width:859px) and (min-height:521px){#app[data-look=art]{& .foot .part{display:none}& .book{--chrome:234px}& .binder:has(.filters) .book{--chrome:292px}}}
+@container app (min-width:560px) and (max-width:701px) and (min-height:521px){#app[data-look=art] .foot .yours{display:none}}
 [data-look=art]{.far-it{display:none}.far-in svg{display:none}&[data-mode=list] .far-in,.marking .far-it{display:none!important}}
 @container app (min-width:1100px){#app[data-look=art]{
   .far-in{display:none}.foot{position:relative}
@@ -857,10 +862,10 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 /* All of the height is for the page. What belongs to it stands beside it, where there's room: its name and number on the left, over the bar with the four places (places.css), and the arrows on the right. */
 @container app (max-height:520px) and (min-width:560px){#app[data-look=art] .book{--pw:max(180px*min(1,var(--ratio)/.75),min((100cqw - var(--pads))/var(--sides),(100cqh - var(--chrome) - var(--more,0px))*var(--ratio)))}}
 @container app (max-height:520px) and (min-width:560px) and (max-width:1099px){#app[data-look=art]{
-  .view.binder{--ratio:calc(.75*var(--cols)/var(--rows));--top:56px;--least:calc(204px + 3.4cqw);--beside:calc(max(var(--least),(100cqw - var(--sides)*max(180px*min(1,var(--ratio)/.75),min((100cqw - 136px - var(--least))/var(--sides),(100cqh - var(--top) - 10px)*var(--ratio))))/2) - 3.4cqw - 12px);grid-template:50px auto minmax(0,1fr) auto/minmax(var(--least),1fr) auto minmax(132px,1fr);align-items:start;&:has(.filters){--top:98px}}
+  .view.binder{--ratio:calc(.75*var(--cols)/var(--rows));--top:56px;--least:calc(204px + 3.4cqw);--beside:calc(max(var(--least),(100cqw - var(--sides)*max(180px*min(1,var(--ratio)/.75),min((100cqw - 136px - var(--least))/var(--sides),(100cqh - var(--top) - 18px)*var(--ratio))))/2) - 3.4cqw - 12px);grid-template:50px auto minmax(0,1fr) auto/minmax(var(--least),1fr) auto minmax(132px,1fr);align-items:start;&:has(.filters){--top:98px}}
   .bar{padding-top:4px;grid-template-columns:auto auto auto minmax(0,1fr) auto auto;gap:0 10px;& .back{grid-area:1/1;& span{display:none}}& .views{grid-area:1/2}& .views + .views{grid-area:1/3}& .acts{grid-area:1/5}& .sizes{grid-area:1/6}& .pin{width:40px;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
     & h1{position:absolute;grid-area:auto;z-index:3;left:3.4cqw;top:calc(var(--top) + 12px);width:var(--beside);margin:0;padding-bottom:.15em;font-size:22px;line-height:1.08;white-space:normal;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4}}
-  .book,.binder:has(.filters) .book{grid-area:3/2;--pads:calc(136px + var(--least));--chrome:calc(var(--top) + 10px)}
+  .book,.binder:has(.filters) .book{grid-area:3/2;--pads:calc(136px + var(--least));--chrome:calc(var(--top) + 18px)}
   .side{&:is(.prev,.next){grid-area:3/3;justify-self:start;align-self:center;margin:0 0 0 10px}&.next{margin-left:66px}}
   .foot{grid-area:3/1;align-self:end;justify-self:start;justify-items:start;width:calc(var(--beside) + 3.4cqw);padding:0 0 68px 3.4cqw;gap:0;& .at{flex-wrap:wrap;justify-content:flex-start;gap:0 10px;margin:0;text-align:left}& .thread{--bar:var(--beside)}& .under{justify-content:flex-start;gap:0 16px;& .tourist{display:none}& .left{text-align:left}}& .legend{justify-content:flex-start;margin:0}}
   .foot:has(.marker){grid-area:4/1/5/-1;position:sticky;bottom:0;z-index:5;justify-self:stretch;justify-items:center;width:auto;padding:14px 3cqw 8px;background:linear-gradient(rgb(var(--night)/0),rgb(var(--night)/.88) 34%);& :is(.at,.thread){display:none}}
@@ -868,6 +873,7 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 }}
 @container app (max-height:520px) and (min-width:560px) and (max-width:659px){#app[data-look=art] .bar{gap:0 4px;& .views button{padding-inline:9px;font-size:14px}& .pin{width:34px}}#app[data-look=art] .foot .left{padding-block:7px;line-height:1.25}}
 @container app (max-height:430px) and (min-width:560px) and (max-width:1099px){#app[data-look=art] .binder .foot{& .left,& [data-wish-all]{display:none}}}
+@container app (max-height:430px) and (min-width:860px){#app[data-look=art] .plate a.enter{display:none}} /* "Add cards" in the bar does the same */
 /* A phone held sideways has no room in its bar, but beside the page. */
 @container app (max-height:520px) and (min-width:560px) and (max-width:1099px){#app[data-look=art]{.far-in{display:none}.far-it{position:absolute;z-index:3;right:3cqw;top:calc(100cqh - 58px);display:flex;align-items:center;gap:9px;height:46px;padding:0 18px;border-radius:23px;background:#fff;color:#0a0c11;font-weight:650;font-size:16px;white-space:nowrap}}}
 @media (prefers-reduced-motion:reduce){#app .far-it{transition:none}}
