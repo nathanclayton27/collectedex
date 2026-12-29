@@ -5,7 +5,7 @@
 {{{policy}}}
 {{{folder}}}
 <style>
-html{background:#090b0f}
+html{background:#090b0f}html,body{height:100%}body{margin:0}.places{position:fixed;left:10px;right:10px;bottom:10px;height:62px;margin:0} /* the same places as in app.css and places.css: else things jump when those come, and Google counts that (CLS) */
 .failed{margin:0;padding:40vh 24px 0!important;text-align:center;color:#fff;font:400 18px/1.5 system-ui,sans-serif}
 #load{position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none;background:#05060a;color:#fff;font:500 15px/1.4 'Hanken Grotesk',system-ui,sans-serif}
 #load canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -18,7 +18,7 @@ html{background:#090b0f}
 html.within #load~.places{z-index:60;display:flex;visibility:visible}html.within #load:not(.open)~.places{-webkit-backdrop-filter:none;backdrop-filter:none}html.within #load p{bottom:max(11vh,calc(var(--places) + 14px))}
 @media(scripting:none){.places{display:none}}
 /* The page as text (build/written.js), until the app has started or when it can't. */
-@media(scripting:enabled){.written{display:none}}.written{max-width:46em;margin:0 auto;padding:24px 20px 60px;color:#fff;font:400 17px/1.5 'Hanken Grotesk',system-ui,sans-serif}.written a{color:#bfe3ff}.written h1{font-size:30px;line-height:1.15}.written h2{font-size:21px;margin:28px 0 8px}.written ol{list-style:none;margin:0;padding:0}.written li{margin:6px 0;overflow-wrap:anywhere}.written img{display:block;width:130px;height:auto;margin:16px 0 6px;border-radius:6px}
+@media(scripting:enabled){.written{display:none}}.written{max-width:46em;margin:0 auto;padding:24px 20px 60px;color:#fff;font:400 17px/1.5 'Hanken Grotesk',system-ui,sans-serif}.written a{color:#bfe3ff}.written h1{font-size:30px;line-height:1.15}.written h2{font-size:21px;margin:28px 0 8px}.written ol{list-style:none;margin:0;padding:0}.written li{margin:6px 0;overflow-wrap:anywhere}.written .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.written img{display:block;width:100%;height:auto;border-radius:5%/3.6%}
 @media(prefers-reduced-motion:reduce){#load.plain b{animation:none;opacity:.7}}
 @keyframes load-in{to{opacity:.75}}@keyframes load-pulse{from{opacity:.25}to{opacity:1}}
 </style>

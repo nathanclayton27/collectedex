@@ -16,6 +16,7 @@ import { badge, legend, meaning, rarity, rarityOf, spelled, symbolsOf } from './
 import { rest } from './base.js';
 import { lean, listen } from './lean.js';
 import { FRONT_ABOUT, frontTitle, hasDoor, keyIn, pathOf, PLACES, tabTitle } from '../share.js';
+import { wordsUnder } from './words.js';
 import { keepMade, newId } from '../made.js';
 import { copies, copiesOf, forget, MANY, remember, setCopies, watch as watchCopies } from '../copies.js';
 let look;
@@ -258,6 +259,7 @@ function drawLegend() {
 }
 // The tab's title, and for search engines the binder's own address and what's in it.
 const meta = q => document.querySelector(`meta[name=${q}]`), about = meta('description')?.content, begun = keyIn(location.pathname.slice(new URL('.', document.baseURI).pathname.length)); // the binder this page was made for, with its own description
+const words = wordsUnder(app, { begun, root: new URL('.', document.baseURI).pathname, front: frontTitle(meta('site')?.content ?? '') });
 function named(b) {
   const site = meta('site').content, domain = meta('domain')?.content; document.title = b ? `${titleOf(b) === b.name && !b.ids ? tabTitle(b.key, b.name) : titleOf(b)} · ${site}` : frontTitle(site);
   if (meta('description')) meta('description').content = b ? `${titleOf(b)}: ${b.now?.count ?? b.count} Pokémon cards in ${b.now?.printings ?? b.printings} versions on binder pages, with today’s prices.` : FRONT_ABOUT; if (b && b.key === begun && about) meta('description').content = about;
@@ -284,14 +286,14 @@ export function draw() {
   app.dataset.view = S.view; app.dataset.mode = S.view === 'binder' ? S.mode : ''; app.scrollTop = 0;
   if (S.view === 'home') { closeSizes(); S.marking = false; } if (panelNow() && (S.view === 'home' || S.mode === 'list')) leavePanel();
   const v = document.createElement('div'); v.className = 'view ' + S.view; app.replaceChildren(v);
-  if (S.view === 'home') { v.innerHTML = look.home(); look.homeReady(v); named(); }
+  if (S.view === 'home') { v.innerHTML = look.home(); look.homeReady(v); named(); words.show(); }
   else {
     const b = S.b; choose(b);
     v.classList.toggle('marking', !!S.marking); v.style.setProperty('--hero', b.hero); v.style.setProperty('--hero-dark', b.heroDark); v.innerHTML = look.binder(b);
     const book = $('.book', v); for (const [k, x] of [['--sides', sides()], ['--cols', S.cols], ['--rows', S.rows]]) for (const e of [v, book]) e.style.setProperty(k, x); /* on the view too: in a low window the name beside the page asks how wide that is */ sizeIcons(book);
     S.spread = clamp(S.spread, least(), spreads(b) - 1); book.append(spreadEl(b, S.spread)); dragPages(book);
     if (S.mode === 'list') { const el = document.createElement('section'); el.className = 'list'; el.setAttribute('aria-label', 'All cards'); el.innerHTML = listHTML(b); book.after(el); fillList(el, b); }
-    look.binderReady(v, b); named(b);
+    look.binderReady(v, b); named(b); words.show(b);
   }
   refresh();
 }
@@ -626,7 +628,7 @@ function tilt(el) {
 // ── wiring ──
 document.addEventListener('click', e => {
   const at = q => e.target.closest?.(q); let el;
-  if ((e.ctrlKey || e.metaKey || e.shiftKey) && at('a[data-open]')) return; // a new tab or window
+  if ((e.ctrlKey || e.metaKey || e.shiftKey) && at('a[data-open],.written a')) return; // a new tab or window
   if (at('[data-unjoin]')) unjoin();
   else if (at('.finder')) return; // its answers are finder.js's
   else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el, () => enter({ card: true, joined: true, ...(more && { more }), ...besides() }));
@@ -673,6 +675,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-open]')) { e.preventDefault(); openBinder(el.dataset.open, el, el.dataset.kind ? { kind: el.dataset.kind, line: false, form: '' } : undefined, el.dataset.in && [el.dataset.in, el.dataset.no]); }
   else if (at('[data-keep]')) { const b = S.b, id = newId(); if (keepMade({ id, name: b.name, size: b.size, slots: b.slots }) === false) say('There’s no room left in this browser.'); else { pin({ key: `made=${id}`, filter: {} }, true); location.href = `plan?b=${id}`; } }
   else if (at('[data-pin]')) { const on = !pinned(S.b); if (on) S.b.filter.size = sizeName(S.cols, S.rows); const saved = pin(S.b, on); refresh(); say(!saved ? 'This browser isn’t saving your pins. They’ll be gone when you close this page.' : on ? 'Pinned to the front page.' : 'Unpinned.'); }
+  else if (el = at('.written a')) { const key = words.keyOf(el); if (key) { e.preventDefault(); openBinder(key); } }
   else if (at('[data-home]')) { if (performance.now() - closed > 500) goHome(); }
   else if (el = at('[data-turn]')) turn(+el.dataset.turn);
   else if (dlg.open && at('#card') && !at('.pane, .big, .reach, .more')) closeCard();

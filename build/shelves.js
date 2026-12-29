@@ -78,11 +78,11 @@ export function buildKinds(pockets) {
 }
 
 // Every card by one artist. A card two people drew together is in both lists.
+// Who drew it, one by one: "Shinji Higuchi + Sachiko Eba" are two. The slug names a file; a name in Japanese gets its letters' numbers.
+export const artistsOf = text => [...new Set((text ?? '').split(/ \+ | & |, |\/(?:Direc\. )?/).map(s => s.trim().replace(/\bPokemon\b/, 'Pokémon')).filter(s => s && s !== 'Pokémon Rumble'))].map(name => ({ name, slug: slugOf(name) || [...name].slice(0, 12).map(c => c.codePointAt(0).toString(36)).join('-') })); // Pokémon Rumble: a video game, on the cards of the set with its name
 export function buildArtists(pockets, facts) {
   const by = new Map();
-  for (const p of pockets) for (const name of new Set((facts[p.gid]?.[p.pid]?.artist ?? '').split(/ \+ | & |, |\/(?:Direc\. )?/).map(s => s.trim().replace(/\bPokemon\b/, 'Pokémon')).filter(s => s && s !== 'Pokémon Rumble'))) { // a video game, on the cards of the set with its name
-    // The slug names a file. A name in Japanese gets its letters' numbers.
-    const slug = slugOf(name) || [...name].slice(0, 12).map(c => c.codePointAt(0).toString(36)).join('-');
+  for (const p of pockets) for (const { name, slug } of artistsOf(facts[p.gid]?.[p.pid]?.artist)) {
     if (!by.has(slug)) by.set(slug, { slug, names: new Map(), cards: [] });
     const a = by.get(slug); a.names.set(name, (a.names.get(name) ?? 0) + 1); a.cards.push(p);
   }

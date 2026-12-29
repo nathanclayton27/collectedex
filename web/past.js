@@ -168,7 +168,8 @@ function chart(box, { title, what, today, length, from = WHOLE, get }) {
   }
   pick.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; span = b.dataset.span; say.setAttribute('role', 'status'); show(620); });
   new ResizeObserver(() => { if (!box.isConnected || plot.clientWidth === width) return; lay(); }).observe(plot);
-  return { again: () => show(0), first: delay => show(1300, delay) };
+  // ready: its words and its room are there, the line itself comes with first.
+  return { again: () => show(0), ready: () => { plot.style.visibility = 'hidden'; return show(0); }, first: delay => { plot.style.visibility = ''; return show(1300, delay); } };
 }
 // It draws itself when it can be seen.
 const whenSeen = (box, run, margin = '0px') => { const o = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { o.disconnect(); run(); } }, { rootMargin: margin, threshold: 0 }); o.observe(box); };
@@ -183,8 +184,8 @@ export async function cardPast(box, c, today) {
   const points = lineOf({ days: file.days, values: rowsOf(file, new Set([c.id])).get(c.id), today, price: c.kept ? null : c.price }), real = points.filter(p => p.v !== null);
   // Two prices don't make a line yet.
   if (real.length < 3) { late(); box.replaceChildren(make('h3', '', 'Price over time'), make('p', 'say', c.kept ? 'This card’s price is from PriceCharting. There’s no price history for it.' : c.price == null && !real.length ? 'There are no past prices for this card.' : YET)); return; }
-  const ch = chart(box, { title: 'Price over time', what: 'Price over time', today, length: between(points[0].day, points.at(-1).day), get: days => ({ points: cut(points, days) }) });
-  whenSeen(box, () => ch.first(320));
+  late(); const ch = chart(box, { title: 'Price over time', what: 'Price over time', today, length: between(points[0].day, points.at(-1).day), get: days => ({ points: cut(points, days) }) });
+  ch.ready(); whenSeen(box, () => ch.first(320));
 }
 
 const FEW = 20; // groups whose own files are less to load than the one with every card
@@ -200,7 +201,7 @@ export function allPast(box) {
     const me = ++open;
     try { const [, ...all] = await Promise.all([styled(), ...parts(182).map(load)]); from = all.map(f => f.from ?? f.days[0]).filter(Boolean).sort()[0]; } catch (e) { console.warn(e); return; }
     if (me !== open) return;
-    const fresh = !ch; ch = chart(box, { what: 'Worth over time', today: now.today, length: from ? between(from, now.today) : 0, from: 10_000, get }); fresh ? whenSeen(box, () => ch.first(150)) : ch.again();
+    const fresh = !ch; ch = chart(box, { what: 'Worth over time', today: now.today, length: from ? between(from, now.today) : 0, from: 10_000, get }); if (fresh) { ch.ready(); whenSeen(box, () => ch.first(150)); } else ch.again();
   }
   return { set(list, groups, today) { now = { list, groups, today }; if (seen) start(); else if (seen === false) { seen = null; whenSeen(box, () => { seen = true; start(); }, '200px'); } } };
 }

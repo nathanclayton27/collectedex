@@ -142,7 +142,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
     '{{{address}}}': f => f === ROOM.file ? ROOM.address : domain && f !== 'index.html' ? `<link rel="canonical" href="https://${domain}/${f.replace('.html', '')}">\n${posted(f)}` : '',
     '{{{icons}}}': () => '<link rel="icon" href="web/icons/icon.svg?2" type="image/svg+xml">\n<link rel="icon" href="web/icons/icon-192.png?2" sizes="192x192">\n<link rel="apple-touch-icon" href="web/icons/apple.png?2">\n<link rel="manifest" href="site.webmanifest">',
     // What a link to the site looks like in a chat. The picture needs a full address.
-    '{{{preview}}}': f => f === ROOM.file ? ROOM.preview : (f === 'index.html' && words?.front().ld ? `${words.front().ld}\n` : '') + `<meta property="og:type" content="website">\n<meta property="og:title" content="${escape(name)}">\n<meta property="og:description" content="Flip through every English Pokémon card, sorted into binders with today’s prices.">${domain ? `\n<meta property="og:url" content="https://${domain}/">\n<meta property="og:image" content="https://${domain}/web/icons/preview.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="domain" content="${domain}">` : ''}`,
+    '{{{preview}}}': f => f === ROOM.file ? ROOM.preview : (f === 'index.html' && words?.front().ld ? `${words.front().ld}\n` : '') + `<meta property="og:type" content="website">\n<meta property="og:site_name" content="${escape(name)}">\n<meta property="og:title" content="${escape(name)}">\n<meta property="og:description" content="Flip through every English Pokémon card, sorted into binders with today’s prices.">${domain ? `\n<meta property="og:url" content="https://${domain}/">\n<meta property="og:image" content="https://${domain}/web/icons/preview.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="domain" content="${domain}">` : ''}`,
     // The foil room as text (foilrooms.js). The page draws the foils above it.
     '{{{foils}}}': () => foilText(foils), '{{foils}}': () => String(foils.length),
     '{{repo}}': () => escape(repo), '{{email}}': () => escape(email),
@@ -199,7 +199,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   // The pages, once more when the first list on the front page is known.
   const front = (popular, binders, words, foils, years) => { for (const [f, html] of Object.entries(pages({ cloud, base, popular, binders, words, foils, years }))) write(f, html); };
   front();
-  const { address: domain, name } = json('site/settings.json'); if (domain) write('CNAME', domain); write('data/version.json', { v: VERSION });
+  const { address: domain, name, repo } = json('site/settings.json'); if (domain) write('CNAME', domain); write('data/version.json', { v: VERSION });
   // So phones can put the site on their home screen like an app.
   write('site.webmanifest', { name, short_name: name.length > 14 ? 'Binders' : name, description: 'Every English Pokémon card on binder pages.', start_url: './', scope: './', display: 'standalone', background_color: '#090b0f', theme_color: '#090b0f',
     icons: [['icon-192', 192], ['icon-512', 512], ['icon-512-full', 512, 'maskable']].map(([f, n, purpose]) => ({ src: `web/icons/${f}.png?2`, sizes: `${n}x${n}`, type: 'image/png', ...(purpose && { purpose }) })) });
@@ -309,7 +309,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     write('data/titles.json', { rows: titles.rows }); write('data/numbers.json', { sets: sets.map(s => s.slug), cards: titles.cards });
     titles.shards.forEach((s, i) => write(`data/titles/${i}.json`, s));
     const popular = await popularLists({ wanted: json('site/popular.json').lists.map(renamed), pockets, sets, kinds, artists, trainers, collections, species, loads });
-    const words = writer({ pockets, species, sets, kinds, artists, trainers, collections, facts, domain, name, about: FRONT_ABOUT, day: new Date(asOf).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) });
+    const words = writer({ pockets, species, sets, kinds, artists, trainers, collections, facts, domain, name, repo, about: FRONT_ABOUT, day: new Date(asOf).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) });
     const foils = foilRooms({ pockets, rooms: json('site/foilrooms.json').rooms, kinds: json('site/foils.json').kinds, log }); write('data/foils.json', foilIndex(foils, asOf)); for (const [file, data] of Object.entries(foilFiles(foils, asOf))) write(file, data);
     write('data/home.json', { asOf, popular }); front(popular, binders, words, foils, years);
     for (const { slug, name, cards } of artists) write(`data/artists/${slug}.json`, { asOf, name, cards });
