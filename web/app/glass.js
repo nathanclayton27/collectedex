@@ -205,7 +205,7 @@ function pageOf(el, right) {
       m.tick = flat(['tick'], box.x + box.w * .96 - icon - 3 * unit);
     }
     m.pocket = s; m.got = small.there; m.ready = small.ready.then(ok => { m.got = ok; });
-    if (r.w * pace.full > 270 && !gap && !paper) m.big = c.big;
+    if (r.w * pace.full > 270 && !gap && !paper) m.big = c.page;
     return m;
   });
   g.panes = g.cards.filter(m => m.material.uniforms.ghost.value); // the empty pockets. Without a card behind them there's nothing in them at rest, but on the way other cards pass by.
@@ -215,7 +215,7 @@ function pageOf(el, right) {
     const c = byId.get(s.dataset.card), b = boxOf(s), w = s.offsetWidth, h = w * 88 / 63, x = b.x + (b.w - w) / 2 - P.x, y = b.y + (b.h - h) / 2 - P.y, small = texture(c.img), lies = { ...own, turned: s.dataset.lean * Math.PI / 180, tuck }, k = w * .11, lift = 2 + i * 1.5;
     const cast = add(new T.Mesh(quad(8), material(CAST, { ...lies, room: k, size: new T.Vector2(w + k * 2, h + k * 2), rect: v4([x - k, y - k * .6, w + k * 2, h + k * 2]), lift: lift - .7 })), 1 + i * .4);
     const m = add(new T.Mesh(quad(12), material(CARD, { ...lies, map: small.map, ready: small.there ? 1 : 0, size: new T.Vector2(w, h), rect: v4([x, y, w, h]), lift, ...foilOf(c), ghost: 0, ...(!made.get(patternOf(c)) && { defines: { FX: 0 } }) })), 1.2 + i * .4); if (!made.get(patternOf(c))) m.wants = c;
-    outline(m.material.uniforms, c); Object.assign(m, { pocket: s, cast, got: small.there, ready: small.ready.then(ok => { m.got = ok; }) }); if (w * pace.full > 270) m.big = c.big; g.cards.push(m);
+    outline(m.material.uniforms, c); Object.assign(m, { pocket: s, cast, got: small.there, ready: small.ready.then(ok => { m.got = ok; }) }); if (w * pace.full > 270) m.big = c.page; g.cards.push(m);
   }); }
   g.right = right; g.bend = (a, k, by = [0, 0, 0]) => { for (const m of g.children) { const u = m.material.uniforms; u.th0.value = a; u.kap.value = k; u.slid.value.set(...by); } };
   root.add(g); return g;

@@ -7,7 +7,7 @@ import { cardsOf, findCards } from './findcards.js';
 import { addPage, dropMade, dropPage, empty, keepMade, linkOf, madeOne, MOST, movePage, nameless, newId, perPage, pour, put, resize, staysApart, whole } from './made.js';
 
 const SHOWN = 90, asked = new URLSearchParams(location.search).get('b'), kept = asked && madeOne(asked);
-let b = kept ?? { id: newId(), name: '', size: '3', slots: whole([], '3') }, fresh = !kept, spread = 0, at = 0, undo = [], list = [], shown = SHOWN, from = have.list().length ? 'mine' : wish.list().length ? 'wish' : 'popular', drag = null;
+let b = kept ?? { id: newId(), name: '', size: '3', slots: whole([], '3') }, fresh = !kept, stored = !fresh, spread = 0, at = 0, undo = [], list = [], shown = SHOWN, from = have.list().length ? 'mine' : wish.list().length ? 'wish' : 'popular', drag = null;
 const book = $('#book'), tray = $('#cards'), per = () => perPage(b.size), pages = () => b.slots.length / per(), wide = matchMedia('(min-width:900px), (min-width:600px) and (orientation:landscape)'), sides = () => wide.matches ? 2 : 1, filled = () => b.slots.filter(Boolean);
 const across = () => +b.size[0], open = () => Array.from({ length: sides() }, (_, i) => spread * sides() + i), here = i => open().includes(Math.floor(i / per())), nameOf = c => c ? [c.name, c.no].filter(Boolean).join(' ') : 'A card', where = i => `pocket ${i % per() + 1} on page ${Math.floor(i / per()) + 1}`;
 const say = (text, ms = Math.max(3200, text.length * 65)) => { const p = $('#say'); p.textContent = text; p.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => p.classList.remove('on'), ms); };
@@ -23,7 +23,7 @@ function change(next, words) {
   undo.push({ name: b.name, size: b.size, slots: b.slots }); if (undo.length > 60) undo.shift(); b = { ...b, ...next }; save(); if (words) say(words); draw();
 }
 function save() {
-  if (fresh) { fresh = false; history.replaceState(null, '', `plan?b=${b.id}`); const ok = keepMade(b); pin({ key: `made=${b.id}`, filter: {} }, true); if (ok === false) say('This browser isn’t saving your binder. It’ll be gone when you close this page.', 8000); return; }
+  if (fresh) { fresh = false; history.replaceState(null, '', `plan?b=${b.id}`); const ok = keepMade(b); stored = ok !== false; pin({ key: `made=${b.id}`, filter: {} }, true); if (ok === false) say('This browser isn’t saving your binder. It’ll be gone when you close this page.', 8000); return; }
   if (keepMade(b) === false) say('There’s no room left in this browser, so the last change isn’t saved.', 8000);
 }
 const FULL = `This binder is full. It holds ${count(MOST)} cards.`;
@@ -135,7 +135,9 @@ $('#share').addEventListener('click', async () => {
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
 wide.addEventListener('change', () => { spread = Math.floor(spread * (wide.matches ? .5 : 2)); draw(); });
 // Another tab or another device changed it, or the browser brought back this page from before a change.
-function again() { const now = !fresh && madeOne(b.id); if (now && JSON.stringify(now) !== JSON.stringify({ ...b, name: b.name || nameless })) { const was = b.slots[at]; b = now; undo = []; if (at !== null && b.slots[at] !== was) at = nextEmpty(); /* else the next card here would take the place of one that was put in there */ fetchCards().then(draw); } }
+function again() {
+  const now = !fresh && madeOne(b.id); if (!fresh && !now) { if (!stored) return; fresh = true; say('This binder was deleted. Change something here if you want to keep it after all.', 8000); return; } // it used to come back without a word, with the next change here
+  if (now && JSON.stringify(now) !== JSON.stringify({ ...b, name: b.name || nameless })) { const was = b.slots[at]; b = now; undo = []; if (at !== null && b.slots[at] !== was) at = nextEmpty(); /* else the next card here would take the place of one that was put in there */ fetchCards().then(draw); } }
 // Cards added above the bar or in another tab are there to put in.
 const added = which => { if (drag?.ghost) { setTimeout(added, 400, which); return; } if (from === 'popular' && (which === 'mine' ? have : wish).list().length) from = which; $('.seg').hidden = !have.list().length && !wish.list().length; if (from === which && !$('#q').value.trim()) gather(true); };
 have.watch(() => added('mine')); wish.watch(() => added('wish'));

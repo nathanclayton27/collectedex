@@ -37,6 +37,9 @@ export function marked(url, st) {
   if (twin) { twins.set(all(url), all(twin)); twins.set(all(twin), all(url)); } return all(url);
 }
 
+// What has to be drawn on the large picture of a version: a reverse holo's small print (foil.js: ink) and its stamps
+export const inked = (st, area) => [area?.ink && `print,${area.ink}`, st].filter(Boolean).join(';');
+
 // The big version, for the opened card. pokemontcg.io lacks three of them, which Scrydex has.
 const LACKING = /^https:\/\/images\.pokemontcg\.io\/xyp\/(XY39|XY46|XY68)\.png$/;
 

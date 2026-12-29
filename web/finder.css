@@ -35,5 +35,7 @@
     &.k5{--c:3} &.k4{--c:2} &.k4 > button > :is(canvas,i,.two){width:min(100%,24vh)}
     &.near{max-width:none;&:is(.k3,.k4,.k5,.k6){--c:2} & > button > :is(canvas,i,.two){width:100%}}
     &.all{& > button{width:calc(50% - 5px)} & canvas{width:min(100%,30vh)}} &.lacks > button{width:calc(33.3% - 8px);& canvas{width:100%}}
-    &.one{display:flex;flex-wrap:wrap;gap:12px 16px;& > :not(figure,figure + div){flex:0 0 100%} & figure + div{flex:1 1 0;min-width:0} &.under > figure + div{flex:0 0 100%} /* with large text the name goes under the picture (finder.js), and a word that's still too long is broken */ & canvas{width:min(132px,34vw,26vh)} & .name{font-size:clamp(16px,4.9vw,22px)} &.under .name{overflow-wrap:break-word;max-width:100%} & .cost{font-size:22px} & dl > div{grid-template-columns:minmax(5.6em,min-content) 1fr;padding:8px 12px} & .does{justify-content:center}}
+    &.one{display:flex;flex-wrap:wrap;gap:12px 16px;& > :not(figure,figure + div){flex:0 0 100%} & figure + div{flex:1 1 0;min-width:0} &.under > figure + div{flex:0 0 100%} /* with large text the name goes under the picture (finder.js), and a word that's still too long is broken */ & canvas{width:min(132px,34vw,17.5vh)} & .name{font-size:clamp(16px,4.9vw,22px)} &.under .name{overflow-wrap:break-word;max-width:100%} & .cost{font-size:22px} & dl > div{grid-template-columns:minmax(5.6em,min-content) 1fr;padding:8px 12px} & .does{justify-content:center}}
     & > button > i{font-size:44px}}}}
+/* in a phone's browser with its bars the end fits in without scrolling, with four lines to compare */
+@media(max-width:619px) and (max-height:720px){#card .finder .answers.one{gap:8px 14px;& dl > div{padding-block:5px}}}

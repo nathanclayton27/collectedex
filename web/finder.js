@@ -4,19 +4,19 @@ import { getJson } from './pages.js';
 import { $, $$, calm, clamp, dlg, esc, mix, play, rest, usd, wait } from './app/base.js';
 import { foilOf } from './foil.js';
 import { patternOf } from './app/foilfx.js';
-import { marked } from './pictures.js';
+import { inked, marked } from './pictures.js';
 import { cardsWith } from './app/data.js';
 import { painter } from './finder-foil.js';
 import { alike, closest, everyone, facts, keep, litAt, next, real, unlabeled } from './finderplan.js';
 
 const ASK = {
-  stamp: a => a.some(x => x[0] === 'No stamp') ? 'Is there a stamp on it?' : a.some(x => x[0] === 'No other stamp') ? 'Is there another stamp on it?' : 'Which stamp is on it?', rank: () => 'Is one of these printed on it?', red: () => 'What color are Pikachu’s cheeks?',
+  stamp: a => a.some(x => x[0] === 'No stamp') ? 'Is there a stamp on it?' : a.some(x => x[0] === 'No other stamp') ? 'Is there another stamp on it?' : 'Which stamp is on it?', rank: () => 'Is one of these printed on it?', red: () => 'What color are Pikachu’s cheeks?', code: () => 'What does the small box with the set’s letters look like?',
   balls: () => 'Tilt your card. Do small balls light up all over it, even over the picture?', sign: a => a.some(x => x[0] === 'No large ball') ? 'Is there a large ball behind the words?' : 'What’s large behind the words?', where: () => 'Tilt your card. Where does it shine?', shine: () => 'Tilt your card. Does it shine?', shadow: () => 'Is there a shadow beside the picture?', year: () => 'Which year is right before “Nintendo”?', look: () => 'What do you see when it shines?',
 };
 const LAMP = 'Take it out of its sleeve and hold it under a lamp. Every card is a little glossy: look for colors.';
-const HINT = { stamp: 'Look closely, all over the card. Some are small.', balls: 'A few of them at a time, all over the card.', sign: 'You can see it in any light, a little darker or lighter than the card.', where: LAMP, shine: LAMP, shadow: 'On the right, along the frame of the picture.', year: 'It’s in the small print at the foot of the card. The year before “Wizards” doesn’t count.', look: 'Tilt it slowly under a lamp.' };
+const HINT = { code: 'It’s at the lower left, beside a single letter. You can see it in any light.', stamp: 'Look closely, all over the card. Some are small.', balls: 'A few of them at a time, all over the card.', sign: 'You can see it in any light, a little darker or lighter than the card.', where: LAMP, shine: LAMP, shadow: 'On the right, along the frame of the picture.', year: 'It’s in the small print at the foot of the card. The year before “Wizards” doesn’t count.', look: 'Tilt it slowly under a lamp.' };
 // How close the pictures of an answer are: whole cards where the light is the question, else the place to look at. A stamp's says itself how wide a piece of the card has to be on it.
-const NEAR = { stamp: 2.2, rank: 1.5, red: 2.1, balls: 1.02, sign: 1.02, shadow: 2.4, year: 3.8, look: 1.2 };
+const NEAR = { code: 4, stamp: 2.2, rank: 1.5, red: 2.1, balls: 1.02, sign: 1.02, shadow: 2.4, year: 3.8, look: 1.2 };
 
 let open = null, css;
 const styled = () => css ??= new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./finder.css', import.meta.url); l.onload = l.onerror = ok; document.body.append(l); });
@@ -27,9 +27,9 @@ export const finding = () => !!open;
 //   The versions that this site doesn't have are the scan of a sibling with their stamp and their foil.
 //   flat: the scan has the dots of a holo's foil on it (plan.d), and this version isn't foil there. Whose they are, so that they can be taken off (finder-foil.js)
 export function shown(plan, own) {
-  const bare = (url, st) => { if (!url) return url; const [src, on = ''] = url.split('#v='); return marked(src, unlabeled(st ?? on)); };
-  const cards = own.map(c => ({ ...c, own: c, img: bare(c.img), big: bare(c.big) }));
-  for (const [i, g] of (plan.g ?? []).entries()) { const c = cards[g.of], foil = /non-holo/i.test(g.n[0]) ? '-n' : /holo/i.test(g.n[0]) ? '-h' : '', x = { ...c, id: `${c.pid}x${i}${foil}`, variant: g.n[0], lacking: g, img: bare(c.img, g.st), big: bare(c.big, g.st) }; cards.push(Object.assign(x, foil && { area: foilOf({ ...x, type: c.rarity, foil: undefined }) })); }
+  const bare = (c, st, area = c.area) => { const [src, on = ''] = (c.img ?? '').split('#v='), all = inked(unlabeled(st ?? on), area); return { img: c.img && marked(src, all), big: c.big && marked(c.big.split('#')[0], all) }; }; // a reverse holo's small print is on the small pictures here, too: it can be the question
+  const cards = own.map(c => ({ ...c, own: c, ...bare(c) }));
+  for (const [i, g] of (plan.g ?? []).entries()) { const c = cards[g.of], foil = /non-holo/i.test(g.n[0]) ? '-n' : /holo/i.test(g.n[0]) ? '-h' : '', x = { ...c, id: `${c.pid}x${i}${foil}`, variant: g.n[0], lacking: g }; if (foil) x.area = foilOf({ ...x, type: c.rarity, foil: undefined }); cards.push(Object.assign(x, bare(c, g.st, x.area))); }
   const scan = c => c.own.img?.split('#')[0], holo = c => own.find((x, k) => plan.d.includes(k) && /^(window|frame)$/.test(x.area.kind) && x.img?.split('#')[0] === scan(c));
   if (plan.d) for (const [i, c] of cards.entries()) if (plan.d.includes(c.lacking?.of ?? i) && /^(none|reverse)$/.test(c.area.kind)) { const h = holo(c); c.flat = { gid: h?.gid ?? c.gid, pid: h?.pid ?? c.pid, area: h?.area ?? foilOf({ ...c, type: c.rarity, foil: 'h' }) }; }
   return cards;
@@ -60,7 +60,7 @@ const go = (me, to) => { me.were.push({ left: me.left, skip: me.skip, none: me.n
 const own = me => { const b = $('[data-own]', me.box), on = me.act.owned(me.found); b.setAttribute('aria-pressed', on); b.textContent = on ? 'In my collection' : 'Add to my collection'; };
 const named = c => c.variant || 'Regular', place = c => `${c.name}${c.no ? ` ${c.no.split('/')[0]}` : ''}, ${c.set}`, cash = c => c.price == null ? 'No price' : usd(c.price);
 // What's known to be true for one of those that are left, where they differ, as words that stand by themselves
-const ALONE = { where: x => x === 'Nowhere' ? 'Doesn’t shine' : x === 'It shines' ? 'Shines' : `Shines ${x[0].toLowerCase()}${x.slice(1)}`, look: x => x === 'It doesn’t shine' ? '' : x, red: x => `${x} cheeks`, shadow: x => x === 'No' ? 'No shadow beside the picture' : 'A shadow beside the picture', year: x => `${x} right before “Nintendo”`, rank: x => /^Nothing/.test(x) ? 'No rank on it' : x };
+const ALONE = { code: x => `${x} in the small box`, where: x => x === 'Nowhere' ? 'Doesn’t shine' : x === 'It shines' ? 'Shines' : `Shines ${x[0].toLowerCase()}${x.slice(1)}`, look: x => x === 'It doesn’t shine' ? '' : x, red: x => `${x} cheeks`, shadow: x => x === 'No' ? 'No shadow beside the picture' : 'A shadow beside the picture', year: x => `${x} right before “Nintendo”`, rank: x => /^Nothing/.test(x) ? 'No rank on it' : x };
 const true_ = (me, i) => me.plan.q.filter(q => new Set(me.left.filter(j => real(me.plan, j)).map(j => q.a.find(a => a[1].includes(j))?.[0])).size > 1).map(q => { const a = q.a.find(x => x[1].includes(i)); return a && (ALONE[q.k]?.(a[0]) ?? a[0]); }).filter(Boolean).slice(0, 3).join('. ');
 
 const either = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} or ${l.at(-1)}`, SOURCE = 'This site is made from TCGplayer’s list of cards';
@@ -69,7 +69,7 @@ const either = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} or
 export const pictures = (step, left, cards, start) => step.a.map(a => {
   // A logo in the foil itself is pale, and more foil than there is would wash it out
   const l = a[1].filter(x => left.includes(x)), at = l.find(x => cards[x].id === start) ?? l[0], c = cards[at], near = NEAR[step.k], w = a[2]?.[2]; if (c.lacking && !c.lacking.st && !/holo/i.test(c.variant)) return null;
-  const close = ([x, y, w]) => ({ strong: !/leaguefoil/.test(c.img), zoom: w > 1 ? 1 / w : w ? Math.max(1.01, 1 / w) : near, look: [x, y] });
+  const close = ([x, y, w]) => ({ strong: step.k !== 'code' && !/leaguefoil/.test(c.img), zoom: w > 1 ? 1 / w : w ? Math.max(1.01, 1 / w) : near, look: [x, y] });
   return { at, near: !near ? { strong: true } : close(a[2] ?? [.5, .5]), also: a[2]?.length > 3 ? close(a[2].slice(3)) : null };
 });
 

@@ -1,8 +1,9 @@
 // What a version has on it and our scan doesn't: stamps, drawn after photos of real ones, and the 1st Edition stamp taken off a scan of an Unlimited card's twin.
 // build/stamps.js says which card gets what, and where. It travels behind the picture's address, so whoever loads the picture (base.js) gets it with the stamp:
+// A reverse holo's small print is made from the scan's own (smallprint.js): print,m on a Pokémon, print,t on others. It comes first, stamps go over it.
 //   …/low.webp#v=play,r,.972,.477,.207;gold,l,.11,.456,.13,STAFF     name, side (l, r), that edge, the lower edge, width: parts of the card, then words if it has any
 // The drawings are in stampart.js, which is only loaded for a picture that needs one.
-let drawings; const draw = () => drawings ??= import('./stampart.js').catch(e => { drawings = null; throw e; }), PLAIN = /^(heal|logo)$/;
+let drawings; const draw = () => drawings ??= import('./stampart.js').catch(e => { drawings = null; throw e; }), PLAIN = /^(heal|logo|print)$/;
 // "play,r,.972,.477,.207" and so on, read
 export const layersOf = key => key.split(';').map(l => { const [name, side, x, y, w, words = ''] = l.split(','); return { name, side, x: +x, y: +y, w: +w, words: decodeURIComponent(words) }; });
 
@@ -35,6 +36,7 @@ export async function stampOn(canvas, key, find) {
   const x = canvas.getContext('2d'), w = canvas.width, h = canvas.height; let all = true;
   for (const { name, side, x: at, y, w: wide, words } of layersOf(key)) {
     if (name === 'heal') { heal(x, w, h, side); continue; }
+    if (name === 'print') { const { reversePrint, stripOf } = await import('./smallprint.js'), at = stripOf(w, h), d = x.getImageData(...at); if (reversePrint(d.data, w, h, side !== 't')) x.putImageData(d, at[0], at[1]); continue; } // m: a Pokémon, t: a Trainer or an Energy card
     const pic = await find(name === 'logo' ? logoAt(words) : 'data:image/svg+xml,' + encodeURIComponent(svgOf(name, words))); if (!pic) { all = false; continue; }
     const W = wide * w, H = W * pic.naturalHeight / pic.naturalWidth; x.imageSmoothingQuality = 'high'; const place = [pic, side === 'r' ? at * w - W : at * w, y * h - H, W, H]; x.drawImage(...place);
     if (!UNDER.test(name)) { x.save(); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = .021; x.drawImage(...place); x.restore(); }

@@ -113,6 +113,7 @@ The questions on an opened card (“Is there a stamp on it?”, “Where does it
 | Entry | What it is |
 | --- | --- |
 | `until` | The last month whose cards somebody has held or seen in photos. Newer sets are only asked about stamps and whether they shine at all. Look at a holo and a reverse holo of the new set, then raise it: `202703` |
+| `code` | Sets of which a photo of a reverse holo shows the small box with the set’s letters black on white (plain cards and holos: white on black). It’s asked about in these alone: “Black letters on white” is a reverse holo, in any light. Look at one reverse holo of a new set, then add the set’s name. The pictures show it on every reverse holo since Scarlet & Violet (`web/smallprint.js`) |
 | `pairs` | Two patterns that may be asked about in one question, because somebody has seen them next to each other, and where. In alphabetical order: `"cosmos\|tiles"` |
 | `plain`, `foil` | A kind of version with no stamp (`plain`), or whose foil our table has right (`foil`), and how we know |
 | `out` | A card that shouldn’t have the button: `"1367-62-85776": "why"` |

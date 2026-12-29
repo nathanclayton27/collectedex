@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 import { LAYOUTS, foilClip, foilOf } from '../web/foil.js';
+import { inked } from '../web/pictures.js';
+
+test('a reverse holo since Scarlet & Violet has small print of its own, drawn on its large picture under any stamp', () => {
+  const of = (d, set, how, sp = ['x']) => foilOf({ id: `1-${how}`, name: 'X 1', set, d, type: 'Common', variant: how === 'r' ? 'Reverse Holo' : 'Normal', sp }); assert.deepEqual([of(202306, 'Paldea Evolved', 'r').ink, of(202306, 'Paldea Evolved', 'r', []).ink, of(202306, 'Paldea Evolved', 'n').ink, of(202209, 'Lost Origin', 'r').ink], ['m', 't', undefined, undefined]);
+  assert.deepEqual([inked('', { ink: 'm' }), inked('play,r,.9,.4,.2', { ink: 't' }), inked('play,r,.9,.4,.2', {}), inked(undefined, undefined)], ['print,m', 'print,t;play,r,.9,.4,.2', 'play,r,.9,.4,.2', '']);
+});
 
 const kind = card => foilOf(card).kind;
 // A catalogue pocket: "name|set|yyyymm|rarity|printing|variant". sp is empty on Trainers and Energy.

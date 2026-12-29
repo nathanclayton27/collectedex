@@ -102,7 +102,9 @@ export function foilFacts(p, known = {}, only = false) {
     where === 'no' ? 'none' : kind && known.looks?.[kind[0]] !== undefined ? known.looks[kind[0]] : kind?.[1] ?? null;
   // "Holo" on a stamped version or one from a deck doesn't say which foil it is, unless a set list does (decks of 2014 to 2019)
   const told = where === 'no' || sign || !p.stamp || plain || only || parts.some(x => NAMED.test(x) || x === 'Reverse Cosmos holo') || kind?.[0] === 'xy-sm-decks';
-  return { where: sure && !/-many$/.test(look ?? '') ? own ?? where : null, look: sure && told ? look : null, sign: sign ?? '', kind: kind?.[0], edge: area.half ? 'half' : area.kind === 'frame' ? 'edge' : MORE.test(kind?.[0] ?? '') && (/Rare/.test(p.type ?? '') || !p.sp?.length) ? 'more' : 'pic', ...(area.kind === 'reverse' && (area.low || area.box[0] <= 0 && area.box[1] <= 0) && { low: 1 }) };
+  // Reverse holos since Scarlet & Violet, those with a ball or a symbol too, have the box with the set's letters black on white, all others white on black (photos of 15 sets: site/finder.json, code). It's asked about in those sets alone
+  const code = !known.code?.includes(p.set) || p.tags?.includes('basic-energy') || area.kind === 'full' || parts.some(x => NAMED.test(x) || x === 'Reverse Cosmos holo') && area.kind === 'reverse' ? null : sign ? 'flip' : !sure ? null : area.kind === 'reverse' ? 'flip' : 'plain';
+  return { code, where: sure && !/-many$/.test(look ?? '') ? own ?? where : null, look: sure && told ? look : null, sign: sign ?? '', kind: kind?.[0], edge: area.half ? 'half' : area.kind === 'frame' ? 'edge' : MORE.test(kind?.[0] ?? '') && (/Rare/.test(p.type ?? '') || !p.sp?.length) ? 'more' : 'pic', ...(area.kind === 'reverse' && (area.low || area.box[0] <= 0 && area.box[1] <= 0) && { low: 1 }) };
 }
 
 // low: a reverse holo whose foil begins below the picture, with none beside its name (Trainers and Special Energy of Sword & Shield, Special Energy since). Since Scarlet & Violet a holo's gray border shines along with the picture. some: they differ in that, or there's more that shines than the picture
@@ -170,7 +172,9 @@ export function bothTrue(card, facts, every = []) {
 }
 
 // The questions for one card, or the reason why there are none
-export function questionsFor(all, { differs = {}, hand = {}, logos, known = {}, here } = {}) {
+// The set's letters are asked about when all goes well with them, else without
+export function questionsFor(all, given = {}) { const r = questions(all, given, true); return r.why ? questions(all, { ...given, here: undefined }, false) : r; }
+function questions(all, { differs = {}, hand = {}, logos, known = {}, here } = {}, coded) {
   if (all.some(p => !p.img)) return { why: 'no picture of one of them' }; // the answers are pictures
   const how = { logos, known, sides: all.some(o => / (Left|Right) stamp$/.test(o.variant)) }, foiled = k => all.some(p => /-h$/.test(p.id) && (p.variant ?? '').startsWith(k + ' · ')), base = p => p.set === 'Base Set' ? known.base?.[p.variant] ?? {} : {}, mon = p => p.sp?.length > 0;
   const facts = all.map(p => ({ stamp: stampOf(p, { ...how, differs: differs[p.id], hand: hand[p.id] }), ...foilFacts(p, known, /^Play! Pokémon stamp$/.test(p.variant) && /-n$/.test(p.id) && foiled(p.variant)), shadow: mon(p) ? base(p).shadow ?? null : null, year: mon(p) ? null : base(p).year ?? null, red: base(p).red ?? null })); // the frame of a Trainer or an Energy card never had a shadow
@@ -186,11 +190,13 @@ export function questionsFor(all, { differs = {}, hand = {}, logos, known = {}, 
   order(rank ? 'rank' : 'stamp', a => /^(No |Nothing)/.test(a[0]) ? -1 : a[0] === 'Another stamp' ? 9 : +(/(\d)(st|nd|rd|th) Place/.exec(a[0])?.[1] ?? 0)); { const s = q.at(-1); if (s) piecesOf(s.a.map(a => facts[a[1][0]].stamp), rank ? .66 : s.a.every(a => facts[a[1][0]].stamp.on.every(x => /^deck/.test(x))) ? .24 : .34).forEach((x, i) => { s.a[i][2] = x ?? [.5, .5, +ALL.toFixed(3)]; }); }
   if (facts.some(f => f.red)) part('red', f => f.red, (x, l) => [x ? 'Red' : 'Yellow', l, [.42, .3]]);
   // Little balls light up over the whole card, over the picture too, so somebody would say it shines everywhere: ask for them first. A Trainer's reverse holo has some as well, but not over the picture
-  if (facts.some(f => /-many$/.test(f.look ?? ''))) part('balls', f => /-many$/.test(f.look ?? '') ? f.look : 'no', (x, l) => [x === 'no' ? 'No, or not over the picture' : LOOK[x], l, all[0].tags?.some(t => /^(colorless-type|metal-type|trainer)$/.test(t)) ? LOOKS_AT.onArt : LOOKS_AT.balls]);
+  // Before that and before everything else that takes a lamp: the small box at the lower left, which tells a reverse holo in any light
+  const many = facts.some(f => /-many$/.test(f.look ?? '')), letters = () => { if (coded) part('code', f => f.code, (x, l) => [x === 'flip' ? 'Black letters on white' : 'White letters on black', l, [.158, .951, .25]]); order('code', a => /^Black/.test(a[0])); };
+  if (many) letters(); if (many) part('balls', f => /-many$/.test(f.look ?? '') ? f.look : 'no', (x, l) => [x === 'no' ? 'No, or not over the picture' : LOOK[x], l, all[0].tags?.some(t => /^(colorless-type|metal-type|trainer)$/.test(t)) ? LOOKS_AT.onArt : LOOKS_AT.balls]);
   order('balls', a => ['No, or not over the picture', LOOK['poke-many'], LOOK['master-many']].indexOf(a[0]));
   // One large ball or symbol behind the words is printed too, darker or lighter than what's around it: it's there in any light
   const signs = new Set(facts.filter(f => f.sign && !/-many$/.test(f.look ?? '')).map(f => f.sign)), none = [...signs].every(x => /^(poke|master)$/.test(x)) ? 'No large ball' : 'Nothing large';
-  if (signs.size) part('sign', f => signs.has(f.sign) ? f.sign : 'no', (x, l) => [x === 'no' ? none : LOOK[x], l, LOOKS_AT.sign]); order('sign', a => [none, LOOK.energy, LOOK.poke, LOOK.master].indexOf(a[0]) + 1 || 9);
+  if (signs.size) part('sign', f => signs.has(f.sign) ? f.sign : 'no', (x, l) => [x === 'no' ? none : LOOK[x], l, LOOKS_AT.sign]); order('sign', a => [none, LOOK.energy, LOOK.poke, LOOK.master].indexOf(a[0]) + 1 || 9); if (!many) letters();
   const spot = l => { const e = new Set(l.map(i => facts[i].edge)); return WHERE[e.size > 1 || e.has('more') ? 'some' : [...e][0]]; };
   const rest = WHERE[facts.every(f => f.where !== 'not' || f.low) ? 'low' : 'not'], at = (x, l) => x === 'pic' ? spot(l) : x === 'not' ? rest : WHERE[x]; // the championships' have another foil, and nobody has shown whether their names are flat: then the words are the ones that are true for both
   part('where', f => f.where, (x, l) => [at(x, l), l, LOOKS_AT.all]); order('where', a => Object.values(WHERE).indexOf(a[0]));

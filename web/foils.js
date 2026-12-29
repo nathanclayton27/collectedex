@@ -3,14 +3,14 @@
 import { $, $$, calm, clamp, esc, mix, ownSwipe, picture, play, rest } from './app/base.js';
 import { foilOf } from './foil.js';
 import { andYears, cardsText } from './foilrooms.js';
-import { address, large, marked } from './pictures.js';
+import { address, inked, large, marked } from './pictures.js';
 import { getJson, lost } from './pages.js';
 import { foils, lacks, news, paint, sharpen } from './foils-draw.js';
 
 window.fits = true;
 const room = $('#one'), show = $('.show', room), canvas = $('.held canvas', room), told = $('.told', room), name = $('.name', room), reel = $('.reel', room), START = 'cosmos';
 // A card of the lists as the drawing needs it.
-const ready = p => ({ ...p, pid: String(p.pid), area: foilOf(p), rarity: p.type ?? '', img: marked(address(p.img), p.st), big: marked(large(p.img), p.st) });
+const ready = p => { const area = foilOf(p); return { ...p, pid: String(p.pid), area, rarity: p.type ?? '', img: marked(address(p.img), p.st), big: marked(large(p.img), inked(p.st, area)) }; };
 let list = [], at = -1, near = 0, zoom = 0, light = { x: .4, y: .4, to: [.4, .4], free: 0 };
 
 // As wide as its place: narrower letters first, then smaller ones.

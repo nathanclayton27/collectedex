@@ -52,7 +52,7 @@ function pocket(c, behind) {
   // A free slot, at the end of the binder or before a stitched picture: the card behind it shows through, faintly. It's not a button.
   if (!c) return behind?.img ? `<span class="pocket empty gap" data-behind="${esc(behind.id)}" aria-hidden="true"><img crossorigin="anonymous" src="${esc(behind.img)}" alt="" draggable="false"></span>` : '<span class="pocket empty"></span>';
   const sheet = S.paper?.keyOf(c); if (sheet) return `<button class="pocket paper${owned(c) ? ' have' : ''}" data-card="${esc(c.id)}" data-paper="${esc(sheet)}" aria-label="${esc(wordsOf(c))}, prints as a paper card"><img alt="" draggable="false"><i class="tick" aria-hidden="true"></i></button>`;
-  const there = c.img && !(Date.now() - c.failed < 20000), src = there && look.flat?.() && c.big ? c.big : c.img;
+  const there = c.img && !(Date.now() - c.failed < 20000), src = there && look.flat?.() && c.page ? c.page : c.img;
   return `<button class="pocket${owned(c) ? ' have' : lacks(c) ? ' lack' : ''}" data-card="${esc(c.id)}" data-foil="${c.foil}" style="--foil-clip:${c.clip}" aria-label="${esc(wordsOf(c))}">${there ? `<img crossorigin="anonymous" src="${esc(src)}" alt="${esc([c.name, c.no, c.set].filter(Boolean).join(', '))}" draggable="false">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}${c.no ? `<br>${esc(c.no)}` : ''}</span>`}<i class="tick" aria-hidden="true"></i>${badge(c, S.prints)}</button>`;
 }
 // The card that will be at the same place once this page has been turned over: on the next right page, or for a left page on the one before it.

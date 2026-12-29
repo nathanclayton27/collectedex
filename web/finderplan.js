@@ -20,7 +20,7 @@ export const keep = (left, q, answer) => { const all = told(q); return left.filt
 export const alike = (card, left) => left.length < 2 ? '' : card.same?.find(([l]) => left.every(i => l.includes(i)))?.[1] ?? '';
 
 // Everything we know about version i, to compare with the card in somebody's hand: [what, how it is]. What's asked on the way is in it, and what's the same for all versions (plan.c).
-const LABEL = { stamp: 'Stamp', rank: 'Stamp', red: 'Cheeks', shadow: 'Shadow', year: 'Small print', sign: 'Behind the words', balls: 'Foil', where: 'Foil', look: 'Pattern' };
+const LABEL = { stamp: 'Stamp', rank: 'Stamp', red: 'Cheeks', shadow: 'Shadow', year: 'Small print', code: 'Set letters', sign: 'Behind the words', balls: 'Foil', where: 'Foil', look: 'Pattern' };
 export function facts(plan, i) {
   const say = k => plan.q.find(q => q.k === k)?.a.find(a => a[1].includes(i))?.[0], where = say('where') ?? plan.c?.where, only = plan.m?.includes(i) ? '' : ', nothing else';
   const HOW = { stamp: x => /^No stamp/.test(x) ? 'None' : /^No other/.test(x) ? plan.c.stamp + only : /nothing else$/.test(x) ? x : x + only, rank: x => /^Nothing/.test(x) ? 'No rank' : x, shadow: x => x === 'No' ? 'None beside the picture' : 'A dark one beside the picture', year: x => `${x} right before “Nintendo”`, balls: x => /^No,/.test(x) ? '' : x, where: x => x === 'Nowhere' ? 'None, at most a gloss' : x, look: x => where === 'Nowhere' ? '' : x };
