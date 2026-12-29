@@ -176,13 +176,13 @@ const whenSeen = (box, run, margin = '0px') => { const o = new IntersectionObser
 const YET = 'No price history for this card yet. It gets a new price every day, and the line starts with the third.';
 // In a card's details. c: the card. today: the day its price is from.
 export async function cardPast(box, c, today) {
-  if (!c.gid) return; let file;
+  if (!c.gid) return; let file; const from = performance.now(), high = box.offsetHeight, late = () => { if (performance.now() - from > 700 && high) box.style.minHeight = `${high}px`; }; // what comes late and is lower than the line leaves its place free, so nothing under it moves
   try { [file] = await Promise.all([load(`data/past/${c.gid}.json`), styled()]); }
-  catch (e) { console.warn(e); await styled().catch(() => {}); if (!box.isConnected) return; const b = make('button', '', 'Try again'), p = make('p', 'say', 'The past prices didn’t load. '); b.type = 'button'; b.addEventListener('click', () => { box.replaceChildren(make('p', 'say', 'Loading…')); cardPast(box, c, today); }); p.append(b); box.replaceChildren(p); return; }
+  catch (e) { console.warn(e); await styled().catch(() => {}); if (!box.isConnected) return; late(); const b = make('button', '', 'Try again'), p = make('p', 'say', 'The past prices didn’t load. '); b.type = 'button'; b.addEventListener('click', () => { box.replaceChildren(make('p', 'say', 'Loading…')); cardPast(box, c, today); }); p.append(b); box.replaceChildren(p); return; }
   if (!box.isConnected) return;
   const points = lineOf({ days: file.days, values: rowsOf(file, new Set([c.id])).get(c.id), today, price: c.kept ? null : c.price }), real = points.filter(p => p.v !== null);
   // Two prices don't make a line yet.
-  if (real.length < 3) { box.replaceChildren(make('h3', '', 'Price over time'), make('p', 'say', c.kept ? 'This card’s price is from PriceCharting. There’s no price history for it.' : c.price == null && !real.length ? 'There are no past prices for this card.' : YET)); return; }
+  if (real.length < 3) { late(); box.replaceChildren(make('h3', '', 'Price over time'), make('p', 'say', c.kept ? 'This card’s price is from PriceCharting. There’s no price history for it.' : c.price == null && !real.length ? 'There are no past prices for this card.' : YET)); return; }
   const ch = chart(box, { title: 'Price over time', what: 'Price over time', today, length: between(points[0].day, points.at(-1).day), get: days => ({ points: cut(points, days) }) });
   whenSeen(box, () => ch.first(320));
 }

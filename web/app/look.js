@@ -237,7 +237,7 @@ function backdrop() {
     // Paints a card's backdrop ahead of time.
     ready(c) { if (c) sheet(c); },
     push(from, to, ms = 1300) { zoom?.cancel(); zoom = push.animate([{ transform: `scale(${from})` }, { transform: `scale(${to})` }], { duration: calm.matches ? 0 : ms, easing: 'cubic-bezier(.2,.6,.1,1)', fill: 'both' }); },
-    shift(x, y) { far.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(1.07)`; },
+    shift(x, y) { const at = v => Math.max(-39, Math.min(39, v)).toFixed(1); far.style.transform = `translate3d(${at(x)}px,${at(y)}px,0)`; }, // .far stands out by 40px (app.css)
     // The lamp stands at x, y; `wide` stretches its flare.
     at(x, y, power = 1, wide = 1) { lamp.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; lamp.style.opacity = power.toFixed(3); flare.style.transform = `scaleX(${wide.toFixed(3)})`; },
     burst(force = 1) {
@@ -850,10 +850,10 @@ export const look = {
   },
 
   scenery(c) { queueMicrotask(() => S.card === c.id && dress(c)); return ''; },
-  repane(c) { const thin = !!$('.more', dlg), p = $(thin ? '.more .rest' : '.pane', dlg), top = p.scrollTop, kept = ['.have-it', '.wish-it', '.past', '.yours', '.foil-name'].map(q => $(q, p)); p.innerHTML = thin ? look.rest(c) : look.pane(c); for (const k of kept) if (k) $(`.${k.className.split(' ')[0]}`, p)?.replaceWith(k); p.scrollTop = top; fitPane(); },
+  repane(c) { const thin = !!$('.more', dlg), p = $(thin ? '.more .rest' : '.pane', dlg), top = p.scrollTop, bars = $('.bars', p)?.offsetHeight, kept = ['.have-it', '.wish-it', '.past', '.yours', '.foil-name'].map(q => $(q, p)); p.innerHTML = thin ? look.rest(c) : look.pane(c); for (const k of kept) if (k) $(`.${k.className.split(' ')[0]}`, p)?.replaceWith(k); if (bars && !$('.bars', p)) $('.price', p)?.insertAdjacentHTML('afterend', `<div class="bars" style="height:${bars}px"></div>`); /* no listings after all: what's below stays where it is */ p.scrollTop = top; fitPane(); },
   pane: c => slim.matches ? look.short(c) : `<h2 id="card-name" class="nm" data-name="${esc(c.name)}">${signs(c.name)}</h2>
     ${part.set(c)}
-    ${part.version(c)}<div class="foil-name"></div>${part.like(c)}
+    ${part.version(c)}<div class="foil-name${c.foil ? ' due' : ''}"></div>${part.like(c)}
     <p class="price"><strong>${c.price == null ? 'No price' : usd(c.price)}</strong><span>${esc(c.said || (c.price == null ? 'no recent sales' : `market price, ${index.day}`))}</span></p>
     ${part.bars(c)}${part.odd(c)}
     <div class="does">${part.have()}${part.wish()}${part.send()}${joinedButton(c)}</div>
@@ -868,10 +868,10 @@ export const look = {
     <p class="set">${[`<b>${part.sign(c)}${set}</b>`, no && `<span>${no}</span>`, date && `<span>${date}</span>`].filter(Boolean).join(' · ')}</p>${others || part.version(c)}`; },
   reach: c => `<div class="reach"><button type="button" class="pull" data-more aria-expanded="false"><i aria-hidden="true"></i>Prices, shops and more</button><div class="does">${part.tick()}${part.wish()}${part.send()}</div></div><i class="shade" data-more></i>
     <section class="more" aria-label="Prices, shops and more" inert><i class="grab" aria-hidden="true"></i><header><button type="button" class="shut" data-more aria-label="Close">${cross}</button><h3><span>${signs(c.name)}</span><b>${c.price == null ? '' : usd(c.price)}</b></h3><button type="button" data-step="-1" aria-label="Previous card">${arrow(-1)}</button><button type="button" data-step="1" aria-label="Next card">${arrow(1)}</button></header><div class="rest">${look.rest(c)}</div></section>`,
-  rest: c => { const list = c.mid || c.low && S.cond === 'any' ? [['Typical listing', c.mid], ...(S.cond === 'any' ? [['Lowest listing', c.low]] : [])].filter(x => x[1]) : [], said = c.said || (c.price == null ? 'no recent sales' : `market price, ${index.day}`), cash = usd(c.price); return `<p class="about-price">${esc(said[0].toUpperCase() + said.slice(1))}${list.map(([n, v]) => `<span>${n} <b>${usd(v)}</b></span>`).join('')}</p>${part.odd(c)}
+  rest: c => { const late = !c.facts && c.gid && c.price, list = [['Typical listing', c.mid], ...(S.cond === 'any' ? [['Lowest listing', c.low]] : [])].filter(x => x[1] || late), said = c.said || (c.price == null ? 'no recent sales' : `market price, ${index.day}`), cash = usd(c.price); return `<p class="about-price">${esc(said[0].toUpperCase() + said.slice(1))}${list.map(([n, v]) => `<span>${n} <b>${v ? usd(v) : '&nbsp;'}</b></span>`).join('')}</p>${part.odd(c)}
     <div class="yours"></div>${part.many()}<div class="past"></div>
     <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price === cash ? '' : s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.500 4H12v6.500"/></svg></a></li>`).join('')}</ul>
-    ${part.flavor(c)}${joinedButton(c)}${part.others(c) ? part.version(c) : ''}<div class="foil-name"></div>${part.like(c)}${part.tags(c)}${part.artist(c)}${underShops(c)}`; },
+    ${part.flavor(c)}${joinedButton(c)}${part.others(c) ? part.version(c) : ''}<div class="foil-name${c.foil ? ' due' : ''}"></div>${part.like(c)}${part.tags(c)}${part.artist(c)}${underShops(c)}`; },
 
   async open({ c, big, pane, rect }) {
     Glass.hide();

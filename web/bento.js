@@ -81,7 +81,7 @@ export const part = (k, x) => PARTS[k](x);
 const boards = $('#shelf .boards'), place = $('.spines', tile('shelf')); let again;
 function spines() {
   clearTimeout(again); again = setTimeout(() => {
-    const all = $$('.bk', boards), first = $('.board', boards), high = place.clientHeight; text('shelf', undefined, all.length ? some(all.length, 'binder') : 'No binders yet'); place.innerHTML = ''; if (!all.length || !high) return;
+    const all = $$('.bk', boards), first = $('.board', boards), high = place.clientHeight; if (!all.length && !boards.classList.contains('drawn')) return; /* shelf.js is still on its way */ text('shelf', undefined, all.length ? some(all.length, 'binder') : 'No binders yet'); place.innerHTML = ''; if (!all.length || !high) return;
     const some8 = all.slice(0, phone.matches ? 8 : 24), tall = Math.max(...some8.map(b => b.offsetHeight)); if (!tall) return; const k = Math.min(1, high / tall), box = document.createElement('div'), row = first.cloneNode(false); let used = 0;
     for (const b of some8) { if (used > place.clientWidth) break; const c = b.cloneNode(true); c.classList.remove('up'); $('.cv', c)?.remove(); for (const x of $$('[id]', c)) x.removeAttribute('id'); row.append(c); used += (b.offsetWidth + 3) * k; }
     box.className = boards.className; box.append(row); box.style.setProperty('--k', k.toFixed(4)); box.inert = true; place.append(box);

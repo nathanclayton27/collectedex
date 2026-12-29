@@ -1,4 +1,4 @@
-// The bar with the four places, as every page has it in its HTML ({{{bar}}}, just before the scripts): real links, there with the first paint. places.js makes it work, places.css says where it stands.
+// The bar with the four places, as every page has it in its HTML ({{{bar}}}, just before the scripts; on the front page right after the loading screen, which it can lie over): real links, there with the first paint. places.js makes it work, places.css says where it stands.
 const svg = d => `<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const FOUR = [
   ['binders', 'Binders', './', 'M4 10.500L12 4l8 6.500V20h-5.500v-5.500h-5V20H4z'],

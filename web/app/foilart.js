@@ -71,9 +71,9 @@ export const ART = {
         }
       }
       F = F * 1.1 + (.09 - .05 * now) * fxSpec(base + .07);
-    `, last: ` if (fxa.y < -.5) { float rim = fxDown(.041, .036, min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y))), dots = max(F.r, max(F.g, F.b)); lit = mix(lit, c * vec3(.54, .56, .59) * (1. - .4 * dots) + max(F - .03, 0.) * 1.15, rim * .88);
+    `, last: ` if (abs(fxa.y - 1.) > .5) { float rim = fxDown(.041, .036, min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y))) * fxDown(.42, .24, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))), dots = max(F.r, max(F.g, F.b)); lit = mix(lit, c * vec3(.54, .56, .59) * (1. - .4 * dots) + max(F - .03, 0.) * 1.15, rim * .88);
         lit = mix(lit * mix(vec3(1.), vec3(.74, .69, .70) + F * .4, fxHalf), c, fxHalf * (1. - rim) * smoothstep(.72, .92, min(c.r, min(c.g, c.b)))); // bare foil is darker than paper, but the letters keep their white edge
-      } // slate, with bright dots
+      } // slate, with bright dots: every silver border of bare foil, as on the real cards (chosen on December 29, 2026). A yellow one stays yellow. The round one (1) is never in a border
       lit += F * .42 * (1. - lit) * fxDown(.80, .70, u.y); // the dots are bright where the print is dark, too
       if (fxa.x > .1) m *= smoothstep(-.004, .004, length(u - vec2(.5, .744 + .4545 * fxa.x)) - fxa.x); // the flat ball on Energy
       m *= mix(fxa.z, 1., smoothstep(.105, .125, u.y) * fxDown(.675, .645, u.y) * max(step(1.5, fxa.y), smoothstep(.070, .076, u.x) * fxDown(.930, .924, u.x))); // weaker under the text of Gold Stars and crystal cards

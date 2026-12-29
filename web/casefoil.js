@@ -1,19 +1,20 @@
 // The site's own foil on several cards at once, for the display case: everything is drawn on one hidden surface and copied to where each card stands.
 // The patterns are those of the binders (app/foilfx.js). Without WebGL a card is its picture with a soft light on it.
 import { picture } from './app/base.js';
+import { cells } from './app/cells.js';
 import { AREA, FOILFX, foilUniforms, GLOSS, maskedAs, maskOf, signSheet } from './app/foilfx.js';
 
 const SIDE = [1100, 1540], DONE = 0x91B1; // the largest a card is drawn; COMPLETION_STATUS_KHR
 const VERTEX = 'attribute vec2 a; varying vec2 vUv; void main(){ vUv = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }', FRAGMENT = `precision highp float; varying vec2 vUv; uniform sampler2D map; uniform vec2 size, at;${FOILFX}${AREA}${GLOSS}
   void main(){ vec2 q = vec2(vUv.x, 1. - vUv.y), p = q * size, e = abs(p - size * .5) - size * .5 + size.x * .046; float d = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - size.x * .046, a = clamp(.5 - d, 0., 1.);
     vec4 t = texture2D(map, vUv); vec3 c = gloss(inked(t, foiled(t.rgb, p, size, at, foilAt(q))), p, size, at); gl_FragColor = vec4(c * a, a); }`;
-const canvas = document.createElement('canvas'); [canvas.width, canvas.height] = SIDE;
+const canvas = document.createElement('canvas'), on = cells(canvas);
 let gl = null, two = false, quick = null, none = null, blank = null, programs = new Map(), open = new Set(), now = null, cards = new Map(), asked = false;
 
 const texture = (unit, put, soft, wrap = gl.CLAMP_TO_EDGE) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); put(); if (soft) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [['MIN_FILTER', soft ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', wrap], ['WRAP_T', wrap]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); return t; };
 const upright = on => gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, on), dot = (unit, format, bytes) => texture(unit, () => gl.texImage2D(gl.TEXTURE_2D, 0, format, 1, 1, 0, format, gl.UNSIGNED_BYTE, new Uint8Array(bytes)));
 function begin() {
-  asked = true; const o = { alpha: true, antialias: false, powerPreference: 'low-power' }; two = !!(gl = canvas.getContext('webgl2', o)); gl ??= canvas.getContext('webgl', o); if (!gl) return;
+  asked = true; const o = { alpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }; two = !!(gl = canvas.getContext('webgl2', o)); gl ??= canvas.getContext('webgl', o); if (!gl) return;
   quick = gl.getExtension('KHR_parallel_shader_compile'); programs = new Map(); open = new Set(); now = null; for (const k of cards.values()) Object.assign(k, { map: null, logo: null, mask: null, sent: null });
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); sheets.clear(); blank = dot(2, gl.RGBA, 4); none = dot(3, gl.LUMINANCE, 1);
@@ -60,8 +61,8 @@ function words(g, c, W, H) {
 export function paint(to, c, w, h, x, y, ratio = 1) {
   if (!asked) begin(); const k = hold(c); if (!k.image && !k.gone || w < 2) return false; const r = Math.min(ratio, SIDE[0] / w, SIDE[1] / h), W = Math.round(w * r), H = Math.round(h * r);
   if (gl && k.image) send(k); const p = gl && k.image ? program(k.defines) : null, key = [c.id, k.n, W, H, Math.round(x * r), Math.round(y * r), p ? 1 : 0].join(); if (to.key === key) return !!p; to.key = key;
-  if (to.width !== W || to.height !== H) { to.width = W; to.height = H; } const g = to.getContext('2d');
   if (!p) {
+    if (to.width !== W || to.height !== H) { to.width = W; to.height = H; } const g = to.getContext('2d');
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.save(); g.beginPath(); if (g.roundRect) g.roundRect(0, 0, W, H, W * .046); else g.rect(0, 0, W, H); g.clip(); g.imageSmoothingQuality = 'high'; if (k.image) g.drawImage(k.image, 0, 0, W, H); else words(g, c, W, H);
     const s = g.createRadialGradient(x * r, y * r, 0, x * r, y * r, W); s.addColorStop(0, '#ffffff3d'); s.addColorStop(1, '#fff0'); g.fillStyle = s; g.fillRect(0, 0, W, H); g.restore(); return false;
   }
@@ -69,12 +70,12 @@ export function paint(to, c, w, h, x, y, ratio = 1) {
   bind(0, k.map); bind(1, sheetOf(c)); bind(2, k.logo ?? blank); bind(3, k.mask ?? none);
   const place = n => { if (!p.at.has(n)) p.at.set(n, gl.getUniformLocation(p.prog, n)); return p.at.get(n); }, put = (n, v) => Array.isArray(v) ? gl[`uniform${v.length}fv`](place(n), v) : gl.uniform1f(place(n), v);
   if (p.card !== `${c.id} ${k.n}`) { p.card = `${c.id} ${k.n}`; k.u.stampBox = k.logo ? k.box : [0, 0, 0, 0]; k.u.masked = k.mask ? maskedAs(c) : 0; for (const n in k.u) put(n, k.u[n]); }
-  gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); put('size', [W, H]); put('at', [x * r, y * r]); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  g.globalCompositeOperation = 'copy'; g.drawImage(canvas, 0, SIDE[1] - H, W, H, 0, 0, W, H);
+  const cell = on.at(to, W, H); gl.viewport(cell.x, cell.y, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(cell.x, cell.y, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); put('size', [W, H]); put('at', [x * r, y * r]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  on.copy(cell);
   if (to.card !== c.id) { to.card = c.id; to.n = 0; } if (++to.n < 5) to.key = ''; return true; // the first ones twice: a surface that has only just started can be black for a moment
 }
 // The same card upside down under itself, as on glass. CSS fades it out.
-export function mirror(to, from) {
+export const mirror = (to, from) => on.later(() => {
   const w = Math.round(from.width / 2), h = Math.round(from.height * .15); if (!w || !from.key || to.key === from.key) return; to.key = from.key; if (to.width !== w || to.height !== h) { to.width = w; to.height = h; }
   const g = to.getContext('2d'); g.globalCompositeOperation = 'copy'; g.setTransform(1, 0, 0, -1, 0, h); g.drawImage(from, 0, from.height - h * 2, from.width, h * 2, 0, 0, w, h); g.setTransform(1, 0, 0, 1, 0, 0);
-}
+});

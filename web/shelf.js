@@ -77,7 +77,7 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   function colorOf(i, c) { if (!shades.has(c.img)) { let two = null; try { const { l, t, r, b } = framed(c), k = Object.assign(document.createElement('canvas'), { width: 16, height: 12 }), x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(i, l * i.naturalWidth, t * i.naturalHeight, (r - l) * i.naturalWidth, (b - t) * i.naturalHeight, 0, 0, 16, 12); two = shade(x.getImageData(0, 0, 16, 12).data); } catch {} shades.set(c.img, two); } return shades.get(c.img); }
 
   async function draw() {
-    const turn = ++drawn, own = await gather(); if (turn !== drawn) return; $('.seg').hidden = !list.length; if (!list.length) { board.style.minHeight = ''; board.innerHTML = ''; $('#pick').hidden = true; $('.note').textContent = 'Pin a binder and it stands here. Or put one together yourself, with any cards in any order.'; return; }
+    const turn = ++drawn, own = await gather(); if (turn !== drawn) return; board.classList.add('drawn'); $('.seg').hidden = !list.length; if (!list.length) { board.style.minHeight = ''; board.innerHTML = ''; $('#pick').hidden = true; $('.note').textContent = 'Pin a binder and it stands here. Or put one together yourself, with any cards in any order.'; return; }
     $('.note').textContent = own ? '' : 'These are the sets you have the most cards from. Pin a binder or make your own to choose what stands here.'; lay();
   }
   function lay() {

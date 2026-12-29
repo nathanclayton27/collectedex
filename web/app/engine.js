@@ -496,8 +496,8 @@ export const part = {
   wish: () => '<button class="wish-it" data-wish aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z"/></svg><span></span></button>',
   odd: c => c.odd ? `<p class="odd">${oddly(c)}</p>` : '',
   bars(c) {
-    const list = [...(S.cond === 'any' ? [['Lowest listing', c.low]] : []), [c.kept ? 'Price' : 'Market price', c.price], ['Typical listing', c.mid]].filter(x => x[1]), top = Math.max(...list.map(x => x[1]));
-    return list.length < 2 ? '' : `<ul class="bars">${list.map(([n, v]) => `<li${v === c.price && n !== 'Typical listing' && n !== 'Lowest listing' ? ' class="now"' : ''}><span>${n}</span><i style="--n:${(v / top).toFixed(3)}"></i><b>${usd(v)}</b></li>`).join('')}</ul>`;
+    const late = !c.facts && c.gid && c.price, list = [...(S.cond === 'any' ? [['Lowest listing', c.low]] : []), [c.kept ? 'Price' : 'Market price', c.price], ['Typical listing', c.mid]].filter(x => x[1] || late), top = Math.max(...list.map(x => x[1] ?? 0)); // late: today's listings are still on their way, but have their place
+    return list.length < 2 ? '' : `<ul class="bars">${list.map(([n, v]) => `<li${v === c.price && n !== 'Typical listing' && n !== 'Lowest listing' ? ' class="now"' : v ? '' : ' class="late"'}><span>${n}</span><i style="--n:${((v ?? 0) / top).toFixed(3)}"></i><b>${v ? usd(v) : '&nbsp;'}</b></li>`).join('')}</ul>`;
   },
 };
 function fillCard(c) {
@@ -508,9 +508,9 @@ function fillCard(c) {
     <div class="layout">${frame}<div class="big" data-foil="${c.foil}" style="--foil-clip:${c.clip}"><div class="face">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="${esc(c.name)}"><img crossorigin="anonymous" src="${esc(c.big)}" alt="">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>No picture of this one yet</span>`}<i class="foil"></i><i class="glare"></i></div></div>${end}<section class="pane">${look.pane(c)}</section></div>${thin ? look.reach(c) : ''}`;
   dlg.scrollTop = 0; tilt($('.big', dlg)); if (thin) reach(); refresh();
   lazy(() => import('../past.js')).then(m => S.card === c.id && m.cardPast($('.past', dlg), c, index.home.asOf.slice(0, 10))).catch(e => console.warn(e)); // the line of its past prices
-  if (c.foil) lazy(() => import('../foilname.js')).then(m => S.card === c.id && m.foilName(c, $('.foil-name', dlg), () => S.card === c.id && $('.foil-name', dlg))).catch(e => console.warn(e)); // which foil it has, with a way to the foil room
+  const since = performance.now(); if (c.foil) lazy(() => import('../foilname.js')).then(m => S.card === c.id && m.foilName(c, $('.foil-name', dlg), () => S.card === c.id && $('.foil-name', dlg), since)).catch(e => console.warn(e)); // which foil it has, with a way to the foil room
   // Artist, flavor text and today's listings come from a file of their own.
-  if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); offerFinder(c); } }); else offerFinder(c);
+  if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); offerFinder(c); } else if (!x && S.card === c.id) for (const li of $$('.bars .late', dlg)) li.style.visibility = 'hidden'; }); else offerFinder(c);
 }
 // "Which one is yours?", on cards whose versions can be told apart by looking (build/finder.js). It lies over the card like the whole picture, and has the same place in the history.
 const WHICH = '<button type="button" class="which-one" data-which aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 4.500h-3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6"/><path d="M8.500 3.500h10a1 1 0 0 1 1 1v6"/><circle cx="14.800" cy="14.800" r="4"/><path d="M17.800 17.800L21 21"/></svg>Which one is yours?</button>';

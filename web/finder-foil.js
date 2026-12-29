@@ -3,6 +3,7 @@
 import { lazy } from './get.js';
 import { AREA, FOILFX, GLOSS, foilUniforms, maskedAs, maskOf, patternOf, signSheet } from './app/foilfx.js';
 import { picture } from './app/base.js';
+import { cells } from './app/cells.js';
 import { foilClip } from './foil.js';
 
 const SIDE = [1100, 1540], VERTEX = 'attribute vec2 a; varying vec2 vUv; void main(){ vUv = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }', FRAGMENT = `#define LOUD
@@ -48,8 +49,8 @@ function simply(g, c, { fxa }, light, x, y, L, T, w, h) {
 
 // painter() → { paint, end }. One at a time; end() gives the graphics card everything back.
 export function painter() {
-  const surface = document.createElement('canvas'), ratio = Math.min(devicePixelRatio || 1, 2); [surface.width, surface.height] = SIDE;
-  let gl = surface.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'high-performance' }), now = null, none, blank; surface.addEventListener('webglcontextlost', () => { gl = null; });
+  const surface = document.createElement('canvas'), on = cells(surface), ratio = Math.min(devicePixelRatio || 1, 2);
+  let gl = surface.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }), now = null, none, blank; surface.addEventListener('webglcontextlost', () => { gl = null; });
   const quick = gl?.getExtension('KHR_parallel_shader_compile'), DONE = 0x91B1, programs = new Map(), open = new Set(), kept = new Map();
   // Programs are built a few at a time, beside the page. Until one is there, the card shows its plain picture.
   function program(defines) {
@@ -86,17 +87,16 @@ export function painter() {
   function paint(canvas, c, w, h, x, y, { zoom = 1, look = [.5, .5], strong = false } = {}) {
     const k = hold(c, zoom > 1.5 || w > 200); if (!k.image || w < 2) return false; const r = Math.min(ratio, SIDE[0] / w, SIDE[1] / h), W = Math.round(w * r), H = Math.round(h * r), full = Math.round(W * zoom), tall = zoom === 1 ? H : Math.round(full * 88 / 63), L = zoom === 1 ? 0 : full < W ? (W - full) >> 1 : Math.round(Math.min(0, Math.max(W - full, W / 2 - look[0] * full))), T = zoom === 1 ? 0 : tall < H ? (H - tall) >> 1 : Math.round(Math.min(0, Math.max(H - tall, H / 2 - look[1] * tall)));
     const p = gl && k.map ? program(k.defines) : null, key = [c.id, k.n, W, H, L, T, full, Math.round(x * 2), Math.round(y * 2), p ? 1 : 0, strong ? 1 : 0].join(); if (canvas.key === key) return !!p; canvas.key = key;
-    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } const g = canvas.getContext('2d');
-    if (!p) { g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.save(); g.beginPath(); g.roundRect(L, T, full, tall, full * .046); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(k.image, L, T, full, tall); const s = g.createRadialGradient(x * r, y * r, 0, x * r, y * r, W); s.addColorStop(0, '#ffffff3d'); s.addColorStop(1, '#fff0'); g.fillStyle = s; g.fillRect(0, 0, W, H);
+    if (!p) { if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } const g = canvas.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.save(); g.beginPath(); g.roundRect(L, T, full, tall, full * .046); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(k.image, L, T, full, tall); const s = g.createRadialGradient(x * r, y * r, 0, x * r, y * r, W); s.addColorStop(0, '#ffffff3d'); s.addColorStop(1, '#fff0'); g.fillStyle = s; g.fillRect(0, 0, W, H);
       if (!gl && strong) simply(g, c, k.u, k.loud[2], x * r, y * r, L, T, full, tall);
       g.restore(); return false; }
     if (now !== p) { gl.useProgram(p.prog); now = p; }
     [[0, k.map], [1, k.signs ??= sheetOf(c)], [2, k.logo ?? blank], [3, k.mask ?? none]].forEach(([i, t]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
     const place = n => { if (!p.at.has(n)) p.at.set(n, gl.getUniformLocation(p.prog, n)); return p.at.get(n); }, put = (n, v) => Array.isArray(v) ? gl[`uniform${v.length}fv`](place(n), v) : gl.uniform1f(place(n), v);
     if (p.card !== c.id + k.n) { p.card = c.id + k.n; for (const n in k.u) put(n, k.u[n]); } put('loud', strong ? k.loud.slice(0, 2) : [1, 0]); put('masked', strong && k.open < .3 ? 0 : k.u.masked); // a Pokémon that fills nearly the whole picture leaves too little foil around it to see that it's there
-    gl.viewport(L, H - T - tall, full, tall); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); put('size', [full, tall]); put('at', [x * r - L, y * r - T]); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    g.globalCompositeOperation = 'copy'; g.drawImage(surface, 0, SIDE[1] - H, W, H, 0, 0, W, H);
+    const cell = on.at(canvas, W, H); gl.viewport(cell.x + L, cell.y + H - T - tall, full, tall); gl.enable(gl.SCISSOR_TEST); gl.scissor(cell.x, cell.y, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); put('size', [full, tall]); put('at', [x * r - L, y * r - T]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    on.copy(cell);
     if (canvas.card !== c.id) { canvas.card = c.id; canvas.n = 0; } if (++canvas.n < 5) canvas.key = ''; return true; // the first ones twice: a surface that has only just started can be black for a moment
   }
-  return { paint, foil: () => !!gl, end() { const g = gl; gl = null; kept.clear(); sheets.clear(); g?.getExtension('WEBGL_lose_context')?.loseContext(); } };
+  return { paint, foil: () => !!gl, end() { if (gl) on.run(); const g = gl; gl = null; kept.clear(); sheets.clear(); g?.getExtension('WEBGL_lose_context')?.loseContext(); } };
 }

@@ -14,6 +14,9 @@ html{background:#090b0f}
 #load.plain b{animation:load-pulse 1.6s ease-in-out infinite alternate}
 #load.open{background:none}#load.open canvas,#load.open p,#load.open b{display:none}
 #load i{position:absolute;top:0;bottom:0;width:50.1%;background:#05060a;visibility:hidden}#load i:first-of-type{left:0;box-shadow:2px 0 0 #fff,5px 0 26px 2px #9fd8ff,12px 0 70px 6px #b48bff80}#load i:last-of-type{right:0;box-shadow:-2px 0 0 #fff,-5px 0 26px 2px #ffd9a0,-12px 0 70px 6px #ff8fc880}#load.open i{visibility:visible}
+/* .within: someone comes back from another page of this site. The bar stays where it was, over the loading screen (the script in the head). */
+html.within #load~.places{z-index:60;display:flex;visibility:visible}html.within #load:not(.open)~.places{-webkit-backdrop-filter:none;backdrop-filter:none}html.within #load p{bottom:max(11vh,calc(var(--places) + 14px))}
+@media(scripting:none){.places{display:none}}
 /* The page as text (build/written.js), until the app has started or when it can't. */
 @media(scripting:enabled){.written{display:none}}.written{max-width:46em;margin:0 auto;padding:24px 20px 60px;color:#fff;font:400 17px/1.5 'Hanken Grotesk',system-ui,sans-serif}.written a{color:#bfe3ff}.written h1{font-size:30px;line-height:1.15}.written h2{font-size:21px;margin:28px 0 8px}.written ol{list-style:none;margin:0;padding:0}.written li{margin:6px 0;overflow-wrap:anywhere}.written img{display:block;width:130px;height:auto;margin:16px 0 6px;border-radius:6px}
 @media(prefers-reduced-motion:reduce){#load.plain b{animation:none;opacity:.7}}
@@ -37,10 +40,19 @@ html{background:#090b0f}
 <link rel="preload" as="style" href="web/places.css">
 <link rel="preload" as="style" href="web/phone.css" media="(max-width:619px)">
 {{{ahead}}}
+<script>
+// Back on the front page from another page of this site: the bar is there from the first paint on, so its styles come before it. The browser has them already.
+(function () {
+  var root = new URL('.', document.baseURI), came = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (location.pathname !== root.pathname || location.search || /^#(cards|plan)=/.test(location.hash) || document.referrer.indexOf(root.href) !== 0 && !(came && came.type === 'back_forward')) return;
+  document.documentElement.classList.add('within'); document.write('<link href="web/fonts.css" rel="stylesheet"><link href="web/places.css" rel="stylesheet">');
+})();
+</script>
 </head>
 <body>
 <main id="app" data-look="art" tabindex="-1">{{{written}}}</main>
 <div id="load" role="status"><canvas aria-hidden="true"></canvas><b></b><i></i><i></i><p>Loading cards</p></div>
+{{{bar}}}
 <script>
 // Drawn by the graphics card, so it moves from the first moment and doesn't wait for anything. Without one: a line of light.
 (function () {
@@ -102,7 +114,6 @@ html{background:#090b0f}
 <link rel="stylesheet" href="web/places.css">
 <link rel="stylesheet" href="web/phone.css" media="(max-width:619px)">
 <dialog id="card" data-look="art" aria-labelledby="card-name"></dialog>
-{{{bar}}}
 <noscript><style>#load{display:none}.failed{padding:14px 20px!important;background:#1b2030}</style><p class="failed">Without JavaScript the binders are plain lists. Turning pages, the search and your collection need it. <a href="./">All binders</a> <a href="about">About</a></p></noscript>
 <script type="application/json" id="settings">{{{settings}}}</script>
 {{{visits}}}
