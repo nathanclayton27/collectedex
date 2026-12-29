@@ -97,7 +97,7 @@ const SIGNS = `<style>${['first', 'shadowless', 'master', 'ball', 'energy', 'cos
 // Something was marked, on another device or in another tab, or the binder has other cards now.
 function refresh() {
   if (!panel || !list) return; if (api.pages() !== list || per !== S.cols * S.rows) { lay(Math.min(openPage(), Math.max(0, api.pages().length - 1))); later(); return; }
-  const any = have.any(); for (const [p, li] of items) { li.classList.toggle('here', p === openPage()); for (const el of $$('.nm', li)) el.classList.toggle('lack', any && !owned(list[p][el.dataset.n - p * per])); }
+  const any = have.any(); for (const [p, li] of items) { li.classList.toggle('here', p === openPage()); for (const el of $$('.nm', li)) { const mine = any && owned(list[p][el.dataset.n - p * per]); el.classList.toggle('lack', any && !mine); el.setAttribute('aria-label', el.getAttribute('aria-label').replace(/, you have it$/, '') + (mine ? ', you have it' : '')); } }
 }
 
 // ── searching ──

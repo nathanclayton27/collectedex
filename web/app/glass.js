@@ -8,13 +8,14 @@ import { badgePicture, symbolsOf } from './symbols.js';
 import { cardsOn, faceOf, sides, turning } from './engine.js';
 import { fullOf, pacer } from './pace.js';
 import { under } from './under.js';
+import { resting } from './through.js';
 import { AREA, FOILFX, foilUniforms, GLOSS, maskedAs, maskOf, signSheet } from './foilfx.js';
 
 import { rest } from './base.js';
 const THREE_URL = new URL('../vendor/three-r128.min.js', import.meta.url).href, DEPTH = 1700;
 let T, gl, cam, scene, pivot, root, W = 0, H = 0, bx = 0, by = 0, hinge = 0, ratio = 1, pace = pacer(1), loading, failed = false, off = store.get('3d', true) === false;
 let cover = null, pages = [], jobs = [], on = false, call = 0, view = null, last = 0, moved = 0, posed = '', ticket = 0, stale = 2, drawn = 0, drew = false; // stale: how many frames have to be drawn, whatever happens
-const near = { x: 0, y: 0, tx: 0, ty: 0, t: -1e9 }, share = { light: { value: null }, eye: { value: null } };
+const near = { x: 0, y: 0, tx: 0, ty: 0, t: -1e9 }, share = { light: { value: null }, eye: { value: null }, from: { value: null } };
 
 // ── shaders ──
 const HEAD = `
@@ -27,32 +28,45 @@ const HEAD = `
   float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }`;
 // A page is a strip fixed at the spine: th0 is its angle there, kap how much it bends on the way out, gap the distance from the spine.
 const BEND = `
-  uniform float th0, kap, W, gap, pageH, back, lift, turned; uniform vec4 rect; varying vec2 vUv; varying vec3 vP, vN, vT; varying float vY, vS;
+  uniform float th0, kap, W, gap, pageH, back, lift, turned; uniform vec4 rect; varying vec2 vUv; varying vec3 vP, vN, vT, vL; varying float vY, vS;
   void main(){
     vec2 off = (vec2(uv.x, 1. - uv.y) - .5) * rect.zw, cs = vec2(cos(turned), sin(turned)), at = rect.xy + rect.zw * .5 + vec2(off.x * cs.x - off.y * cs.y, off.x * cs.y + off.y * cs.x); vY = at.y; // turned: for a card that doesn't lie straight
     vUv = uv; float side = back > .5 ? -1. : 1., xv = at.x, s = vS = (back > .5 ? W - xv : xv) + gap, th = th0 + kap * s / (W + gap);
     vec3 p = abs(kap) < .002 ? vec3(s * cos(th0), 0., s * sin(th0)) : vec3((W + gap) / kap * (sin(th) - sin(th0)), 0., (W + gap) / kap * (cos(th0) - cos(th)));
     p.y = pageH * .5 - at.y;
     vec3 n = vec3(-sin(th), 0., cos(th)) * side, t = vec3(cos(th), 0., sin(th)) * side * cs.x - vec3(0., cs.y, 0.);
-    vec4 w = modelMatrix * vec4(p + n * lift, 1.); vP = w.xyz; vN = mat3(modelMatrix) * n; vT = mat3(modelMatrix) * t;
+    vL = p + n * lift; vec4 w = modelMatrix * vec4(vL, 1.); vP = w.xyz; vN = mat3(modelMatrix) * n; vT = mat3(modelMatrix) * t;
     gl_Position = projectionMatrix * viewMatrix * w;
   }`;
 // A card: its picture, its foil (foilfx.js) and a gloss, all lit from where the light stands over the card.
 const CARD = HEAD + FOILFX + AREA + GLOSS + `
   uniform sampler2D map; uniform float ready, ghost, tuck; uniform vec2 size; varying float vY;
+  #if FX == 0
+  // An empty pocket of a page that turns (opens) is a window: the card behind it lies on the page underneath and stays there (through.js). So follow the line from the eye (from, in the book's own space)
+  // through this point down to that page. below: a small picture of it (paint); lies: where it begins, how wide and how high it is. own: how much of what the pocket shows at rest is still to be seen.
+  uniform sampler2D below; uniform float opens, own; uniform vec3 from, lies; uniform vec4 rect; varying vec3 vL;
+  vec4 through(){
+    vec2 q = from.xy + (vL.xy - from.xy) * (from.z - 1.8) / (from.z - vL.z), at = vec2(q.x - lies.x, lies.z * .5 - q.y), u = at / lies.yz, o = (at - rect.xy) / rect.zw;
+    float d = box((o - .5) * size, size * .5, size.x * .046), px = fwidth(d) + .001; vec4 b = texture2D(below, vec2(u.x, 1. - u.y)) * step(abs(u.x - .5), .5) * step(abs(u.y - .5), .5);
+    return mix(b, vec4(mix(vec3(.10), texture2D(map, vec2(o.x, 1. - o.y), 3.1).rgb, ready), 1.) * ready * (1. - smoothstep(-px, px * .2, d)), own);
+  }
+  #endif
   void main(){
     if (vS < veil || tuck > 0. && vY > tuck || pair > .5 && rear()) discard; // under the page that turns; tucked in
     vec2 s = vec2(vUv.x, 1. - vUv.y), p = s * size; float r = size.x * .046, d = box(p - size * .5, size * .5, r), px = fwidth(d) + .001, a = 1. - smoothstep(-px, px * .2, d); fxK = clamp(1. / fwidth(p.x), .3, 3.);
     if (a < .02) discard;
     vec3 N = normalize(vN), Tn = normalize(vT), V = normalize(eye - vP); bool front = dot(N, V) > 0.; if (!front) { N = -N; Tn = -Tn; }
-    vec3 B = cross(N, Tn), to = light - vP, c; vec2 at = p + vec2(dot(to, Tn), -dot(to, B));
+    vec3 B = cross(N, Tn), to = light - vP, c; vec2 at = p + vec2(dot(to, Tn), -dot(to, B)); float there = ready;
+    #if FX == 0
+    if (opens > .5) { vec4 w = through(); if (w.a < .004) discard; there = w.a; c = w.rgb / w.a; a = 1. - smoothstep(0., px, d); } else
+    #endif
     if (front) { vec4 t = texture2D(map, vUv, ghost * 3.1); t.rgb = mix(vec3(.10), t.rgb, ready); c = inked(t, foiled(t.rgb, p, size, at, foilAt(s))); }
     else c = mix(hue(dot(p + 2.88 * clamp(at / size, -.6, 1.6) * size, vec2(.927, .375)) / size.x * .37, .75, .80), vec3(1.), .25) * .80;
     c = gloss(c, p, size, at);
     // A clear coat that glints when the page bends.
     vec3 Hv = normalize(normalize(to) + V); c += pow(max(dot(N, Hv), 0.), 220.) * .16 + down(1.4, 0., abs(d + 1.)) * .10;
     if (tuck > 0.) c *= mix(1., .62, smoothstep(tuck - size.y * .15, tuck, vY));
-    a *= ready;
+    a *= there;
     if (ghost > .5) { c = mix(c * .82, vec3(1.), .2); a *= .6; } // the card behind an empty slot
     gl_FragColor = vec4(c, a);
   }`;
@@ -73,6 +87,13 @@ const CAST = HEAD + `
   }`;
 const FLAT = HEAD + `
   uniform sampler2D map; void main(){ vec4 c = texture2D(map, vUv); if (vS < veil || c.a < .01 || rear()) discard; gl_FragColor = c; }`;
+// A card as it's seen through an empty pocket, for the small picture of a page.
+const LAID = HEAD + `
+  uniform sampler2D map; uniform float ready, ghost, tuck; uniform vec2 size; varying float vY;
+  void main(){
+    if (tuck > 0. && vY > tuck) discard; vec2 p = vUv * size; float d = box(p - size * .5, size * .5, size.x * .046), px = fwidth(d) + .001, a = (1. - smoothstep(-px, px * .2, d)) * ready * (ghost > .5 ? .5 : 1.); // ghost: seen through two pockets
+    gl_FragColor = vec4(mix(vec3(.10), texture2D(map, vUv, 2.1).rgb, ready) * a, a); // half as large as on the screen, so one step less gives the same blur
+  }`;
 const SHEET = HEAD + `
   uniform float back, hole; uniform vec2 size, pitch, cells; uniform vec4 grid;
   void main(){
@@ -95,7 +116,7 @@ const SHEET = HEAD + `
 // ── pages ──
 const quads = {}, tex = new Map(), quad = n => quads[n] ??= new T.PlaneGeometry(1, 1, n, 1), v4 = x => new T.Vector4(...x);
 function material(frag, { defines, ...own }) {
-  const uniforms = { ...share, turned: { value: 0 }, tuck: { value: 0 }, veil: { value: 0 }, pair: { value: 0 } }; for (const k in own) uniforms[k] = { value: own[k] };
+  const uniforms = { ...share, turned: { value: 0 }, tuck: { value: 0 }, veil: { value: 0 }, pair: { value: 0 }, opens: { value: 0 }, own: { value: 1 }, below: { value: null }, lies: { value: new T.Vector3() } }; for (const k in own) uniforms[k] = { value: own[k] };
   return new T.ShaderMaterial({ ...(defines && { defines }), uniforms, vertexShader: BEND, fragmentShader: frag, transparent: true, side: T.DoubleSide, extensions: { derivatives: true } });
 }
 // Pictures go to the graphics chip one per frame, or a few while nothing moves. Nine at once, as a page has, would hold up a turn.
@@ -145,8 +166,17 @@ function complete() {
   stale = 2; return true;
 }
 // The programs for sheets, dashes and symbols, kept the same way.
-function keep() { for (const [name, frag] of Object.entries({ SHEET, DASH, FLAT, CAST })) if (!made.has(name)) { const m = new T.Mesh(quad(4), material(frag, {})), s = new T.Scene(); made.set(name, m); s.add(m); gl.compile(s, cam); }
+function keep() { for (const [name, frag] of Object.entries({ SHEET, DASH, FLAT, CAST, LAID })) if (!made.has(name)) { const m = new T.Mesh(quad(4), material(frag, {})), s = new T.Scene(); made.set(name, m); s.add(m); gl.compile(s, cam); }
   if (!made.has('plain')) { const m = new T.Mesh(quad(12), material(CARD, { defines: { FX: 0 } })), s = new T.Scene(); made.set('plain', m); s.add(m); gl.compile(s, cam); } }
+// A page's cards as an empty pocket over it shows them: blurred, half as large as on the screen. One picture for the left page and one for the right.
+const prints = []; let easel;
+function paint(g) {
+  const w = g.sheet.material.uniforms.W.value, h = g.sheet.material.uniforms.pageH.value, print = prints[+g.right] ??= new T.WebGLRenderTarget(1, 1, { depthBuffer: false, stencilBuffer: false }), all = g.cards.filter(m => m.visible);
+  easel ??= { cam: new T.OrthographicCamera(0, 1, 1, -1, -9, 9), scene: new T.Scene() }; Object.assign(easel.cam, { right: w, top: h / 2, bottom: -h / 2 }).updateProjectionMatrix();
+  while (easel.scene.children.length < all.length) { const m = new T.Mesh(quad(1), material(LAID, { th0: 0, kap: 0, W: 1, gap: 0, pageH: h, back: 0, lift: 0, map: null, ready: 0, ghost: 0, size: null, rect: null })); m.frustumCulled = false; m.renderOrder = easel.scene.children.length; Object.assign(m.material, { depthTest: false, premultipliedAlpha: true }); easel.scene.add(m); }
+  easel.scene.children.forEach((q, i) => { const m = all[i], u = q.material.uniforms; q.visible = !!m; if (m) { u.pageH.value = h; for (const k of ['map', 'ready', 'ghost', 'size', 'rect', 'turned', 'tuck']) u[k].value = m.material.uniforms[k].value; } });
+  print.setSize(Math.ceil(w * pace.full / 2), Math.ceil(h * pace.full / 2)); gl.setRenderTarget(print); gl.render(easel.scene, easel.cam); gl.setRenderTarget(null); return print.texture;
+}
 const boxOf = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 // Where a card sits in its pocket; not measured from the picture, which has no size until it's loaded.
 const fit = p => { const [fw, fh] = inPocket(), w = Math.min(p.w * fw, p.h * fh * 63 / 88), h = w * 88 / 63; return { x: p.x + (p.w - w) / 2, y: p.y + (p.h - h) / 2, w, h }; };
@@ -170,6 +200,8 @@ function pageOf(el, right) {
     if (r.w * pace.full > 270 && !gap && !paper) m.big = c.big;
     return m;
   });
+  g.panes = g.cards.filter(m => m.material.uniforms.ghost.value); // the empty pockets. Without a card behind them there's nothing in them at rest, but on the way other cards pass by.
+  for (const s of $$('.pocket.empty:not(.gap)', el)) { const r = fit(boxOf(s)), m = add(new T.Mesh(quad(12), material(CARD, { ...own, map: null, ready: 0, size: new T.Vector2(r.w, r.h), rect: v4([r.x - P.x, r.y - P.y, r.w, r.h]), lift: 1.8, ghost: 1, defines: { FX: 0 } })), 1); m.visible = false; m.bare = true; g.panes.push(m); }
   // The three cards on a first page (look.js): turned, one over the other, and cut off where the figures begin.
   const tray = $('.trio', el); if (tray) { const end = boxOf(tray), tuck = end.y + end.h - P.y, far = s => Math.abs(s.dataset.lean); $$('.fanned', tray).filter(s => s.offsetWidth && byId.get(s.dataset.card)).sort((a, b) => far(b) - far(a)).forEach((s, i) => {
     const c = byId.get(s.dataset.card), b = boxOf(s), w = s.offsetWidth, h = w * 88 / 63, x = b.x + (b.w - w) / 2 - P.x, y = b.y + (b.h - h) / 2 - P.y, small = texture(c.img), lies = { ...own, turned: s.dataset.lean * Math.PI / 180, tuck }, k = w * .11, lift = 2 + i * 1.5;
@@ -246,9 +278,9 @@ function setup() {
   T = window.THREE; const cv = document.createElement('canvas'); cv.className = 'glass-pages'; cv.setAttribute('aria-hidden', 'true');
   gl = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); gl.outputEncoding = T.LinearEncoding; gl.setClearColor(0, 0);
   cam = new T.PerspectiveCamera(); scene = new T.Scene(); pivot = new T.Group(); root = new T.Group(); scene.add(pivot); pivot.add(root);
-  share.light.value = new T.Vector3(); share.eye.value = new T.Vector3();
+  for (const k in share) share[k].value = new T.Vector3();
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; Glass.hide(); bar(); });
-  cv.addEventListener('webglcontextrestored', () => { failed = false; tex.clear(); marks.clear(); logos.clear(); made.clear(); signs = null; Glass.show(); });
+  cv.addEventListener('webglcontextrestored', () => { failed = false; tex.clear(); marks.clear(); logos.clear(); made.clear(); signs = null; prints.length = 0; easel = null; Glass.show(); });
   addEventListener('pointermove', e => { const a = (view ?? app).getBoundingClientRect(); near.tx = e.clientX - a.left; near.ty = e.clientY - a.top; near.t = performance.now(); }, { passive: true });
   // Also when only the app gets smaller, as when the bar at the bottom comes up.
   let later; new ResizeObserver(() => { if (!on || (view.clientWidth === Math.round(W) && view.clientHeight === Math.round(H))) return; Glass.hide(); clearTimeout(later); later = setTimeout(() => Glass.show(), 160); }).observe(app);
@@ -307,17 +339,20 @@ export const Glass = {
     for (const g of leaf) { for (const m of g.children) { m.renderOrder += 4; m.material.uniforms.pair.value = leaf.length > 1 ? 1 : 0; } }
     pages = [...old, ...next]; box.classList.add('turning');
     // What lies under the leaf is hidden as far as the leaf reaches over it (under.js).
-    const shut = pages.filter(g => !leaf.includes(g)).flatMap(g => g.children.map(m => [m.material, g.right ? 1 : 0])), texts = straight(() => under({ from, to, dir, gap: two ? 7 : 0 })), long = leaf[0].sheet.material.uniforms, at = new T.Vector3(); let bends = [0, 0];
+    const shut = pages.filter(g => !leaf.includes(g)).flatMap(g => g.children.map(m => [m.material, g.right ? 1 : 0])), texts = straight(() => under({ from, to, dir, gap: two ? 7 : 0 })), long = leaf[0].sheet.material.uniforms, at = share.from.value; let bends = [0, 0], u = dir > 0 ? 0 : 1;
+    // The empty pockets of the leaf, and the page each side of it looks at.
+    const views = leaf.filter(g => g.panes.length).map(g => ({ g, on: pages.find(x => !leaf.includes(x) && x.right === g.right), was: null, print: null })).filter(v => v.on), open = yes => { for (const { g } of views) for (const m of g.panes) { const o = m.material.uniforms, { W, gap, pageH } = o; o.opens.value = +yes; o.lies.value.set(g.right ? gap.value : -gap.value - W.value, W.value, pageH.value); if (m.bare) m.visible = yes; } }; open(true);
+    const look = () => { for (const v of views) { const now = v.on.cards.map(m => m.visible && [m.material.uniforms.map.value?.id, m.material.uniforms.ready.value]).join(); if (now !== v.was) { v.was = now; v.print = paint(v.on); } for (const m of v.g.panes) { m.material.uniforms.below.value = v.print; m.material.uniforms.own.value = resting(v.g.right ? u : 1 - u); } } };
     const mine = cover = {
-      set() { root.updateWorldMatrix(true, false); root.worldToLocal(at.copy(share.eye.value)); const far = covers(...bends, long.W.value + long.gap.value, at.x, at.z); for (const [m, side] of shut) m.uniforms.veil.value = far[side]; texts.set(far); },
-      end() { for (const [m] of shut) m.uniforms.veil.value = 0; texts.end(); if (cover === mine) cover = null; from.style.visibility = ''; },
+      set() { root.updateWorldMatrix(true, false); root.worldToLocal(at.copy(share.eye.value)); const far = covers(...bends, long.W.value + long.gap.value, at.x, at.z); for (const [m, side] of shut) m.uniforms.veil.value = far[side]; texts.set(far); look(); },
+      end() { for (const [m] of shut) m.uniforms.veil.value = 0; open(false); texts.end(); if (cover === mine) cover = null; from.style.visibility = ''; },
       // 3D goes away in the middle of the turn: the plain pages are on top of each other then, so only the new ones stay.
       lose() { mine.end(); from.style.visibility = 'hidden'; },
     };
     return {
       ready,
       set(t) {
-        const [a, z] = bends = bendAt(dir > 0 ? t : 1 - t);
+        u = dir > 0 ? t : 1 - t; const [a, z] = bends = bendAt(u);
         for (const g of leaf) g.bend(a, z - a);
         along?.(clamp(t), false);
       },

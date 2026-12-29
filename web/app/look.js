@@ -12,6 +12,7 @@ import { sizeSwitch } from './sizes.js';
 import { covers } from './bend.js';
 import { Glass } from './glass.js';
 import { under } from './under.js';
+import { through } from './through.js';
 
 import { rest } from './base.js';
 import { store as kept } from './base.js';
@@ -525,13 +526,15 @@ function sheet({ book, from, to, dir, ready, along }) {
     f.append(...(rear ? [copy, gap] : [gap, copy]), make('sheen')); return f;
   };
   leaf.append(side(right, false), left ? side(left, true) : make('leaf-side rear blank'));
+  // An empty pocket is a window onto the page below (through.js). Before the leaf is part of the page, so measuring costs nothing.
+  const see = [[right, dir > 0 ? to : from, true], [left, dir > 0 ? from : to, false]].map(([page, on, r2], i) => page && through({ front: leaf.children[i], page, below: r2 ? on.lastElementChild : on.firstElementChild, right: r2, hinge, mid: r.top + r.height / 2, place: cardPlace }));
   board.append(leaf); book.append(board); for (const p of moving) p.style.visibility = 'hidden';
   const sheens = $$('.sheen', leaf), low = under({ from, to, dir, gap: two ? hinge - from.firstElementChild.getBoundingClientRect().right : 0, whole: true }), long = r.right - hinge;
   return {
     ready,
     set(t) {
       const x = clamp(t), u = dir > 0 ? x : 1 - x;
-      leaf.style.transform = `perspective(1700px) rotateY(${(-180 * u).toFixed(2)}deg)`; low.set(covers(u * Math.PI, u * Math.PI, long, 0, 1700));
+      leaf.style.transform = `perspective(1700px) rotateY(${(-180 * u).toFixed(2)}deg)`; low.set(covers(u * Math.PI, u * Math.PI, long, 0, 1700)); see[0](u); see[1]?.(1 - u);
       for (const s of sheens) s.style.opacity = (Math.sin(u * Math.PI) * .5).toFixed(3);
       along(x, false);
     },
