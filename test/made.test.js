@@ -1,7 +1,7 @@
 // Binders someone puts together themselves: their pockets, how they're kept, and as a link.
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { addPage, dropMade, dropPage, empty, fromLink, keepMade, linkOf, listOf, made, madeOne, MOST, movePage, nameless, newId, ownBy, perPage, pour, put, resize, tidy, whole } from '../web/made.js';
+import { addPage, dropMade, dropPage, empty, fromLink, keepMade, linkOf, listOf, made, madeOne, MOST, movePage, nameless, newId, ownBy, perPage, pour, put, resize, staysApart, tidy, whole } from '../web/made.js';
 
 const box = new Map(); globalThis.localStorage = { getItem: k => box.get(k) ?? null, setItem: (k, v) => { box.set(k, String(v)); } }; beforeEach(() => box.clear());
 const ids = n => Array.from({ length: n }, (_, i) => `${500000 + i * 37 % 9973}-${['n', 'r', 'h', '1h'][i % 4]}`), A = '100-n', B = '200-r', C = '300-h', card = l => l.filter(Boolean);
@@ -36,6 +36,28 @@ test('with other pages, no card is lost and what stood on a page of its own stil
   const l = ids(20); for (const [a, b] of [['3', '2'], ['4x3', '3'], ['2', '4x3'], ['3', '1']]) assert.deepEqual(card(resize(whole(l, a), a, b)), l);
 });
 
+// Binders of 1 to MOST cards, full or with gaps, in every size of page and from there to every other one and back: cards never go and never change their order.
+const SIZES = Array.from({ length: 81 }, (_, i) => [Math.floor(i / 9) + 1, i % 9 + 1]).filter(([c, r]) => c * r <= 36 && Math.max(c, r) <= 2 * Math.min(c, r)).map(([c, r]) => c === r ? String(c) : `${c}x${r}`);
+let seed = 29; const rnd = n => (seed = seed * 16807 % 2147483647) % n, every = Array.from({ length: MOST + 200 }, (_, i) => `${600000 + i * 7919 % 99991}-n`), some = () => { const n = [1, 1 + rnd(30), 1 + rnd(MOST), MOST - rnd(9), MOST][rnd(5)], gaps = rnd(3) && rnd(60); let left = Math.min(MOST - n, 1500); return every.slice(0, n).flatMap(id => left > 0 && rnd(100) < gaps ? (left--, ['', id]) : [id]); };
+test('a large binder: whatever the size of its pages, every card stays, in order, and tidying twice changes nothing', () => {
+  assert.ok(SIZES.includes('4x3') && SIZES.includes('5') && SIZES.length > 15); assert.equal(new Set(every).size, every.length);
+  for (let i = 0; i < 400; i++) {
+    const was = SIZES[rnd(SIZES.length)], now = SIZES[rnd(SIZES.length)], b = tidy({ id: 'abcd', size: was, slots: some() }), l = card(b.slots), say = `${l.length} cards, ${was} to ${now}`; assert.deepEqual(tidy(b), b, say); assert.equal(b.slots.length % perPage(was), 0);
+    const to = tidy({ ...b, size: now, slots: resize(b.slots, was, now) }), back = tidy({ ...b, slots: resize(to.slots, now, was) }); assert.deepEqual(card(to.slots), l, say); assert.deepEqual(card(back.slots), l, `${say} and back`); assert.deepEqual(tidy(to), to, say);
+    if (staysApart(b.slots, was, now)) { const per = perPage(was), first = to.slots.length / perPage(now); assert.ok(first >= Math.ceil(b.slots.length / per) || perPage(now) < per, say); }
+    const sent = fromLink(linkOf(to).slice(5)); assert.deepEqual(card(sent.slots), l, `${say}, as a link`); assert.equal(sent.cut, undefined); assert.deepEqual(listOf(JSON.parse(JSON.stringify([to]))), [to], 'from a file or the account');
+  }
+});
+test('pouring cards in: what fits goes in, also before the open page, and nothing that was there goes out', () => {
+  for (let i = 0; i < 120; i++) {
+    const size = SIZES[rnd(SIZES.length)], per = perPage(size), b = whole(some(), size), l = card(b), want = every.slice(rnd(every.length)), from = rnd(b.length / per) * per, out = pour(b, want, from, per), now = card(out), fresh = new Set(want.filter(id => !l.includes(id))).size;
+    assert.equal(now.length, Math.min(MOST, l.length + fresh), `${l.length} and ${fresh} into ${size}`); assert.deepEqual(out.filter(id => l.includes(id)), l); for (const [n, id] of b.entries()) if (id) assert.equal(out[n], id); assert.deepEqual(whole(out, size), out);
+  }
+});
+test('pages at the limit: another one is refused, and none of the cards goes', () => {
+  for (const size of SIZES) { const per = perPage(size); let s = whole(every.slice(0, MOST), size); assert.equal(card(s).length, MOST, size); assert.equal(addPage(s, per, 0), s); s = movePage(s, per, s.length / per - 1, 0); assert.equal(card(whole(s, size)).length, MOST, `${size}: the last page first`); assert.equal(card(whole(put(s, every[0], s.length - 1), size)).length, MOST); }
+});
+
 test('a link opens the same binder, and says nothing else', () => {
   const b = { id: newId(), name: 'Théo’s dogs & cats', size: '4x3', slots: whole([...ids(5), '', '', '', C, A, '', B], '4x3') }, link = linkOf(b), back = fromLink(link.slice(5)); assert.ok(!link.includes(b.id)); assert.deepEqual({ ...back, id: 0 }, { ...b, id: 0, name: back.name });
   assert.equal(fromLink(new URLSearchParams(link).get('plan')).name, 'Théo’s dogs & cats'); const long = linkOf({ ...b, slots: whole(ids(360), '3') }); assert.ok(long.length < 2000, String(long.length)); assert.deepEqual(card(fromLink(long.slice(5)).slots), ids(360));
@@ -43,6 +65,8 @@ test('a link opens the same binder, and says nothing else', () => {
 });
 test('a broken link opens nothing, and can’t bring anything along', () => {
   for (const x of ['', '~', '!!!', 'AAAA', '____________', 'AP__', 'x'.repeat(5000)]) { const b = fromLink(x); assert.ok(b === null || b.slots.length <= MOST, x.slice(0, 20)); }
+  const whole9 = linkOf({ slots: ids(9), size: '3', name: 'Nine' }).slice(5); assert.equal(fromLink(whole9).cut, undefined); assert.equal(fromLink(whole9.slice(0, 20)).cut, true, 'a link that lost its end says so');
+  for (let n = 8; n < whole9.indexOf('~'); n++) { const x = fromLink(whole9.slice(0, n)), l = card(x.slots); assert.ok(x.cut && l.length, `cut after ${n} letters`); assert.deepEqual(l, ids(9).slice(0, l.length)); }
   assert.equal(fromLink(`${linkOf({ slots: [A], size: '3', name: '<script>alert(1)</script>' }).slice(5)}`).name.includes('<'), false);
 });
 test('one’s own lists by their name', () => {

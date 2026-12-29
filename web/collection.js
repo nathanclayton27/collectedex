@@ -3,14 +3,14 @@ import { shortMoney } from './calc.js';
 import { daysOf, getJson, have, lost, putSince, SESSION, since as days, store, wish } from './pages.js';
 import { forgets, keep } from './keep.js';
 import { address, marked } from './pictures.js';
-import { matchList, readList } from './importer.js';
+import { matchList, readList, textOf } from './importer.js';
 import { encode, pathOf } from './share.js';
 import { collect, totalsOf, since } from './tally.js';
 import { numbers } from './numbers.js';
 import { badge } from './app/symbols.js';
 import { begin, part } from './bento.js';
 import { addMade, made } from './made.js';
-import { besides, copies, copiesOf, forget, putCopies, remember, spares, watch as watchCopies, worthOf as valueOf } from './copies.js';
+import { besides, copies, copiesOf, forget, putCopies, remember, spares, watch as watchCopies, worthOf as valueOf, tidy } from './copies.js';
 import { badge as waits } from './pending.js';
 
 // The page is one screen of tiles (bento.js), and it's told here what's in them: part('value', …).
@@ -173,7 +173,7 @@ async function addShown(data) {
 $('#file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; kept(''); let data; try { if (f.size > 5e6) throw 0; data = JSON.parse(await f.text()); } catch { kept('That file isn’t a copy from this site.'); return; }
   const ids = list => [...new Set((Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && /^\d+(-\w{1,3})?$/.test(x)))], cards = ids(Array.isArray(data) ? data : data?.cards), wants = ids(data?.wishes), mine = have.list();
-  const own = addMade(data?.made, true), addPins = () => { if (own) addMade(data.made); if (data?.copies) { const was = copies(), more = { ...was }; for (const [id, n] of Object.entries(data.copies)) if (n > (was[id] ?? 1)) more[id] = n; putCopies(more); } addShown(data).catch(console.warn); if (!Array.isArray(data?.pins)) return; const l = read('pins', []), here = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; write('pins', [...here, ...data.pins.filter(p => typeof p?.key === 'string' && !here.some(x => x.key === p.key)).map(p => ({ key: p.key, filter: p.filter && typeof p.filter === 'object' ? p.filter : {} }))]); };
+  const own = addMade(data?.made, true), addPins = () => { if (own) addMade(data.made); if (data?.copies) { const was = copies(), more = { ...was }; for (const [id, n] of Object.entries(tidy(data.copies))) if (n > (was[id] ?? 1)) more[id] = n; putCopies(more); } addShown(data).catch(console.warn); if (!Array.isArray(data?.pins)) return; const l = read('pins', []), here = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; write('pins', [...here, ...data.pins.filter(p => typeof p?.key === 'string' && !here.some(x => x.key === p.key)).map(p => ({ key: p.key, filter: p.filter && typeof p.filter === 'object' ? p.filter : {} }))]); };
   if (!cards.length && wants.length) { const here = wish.list(), more = wants.filter(id => !mine.includes(id) && !here.includes(id)); wish.replace([...here, ...more]); addPins(); done(more.length ? `Done. ${some(more.length, 'card')} from the file added to your wish list.` : 'Everything in that file is on your wish list or in your collection already.'); draw(); return; } // a card someone has isn’t wished for
   if (!cards.length && own) { addPins(); kept(`Done. ${some(own, 'binder')} of your own from the file added.`); draw(); return; }
   if (!cards.length) { kept('There are no cards in that file.'); return; }
@@ -184,7 +184,7 @@ $('#file').addEventListener('change', async e => {
 // ── cards from another app ──
 $('#csv').addEventListener('change', async e => {
   const f = e.target.files[0], say = t => { $('#brought').textContent = t; }, box = $('#asked'), left = $('#left'); e.target.value = ''; if (!f) return; box.hidden = left.hidden = true; say('Reading the file…');
-  let list = null; try { if (f.size < 2e7) list = readList(await f.text()); } catch {}
+  let list = null; try { if (f.size < 2e7) list = readList(textOf(await f.arrayBuffer())); } catch {}
   if (!list) { say('That file isn’t a list of cards. It has to be a CSV file with a column for the product ID, or for the name and the set.'); return; }
   const other = list.skipped.games + list.skipped.languages, none = list.skipped.empty, also = (other ? ` ${some(other, 'line')} for other games or languages left out.` : '') + (none ? ` ${some(none, 'line')} with a quantity of 0 left out.` : ''); if (!list.rows.length) { say(`There are no English Pokémon cards in that file.${also}`); return; }
   let r; try { const [all, { sets }, groups] = await Promise.all([file('data/all.json'), file('data/shelves.json'), file('data/groups.json').catch(() => [])]); r = await matchList(list.rows, { all, sets, groups, cardsOf: async s => (await file(`data/sets/${s}.json`)).cards }); } catch (x) { console.error(x); say('The card lists didn’t load. Please try again.'); return; }

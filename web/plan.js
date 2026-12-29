@@ -4,13 +4,13 @@ import { have, lost, SESSION, store, wish } from './pages.js';
 import { $, $$, calm, clamp, copyText, count, esc, limit, ownSwipe, picture, total, usd } from './app/base.js';
 import { byId, index, load, loadIndex, binderOf, pin } from './app/data.js';
 import { cardsOf, findCards } from './findcards.js';
-import { addPage, dropMade, dropPage, empty, keepMade, linkOf, madeOne, movePage, nameless, newId, perPage, pour, put, resize, whole } from './made.js';
+import { addPage, dropMade, dropPage, empty, keepMade, linkOf, madeOne, MOST, movePage, nameless, newId, perPage, pour, put, resize, staysApart, whole } from './made.js';
 
 const SHOWN = 90, asked = new URLSearchParams(location.search).get('b'), kept = asked && madeOne(asked);
 let b = kept ?? { id: newId(), name: '', size: '3', slots: whole([], '3') }, fresh = !kept, spread = 0, at = 0, undo = [], list = [], shown = SHOWN, from = have.list().length ? 'mine' : wish.list().length ? 'wish' : 'popular', drag = null;
 const book = $('#book'), tray = $('#cards'), per = () => perPage(b.size), pages = () => b.slots.length / per(), wide = matchMedia('(min-width:900px), (min-width:600px) and (orientation:landscape)'), sides = () => wide.matches ? 2 : 1, filled = () => b.slots.filter(Boolean);
 const across = () => +b.size[0], open = () => Array.from({ length: sides() }, (_, i) => spread * sides() + i), here = i => open().includes(Math.floor(i / per())), nameOf = c => c ? [c.name, c.no].filter(Boolean).join(' ') : 'A card', where = i => `pocket ${i % per() + 1} on page ${Math.floor(i / per()) + 1}`;
-const say = (text, ms = 3200) => { const p = $('#say'); p.textContent = text; p.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => p.classList.remove('on'), ms); };
+const say = (text, ms = Math.max(3200, text.length * 65)) => { const p = $('#say'); p.textContent = text; p.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => p.classList.remove('on'), ms); };
 
 // A picture as the site shows it: with the stamp of this version, if it has one.
 function pictures(box) { for (const i of $$('img[data-v]', box)) { const src = i.dataset.v; delete i.dataset.v; picture(src).then(p => { if (p && i.isConnected) i.src = p.src; }); } }
@@ -26,11 +26,12 @@ function save() {
   if (fresh) { fresh = false; history.replaceState(null, '', `plan?b=${b.id}`); const ok = keepMade(b); pin({ key: `made=${b.id}`, filter: {} }, true); if (ok === false) say('This browser isn’t saving your binder. It’ll be gone when you close this page.', 8000); return; }
   if (keepMade(b) === false) say('There’s no room left in this browser, so the last change isn’t saved.', 8000);
 }
+const FULL = `This binder is full. It holds ${count(MOST)} cards.`;
 // The next empty pocket: on the open pages first, then further on. null when every page is full.
 const nextEmpty = (i = 0) => { const s = b.slots, first = open()[0] * per(), a = s.findIndex((x, n) => !x && n >= i && here(n)); if (a >= 0) return a; const c = s.findIndex((x, n) => !x && n >= first); return c >= 0 ? c : null; };
 function show(i) { const to = Math.floor(Math.floor(i / per()) / sides()); if (to !== spread) spread = to; }
 function place(id) {
-  const c = byId.get(id); let i = at, slots = b.slots; if (i === null || slots[i] === id) i = nextEmpty();
+  const c = byId.get(id); let i = at, slots = b.slots; if (!slots.includes(id) && filled().length >= MOST && !slots[i]) return say(FULL); if (i === null || slots[i] === id) i = nextEmpty();
   if (i === null) { slots = addPage(slots, per(), pages()); if (slots === b.slots) return say('This binder can’t take any more pages.'); i = b.slots.length; }
   const old = slots.indexOf(id), was = slots[i], next = put(slots, id, i); show(i); at = next.findIndex((x, n) => !x && n > i && here(n)); if (at < 0) at = null;
   const words = old >= 0 ? `Moved to ${where(i)}.` : was ? `${nameOf(c)} took the place of ${nameOf(byId.get(was))}.` : ''; change({ slots: next }, words); if (at === null) { at = nextEmpty(); mark(); } land(i);
@@ -82,7 +83,7 @@ function cards() {
 }
 function all() { const inside = new Set(b.slots), left = list.filter(c => !inside.has(c.id)).length, a = $('#all'); a.hidden = left < 2; a.textContent = left < list.length ? `Add the other ${count(left)}` : `Add all ${count(left)}`; }
 tray.addEventListener('click', e => { if (drag?.done) return; if (e.target.closest('.further')) { shown += SHOWN; cards(); return; } const c = e.target.closest('[data-id]'); if (c) place(c.dataset.id); });
-$('#all').addEventListener('click', () => { const before = filled().length, next = pour(b.slots, list.map(c => c.id), open()[0] * per(), per()), n = next.filter(Boolean).length - before; if (!n) return say('This binder is full.'); at = null; change({ slots: next }, `${count(n)} cards added. Undo takes them out again.`); at = nextEmpty(); mark(); });
+$('#all').addEventListener('click', () => { const before = filled().length, next = pour(b.slots, list.map(c => c.id), open()[0] * per(), per()), n = next.filter(Boolean).length - before; if (!n) return say(FULL); const inside = new Set(next), left = list.filter(c => !inside.has(c.id)).length; at = null; change({ slots: next }, `${count(n)} ${n === 1 ? 'card' : 'cards'} added. ${left ? `The other ${left === 1 ? 'one doesn’t' : `${count(left)} don’t`} fit: a binder holds ${count(MOST)} cards.` : 'Undo takes them out again.'}`); at = nextEmpty(); mark(); });
 let later; $('#q').addEventListener('input', () => { clearTimeout(later); later = setTimeout(gather, 240); }); $('#tray form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(later); gather(); });
 for (const s of $$('[data-from]')) s.addEventListener('click', () => { from = s.dataset.from; $('#q').value = ''; gather(); });
 
@@ -121,7 +122,7 @@ addEventListener('keydown', e => {
 function back() { const u = undo.pop(); if (!u) return; b = { ...b, ...u }; save(); at = nextEmpty(); $('#name').value = b.name || nameless; draw(); }
 $('#undo').addEventListener('click', back); for (const a of $$('[data-go]')) a.addEventListener('click', () => go(+a.dataset.go)); $('#more').addEventListener('click', more);
 $('#name').addEventListener('change', e => { const name = e.target.value.replace(/\s+/g, ' ').trim(); if (name && name !== (b.name || nameless)) change({ name }); e.target.value = b.name || nameless; }); $('#name').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $('#name').addEventListener('focus', e => { if (!b.name) e.target.select(); });
-$('#size').addEventListener('change', e => { const size = e.target.value, first = b.slots.slice(open()[0] * per()).find(Boolean); at = null; change({ size, slots: resize(b.slots, b.size, size) }); if (first) show(b.slots.indexOf(first)); at = nextEmpty(); draw(); });
+$('#size').addEventListener('change', e => { const size = e.target.value, first = b.slots.slice(open()[0] * per()).find(Boolean); at = null; change({ size, slots: resize(b.slots, b.size, size) }, staysApart(b.slots, b.size, size) ? '' : `Pages were put together so all ${count(filled().length)} cards fit.`); if (first) show(b.slots.indexOf(first)); at = nextEmpty(); draw(); });
 $('#drop').addEventListener('click', () => { $('#sure').hidden = false; $('#drop').hidden = true; $('#no').focus(); }); $('#no').addEventListener('click', () => { $('#sure').hidden = true; $('#drop').hidden = false; $('#drop').focus(); });
 $('#yes').addEventListener('click', () => { pin({ key: `made=${b.id}` }, false); dropMade(b.id); location.href = 'collection'; });
 $('#share').addEventListener('click', async () => {

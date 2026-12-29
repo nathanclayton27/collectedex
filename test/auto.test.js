@@ -233,6 +233,12 @@ test('sources that have been silent for days are named', () => {
 
 // ---------- The workflow's helpers ----------
 
+test('a run that had to wait publishes the newest commit, not the one it was started with', async () => {
+  const { readFileSync } = await import('node:fs'), yml = readFileSync(new URL('../.github/workflows/site.yml', import.meta.url), 'utf8'), all = yml.split('uses: actions/checkout@').slice(1);
+  assert.ok(all.length >= 4); for (const x of all) assert.match(x, /^v\d+\n +with: \{ ref: '\$\{\{ github\.ref \}\}' \}\n/);
+  assert.match(yml, /concurrency:\n {2}group: pages\n {2}cancel-in-progress: false/);
+});
+
 test('the later runs of a day only build if the first one didn’t work', () => {
   const now = Date.parse('2027-02-02T01:41:00Z'), updated = '2027-02-01T20:05:00+0000', online = { built: '2027-02-01T21:30:00Z', asOf: '2027-02-01T20:05:00.000Z' };
   assert.equal(needed({ online, updated, now }), false);

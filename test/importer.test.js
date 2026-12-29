@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cellsOf, matchList, printOf, readList } from '../web/importer.js';
+import { cellsOf, matchList, printOf, readList, textOf } from '../web/importer.js';
 
 const cards = { 'obsidian-flames': [{ id: '501-n', pid: 501, name: 'Pidgeot ex', no: '164/197' }, { id: '502-n', pid: 502, name: 'Charmander', no: '026/197' }, { id: '502-r', pid: 502, name: 'Charmander', no: '026/197' }], jungle: [{ id: '601-1h', pid: 601, name: 'Clefable 1', no: '1/64' }, { id: '601-uh', pid: 601, name: 'Clefable 1', no: '1/64' }, { id: '602-1', pid: 602, name: 'Clefable 17', no: '17/64' }, { id: '602-u', pid: 602, name: 'Clefable 17', no: '17/64' }], deoxys: [{ id: '701-h', pid: 701, name: 'Rayquaza ★', no: '107/107' }] };
 const world = { all: { sets: Object.entries(cards).map(([slug, l]) => [slug, l.map(c => `${c.id}|1|2|`).join(';')]) }, sets: [{ slug: 'obsidian-flames', name: 'Obsidian Flames', code: 'OBF' }, { slug: 'jungle', name: 'Jungle', code: 'JU' }, { slug: 'deoxys', name: 'Deoxys', code: 'DX' }], cardsOf: async s => cards[s] };
@@ -24,4 +24,10 @@ test('something else isn’t a list of cards', () => { for (const x of ['', 'hel
 test('numbers after a #, quantities with an x, and Japanese sets', async () => {
   const r = await go('product-name,console-name,quantity\nClefable [1st Edition] #17,Pokemon Jungle,x2\nCharmander #26,Pokemon Obsidian Flames,1\nClefable #17,Pokemon Japanese Jungle,1\nClefable #1,Pokemon Jungle,0'); assert.deepEqual(r.ids, ['602-1', '502-n']); assert.deepEqual(r.missing, []);
   assert.deepEqual(readList('Name,Set,Quantity\nA,B,0\nA,Japan,1').skipped, { empty: 1, games: 0, languages: 1 });
+});
+test('letters: a file as Excel saves it, on Windows, on a Mac and as Unicode Text; "=" in front of a number', async () => {
+  const text = 'Name,Set,Number\r\nPokéNav,Jungle,88\r\nPokémon Breeder,Jungle,"=""076"""', world2 = { ...world, cardsOf: async () => [{ id: '801-n', pid: 801, name: 'PokéNav 88', no: '88/109' }, { id: '802-n', pid: 802, name: 'Pokémon Breeder 76', no: '76/102' }] };
+  const two = s => { const b = new Uint8Array(s.length * 2); [...s].forEach((c, i) => { b[2 * i] = c.charCodeAt(0) & 255; b[2 * i + 1] = c.charCodeAt(0) >> 8; }); return b; }, turned = b => b.map((x, i) => b[i ^ 1]), one = (s, e) => Uint8Array.from(s, c => c === 'é' ? e : c.charCodeAt(0));
+  const files = { 'utf-8': new TextEncoder().encode(text), 'utf-8 with a mark': new TextEncoder().encode('\ufeff' + text), Windows: one(text, 0xe9), Mac: one(text.replaceAll('\r\n', '\r'), 0x8e), 'Unicode Text': two('\ufeff' + text.replaceAll(',', '\t')), 'without a mark': two(text), 'the other way round': turned(two('\ufeff' + text)) };
+  for (const [name, bytes] of Object.entries(files)) { const r = await matchList(readList(textOf(bytes.buffer)).rows, world2); assert.deepEqual(r.found.map(f => f.id), ['801-n', '802-n'], name); }
 });

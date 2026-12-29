@@ -65,6 +65,8 @@ test('the change since last week counts only cards that were there then', async 
 
 test('a period or bracket behind a shared link does no harm', async () => {
   const { decode, encode } = await import('../web/share.js'), ids = ['42387-n', '88625-r', '246813']; for (const end of ['.', ').', '!', '”']) assert.deepEqual(decode(encode(ids) + end), decode(encode(ids)));
+  // A link that lost its end, at any letter: the cards before that are still there.
+  const many = Array.from({ length: 40 }, (_, i) => `${42000 + i * 997}-n`), code = encode(many); for (let n = 4; n < code.length; n++) { const l = decode(code.slice(0, n)); assert.ok(l.length >= Math.floor((n - 4) / 4), `${n}: ${l.length}`); assert.deepEqual(l, many.slice(0, l.length)); }
 });
 
 test('shop searches use set names the shops know', () => {

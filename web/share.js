@@ -35,9 +35,10 @@ export function encode(ids) {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+// A chat app may have stuck a period or a bracket to the end of the link, or cut it. One letter too many after groups of four holds nothing whole, and atob refuses all of it for that.
+const bytesOf = text => { const t = String(text).replace(/[^\w-]+$/, '').replace(/-/g, '+').replace(/_/g, '/'); try { return atob(t.length % 4 === 1 ? t.slice(0, -1) : t); } catch { return null; } };
 export function decode(text) {
-  // A chat app may have stuck a period or a bracket to the end of the link.
-  let raw; try { raw = atob(text.replace(/[^\w-]+$/, '').replace(/-/g, '+').replace(/_/g, '/')); } catch { return []; }
+  const raw = bytesOf(text); if (raw === null) return [];
   const ids = []; let at = 0, step = 0, by = 1;
   for (const ch of raw) {
     const b = ch.charCodeAt(0); step += (b % 128) * by; by *= 128;
@@ -56,7 +57,7 @@ export function ordered(slots) {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 export function inOrder(text, most) {
-  let raw; try { raw = atob(String(text).replace(/[^\w-]+$/, '').replace(/-/g, '+').replace(/_/g, '/')); } catch { return []; }
+  const raw = bytesOf(text); if (raw === null) return [];
   const out = []; let at = 0, n = 0, by = 1, gap = false;
   for (const ch of raw) {
     const b = ch.charCodeAt(0); n += (b % 128) * by; by *= 128; if (b > 127) { if (by > 2 ** 42) return []; continue; }

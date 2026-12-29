@@ -19,6 +19,7 @@ on:
 # Every job asks for what it needs.
 permissions: {}
 
+# One after the other, but GitHub doesn't promise in which order. So every run takes the branch as it is when it begins (ref, below), not the commit it was started with: the last one always publishes the newest.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -37,6 +38,7 @@ jobs:
       path: ${{ steps.pages.outputs.base_path }}
     steps:
       - uses: actions/checkout@v7
+        with: { ref: '${{ github.ref }}' }
       - id: pages
         uses: actions/configure-pages@v6
       - id: due
@@ -59,6 +61,7 @@ jobs:
       keep: ${{ steps.build.outputs.keep }}
     steps:
       - uses: actions/checkout@v7
+        with: { ref: '${{ github.ref }}' }
       # The machine has a Node of its own, which will do if this doesn't work some day.
       - uses: actions/setup-node@v7
         continue-on-error: true
@@ -124,6 +127,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with: { ref: '${{ github.ref }}' }
       - uses: actions/cache/restore@v6
         with:
           path: cache
@@ -154,6 +158,7 @@ jobs:
       issues: write
     steps:
       - uses: actions/checkout@v7
+        with: { ref: '${{ github.ref }}' }
       - uses: actions/cache/restore@v6
         with:
           path: cache

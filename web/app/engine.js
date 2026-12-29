@@ -393,9 +393,9 @@ useMarking({ mark(cards, on) { const was = full(), ids = cards.map(c => c.id); h
 const setMarking = on => { if (S.busy) return; redraw(() => { S.marking = on; startMarking(); }).then(() => { if (document.activeElement === document.body) $('[data-marking]', app)?.focus({ preventScroll: true }); }); };
 
 // ── routes ── ?p=charizard&line=1&kind=gold, ?set=delta-reign, ?kind=gold-star, ?t=misty, ?artist=…
-const KEYS = ['p', 'set', 'artist', 't', 'c', 'n', 'mine', 'wish', 'cards', 'made', 'plan', 'foil', 'kind']; // kind last: next to one of the others it's a filter
+const KEYS = ['p', 'set', 'artist', 't', 'c', 'n', 'mine', 'wish', 'cards', 'made', 'plan', 'foil', 'kind']; // kind last: next to one of the others it's a filter. In a kind's own binder that filter is called and: ?kind=reverse-holo&and=psychic-type
 function keyFrom(q) { const what = KEYS.find(k => q.has(k)); return what ? `${what}=${q.get(what)}` : null; }
-const filtersFrom = (q, key) => ({ line: q.get('line') === '1', form: q.get('form') ?? '', era: q.get('era') ?? '', kind: key.startsWith('kind=') ? '' : q.get('kind') ?? '', by: q.get('by') ?? '', own: { no: 'no', yes: 'yes' }[q.get('own')] ?? '', frame: q.get('frame') === '1' });
+const filtersFrom = (q, key) => ({ line: q.get('line') === '1', form: q.get('form') ?? '', era: q.get('era') ?? '', kind: q.get(key.startsWith('kind=') ? 'and' : 'kind') ?? '', by: q.get('by') ?? '', own: { no: 'no', yes: 'yes' }[q.get('own')] ?? '', frame: q.get('frame') === '1' });
 // What the address asks for: /set/aquapolis?by=dear. Shared cards stand behind #, where no server sees them.
 const ROOT = new URL('.', document.baseURI).pathname;
 function query() {
@@ -406,7 +406,7 @@ function query() {
 function addressOf(b) {
   if (S.view === 'home') return ROOT;
   const [what, slug] = b.key.split('='), own = Object.hasOwn(PLACES, what), q = new URLSearchParams(own ? {} : { [what]: slug }), f = b.filter;
-  if (f.line) q.set('line', '1'); if (f.form) q.set('form', f.form); if (f.era && b.large) q.set('era', f.era); if (f.kind && what !== 'kind') q.set('kind', f.kind); if (f.by) q.set('by', f.by); if (f.own) q.set('own', f.own); if (f.frame && b.choices?.frame) q.set('frame', '1');
+  if (f.line) q.set('line', '1'); if (f.form) q.set('form', f.form); if (f.era && b.large) q.set('era', f.era); if (f.kind) q.set(what === 'kind' ? 'and' : 'kind', f.kind); if (f.by) q.set('by', f.by); if (f.own) q.set('own', f.own); if (f.frame && b.choices?.frame) q.set('frame', '1');
   const rest = String(q); return what === 'cards' || what === 'plan' ? `${ROOT}#${rest}` : `${ROOT}${own ? pathOf(b.key) : ''}${rest && `?${rest}`}`; // no q.size: Safari 16 hasn't got it
 }
 function route(replace) { const to = addressOf(S.b), now = location.pathname + location.search + location.hash; if (new URL(to, location.href).href === location.href) return; history[replace ? 'replaceState' : 'pushState']({ from: now, ...(replace && history.state?.paper && { paper: history.state.paper }), ...(replace && history.state?.options && { options: true }) }, '', to); }
@@ -415,7 +415,7 @@ export async function getReady() { const q = query(), key = keyFrom(q), b = awai
 export async function fromAddress() {
   const mine = ++opening, q = query(), key = keyFrom(q), b = await findBinder(key); if (mine !== opening) return; // someone went on meanwhile
   if (dlg.open) { dlg.close(); S.card = null; }
-  if (!b) { look.setPlace(history.state?.place); S.view = 'home'; draw(); if (key) { say(/^mine=/.test(key) ? `No cards here yet. Open a card and choose “Add to my ${slim.matches ? 'cards' : 'collection'}”.` : /^wish=/.test(key) ? 'Your wish list is empty. Open a card and choose “Add to wish list”.' : /^made=/.test(key) ? 'That binder isn’t saved in this browser. If it’s on another device, sign in on both.' : 'There’s no binder at this address.'); history.replaceState(history.state, '', ROOT); } return; }
+  if (!b) { look.setPlace(history.state?.place); S.view = 'home'; draw(); if (key) { say(/^mine=/.test(key) ? `No cards here yet. Open a card and choose “Add to my ${slim.matches ? 'cards' : 'collection'}”.` : /^wish=/.test(key) ? 'Your wish list is empty. Open a card and choose “Add to wish list”.' : /^made=/.test(key) ? 'That binder isn’t saved in this browser. If it’s on another device, sign in on both.' : /^(cards|plan)=/.test(key) ? 'That link is incomplete. Ask for it again.' : 'There’s no binder at this address.'); history.replaceState(history.state, '', ROOT); } return; }
   Object.assign(b.filter, filtersFrom(q, key));
   try { await load(b); if (mine !== opening) return; } catch (e) { console.error(e); if (mine !== opening) return; S.view = 'home'; draw(); say('The cards didn’t load. Please try again.'); return; }
   [S.cols, S.rows] = sizeFrom(b.size || pinned(b) && b.filter.size || store.get('size', 3)); S.view = 'binder'; S.b = b; choose(b); S.spread = spreadOfFirst(history.state?.first);

@@ -43,7 +43,7 @@ body.papering{--panel:clamp(340px,28vw,400px)}
   #paper .views{width:100%}#paper .views button{flex:1;padding:0 6px}
   #paper .looks [role=group]{gap:4px}#paper .more-set{justify-content:space-between}
   /* the pages get the room of the bars above and below them */
-  body.papering #app[data-look=art] .binder :is(.bar,.filters,.under){display:none}
+  body.papering #app[data-look=art] .binder :is(.bar,.filters,.foot .under){display:none}
   body.papering #app[data-look=art] .view.binder{grid-template:12px 0 1fr auto/1fr auto 1fr;padding-bottom:26px}
   body.papering #app[data-look=art] .binder .book{--chrome:112px;--pads:26px;--pw:max(190px*min(1,var(--ratio)/.75),min((100cqw - var(--pads))/var(--sides),(100cqh - var(--chrome) - var(--more,0px))*var(--ratio)))}
 }

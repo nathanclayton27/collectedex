@@ -1,21 +1,27 @@
 // Cards from another app's list (CSV) for "My collection". Everything happens in the browser: the file isn't sent anywhere.
 // TCGplayer's own lists say the product number, which is ours too. The others say set, number and name, in columns with all kinds of names.
+//   textOf(bytes)               → the file's text, however the program that wrote it saves letters
 //   readList(text)              → { columns, rows: [{ pid, name, set, no, print, count }], skipped: { empty, games, languages } }, or null when it isn't a list of cards
 //   matchList(rows, { all, sets, cardsOf }) → { found: [{ row, id, open }], missing: [{ row, why }] }     open: the file didn't say which printing. all: data/all.json, sets: [{ slug, name, code }], groups: [[TCGplayer's name of a set, slug]] (data/groups.json), cardsOf: slug → that set's cards
 const plain = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
 
+// Excel saves a CSV in the letters of Windows (é is one byte) or, as "Unicode Text", with two bytes for each; Excel for Mac has letters and line ends of its own.
+export function textOf(bytes) {
+  const b = new Uint8Array(bytes), as = (kind, o) => new TextDecoder(kind, o).decode(b); if (b[0] === 0xff && b[1] === 0xfe || b.length > 3 && b[0] && !b[1] && b[2] && !b[3]) return as('utf-16le'); if (b[0] === 0xfe && b[1] === 0xff || b.length > 3 && !b[0] && b[1] && !b[2] && b[3]) return as('utf-16be');
+  try { return as('utf-8', { fatal: true }); } catch { return as(b.includes(13) && !b.includes(10) ? 'macintosh' : 'windows-1252'); }
+}
 // Commas, semicolons or tabs, with quotes around cells that need them.
 export function cellsOf(text) {
-  text = text.replace(/^\ufeff/, ''); const said = /^sep=(.)\r?\n/i.exec(text); if (said) text = text.slice(said[0].length);
+  text = text.replace(/^\ufeff/, '').replace(/\r(?!\n)/g, '\n'); const said = /^sep=(.)\r?\n/i.exec(text); if (said) text = text.slice(said[0].length);
   const top = text.slice(0, 4000).split(/\r?\n/).slice(0, 5).join('\n').replace(/"[^"]*"/g, ''), by = said?.[1] ?? [',', ';', '\t'].map(c => [c, top.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
-  const rows = []; let row = [], cell = '', quoted = false;
+  const rows = [], whole = s => s.trim().replace(/^="?(.*?)"?$/, '$1'); let row = [], cell = '', quoted = false; // ="058" keeps the 0 in Excel
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
-    else if (c === '"' && !cell.trim()) { quoted = true; cell = ''; } else if (c === by) { row.push(cell.trim()); cell = ''; }
-    else if (c === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; } else if (c !== '\r') cell += c;
+    else if (c === '"' && !cell.trim()) { quoted = true; cell = ''; } else if (c === by) { row.push(whole(cell)); cell = ''; }
+    else if (c === '\n') { row.push(whole(cell)); rows.push(row); row = []; cell = ''; } else if (c !== '\r') cell += c;
   }
-  if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+  if (cell || row.length) { row.push(whole(cell)); rows.push(row); }
   return rows.filter(r => r.some(Boolean));
 }
 
@@ -84,11 +90,11 @@ export async function matchList(rows, { all, sets, groups = [], cardsOf }) {
     if (!slug) { missing.push({ row: r, why: 'set' }); continue; } if (!perSet.has(slug)) perSet.set(slug, []); perSet.get(slug).push(r);
   }
   for (const [slug, list] of perSet) {
-    const cards = await cardsOf(slug);
+    const cards = (await cardsOf(slug)).map(c => ({ c, w: words(c.name), no: [bareNo(c.pn ?? c.no), bareNo(c.no)] })); // once, not for every line of a long file
     for (const r of list) {
-      const no = bareNo(r.no || /(?:^|[\s(#-])([A-Z]{0,4}\d+[a-z]?)\s*\/\s*[A-Z]*\d+/.exec(r.name)?.[1] || /#\s?([A-Z]{0,4}\d+[a-z]?)\b/.exec(r.name)?.[1]), mine = words(r.name), like = c => { const w = words(c.name); let n = 0; for (const x of mine) if (w.has(x)) n++; return mine.size ? n / Math.max(mine.size, w.size) : 0; };
+      const no = bareNo(r.no || /(?:^|[\s(#-])([A-Z]{0,4}\d+[a-z]?)\s*\/\s*[A-Z]*\d+/.exec(r.name)?.[1] || /#\s?([A-Z]{0,4}\d+[a-z]?)\b/.exec(r.name)?.[1]), mine = words(r.name), like = w => { let n = 0; for (const x of mine) if (w.has(x)) n++; return mine.size ? n / Math.max(mine.size, w.size) : 0; };
       // The number has to fit and the name has to be alike. Without a number the name has to be the same, and only one card may have it.
-      const near = cards.filter(c => no ? bareNo(c.pn ?? c.no) === no || bareNo(c.no) === no : true).map(c => [c, like(c)]).filter(([, l]) => no ? l >= .34 || !mine.size : l === 1), best = Math.max(0, ...near.map(x => x[1])), hits = closest(near.filter(x => x[1] === best).map(x => x[0]), r);
+      const near = cards.filter(x => no ? x.no.includes(no) : true).map(x => [x.c, like(x.w)]).filter(([, l]) => no ? l >= .34 || !mine.size : l === 1), best = Math.max(0, ...near.map(x => x[1])), hits = closest(near.filter(x => x[1] === best).map(x => x[0]), r);
       if (!hits.length || (!no && new Set(hits.map(c => c.pid)).size > 1)) { missing.push({ row: r, why: no || hits.length < 2 ? 'card' : 'several' }); continue; }
       take([...new Set(hits.map(c => c.id))], r);
     }
