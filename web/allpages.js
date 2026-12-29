@@ -1,13 +1,14 @@
 // All pages of a binder at once: the book gets smaller until every page is on the screen, and the pockets carry number and name instead of pictures. There it can be searched, and a tap on a pocket leads to its page.
 // engine.js opens and closes it like Print and Picture, with a step of its own in the browser's history, and lends it what it needs. Loaded when it's first asked for.
 // A binder can have thousands of pages, so only those near the screen are in the document. What can be worked out without a page is in allpagesplan.js.
+import { style } from './get.js';
 import { $, $$, app, calm, count, esc, limit, ownSwipe, phone, picture, play, S, signs } from './app/base.js';
 import { owned, titleOf, worth } from './app/data.js';
 import { badgePicture, symbolsOf } from './app/symbols.js';
 import { fit, slim, finder, kindOf, near, numberOf, placeOf, rowsOf, shape, spotOf } from './allpagesplan.js';
 import { have } from './pages.js';
 
-let css; export const ready = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./allpages.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); css = null; no(Error('allpages.css')); }; document.body.append(l); });
+let css; export const ready = () => css ??= style(new URL('./allpages.css', import.meta.url)).catch(e => { css = null; throw e; });
 export const covers = () => true; // it lies over the whole binder, whose pages stay as they are underneath
 
 const line = (d, w = 20) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;

@@ -1,4 +1,5 @@
 // Small things every part of the app uses: finding elements, text, money, saved settings, motion, and the shared state.
+import { lazy } from '../get.js';
 import { fits, kept } from '../pages.js';
 import { other } from '../pictures.js';
 import { alarm, coming, LATE, lateAfter } from '../late.js';
@@ -52,7 +53,7 @@ const quiet = url => performance.now() - (heard.get(host(url)) ?? 0) > LATE;
 const host = url => new URL(url).host, slips = new Map(), tired = url => (slips.get(host(url)) ?? 0) >= 3;
 export const find = src => src.includes('#v=') ? stamped(src) : plain(src);
 // A version with a stamp on the scan of another one. If the drawing doesn't work out, the plain scan will do.
-async function stamped(src) { const at = src.indexOf('#v='), key = src.slice(at + 3), kit = import('../stamps.js').then(m => { m.ahead(key)?.catch(() => {}); return m; }); kit.catch(() => {}); const i = await picture(src.slice(0, at)); if (!i) return null; try { return await (await kit).withStamp(i, key, picture); } catch { return i; } }
+async function stamped(src) { const at = src.indexOf('#v='), key = src.slice(at + 3), kit = lazy(() => import('../stamps.js')).then(m => { m.ahead(key)?.catch(() => {}); return m; }); kit.catch(() => {}); const i = await picture(src.slice(0, at)); if (!i) return null; try { return await (await kit).withStamp(i, key, picture); } catch { return i; } }
 const plain = src => new Promise(done => {
   const twin = other(src), swap = twin && tired(src) && !tired(twin), [a, b] = swap ? [twin, src] : [src, twin];
   let open = b ? 2 : 1, late, second = false; const t0 = performance.now(), tries = [];

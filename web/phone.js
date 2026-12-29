@@ -1,5 +1,6 @@
 // What only a phone has: the sheet of options under a binder's page, and sheets that follow the finger. Loaded when a card or the options are opened there.
 // engine.js opens and closes them and keeps the browser's history in step; their buttons are the ones a computer has in its bars, with the same names.
+import { lazy } from './get.js';
 import { $, $$, app, calm, count, esc, lead, offerTour, S, total } from './app/base.js';
 import { byId, owned, pinned, sparesOf, worth } from './app/data.js';
 import { ownForm, sketch } from './app/sizes.js';
@@ -98,7 +99,7 @@ export function openOptions(lent) {
     else if (at('[data-mark-all]')) { const go = api.markAll; api.close().then(go); }
   });
   sheet.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); shut(); } e.stopPropagation(); }); // the arrows would turn the pages behind it
-  if (S.mode !== 'list') import('./allpages.js').then(m => m.ready()).catch(() => {}); // one tap away: it's there when it's asked for
+  if (S.mode !== 'list') lazy(() => import('./allpages.js')).then(m => m.ready()).catch(() => {}); // one tap away: it's there when it's asked for
   $('[data-options]', app)?.setAttribute('aria-expanded', true); void sheet.offsetHeight; for (const x of [sheet, shade]) x.classList.add('in'); $('.shut', sheet).focus({ preventScroll: true }); lead($('.chips [aria-pressed=true]', sheet), false);
 }
 // Says whether it was open. The page behind can be used at once, while it's still on its way down.

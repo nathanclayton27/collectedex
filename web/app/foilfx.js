@@ -9,6 +9,7 @@
 //
 // Real foil doesn't move: the pattern stands still on the card, and the angle decides which parts light up, and in which color.
 
+import { getFile } from '../get.js';
 import { ballSheet } from './balls.js';
 import { cosmosSheet, layOf, starSheet, starsOf } from './cosmos.js'; const PIECE = v => v === 1 ? 'round' : v < 0 || v > 3 ? 'fine' : 'old';
 import { ART } from './foilart.js';
@@ -34,7 +35,7 @@ const STAMPS = {
   'Legend Maker': [12, .664, .397, .915, .4605], 'Holon Phantoms': [13, .701, .389, .907, .462], 'Crystal Guardians': [14, .664, .376, .905, .4595], 'Dragon Frontiers': [15, .6, .4005, .908, .4585], 'Power Keepers': [16, .65, .373, .899, .453],
 };
 const PICTURE = [.928, .467]; // the lower right corner of the picture on a Pokémon card of that time
-const hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 997; return h / 997; };
+const hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 997; return h * 617 % 997 / 997; }; // 617: cards with product numbers one after the other are far apart
 
 // Cards of the 30th Celebration have a stamp, Pikachu's head with a 30, printed flat on the foil. Where its middle is, in card widths: mostly at .871, .64; [how far down, the cards], with a minus on the left.
 const THIRTY = [[-0.64, 712952, 696835, 714386], [0.7, 716515, 716516, 716517, 729919, 729918, 729917], [0.68, 716218, 716219, 716220, 717605, 717610, 714372, 716158, 716163, 716195, 716203, 716205], [0.73, 696683, 716223, 696685, 716225, 716226, 716227, 716228, 716229, 716230, 712953, 712954, 717603, 716232, 716233, 714373], [0.76, 716222, 716207], [0.79, 696684, 716224, 714360, 714358, 716231, 716210], [0.82, 717621], [0.81, 696686], [0.59, 716156, 716157, 716160, 716193, 716197, 716206], [0.75, 716159], [-0.68, 716161, 716194, 716196, 716198], [0.49, 716191], [0.8, 716202], [-0.76, 716204], [-0.65, 716208], [0.77, 716209]], NO_THIRTY = [712934, 716309, 712935, 712936, 716310, 712937, 716311, 712938, 716312, 712939, 712940, 712941, 716313, 696680, 696681, 712942, 712943, 712944, 712945, 712946, 712947, 712948, 716314, 716315, 696682, 716316, 712949, 712950, 716317, 716318, 716221, 696687, 696688, 717609, 717608, 717607, 716200];
@@ -197,7 +198,7 @@ const groups = new Map(), outlines = new Map();
 export function maskOf(c) {
   const { gid, pid, area } = c; if (!area?.subject || !gid) return Promise.resolve(null);
   if (!outlines.has(pid)) {
-    if (!groups.has(gid)) groups.set(gid, fetch(`data/masks/${gid}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }));
+    if (!groups.has(gid)) groups.set(gid, getFile(`data/masks/${gid}.json`, r => r.json()).catch(e => { groups.delete(gid); throw e; }));
     outlines.set(pid, groups.get(gid).then(all => { const t = all[pid]; if (!t || /t/i.test(t[0]) !== (area.at[3] - area.at[1] > .9)) return null; const [w, h] = SIZES[t[0]], data = outlineOf(t.slice(1), w, h); for (let i = 0; i < data.length; i++) data[i] *= 255; return { w, h, data }; }).catch(() => { groups.delete(gid); outlines.delete(pid); return null; }));
   }
   return outlines.get(pid);
@@ -382,13 +383,13 @@ export const FOILFX = `
   }
   // The golden border of the 30th Celebration's reprints; on the e-Reader card it reaches far in on the left and at the bottom.
   float fxRim(vec2 u){ return fxa.x > .5 ? max(max(step(u.x, .122), step(.953, u.x)), max(step(u.y, .0475), step(1.264, u.y))) : step(min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y)), .040); }
-${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = '0.', last = '', rest = .85 }], i) => `  #${i ? 'el' : ''}if FX == ${i + 1} // ${key}
+${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = '0.', last = '', rest = .85, loose }], i) => `  #${i ? 'el' : ''}if FX == ${i + 1} // ${key}
   #define GRIT ${typeof grit === 'number' ? grit.toFixed(2) : `(${grit})`}
   #define TINT ${typeof tint === 'number' ? tint.toFixed(2) : `(${tint})`}
   const float WORDS = ${words.toFixed(1)};
   float fxOver(){ return ${over}; }
   float fxRest(){ return ${typeof rest === 'number' ? rest.toFixed(2) : rest}; }
-  vec4 fxFoil(vec2 u, vec2 H){ vec3 F = vec3(0.); float tone = 1.;${draw}return vec4(F, tone); }
+  vec4 fxFoil(vec2 u, vec2 H){ vec3 F = vec3(0.); float tone = 1.;${loose ? ' u += vec2(fract(fxa.w * 7.3), fract(fxa.w * 31.7)) * 1.6;' : ''}${draw}return vec4(F, tone); }
   void fxLast(vec3 c, vec2 u, vec3 F, inout vec3 lit, inout float m){${last}}
 `).join('')}  #else // no foil
   #define GRIT 0.

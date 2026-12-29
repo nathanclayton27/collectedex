@@ -1,5 +1,6 @@
 // The bar with the four places: Binders, Search, Add cards, My cards. It's in the HTML of every page (build/bar.js); this makes it work. On a phone it isn't on a binder's page, which has a bar of its own.
 // Search and Add cards open above it, and the page stays. On a phone the search is the whole screen and Add cards a page. Binders and My cards have a hand of cards behind them: dock.js, loaded when the pointer comes near or a finger holds.
+import { lazy } from './get.js';
 import { keepPlace } from './keepplace.js';
 const phone = matchMedia('(max-width:559px)'), app = document.getElementById('app'), html = document.documentElement, bar = document.querySelector('.places'), still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const X = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -47,7 +48,7 @@ function build() {
 }
 // The part of the screen a keyboard leaves: --y and --h, and --k is how much it takes.
 export function keyboard(box) { const v = visualViewport, fit = () => { if (v && v.scale > 1.01) return; const h = v?.height ?? innerHeight, y = Math.max(0, v?.offsetTop ?? 0); for (const [k, n] of [['--h', h], ['--y', y], ['--k', Math.max(0, innerHeight - h - y)]]) box.style.setProperty(k, `${n}px`); box.classList.toggle('keys', !!v && innerHeight - v.height > 120); }; for (const on of ['resize', 'scroll']) v?.addEventListener(on, fit); addEventListener('resize', fit); fit(); box.fit = fit; }
-const load = () => came ??= import(SEEK).then(m => { m.start(box, phone); return m; }).catch(e => { came = null; console.warn(e); box.querySelector('.before').innerHTML = `<p>${navigator.onLine === false ? 'There’s no internet right now, and the search needs it.' : 'The search didn’t load. Please try again.'}</p>`; return { typed() {}, open() {} }; });
+const load = () => came ??= lazy(() => import(SEEK), true).then(m => { m.start(box, phone); return m; }).catch(e => { came = null; console.warn(e); box.querySelector('.before').innerHTML = `<p>${navigator.onLine === false ? 'There’s no internet right now, and the search needs it.' : 'The search didn’t load. Please try again.'}</p>`; return { typed() {}, open() {} }; });
 const SEEK = './seek.js', QUICK = './dock-add.js', HAND = './dock.js', ENGINE = './app/engine.js', FRESH = './fresh.js'; // not written into the import: the want list keeps all files it names for offline (build/offline.js), and these are of no use there
 function show(at) { box.fit(); if (phone.matches) box.showModal(); else box.show(); shade(!phone.matches); at.focus({ preventScroll: true }); }
 export function find(words, back) {
@@ -61,7 +62,7 @@ export const leave = () => { if (box?.open) box.close(); };
 export function put(back) {
   if (!back) { const { seek, ...was } = history.state ?? {}; history[typeof seek === 'string' ? 'replaceState' : 'pushState']({ ...was, add: true }, ''); } leave(); hand?.then(m => m.shut());
   if (!quick) { quick = document.createElement('dialog'); quick.id = 'quick'; quick.tabIndex = -1; quick.setAttribute('aria-label', 'Add cards'); document.body.append(quick); keyboard(quick); quick.addEventListener('close', () => { if (!box?.open) shade(false); mark(); if (history.state?.add === true) history.back(); }); }
-  shade(true); mark('add'); import(QUICK).then(m => { if (history.state?.add !== true) return; m.open(quick); mark('add'); }).catch(e => { console.warn(e); location.href = 'collection#numbers'; });
+  shade(true); mark('add'); lazy(() => import(QUICK)).then(m => { if (history.state?.add !== true) return; m.open(quick); mark('add'); }).catch(e => { console.warn(e); location.href = 'collection#numbers'; });
 }
 const shutQuick = () => { if (quick?.open) quick.close(); };
 addEventListener('popstate', () => { const s = history.state; if (typeof s?.seek !== 'string') leave(); else if (!box?.open) find(s.seek, true); if (s?.add !== true) { if (quick?.open) shutQuick(); else if (!box?.open && dim?.classList.contains('shuts')) { shade(false); mark(); } } else if (!quick?.open && !phone.matches) put(true); });
@@ -69,8 +70,11 @@ addEventListener('popstate', () => { const s = history.state; if (typeof s?.seek
 addEventListener('keydown', e => { const d = [box, quick].find(x => x?.open); if (!d || phone.matches || e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); const k = d === box ? 'search' : 'add'; d.close(); bar.querySelector(`[data-place=${k}]`).focus({ preventScroll: true }); }, true);
 addEventListener('focusin', e => { const d = [box, quick].find(x => x?.open); if (d && !phone.matches && !d.contains(e.target) && !bar.contains(e.target) && e.target !== document.body && e.target.matches?.(':focus-visible')) d.close(); });
 
+// Tab in Firefox: what's partly in sight already stays where it is, and that can be a strip above the bar. It's brought up here, as other browsers do it.
+let tab = -1e4; if (/Firefox/.test(navigator.userAgent)) { addEventListener('keydown', e => { if (e.key === 'Tab') tab = performance.now(); }, true); addEventListener('focusin', e => { if (performance.now() - tab < 300 && !e.target.closest?.('dialog,.places,.hand')) e.target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }); }
+
 // ── the hand of cards ──
-let hand = null; const wants = () => hand ??= import(HAND).then(m => { m.begin({ bar, app, phone, shade, busy: () => !!(box?.open || quick?.open), kind }); return m; }).catch(e => { hand = null; console.warn(e); return { shut() {}, first() {} }; });
+let hand = null; const wants = () => hand ??= lazy(() => import(HAND)).then(m => { m.begin({ bar, app, phone, shade, busy: () => !!(box?.open || quick?.open), kind }); return m; }).catch(e => { hand = null; console.warn(e); return { shut() {}, first() {} }; });
 if (bar) {
   const near = e => { if (e.pointerType !== 'mouse') return; const r = bar.getBoundingClientRect(); if (!r.width || e.clientY < r.top - 90 || e.clientX < r.left - 90 || e.clientX > r.right + 90) return; removeEventListener('pointermove', near); wants().then(m => m.first(e)); };
   addEventListener('pointermove', near, { passive: true }); bar.addEventListener('contextmenu', e => { if (e.pointerType !== 'mouse') e.preventDefault(); });
@@ -84,7 +88,7 @@ if (bar) {
 // ── one kind of binder on the front page ── From another page it's an address: ./#sets.
 export const KINDS = { pokemon: 'p', sets: 'set', trainers: 't', artists: 'artist', kinds: 'kind', collections: 'c' };
 export async function kind(name) {
-  if (app.dataset.view === 'binder') { const { goHome } = await import(ENGINE); await goHome(); }
+  if (app.dataset.view === 'binder') { const { goHome } = await lazy(() => import(ENGINE)); await goHome(); }
   const tab = document.querySelector(`.view.home [data-tab="${KINDS[name]}"]`); tab?.click(); document.querySelector('.view.home .browse')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' }); tab?.focus({ preventScroll: true });
 }
 

@@ -1,5 +1,6 @@
 // All Pokémon on one wall: a card for each, someone's own ones in color, the others in gray. Drawn on one canvas; around the pointer or the finger the cards grow, as under a lens, and the whole wall comes closer with two fingers, the wheel or the buttons.
 // Which card is whose and where they hang: walldata.js. Their pictures: wallpics.js. What's chosen is kept as binder-wall: { Pokémon's number: card's id }.
+import { getFile, lazy } from './get.js';
 import { $, $$, calm, clamp, count, esc, ownSwipe, picture, play, store } from './app/base.js';
 import { fewCards, inDex, owned } from './app/data.js';
 import { fullOf } from './app/pace.js';
@@ -174,8 +175,8 @@ globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch
 try {
   const { of } = await getJson('data/wall.json'); blocks.width = ROW * 2 * BW; blocks.height = Math.ceil(of.length / ROW) * BH; T = of.map((t, i) => ({ ...t, i, look: null, look0: lookOf(t), x: 0, y: 0, pop: -1e5, late: 0 })); names = new Map(T.map(t => [t.slug, t])); for (const t of T) put(t, null); text($('#all'), count(T.length)); $('#mons').innerHTML = T.map(t => `<option value="${esc(t.name)}">`).join(''); text($('#load'), '');
   have.list(); lay(); whose(); if (!calm.matches) { for (const t of T) { t.fx = W / 2 + (t.tx - W / 2) * .1; t.fy = H / 2 + (t.ty - H / 2) * .1; } t0 = performance.now(); fresh = false; } settle(); wake(); sync();
-  if (!navigator.connection?.saveData) fetch('data/wall-dots.bin').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (!b) return; dots = new Uint8Array(b); for (const t of T) paintIn(t); redraw(); }).catch(() => {}); // without them the five colors stay
+  if (!navigator.connection?.saveData) getFile('data/wall-dots.bin', r => r.arrayBuffer()).then(b => { dots = new Uint8Array(b); for (const t of T) paintIn(t); redraw(); }).catch(() => {}); // without them the five colors stay
 } catch (e) { console.warn(e); text($('#load'), lost('The wall didn’t load. Please reload the page.')); }
-if (cloud && saved.get(SESSION)) import('./account.js').then(m => m.account({ cloud, redraw: () => { whose(); if (T.length) assign(); } })).catch(console.warn);
+if (cloud && saved.get(SESSION)) lazy(() => import('./account.js')).then(m => m.account({ cloud, redraw: () => { whose(); if (T.length) assign(); } })).catch(console.warn);
 // For the tests: how it's seen right now, and where one of them is.
 cv.look = slug => { const t = names.get(slug), a = wide() * CARD; return { ...v, wide: a, most: most(), lens, D, near: near?.slug ?? null, open: open?.slug ?? null, lit: lit.size, own: T.filter(t => t.own).length, moving: !!(id || fly || glide), by, ...(t && { at: [v.x + t.x * v.z, v.y + t.y * v.z], on: lit.has(t), card: t.card?.id ?? null, src: t.src, here: P.has(t.src), i: [t.p.c, t.p.r] }) }; };

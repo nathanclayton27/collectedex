@@ -1,5 +1,6 @@
 // Every set by year (sets.html). The strips are in the page already (build/years.js); this opens and closes them, fetches the pictures of the open one, says how much of each set someone has, and shows a set up close.
 // The address says what's open: sets#2004, and sets#2004/hidden-legends for a set, so Back, a reload and a shared link find it again.
+import { lazy } from './get.js';
 import { $, $$, calm, clamp, count, esc, ownSwipe, picture, play } from './app/base.js';
 import { getJson, have, store } from './pages.js';
 import { address, large } from './pictures.js';
@@ -81,7 +82,7 @@ let turn = 0;
 async function rings() {
   const ids = have.list(), t = ++turn; if (!ids.length) { own = null; for (const x of $$('.ring,.has', rows)) x.remove(); rows.classList.remove('owns'); return; }
   try {
-    const [{ collect }, all] = await Promise.all([import('./tally.js'), getJson('data/all.json')]); if (t !== turn) return; const tiles = $$('.tile', rows), got = collect({ all, sets: tiles.map(a => ({ slug: slug(a) })), eras: [], pokemon: [], ids, prizes: store.get('binder-prizes') === 'true' });
+    const [{ collect }, all] = await Promise.all([lazy(() => import('./tally.js')), getJson('data/all.json')]); if (t !== turn) return; const tiles = $$('.tile', rows), got = collect({ all, sets: tiles.map(a => ({ slug: slug(a) })), eras: [], pokemon: [], ids, prizes: store.get('binder-prizes') === 'true' });
     own = new Map(got.sets.map(r => [r.key.slice(4), r])); rows.classList.add('owns');
     for (const a of tiles) { const r = own.get(slug(a)), full = r && r.have === r.cards; $('.ring', a)?.remove(); $('.has', a)?.remove(); a.insertAdjacentHTML('beforeend', `<i class="ring${full ? ' full' : ''}" style="--v:${r ? Math.max(3, r.have / r.cards * 100) : 0}"></i>`); $('.tx', a).insertAdjacentHTML('beforeend', `<span class="sr has">. ${owned(a)}</span>`); }
     ends(); if (box.open) draw(last);

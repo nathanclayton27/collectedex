@@ -113,6 +113,9 @@ const fitted = (box, from, to) => box.map((v, i) => { const a = i % 2; return to
 // hexagons of Shrouded Fable draw them (foilart.js, chains, which finds the parts by itself). Golden and futuristic ones are foil all over.
 const ENERGY_NOW = ({ name, set, d, type, variant = '' }) => d >= 202002 && BASIC_ENERGY.test(name) && (type === 'Common' || set === 'Crown Zenith' && type === 'Ultra Rare') && !(set === 'Scarlet & Violet Energies' && /reverse/i.test(variant) && / [1-8]$/.test(name)), ENERGY_BOX = name => /^Basic /.test(name) ? [3.9, 13.6, 96, 92.5] : [3.9, 6.8, 95.8, 93]; // since 2023, before
 
+// Energy from the League, 2002: foil only under the bar with the name, and the ball is flat (photos of all six, poke-collect.com).
+const ENERGY_LEAGUE = ({ name, set = '', d }) => /^League & Championship/.test(set) && d < 200300 && BASIC_ENERGY.test(name) ? [5, 16, 94.8, 95.9] : null;
+
 const ALL = [0, 0, 1, 1], SHAPES = ['window', 'frame', 'reverse', 'full', 'inner'];
 const share = list => list.map(x => +(x / 100).toFixed(4));
 
@@ -169,7 +172,7 @@ const foilBorder = d => (d >= 200205 && d < 200209) || (d >= 200306 && d < 20040
 function shapeOf(card, how, key) {
   const { name, set, d, type } = card;
   if (/^Victory Cup\b/.test(name)) return 'reverse'; // foil everywhere but in the picture (photo of a graded BW30)
-  if (BASIC_ENERGY.test(name) && !SPECIAL_DM(card)) return ENERGY_NOW(card) ? 'window' : key === 'sv' || (how === 'r' && foilBorder(d)) ? 'full' : 'inner';
+  if (BASIC_ENERGY.test(name) && !SPECIAL_DM(card)) return ENERGY_NOW(card) || ENERGY_LEAGUE(card) ? 'window' : key === 'sv' || (how === 'r' && foilBorder(d)) ? 'full' : 'inner';
   if (how === 'r') {
     if (d < 200406 || d >= 200705) return 'reverse';
     return type === 'Holo Rare' && /δ/.test(name) ? 'frame' : 'window'; // from Hidden Legends to Power Keepers the foil is in the picture
@@ -202,8 +205,8 @@ export function foilOf(card) {
   const part = card.sp?.length > 0 || !ENERGY.test(card.name) ? card.sp?.length === 0 ? 't' : 'p' : 's';
   // The border is foil too on full cards, and on reverse cards before 2004.
   const bare = shape === 'full' || (shape === 'reverse' && foilBorder(card.d)); // since 2023 a reverse holo's border is gray print, not foil (photos from Paldea Evolved to Ascended Heroes, and The Pokémon Company's own animation)
-  const foil = { kind: shape === 'inner' ? 'full' : shape, box: share(box.length ? box : ENERGY_NOW(card) ? ENERGY_BOX(card.name) : card.type === 'Amazing Rare' ? AMAZING : card.type === 'Prism Rare' ? fitted(PRISM[part], LAYOUTS.sm.e, layout.e) : shape === 'reverse' && (part === 'p' ? FRAMED[key] : part === 't' && FRAMED_T[key.slice(0, 2)] ? fitted(FRAMED_T[key.slice(0, 2)], LAYOUTS[key.slice(0, 2)].e, layout.e) : key === 'swsh' && ABOVE(card) && LOWER[part]) || layout[part]), edge: bare ? ALL : share(key === 'ecard' && how === 'r' ? LAYOUTS.crystal.e : layout.e) }; // e-Reader reverse holos: foil up to the yellow frame, like crystal cards
-  if (/ LV\.? ?X\b/i.test(card.name) && shape === 'frame' && key === 'dp') foil.gem = share(LEVELUP);
+  const foil = { kind: shape === 'inner' ? 'full' : shape, box: share(box.length ? box : ENERGY_NOW(card) ? ENERGY_BOX(card.name) : ENERGY_LEAGUE(card) ? ENERGY_LEAGUE(card) : card.type === 'Amazing Rare' ? AMAZING : card.type === 'Prism Rare' ? fitted(PRISM[part], LAYOUTS.sm.e, layout.e) : shape === 'reverse' && (part === 'p' ? FRAMED[key] : part === 't' && FRAMED_T[key.slice(0, 2)] ? fitted(FRAMED_T[key.slice(0, 2)], LAYOUTS[key.slice(0, 2)].e, layout.e) : key === 'swsh' && ABOVE(card) && LOWER[part]) || layout[part]), edge: bare ? ALL : share(key === 'ecard' && how === 'r' ? LAYOUTS.crystal.e : layout.e) }; // e-Reader reverse holos: foil up to the yellow frame, like crystal cards
+  if (/ LV\.? ?X\b/i.test(card.name) && (shape === 'frame' && key === 'dp' || key === 'swsh')) foil.gem = share(key === 'dp' ? LEVELUP : [7.6, 81.8, 92.4, 87.4]); // Zacian SWSH135, whose silver border is flat
   if (how === 'h' && shape === 'window' && part === 't' && card.d >= 201311 && /^bw/.test(key)) foil.gem = [...share(fitted(RULEBAR, LAYOUTS.bw.e, layout.e)), -9, -9, 2, 2]; // the 2: its letters are dark
   foil.how = how; if (part === 's' && foil.kind === 'reverse' && key === 'swsh' && ABOVE(card)) foil.edge[3] = .930;
   if (part === 's' && foil.kind === 'reverse' && key === 'sv') foil.low = 1; // only the field with the text is foil (photo of Voltaic Lightning Energy 84); foilfx.js draws it, with the letters of the bar at the top

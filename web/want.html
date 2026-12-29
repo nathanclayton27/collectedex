@@ -35,14 +35,7 @@
 </main>
 {{{bar}}}
 <dialog id="large" aria-label="The card, larger"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><figure><img alt=""><figcaption></figcaption></figure></dialog>
-<script>
-// Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
-addEventListener('error', function (e) {
-  if (window.fits || !(e.error instanceof SyntaxError) || !/import|export|module/i.test(e.message)) return;
-  try { if (sessionStorage.getItem('binder-again')) return; sessionStorage.setItem('binder-again', 1); } catch (x) { return; }
-  Promise.all(performance.getEntriesByType('resource').filter(function (r) { return /\.js$/.test(r.name); }).map(function (r) { return fetch(r.name, { cache: 'reload' }); })).then(function () { location.reload(); });
-}, true);
-</script>
+{{{again}}}
 <!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
 <!--end--><script type="module" src="web/want.js"></script>
 <script type="module" src="web/places.js"></script>

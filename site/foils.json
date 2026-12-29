@@ -568,11 +568,19 @@
     ]
    },
    {
-    "title": "Celebrations promos in old layouts",
+    "title": "Celebrations promos in old layouts, and Pikachu SWSH153",
     "look": "Cosmos: tiny specks, dots and a few discs up to .05 wide",
     "where": "137, 138: picture, Pokémon flat. 136: Mimikyu itself and the golden border. 132: picture and border",
     "sure": "photo",
     "sources": [
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2022/05/EN_135SWSH.jpg",
+      "shows": "Zacian LV.X SWSH135: cosmos in the picture and in the bar with the rule"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2024/08/EN_153SWSH.jpg",
+      "shows": "Pikachu SWSH153 of the Holiday Calendar: cosmos in the picture"
+     },
      {
       "url": "https://bleedingcool.com/wp-content/uploads/2021/10/IMG_4876.jpeg",
       "shows": "Light Toxtricity SWSH137: cosmos"
@@ -782,6 +790,48 @@
      {
       "url": "https://www.elitefourum.com/uploads/default/original/3X/f/5/f5405382b3c428d5ac9a4841a092bc9a20c4b8ab.jpeg",
       "shows": "Victory Cup BW30, 2nd place, graded (elitefourum.com 38464): a crossed weave around the picture, faint in this light; the picture is flat"
+     }
+    ]
+   }
+  ],
+  "league-first": [
+   {
+    "title": "Energy from the League, 2002",
+    "look": "The old cosmos in small squares, as on the holos of 2000 to 2002: dust, diamonds, discs and stars, now and then a spiral galaxy.",
+    "where": "the field under the bar with the name; the ball, the bar and the border are flat, on Recycle Energy the three arrows and the text, too",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://poke-collect.com/products/fire-energy-wotc-2002-league-promo-league-championship-cards-holofoil",
+      "shows": "photos of all seven, Grass, Fire, Water, Lightning, Psychic, Fighting and Recycle"
+     }
+    ]
+   }
+  ],
+   "league-patches": [
+   {
+    "title": "Basic Energy from the League, 2006 to 2007",
+    "look": "Small upright squares side by side, .0124 card widths each, with a dark point where four of them meet. Large blots of them with stepped edges light up, each in colors that run into each other, and what’s between them stays dark. The blots are alike to the left and right of an axis. The color of the print filters them: blue and cyan on Water, yellow to red on Fire.",
+    "where": "the field and the letters ENERGY; the ball, both bars and the border are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://poke-collect.com/products/lightning-energy-2006-2007-league-promo-league-championship-cards-holofoil",
+      "shows": "photos of all six"
+     }
+    ]
+   }
+  ],
+   "league-mirror-energy": [
+   {
+    "title": "Basic Energy from the League, 2007 to 2008",
+    "look": "As the reverse holos of Diamond & Pearl: no pattern, upright beams of rainbow that stand under the light.",
+    "where": "everything inside the border but the ball and the bar with the name",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://poke-collect.com/products/fire-energy-2007-2008-league-promo-league-championship-cards-holofoil",
+      "shows": "photos of Fire, Darkness and Metal with a beam of rainbow above the ball, and scans of the other five without a pattern"
      }
     ]
    }
@@ -4735,16 +4785,10 @@
       "shows": "Cosmos for SM170 and SM198 to SM200; which box or blister each Sun & Moon promo came from"
      },
      {
-      "url": "https://pokumon.com",
-      "shows": "“Cosmos” on the pages of SM15, 44, 65, 77, 87, 107, 123, 135, 142, 145, 157, 177, 214, 226 and 235"
+      "url": "https://pokumon.com/cards/?language=english&promo_set=sm&holofoil=cosmos",
+      "shows": "“Cosmos” for SM6 to 9, 15, 22 to 31, 30a, 40 to 45, 51 to 55, 61, 64, 65, 76, 77, 81, 85 to 89, 92, 93, 98, 99, 105 to 107, 119, 120 and 123 in its list, and on the pages of SM135, 142, 145, 157, 177, 214, 226 and 235"
      }
     ]
-   },
-   {
-    "title": "SM22 to 24, 29, 31, 64 and 85",
-    "look": "Drawn with cosmos, as other promos from boxes. Nobody has shown or named them or another card of their box, so they have no name on the site.",
-    "where": "picture; the Pokémon is flat",
-    "sure": "none"
    },
    {
     "title": "New pictures of Sun & Moon cards (a yellow A by the number), from blisters and small boxes",
@@ -4762,7 +4806,11 @@
      },
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/Yellow_A_Alternate_cards_(TCG)",
-      "shows": "and the cards’ own pages: “Cosmos Holo” for Kirlia 92a, Porygon-Z 105a, Regigigas 84a, Charmander 18a and Alolan Sandshrew 19a. Alolan Vulpix 21a comes from the same blister as Porygon-Z. Not named: Tapu Koko SM30a, Alolan Exeggutor 2a, Altaria 40a, Sceptile 10a, from blisters like these"
+      "shows": "and the cards’ own pages: “Cosmos Holo” for Kirlia 92a, Porygon-Z 105a, Regigigas 84a, Charmander 18a and Alolan Sandshrew 19a. Alolan Vulpix 21a comes from the same blister as Porygon-Z. Not named there: Alolan Exeggutor 2a, Altaria 40a, Sceptile 10a, from blisters like these"
+     },
+     {
+      "url": "https://pokumon.com/cards/?language=english&promo_set=sm&holofoil=cosmos",
+      "shows": "“Cosmos” for Tapu Koko SM30a in its list"
      }
     ]
    },

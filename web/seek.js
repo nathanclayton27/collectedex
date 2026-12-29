@@ -1,4 +1,5 @@
 // The search (places.js opens it, on any page: on a phone it's the whole screen, elsewhere it stands above the bar): what's found is a list that grows up from the field, the best match nearest to it. Before anything is typed there's what was opened from here last, popular binders, and a way to all of them.
+import { lazy } from './get.js';
 import { address } from './pictures.js';
 import { kind as toKind, KINDS } from './places.js';
 import { pathOf } from './share.js';
@@ -58,7 +59,7 @@ function suggest() {
 async function open(el) {
   const { open: key, kind, in: set, no, id } = el.dataset, typed = field.value; if (el.closest('.hits')) remember(el); field.blur(); history.replaceState({ ...history.state, seek: typed }, '');
   if (app && S.view === 'binder' && S.b.key === key) { await new Promise(r => { addEventListener('popstate', r, { once: true }); history.back(); }); } // it's the one under the search: that closes first
-  if (app) { going = true; el.classList.add('waiting'); const { openBinder } = await import('./app/engine.js'); return openBinder(key, el.isConnected && box.open ? el : null, kind ? { kind, line: false, form: '' } : undefined, set && [set, no, typed || $('small', el)?.textContent]).finally(() => { going = false; }); }
+  if (app) { going = true; el.classList.add('waiting'); const { openBinder } = await lazy(() => import('./app/engine.js')); return openBinder(key, el.isConnected && box.open ? el : null, kind ? { kind, line: false, form: '' } : undefined, set && [set, no, typed || $('small', el)?.textContent]).finally(() => { going = false; }); }
   const at = new URL(pathOf(key), document.baseURI); if (kind) at.searchParams.set('kind', kind);
   if (set && !id) { el.classList.add('waiting'); await one(el); } const card = el.dataset.id; if (set && card) at.searchParams.set('card', card); location.href = at.href;
 }

@@ -49,7 +49,7 @@ test('stamps and gold names only where they were printed', () => {
 test('every pattern has its piece in the shader, and only what the pieces may set', () => {
   Object.entries(ART).forEach(([key, art], i) => {
     assert.equal(PATTERNS[i + 1][0], key); assert.ok(FOILFX.includes(`if FX == ${i + 1} // ${key}\n`), key); assert.match(art.name, /\w/, key); assert.match(art.draw, /\bF\b/, key);
-    for (const k in art) assert.ok(['name', 'draw', 'grit', 'tint', 'words', 'over', 'through', 'last', 'rest'].includes(k), `${key}: ${k}`);
+    for (const k in art) assert.ok(['name', 'draw', 'grit', 'tint', 'words', 'over', 'through', 'last', 'rest', 'loose'].includes(k), `${key}: ${k}`);
     const code = (art.draw + (art.last ?? '')).replace(/\/\/.*/g, ''); for (const [a, b] of ['()', '{}', '[]']) assert.equal(code.split(a).length, code.split(b).length, `${key}: ${a}${b}`); // a slip there would only show in a browser
     assert.doesNotMatch(code, /^\s*#|\bfx\b/m, key);
   });

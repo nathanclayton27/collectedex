@@ -1,5 +1,6 @@
 // Paper cards for the pockets that are still empty: what they look like, the panel beside the binder, and the sheets for the printer.
 // Loaded when someone chooses Print. While it's open, S.paper answers which pockets hold a paper card (engine.js) and draws them (glass.js, look.js).
+import { style } from './get.js';
 import { $, $$, app, clamp, count, dlg, esc, find, limit, picture, S, store } from './app/base.js';
 import { byId, owned, titleOf } from './app/data.js';
 import { Glass } from './app/glass.js';
@@ -12,7 +13,7 @@ const saved = store.get('paper', {}), one = (o, k, d) => Object.hasOwn(o, k) ? k
 const set = { look: one(LOOKS, saved.look, 'color'), keep: one(KEEP, saved.keep, 'place'), paper: one(SIZES, saved.paper, /^en$|-(US|CA|MX|PH|CO|CL|VE)$/i.test(navigator.language) ? 'letter' : 'a4'), list: saved.list === true };
 let panel = null, api = null, from = 0, run = 0; // from: the first sheet of the next print, when there are more than a printer window can take. run: counts up, so what's still loading for the last one stops
 
-let css; export const ready = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./paper.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); no(Error('paper.css')); }; document.body.append(l); }).catch(e => { css = null; throw e; });
+let css; export const ready = () => css ??= style(new URL('./paper.css', import.meta.url)).catch(e => { css = null; throw e; });
 
 // ── where a card is ── page and pocket, counted from 0.
 const spots = new WeakMap();

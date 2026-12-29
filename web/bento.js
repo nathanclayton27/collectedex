@@ -1,5 +1,6 @@
 // "My collection": one screen of tiles, and each of them opens into a page of its own. The pages are made of the sections that are there anyway (collection.html): which of them show is said by data-room on <html> (bento.css).
 // Every page has an address (#shelf, #settings …), so Back, a reload and a link work. collection.js tells what's in the tiles: part('value', …).
+import { lazy } from './get.js';
 import { large } from './pictures.js';
 import { badge } from './pending.js';
 import { bring } from './keepplace.js';
@@ -56,7 +57,7 @@ const TOLD = { getting: 'Getting your cards…', waiting: 'One question first', 
 const PARTS = {
   // How many there are, before the prices have loaded.
   count({ cards, wishes }) {
-    if (empty !== !cards) { empty = !cards; board.classList.toggle('empty', empty); art = ''; $('.best', board)?.remove(); $('.deck', board).innerHTML = ''; if (empty) import('./app/data.js').then(async d => { await d.needIndex(); if (empty) { const f = d.index.popular[0]?.fan ?? [], m = f.length >> 1; paint((f[m] ?? f[0])?.big); deck([f[m], ...f.filter((x, i) => i !== m)].slice(0, 5).map(x => x?.img)); pics('near', d.index.popular.slice(1, 4).map(b => b.fan?.[b.fan.length >> 1]?.img).filter(Boolean)); } }).catch(() => {}); }
+    if (empty !== !cards) { empty = !cards; board.classList.toggle('empty', empty); art = ''; $('.best', board)?.remove(); $('.deck', board).innerHTML = ''; if (empty) lazy(() => import('./app/data.js')).then(async d => { await d.needIndex(); if (empty) { const f = d.index.popular[0]?.fan ?? [], m = f.length >> 1; paint((f[m] ?? f[0])?.big); deck([f[m], ...f.filter((x, i) => i !== m)].slice(0, 5).map(x => x?.img)); pics('near', d.index.popular.slice(1, 4).map(b => b.fan?.[b.fan.length >> 1]?.img).filter(Boolean)); } }).catch(() => {}); }
     if (empty) text('worth', '<span class="small-only">My collection</span><span class="wide-only">All your cards in one place</span>', '<span class="small-only">The cards you have, all in one place</span><span class="wide-only">What you have, what it’s worth and what’s missing</span>'); else if (!$('.num', board)) text('worth', '<span class="num wait">$</span>', some(cards, 'card'));
     $('b', tile('numbers')).textContent = empty ? 'Add your first cards' : 'Add cards'; $('small', tile('numbers')).textContent = empty ? 'Tap them, or type their numbers' : '';
     tile('near').href = empty ? './' : '#near'; if (!empty) pics('near', []); if (empty) { $('.ring', tile('near'))?.remove(); text('near', 'All binders', 'Find your first one'); }

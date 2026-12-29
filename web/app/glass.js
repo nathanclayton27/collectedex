@@ -1,6 +1,7 @@
 // The binder's pages in 3D: clear sheets that bend as they turn, and foil on every card that answers to one light.
 // It draws only the open pages, on a canvas between the backdrop and the page's own elements, which stay on top as click targets.
 // One unit is one pixel, and the camera looks the way CSS perspective does, so both line up exactly.
+import { script } from '../get.js';
 import { $, $$, app, calm, clamp, dlg, inPocket, limit, phone, picture, S, store } from './base.js';
 import { bendAt, covers } from './bend.js';
 import { beside } from './beside.js';
@@ -296,7 +297,7 @@ function setup() {
 async function ready() {
   if (failed || off) return false;
   try {
-    loading ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = THREE_URL; s.onload = ok; s.onerror = no; document.head.append(s); });
+    loading ??= script(THREE_URL);
     await loading; if (!gl) { setup(); await limit(60); } await (kept ??= keep());
   } catch (e) { failed = true; console.warn('Pages without 3D:', e?.message ?? e); }
   return !failed;

@@ -1,4 +1,5 @@
 // "My collection": what someone has, what it's worth and how far each binder is, plus the settings, a copy to keep and a link to share.
+import { lazy } from './get.js';
 import { shortMoney } from './calc.js';
 import { daysOf, getJson, have, lost, putSince, read, SESSION, since as days, store, wish } from './pages.js';
 import { forgets, keep } from './keep.js';
@@ -47,8 +48,8 @@ async function draw() {
 let worthOf = null;
 // The ways to the display case and the wall: as tiles, and large on the page "Show them off".
 function doors(best, dex, own) {
-  import('./casedoor.js').then(m => Promise.all([$('[data-k=case]'), $('#todisplay')].map(el => m.door(el, best)))).catch(e => console.warn(e));
-  import('./walldoor.js').then(m => Promise.all([$('[data-k=wall]'), $('#towall')].map(el => m.door(el, dex, own)))).catch(e => console.warn(e));
+  lazy(() => import('./casedoor.js')).then(m => Promise.all([$('[data-k=case]'), $('#todisplay')].map(el => m.door(el, best)))).catch(e => console.warn(e));
+  lazy(() => import('./walldoor.js')).then(m => Promise.all([$('[data-k=wall]'), $('#towall')].map(el => m.door(el, dex, own)))).catch(e => console.warn(e));
 }
 // The pinned binders on their shelf (shelf.js), or the sets with the most of someone's cards while nothing is pinned.
 let standing;
@@ -57,18 +58,18 @@ function stand() {
   if (standing) { standing.then(s => s?.draw()).catch(e => console.warn(e)); return; }
   // Its place is kept free until it's there, so nothing below it jumps.
   const n = Math.min(40, made().filter(m => m.slots.some(Boolean)).length + pins().filter(p => !p.key.startsWith('made=')).length || Math.min(10, now?.sets.length ?? 0)); if (n) { const b = $('.boards', box), wide = b.clientWidth; b.style.minHeight = `${Math.ceil(n * 68 / wide) * (wide < 560 ? 300 : 440)}px`; }
-  standing = import('./shelf.js').then(m => m.shelf(box, { read, write, esc, pins, prints: () => read('prints', true) !== false, spare: () => (now?.sets ?? []).toSorted((a, b) => b.have - a.have).slice(0, 10).map(s => s.key) })).catch(e => { standing = null; box.hidden = true; console.warn(e); });
+  standing = lazy(() => import('./shelf.js')).then(m => m.shelf(box, { read, write, esc, pins, prints: () => read('prints', true) !== false, spare: () => (now?.sets ?? []).toSorted((a, b) => b.have - a.have).slice(0, 10).map(s => s.key) })).catch(e => { standing = null; box.hidden = true; console.warn(e); });
 }
 // The same cards on earlier days (past.js). It loads their prices when its place on the page is near.
 let line;
 function earlier(day, sets) {
   const list = now.best, groups = list.every(b => b.set) ? [...new Set(sets.filter(s => now.in.includes(s.slug)).flatMap(s => s.groups))] : null;
-  line ??= import('./past.js').then(m => m.allPast($('#worth .past'))); line.then(l => { if (now?.best === list) l.set(list, groups, day); }).catch(e => { line = null; console.warn(e); });
+  line ??= lazy(() => import('./past.js')).then(m => m.allPast($('#worth .past'))); line.then(l => { if (now?.best === list) l.set(list, groups, day); }).catch(e => { line = null; console.warn(e); });
 }
 // What there's more than one of, the dearest first.
 async function extra() {
   const l = spares(), n = l.reduce((a, x) => a + x[1], 0); part('spares', { n, imgs: n ? null : [] }); $('#sparing').textContent = n ? `${some(n, 'card')} you have more than you need.` : 'Have a card more than once? Open it and set how many you have. Then a link shows a friend what you could swap.'; if (!n) { $('#extra').innerHTML = ''; return; }
-  const { cardsWith } = await import('./findcards.js'), by = new Map((await cardsWith(l.map(x => x[0]))).map(c => [c.id, c])), all = l.filter(x => by.has(x[0])).sort((x, y) => (by.get(y[0]).price ?? 0) - (by.get(x[0]).price ?? 0)), worth = valueOf(all, id => by.get(id).price).value;
+  const { cardsWith } = await lazy(() => import('./findcards.js')), by = new Map((await cardsWith(l.map(x => x[0]))).map(c => [c.id, c])), all = l.filter(x => by.has(x[0])).sort((x, y) => (by.get(y[0]).price ?? 0) - (by.get(x[0]).price ?? 0)), worth = valueOf(all, id => by.get(id).price).value;
   $('#sparing').textContent = `${some(n, 'card')} you have more than you need, ${usd(worth)} at today’s market prices.`;
   part('spares', { n, imgs: all.slice(0, 3).map(([id]) => by.get(id).img).filter(Boolean) });
   $('#extra').innerHTML = all.slice(0, 12).map(([id, k]) => { const c = by.get(id); return `<a href="trade">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(c.img)}" alt="">` : '<i class="no"></i>'}<b>${esc(c.name)}</b><span>${esc([c.set, c.no].filter(Boolean).join(' '))}<br>${k} spare${c.price == null ? '' : `, ${usd(c.price)}${k > 1 ? ' each' : ''}`}</span></a>`; }).join('');
@@ -94,7 +95,7 @@ function eras() {
   $('#eras').innerHTML = list.map(e => `<div class="era"><span>${esc(e.name)}</span><div><i style="--w:${(e.value / top).toFixed(4)}"></i><em>${!e.value ? 'No price' : e.value < 1000 ? usd(e.value) : shortMoney(e.value)} · ${some(e.versions, 'card')}</em></div></div>`).join('');
 }
 // The five dearest, from the files of the sets they're in.
-document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.src.includes('#v=')) import('./stamps.js').then(m => m.dress(i)).catch(() => {}); }, true);
+document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.src.includes('#v=')) lazy(() => import('./stamps.js')).then(m => m.dress(i)).catch(() => {}); }, true);
 let fanned = '';
 async function fan() {
   const box = $('#fan'), best = now.best.slice(0, 14), key = best.map(b => b.id).join(); if (key === fanned) return; fanned = key;
@@ -167,11 +168,11 @@ function ask(text, answers, box = $('#ask'), field = $('#file')) {
 }
 // The display case and the wall from a file. What's here already stays: a case with cards in it, and a place on the wall someone has chosen a card for.
 async function addShown(data) {
-  if (data?.case?.cards?.length) { const c = await import('./caselink.js'); if (!c.kept().cards.length) c.keep(data.case); }
-  if (data?.wall) { const { picks } = await import('./walldata.js'), more = { ...picks(data.wall), ...picks(read('wall', {})) }; if (Object.keys(more).length) write('wall', more); }
+  if (data?.case?.cards?.length) { const c = await lazy(() => import('./caselink.js')); if (!c.kept().cards.length) c.keep(data.case); }
+  if (data?.wall) { const { picks } = await lazy(() => import('./walldata.js')), more = { ...picks(data.wall), ...picks(read('wall', {})) }; if (Object.keys(more).length) write('wall', more); }
 }
 // Trades that are agreed but haven't happened yet, and the condition of the spares.
-async function addTrades(data) { if (!data?.pending && !data?.wear) return; const { bring } = await import('./swaps.js'), left = await bring(data); if (left) $('#kept').append(` There’s no room for ${some(left, 'pending trade')} of it.`); }
+async function addTrades(data) { if (!data?.pending && !data?.wear) return; const { bring } = await lazy(() => import('./swaps.js')), left = await bring(data); if (left) $('#kept').append(` There’s no room for ${some(left, 'pending trade')} of it.`); }
 $('#file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; kept(''); let data; try { if (f.size > 5e6) throw 0; data = JSON.parse(await f.text()); } catch { kept('That file isn’t a copy from this site.'); return; }
   const ids = list => [...new Set((Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && /^\d+(-\w{1,3})?$/.test(x)))], cards = ids(Array.isArray(data) ? data : data?.cards), wants = ids(data?.wishes), mine = have.list();
@@ -237,7 +238,7 @@ if (cloud) {
   };
   // Cards of another account, or of someone else, are in this browser.
   const whose = ({ cards, pins, own }, email) => new Promise(ok => { const one = cards + pins + own === 1; answer = ok; ask(`${[cards && some(cards, 'card'), pins && some(pins, 'pin'), own && some(own, 'binder')].filter(Boolean).join(' and ').replace(' and ', cards && pins && own ? ', ' : ' and ')} in this browser ${one ? 'isn’t' : 'aren’t'} in the account ${email}. ${one ? 'Is it' : 'Are they'} yours? If not, ${one ? 'it comes' : 'they come'} back when you sign out.`, [['Yes, add to my account', () => ok(true)], ['No, show only my account', () => ok(false), true]], $('#whose'), out); });
-  const start = () => sync ??= import('./account.js').then(m => m.account({ cloud, ask: whose, tell, redraw() { settings(); draw(); byNumber.draw(); } })).catch(e => { console.warn(e); sync = null; tell({ state: 'out', problem: 'failed' }); });
+  const start = () => sync ??= lazy(() => import('./account.js')).then(m => m.account({ cloud, ask: whose, tell, redraw() { settings(); draw(); byNumber.draw(); } })).catch(e => { console.warn(e); sync = null; tell({ state: 'out', problem: 'failed' }); });
   const busy = async (b, f) => { b.disabled = true; try { return await f(await start()); } catch (e) { return e.message; } finally { b.disabled = false; } };
   tell({ state: 'out' });
   if (store.get(SESSION) || /[#&](id_token|error)=/.test(location.hash)) { enter.hidden = true; me.textContent = 'Opening your account…'; start(); }

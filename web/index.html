@@ -107,19 +107,12 @@ html{background:#090b0f}
 <script type="application/json" id="settings">{{{settings}}}</script>
 {{{visits}}}
 <script type="application/json" id="cloud">{{{cloud}}}</script>
+{{{again}}}
 <script>
-(function () {
-  function say(text) { var l = document.getElementById('load'), p = document.createElement('p'); if (l) l.remove(); p.className = 'failed'; p.textContent = text; document.getElementById('app').replaceChildren(p); }
-  var sorry = function () { say('The site didn’t load completely. Please reload the page.'); ['online', 'pageshow'].forEach(function (on) { addEventListener(on, function (e) { if (on === 'online' || e.persisted) location.reload(); }); }); };
-  addEventListener('error', function (e) {
-    if (e.target && e.target.tagName === 'SCRIPT') return sorry();
-    // Just after an update one of the files can still be the old one from the browser's cache: then all of them are fetched again, once.
-    if (window.fits || !(e.error instanceof SyntaxError) || !/import|export|module/i.test(e.message)) return;
-    var again = 1; try { again = sessionStorage.getItem('binder-again'); sessionStorage.setItem('binder-again', 1); } catch (x) {} if (again) return sorry();
-    Promise.all([].map.call(document.querySelectorAll('link[rel=modulepreload]'), function (l) { return fetch(l.href, { cache: 'reload' }); })).then(function () { location.reload(); }, sorry);
-  }, true);
-  if (!window.CSS || !CSS.supports('selector(&)') || !('groupBy' in Object || 'findLast' in Array.prototype)) { say('This browser is too old for this site. Please update it or try a different one.'); window.stop(); }
-})();
+if (!window.CSS || !CSS.supports('selector(&)') || !('groupBy' in Object || 'findLast' in Array.prototype)) {
+  var load = document.getElementById('load'), old = document.createElement('p'); if (load) load.remove();
+  old.className = 'failed'; old.textContent = 'This browser is too old for this site. Please update it or try a different one.'; document.getElementById('app').replaceChildren(old); window.stop();
+}
 </script>
 <script type="module" src="web/app/main.js"></script>
 <script type="module" src="web/places.js"></script>

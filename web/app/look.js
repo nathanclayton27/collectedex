@@ -1,4 +1,5 @@
 // How the site looks and moves: the picture of a card fills the screen, and everything else sits directly on it.
+import { lazy } from '../get.js';
 import { address } from '../pictures.js';
 import { have } from '../pages.js';
 import { $, $$, app, calm, clamp, count, dlg, esc, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
@@ -743,7 +744,7 @@ export const look = {
     }
 
     // Pinned ones can change places in the row at the bottom. What's in front stays in front.
-    const row = $('.index', view), own = list.filter(pinned).length; if (own > 1) import('./pinrow.js').then(m => { if (H === me) me.pins = m.start(row, own, order => {
+    const row = $('.index', view), own = list.filter(pinned).length; if (own > 1) lazy(() => import('./pinrow.js')).then(m => { if (H === me) me.pins = m.start(row, own, order => {
       const s = me.sets[me.goal], names = $$('[data-go]', row), kept = orderPins(order.slice(0, own).map(i => me.sets[i].b.key)); me.sets = order.map(i => me.sets[i]); $('.stage', view).append(...me.sets.map(x => x.root)); reel.append(...me.sets.map(x => x.tile.parentNode)); row.append(...order.map(i => names[i]));
       $$('[data-go]', row).forEach((g, i) => { g.dataset.go = i; }); me.at = -1; go(me.sets.indexOf(s), true); if (!kept) say('This browser isn’t saving your pins. They’ll be gone when you close this page.');
     }); }).catch(console.warn);

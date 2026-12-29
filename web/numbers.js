@@ -1,6 +1,7 @@
 // "Add cards by number" on My collection: pick a set, type the numbers on the cards, and each one lights up among the set's cards.
 // Everything up to `numbers` works without a page, for the tests.
 import { copies, copiesOf, MANY, putCopies } from './copies.js';
+import { lost } from './pages.js';
 import { address } from './pictures.js';
 import { pathOf } from './share.js';
 
@@ -95,7 +96,7 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
     for (const s of list) (by.get(s.era) ?? by.set(s.era, []).get(s.era)).push(s);
     pick.innerHTML = [...by].map(([e, l]) => `<optgroup label="${esc(names.get(e) ?? e)}">${l.map(s => `<option value="${esc(s.slug)}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
     pick.value = list.some(s => s.slug === want) ? want : list[0].slug; pick.disabled = false; if (new URLSearchParams(location.search).get('set')) load(); return offered;
-  }).catch(() => { say.textContent = 'The sets didn’t load. Please reload the page.'; });
+  }).catch(() => { say.textContent = lost('The sets didn’t load. Please reload the page.'); });
 
   async function load() {
     await sets; const slug = pick.value; if (shown === slug) return; const me = ++asked; shown = slug; store.set('binder-numbers', slug); chosen.clear(); typed.clear(); also.clear(); found.clear(); told = {}; sub.hidden = true; $('#inbinder').href = pathOf(`set=${slug}`); $('#inbinder').hidden = false; grid.hidden = false; grid.setAttribute('aria-busy', true);

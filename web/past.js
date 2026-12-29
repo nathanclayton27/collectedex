@@ -1,5 +1,6 @@
 // Prices over time: the line in a card's details and the one for a whole collection. Loaded only when one of them is about to show.
 // The figures at the top also run in Node, for the build and the tests. How the files are made: build/past.js.
+import { getFile, lazy, style } from './get.js';
 
 const DAY = 864e5, at = day => Date.parse(`${day}T12:00Z`), between = (a, b) => Math.round((at(b) - at(a)) / DAY);
 
@@ -85,8 +86,8 @@ export function datesFor(all, x, room = 58) {
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const draw = (tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let css; const styled = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./past.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); no(Error('past.css')); }; document.body.append(l); }).catch(e => { css = null; throw e; });
-const files = new Map(), load = url => { if (!files.has(url)) files.set(url, fetch(url, { signal: AbortSignal.timeout(30_000) }).then(r => { if (!r.ok) throw Error(`${url}: HTTP ${r.status}`); return r.json(); }).catch(e => { files.delete(url); throw e; })); return files.get(url); };
+let css; const styled = () => css ??= style(new URL('./past.css', import.meta.url)).catch(e => { css = null; throw e; });
+const files = new Map(), load = url => { if (!files.has(url)) files.set(url, getFile(url, r => r.json()).catch(e => { files.delete(url); throw e; })); return files.get(url); };
 let span = 'half', count = 0; // the span someone chose stays for the next card
 
 // box: where it goes. what: its name for a screen reader. title: a heading, if it needs one. today: the prices' day. length: how many days there are.
@@ -113,7 +114,7 @@ function chart(box, { title, what, today, length, from = WHOLE, get }) {
   const near = e => { const x = e.clientX - plot.getBoundingClientRect().left; let best = 0; spots.forEach((s, i) => { if (Math.abs(s[0] - x) < Math.abs(spots[best][0] - x)) best = i; }); return best; };
   let later; const hide = () => { clearTimeout(later); if (plot.matches(':focus-visible')) return; point(-1); };
   plot.addEventListener('pointermove', e => { clearTimeout(later); if (real.length) point(near(e)); });
-  import('./app/base.js').then(m => m.ownSwipe(plot)); plot.addEventListener('pointerdown', e => { clearTimeout(later); if (real.length) point(near(e)); });
+  lazy(() => import('./app/base.js')).then(m => m.ownSwipe(plot)).catch(() => {}); plot.addEventListener('pointerdown', e => { clearTimeout(later); if (real.length) point(near(e)); });
   plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); else { clearTimeout(later); later = setTimeout(hide, 1800); } });
   plot.addEventListener('pointercancel', hide);
   plot.addEventListener('focus', () => { if (plot.matches(':focus-visible') && real.length) point(on < 0 ? real.length - 1 : on); }); plot.addEventListener('blur', () => point(-1));

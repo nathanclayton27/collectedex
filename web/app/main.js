@@ -1,4 +1,5 @@
 // Starts the app: loads the index, then shows what the address asks for.
+import { lazy } from '../get.js';
 import { lost, SESSION, store as raw } from '../pages.js';
 import { $, app, limit, S, store } from './base.js';
 import { loadIndex, loadPins } from './data.js';
@@ -19,11 +20,11 @@ async function start() {
   await Promise.race([(async () => look.firstPictures(b))().catch(() => {}), limit(3500)]);
   // The loading screen (index.html) closes to a line of light and opens onto the page.
   await window.curtain?.close();
-  try { await fromAddress(); } catch (e) { console.error(e); app.innerHTML = '<p class="failed">Something went wrong. Please reload the page to try again.</p>'; } finally { window.curtain?.open(); }
-  if (new URLSearchParams(location.search).has('tour')) history.replaceState(history.state, '', location.pathname), import('./tour.js').then(t => t.start(openBinder)).catch(console.warn); // from the about page
+  try { await fromAddress(); } catch (e) { console.error(e); app.innerHTML = '<p class="failed">Something went wrong. Please reload the page to try again.</p>'; globalThis.loadAgain?.(); } finally { window.curtain?.open(); }
+  if (new URLSearchParams(location.search).has('tour')) history.replaceState(history.state, '', location.pathname), lazy(() => import('./tour.js'), true).then(t => t.start(openBinder)).catch(console.warn); // from the about page
   // Accounts are optional: only when site/cloud.json names a project, and only for someone who has signed in on "My collection".
   const cloud = JSON.parse($('#cloud').textContent || 'null');
-  if (cloud && raw.get(SESSION)) import('../account.js').then(m => m.account({ cloud, redraw: fromAccount })).catch(console.warn);
+  if (cloud && raw.get(SESSION)) lazy(() => import('../account.js')).then(m => m.account({ cloud, redraw: fromAccount })).catch(console.warn);
 }
 // Coming back from "My collection" with other settings, or from a copy of this page the browser kept.
 addEventListener('pageshow', e => { if (e.persisted && (S.prizes !== (store.get('prizes', false) === true) || S.cond !== store.get('cond', 'mp') || S.prints !== (store.get('prints', true) !== false))) location.reload(); });

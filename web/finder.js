@@ -1,5 +1,6 @@
 // "Which one is yours?": a few questions over the opened card, each with moving pictures, until only the version somebody holds is left.
 // What may be asked, and what's true for which version, is worked out and checked when the site is built (build/finder.js); finderplan.js picks the next question. engine.js opens and closes it.
+import { style } from './get.js';
 import { getJson } from './pages.js';
 import { $, $$, calm, clamp, dlg, esc, mix, play, rest, usd, wait } from './app/base.js';
 import { foilOf } from './foil.js';
@@ -19,7 +20,7 @@ const HINT = { code: 'It’s at the lower left, beside a single letter. You can 
 const NEAR = { code: 4, stamp: 2.2, rank: 1.5, red: 2.1, balls: 1.02, sign: 1.02, shadow: 2.4, year: 3.8, look: 1.2 };
 
 let open = null, css;
-const styled = () => css ??= new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./finder.css', import.meta.url); l.onload = l.onerror = ok; document.body.append(l); });
+const styled = () => css ??= style(new URL('./finder.css', import.meta.url)).catch(e => { css = null; throw e; });
 export const finding = () => !!open;
 
 // The cards of a plan as they're shown here. own: all its versions, as the site has them (cardsWith).

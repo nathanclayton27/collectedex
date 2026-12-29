@@ -41,14 +41,7 @@
 </main>
 {{{bar}}}
 <p id="say" role="status" aria-live="polite"></p>
-<script>
-// Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
-addEventListener('error', function (e) {
-  if (window.fits || !(e.error instanceof SyntaxError) || !/import|export|module/i.test(e.message)) return;
-  try { if (sessionStorage.getItem('binder-again')) return; sessionStorage.setItem('binder-again', 1); } catch (x) { return; }
-  Promise.all(performance.getEntriesByType('resource').filter(function (r) { return /\.js$/.test(r.name); }).map(function (r) { return fetch(r.name, { cache: 'reload' }); })).then(function () { location.reload(); });
-}, true);
-</script>
+{{{again}}}
 <!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
 <!--end--><script type="module" src="web/plan.js"></script>
 <script type="module" src="web/places.js"></script>

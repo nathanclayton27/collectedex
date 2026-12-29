@@ -1,4 +1,5 @@
 // Someone's account and this browser, kept the same. Loaded only where it's needed: for someone who's signed in, who comes back from Google, or who presses the button.
+import { script } from './get.js';
 import { daysOf, have, putSince, since, store, wish } from './pages.js';
 import { startSync } from './sync.js';
 import { listOf, made } from './made.js';
@@ -31,10 +32,7 @@ export const local = {
 };
 
 let library;
-const load = () => library ??= new Promise((ok, no) => {
-  const s = Object.assign(document.createElement('script'), { src: LIBRARY, onload: () => ok(globalThis.supabase), onerror: () => { library = undefined; s.remove(); no(new Error('The sign-in didn’t load.')); } });
-  document.body.append(s);
-});
+const load = () => library ??= script(LIBRARY).then(() => globalThis.supabase, e => { library = undefined; throw e; });
 
 // cloud: what site/cloud.json says. The rest goes to startSync.
 export async function account(o) {

@@ -1,6 +1,7 @@
 // Trades: one's own spares in one binder, somebody else's in another, and the table between them (swap.js). Nothing is sent anywhere: the other list is in the link (copies.js), and so is a finished trade for the other phone (swaps.js).
 // Setting one up changes nothing: it's pending, and it happens in real life. Only when somebody says “We traded” does their collection change.
 // #trade=… somebody's spares and wishes. #swap=… a trade somebody has set up, for one's own pending ones. history.state: set is the number of the pending trade that's on show, done of one that has happened, so a reload still shows it and Back is the table again.
+import { lazy } from './get.js';
 import { have, lost, SESSION, store, wish } from './pages.js';
 import { $, $$, copyText, count, esc, usd } from './app/base.js';
 import { binderOf, byId, fewCards, index, load, needIndex } from './app/data.js';
@@ -164,7 +165,7 @@ const linkIn = text => { let t = String(text).trim(); if (/%23(trade|swap)/i.tes
 function open(text) { const m = linkIn(text); if (!m) return false; if (location.hash === `#${m}`) start(); else location.hash = m; return true; }
 $('#open').addEventListener('submit', e => { e.preventDefault(); const v = $('#theirs').value; if (!v.trim()) return $('#theirs').focus(); if (open(v)) { $('#theirs').value = ''; $('#wrong').textContent = ''; } else $('#wrong').textContent = 'That’s not a trade link. Copy all of it, from https to the end.'; }); $('#theirs').addEventListener('input', () => { $('#wrong').textContent = ''; });
 $('#theirs').addEventListener('paste', () => setTimeout(() => { if (/#(trade|swap)=/.test($('#theirs').value)) $('#open').requestSubmit(); }));
-$('#scan').hidden = !navigator.mediaDevices?.getUserMedia; $('#scan').addEventListener('click', () => import('./swapscan.js').then(m => m.scan({ box: $('#shown'), enter, good: linkIn, found: async text => { await settled(); open(text); } })).catch(e => { console.error(e); $('#wrong').textContent = 'The camera didn’t load. Please try again.'; }));
+$('#scan').hidden = !navigator.mediaDevices?.getUserMedia; $('#scan').addEventListener('click', () => lazy(() => import('./swapscan.js'), true).then(m => m.scan({ box: $('#shown'), enter, good: linkIn, found: async text => { await settled(); open(text); } })).catch(e => { console.error(e); $('#wrong').textContent = 'The camera didn’t load. Please try again.'; }));
 
 // ── how many of each ──
 function own(mode) {
@@ -179,4 +180,4 @@ addEventListener('pageshow', e => { if (e.persisted) refresh(); }); addEventList
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
 if (history.state?.over) history.replaceState({ ...history.state, over: undefined }, '');
 await start();
-if (cloud && store.get(SESSION)) import('./account.js').then(m => m.account({ cloud, redraw: refresh })).catch(console.warn);
+if (cloud && store.get(SESSION)) lazy(() => import('./account.js')).then(m => m.account({ cloud, redraw: refresh })).catch(console.warn);

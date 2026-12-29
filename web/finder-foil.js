@@ -1,5 +1,6 @@
 // The site's own foil for several cards at once, for "Which one is yours?" (finder.js): everything is drawn on one hidden surface and copied to where a card stands.
 // The patterns are those of app/foilfx.js. Without WebGL a card is its picture with a soft light on it, and where it's foil a rainbow without a pattern.
+import { lazy } from './get.js';
 import { AREA, FOILFX, GLOSS, foilUniforms, maskedAs, maskOf, patternOf, signSheet } from './app/foilfx.js';
 import { picture } from './app/base.js';
 import { foilClip } from './foil.js';
@@ -34,7 +35,7 @@ function plainer(image, area, outline) {
 // Such a scan with the stamps of its version, src: its address with them (stamps.js). First the dots go off, then the stamps go on: the other way round they'd go with the dots, or be smeared
 async function flat(src, { area }, outline) {
   const [scan, stamps] = src.split('#v='), image = await picture(scan); if (!image) return null; let cv; try { cv = plainer(image, area, outline); } catch { return picture(src); } // a picture that can't be read stays as it is
-  if (stamps) try { const { stampOn } = await import('./stamps.js'); if (!await stampOn(cv, stamps, picture)) return picture(src); } catch { return picture(src); } return cv;
+  if (stamps) try { const { stampOn } = await lazy(() => import('./stamps.js')); if (!await stampOn(cv, stamps, picture)) return picture(src); } catch { return picture(src); } return cv;
 }
 
 // The same without WebGL, for small pictures: a rainbow where the card is foil, and what's large behind its words or all over it. x, y: the light; L, T, w, h: where the card is on g

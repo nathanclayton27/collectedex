@@ -12,6 +12,7 @@ import { needed, worker } from './offline.js';
 import { isNew, keepAddresses, keepPrintings, rememberPrintings, renamer } from './addresses.js';
 import { addEras } from './eras.js';
 import { factFiles, loadFacts } from './facts.js';
+import { AGAIN } from './again.js';
 import { bar } from './bar.js';
 import { foilFiles, foilIndex, foilRooms, foilText } from './foilrooms.js';
 import { idsOnline, judge, lastGood, measure, raritiesOf, remarks } from './health.js';
@@ -135,6 +136,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
     // Everything on the page is addressed from the folder of the site. So the front page's own address has to end in a slash, and a binder's page says that the folder is one up.
     '{{{folder}}}': f => f === ROOM.file ? '<base href="../">' : `<script>if (!/\\/$|\\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>\n<base href="./">`,
     '{{{places}}}': () => JSON.stringify(Object.fromEntries(Object.entries(PLACES).map(([key, word]) => [word, key]))),
+    '{{{again}}}': () => AGAIN,
     '{{{bar}}}': f => bar(f === ROOM.file ? 'index.html' : f), '{{site}}': () => escape(name), '{{base}}': () => base, '{{{settings}}}': () => script(own), '{{{cloud}}}': () => script(cloud.url ? { home: `https://${domain}/`, ...cloud } : null), '{{{ahead}}}': f => ahead(f === ROOM.file ? null : popular) + (f === ROOM.file ? ROOM.data : ''),
     // The app sets it too, for each binder that's opened (engine.js).
     '{{{address}}}': f => f === ROOM.file ? ROOM.address : domain && f !== 'index.html' ? `<link rel="canonical" href="https://${domain}/${f.replace('.html', '')}">\n${posted(f)}` : '',

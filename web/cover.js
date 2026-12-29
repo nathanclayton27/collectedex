@@ -1,13 +1,14 @@
 // A binder pulled out of the shelf (shelf.js): it turns until its cover shows, a drag turns it further and moves the light on it, and a press opens the binder. Under it is how much of it someone has, the way to the next one, and "Open".
 // Two kinds of covers: a set with a logo is leather with that logo pressed in (coverstamp.js), every other binder shows all of its cards as little mirrors (covertiles.js). A cover is made when its binder is pulled out and gone when it's back, and so is the WebGL that lights it (covergl.js).
 import { end } from './covergl.js';
+import { getFile, lazy, style } from './get.js';
 import { getJson } from './pages.js';
 
 export const kindOf = s => s.key.startsWith('set=') && s.logo ? 'stamp' : 'tiles';
 const count = n => n.toLocaleString('en-US'), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, REST = 57; // how far it turns by itself, in degrees
-export const loaded = (() => { let p; return () => p ??= new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./cover.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); p = null; ok(); }; document.body.append(l); }); })();
+export const loaded = (() => { let p; return () => p ??= style(new URL('./cover.css', import.meta.url)).catch(() => { p = null; }); })();
 // What each kind needs, loaded once, when someone reaches for a binder.
-const kinds = {}, need = kind => kinds[kind] ??= (kind === 'stamp' ? Promise.all([import('./coverstamp.js'), getJson('data/covers.json').catch(() => ({}))]) : Promise.all([import('./covertiles.js'), fetch('data/covers.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]).then(([m, file]) => [m, m.tones(file)])).catch(e => { kinds[kind] = null; throw e; });
+const kinds = {}, need = kind => kinds[kind] ??= (kind === 'stamp' ? Promise.all([lazy(() => import('./coverstamp.js')), getJson('data/covers.json').catch(() => ({}))]) : Promise.all([lazy(() => import('./covertiles.js')), getFile('data/covers.bin', r => r.arrayBuffer()).catch(() => null)]).then(([m, file]) => [m, m.tones(file)])).catch(e => { kinds[kind] = null; throw e; });
 export const ahead = s => { need(kindOf(s)).catch(() => {}); };
 
 // How a binder stands in its row when it's out, and where the others go: { x, big, low, go: [px each] }. x: where its middle is, big: how much larger it is, low: how far its foot comes down. row: [{ x, w, h }] with their left edges, i: which, W: the row's width.
@@ -89,7 +90,7 @@ export function covers(box, { board, spines, base, data, faces, pathOf }) {
   const next = d => { const l = els(); put(l[(l.indexOf(up?.el) + d + l.length) % l.length]); }; cap.querySelectorAll('.step button').forEach((b, i) => b.addEventListener('click', () => next(i ? 1 : -1)));
 
   // ── hands ── A press opens it, a drag turns it.
-  import('./app/base.js').then(m => m.ownSwipe(board)); board.addEventListener('pointerdown', e => { const el = e.target.closest?.('.bk'); if (!up || el !== up.el || e.button || held) return; held = { id: e.pointerId, x: e.clientX, last: e.clientX, a: up.turn, v: 0, moved: false, o: up }; });
+  lazy(() => import('./app/base.js')).then(m => m.ownSwipe(board)).catch(() => {}); board.addEventListener('pointerdown', e => { const el = e.target.closest?.('.bk'); if (!up || el !== up.el || e.button || held) return; held = { id: e.pointerId, x: e.clientX, last: e.clientX, a: up.turn, v: 0, moved: false, o: up }; });
   addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id || held.o !== up) return; const d = e.clientX - held.x; if (!held.moved && Math.abs(d) > 6) { held.moved = up.held = true; box.classList.add('turning'); } if (held.moved) { held.v = e.clientX - held.last; held.last = e.clientX; up.turn = clamp(held.a - d * (e.pointerType === 'mouse' ? .26 : .42), 8, 90); go(); } }, { passive: true });
   const let_ = e => { if (!held || e.pointerId !== held.id) return; const h = held; if (h.moved) { h.o.turn = clamp(h.o.turn - h.v * (e.pointerType === 'mouse' ? .9 : 1.6), 20, 90); h.o.held = false; h.o.at = -1e9; go(); } box.classList.remove('turning'); setTimeout(() => { if (held === h) held = null; }, 0); }; addEventListener('pointerup', let_); addEventListener('pointercancel', let_);
   board.addEventListener('click', e => { if (held?.moved) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);

@@ -1,6 +1,7 @@
 // What the app and the comparison page share: saved settings and the cards someone has.
 
 import { nowOf, renamed } from './moved.js';
+import { getFile } from './get.js';
 
 export const SESSION = 'binder-account'; // where the browser keeps that someone is signed in (sync.js)
 // Says that something in this browser changed, for the account if someone has one (account.js).
@@ -21,17 +22,13 @@ export const read = (k, d) => { try { return fits(JSON.parse(store.get('binder-'
 
 for (const key of ['binder-pins', 'binder-last', 'binder-finds']) { const was = store.get(key), now = renamed(was); if (now !== was) store.set(key, now); }
 
-export const getJson = async (url, ms = 30_000) => {
-  const res = await fetch(url, { signal: AbortSignal.timeout(ms) });
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  return res.json();
-};
+export const getJson = (url, ms) => getFile(url, r => r.json(), ms);
 
 // What a page says when its data didn't come. It loads again by itself once there's internet, and when someone comes back with Back to a page they left while it was loading. Not while they're typing.
 let waits = false;
 export function lost(text) {
   if (!waits) for (const on of ['online', 'pageshow']) addEventListener(on, e => { if ((on === 'online' || e.persisted) && !document.activeElement?.matches('input,textarea') && !document.querySelector('dialog[open]')) location.reload(); });
-  waits = true; return navigator.onLine === false ? 'There’s no internet. This page loads again by itself when it’s back.' : text;
+  waits = true; if (navigator.onLine !== false) globalThis.loadAgain?.(); return navigator.onLine === false ? 'There’s no internet. This page loads again by itself when it’s back.' : text;
 }
 
 // The cards someone has, and the ones they wish for, by their id in the full card list. One list each for the whole site: a card ticked on one page is ticked wherever else it shows.

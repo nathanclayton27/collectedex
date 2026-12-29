@@ -1,5 +1,6 @@
 // The display case: up to seven of someone's own cards, one after the other on a stage (casestage.js), with a name and a link that holds all of it (caselink.js).
 // #case=… is somebody's link and shows only the stage. #friend shows one's own case the same way, #choose has the cards to choose from open.
+import { lazy } from './get.js';
 import { have, lost, SESSION, store } from './pages.js';
 import { $, $$, clamp, copyText, esc, ownSwipe, picture } from './app/base.js';
 import { fewCards } from './app/data.js';
@@ -59,7 +60,7 @@ const drop = e => { if (!drag || e.pointerId !== drag.id) return; const { from, 
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop); tray.addEventListener('dragstart', e => e.preventDefault());
 named.addEventListener('input', () => { c.name = tame(named.value); keep(c); $('#url').value = address(); }); named.addEventListener('change', () => { named.value = c.name; }); named.addEventListener('keydown', e => { if (e.key === 'Enter') named.blur(); });
 async function choose() {
-  try { pick ??= await import('./casepick.js').then(m => m.picker({ cards: () => list, change, leave })); if (location.hash === '#choose') pick.open(); } catch (e) { console.error(e); pick = null; leave(); $('#said').textContent = lost('Your cards didn’t load. Please try again.'); }
+  try { pick ??= await lazy(() => import('./casepick.js'), true).then(m => m.picker({ cards: () => list, change, leave })); if (location.hash === '#choose') pick.open(); } catch (e) { console.error(e); pick = null; leave(); $('#said').textContent = lost('Your cards didn’t load. Please try again.'); }
 }
 
 // ── on and back ── Each has an address, so the browser's Back closes it and a reload stays there.
@@ -77,4 +78,4 @@ if (navigator.share) { const b = $('#share'); b.hidden = false; b.addEventListen
 
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
 const before = history.state?.at; await start({ first: Number.isInteger(before) ? before : null });
-if (cloud && mode !== 'guest' && store.get(SESSION)) import('./account.js').then(m => m.account({ cloud, redraw: () => { if (mode !== 'guest') start(); } })).catch(console.warn);
+if (cloud && mode !== 'guest' && store.get(SESSION)) lazy(() => import('./account.js')).then(m => m.account({ cloud, redraw: () => { if (mode !== 'guest') start(); } })).catch(console.warn);

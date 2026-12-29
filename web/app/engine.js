@@ -1,5 +1,6 @@
 // What the app does, whatever it looks like: routes, the binder with its page turns, the list, the opened card and the ticks.
 // look.js brings the scenes and motion, glass.js the 3D pages. They only put data-attributes in their markup; the clicks are handled here.
+import { lazy } from '../get.js';
 import { layout } from '../calc.js';
 import { have, wish as wants } from '../pages.js';
 import { nowOf } from '../moved.js';
@@ -331,7 +332,7 @@ export function refresh() {
   refreshHidden(); look.refresh(); (S.paper ?? S.poster ?? S.far)?.refresh();
 }
 // ── the sheet of options on a phone ── What the bars above and below the pages hold on a computer (phone.js). It has an entry of its own in the history, so Back closes it.
-let kit = null; const sheets = async () => kit ??= await import('../phone.js').catch(e => { console.warn(e); say('That didn’t load. Please try again.'); return null; });
+let kit = null; const sheets = async () => kit ??= await lazy(() => import('../phone.js'), true).catch(e => { console.warn(e); say('That didn’t load. Please try again.'); return null; });
 // One step back that the page asked for itself. What comes after it waits until the browser is there: it goes back a moment later, from wherever it is by then.
 const stepped = [], stepBack = () => new Promise(done => { stepped.push(done); ignore++; shut = true; history.back(); setTimeout(done, 900); });
 async function showOptions() {
@@ -348,7 +349,7 @@ async function sendBinder() {
 }
 // ── a panel beside the binder ── Print, where the empty pockets fill with paper (paper.js), a picture of the open page (poster.js), or over it all its pages at once (allpages.js). Each module comes when it's first asked for.
 // The panel has an entry of its own in the history, so Back closes it; its `paper` is true for Print, else the panel's name. popped: the browser has gone there already.
-const PANELS = { paper: { load: () => import('../paper.js'), cls: 'papering', button: '.print-it' }, poster: { load: () => import('../poster.js'), cls: 'postering', button: '.pic-it' }, far: { load: () => import('../allpages.js'), cls: 'stepped', button: '[data-far]' } };
+const PANELS = { paper: { load: () => lazy(() => import('../paper.js'), true), cls: 'papering', button: '.print-it' }, poster: { load: () => lazy(() => import('../poster.js'), true), cls: 'postering', button: '.pic-it' }, far: { load: () => lazy(() => import('../allpages.js'), true), cls: 'stepped', button: '[data-far]' } };
 const panelNow = () => S.paper ? 'paper' : S.poster ? 'poster' : S.far ? 'far' : null, panelIn = state => !state?.paper ? null : state.paper === true ? 'paper' : state.paper, besides = (panel = panelNow()) => panel && { paper: panel === 'paper' || panel };
 let coming = false, shut = false, closed = -1e4; const stepOut = () => { if (history.state?.paper) { ignore++; shut = true; history.back(); } };
 const leavePanel = () => { const { mod, cls } = PANELS[panelNow()]; mod.close(); document.body.classList.remove(cls); across = null; };
@@ -386,7 +387,7 @@ async function moment() {
   if (d.whole && (still || !seen.length || S.mode === 'list')) return celebrate(); if (!seen.length) return;
   const here = seen.map(p => +p.dataset.p + 1).sort((x, y) => x - y), words = d.whole ? `${titleOf(S.b)} is complete` : here.length > 1 ? `Pages ${here[0]} and ${here.at(-1)} are complete` : `Page ${here[0]} is complete`;
   if (still) return say(words);
-  try { cheers ??= await import('../cheer.js'); } catch { return say(words); }
+  try { cheers ??= await lazy(() => import('../cheer.js')); } catch { return say(words); }
   if (S.b === d.b && !dlg.open && seen[0].isConnected) cheers.cheer({ pages: seen, pockets: seen.flatMap(p => $$('.pocket[data-card]', p)).filter(p => d.mine.has(byId.get(p.dataset.card))), words, all: d.whole, light: force => d.whole ? look.party?.() : look.flash?.(force) });
 }
 // Said once: a browser that saves nothing would lose the cards without a word.
@@ -506,8 +507,8 @@ function fillCard(c) {
     <button class="close" data-close aria-label="Close">${icon.close}</button><button class="prev" data-step="-1" aria-label="Previous card">${icon.prev}</button><button class="next" data-step="1" aria-label="Next card">${icon.next}</button>
     <div class="layout">${frame}<div class="big" data-foil="${c.foil}" style="--foil-clip:${c.clip}"><div class="face">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="${esc(c.name)}"><img crossorigin="anonymous" src="${esc(c.big)}" alt="">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>No picture of this one yet</span>`}<i class="foil"></i><i class="glare"></i></div></div>${end}<section class="pane">${look.pane(c)}</section></div>${thin ? look.reach(c) : ''}`;
   dlg.scrollTop = 0; tilt($('.big', dlg)); if (thin) reach(); refresh();
-  import('../past.js').then(m => S.card === c.id && m.cardPast($('.past', dlg), c, index.home.asOf.slice(0, 10))).catch(e => console.warn(e)); // the line of its past prices
-  if (c.foil) import('../foilname.js').then(m => S.card === c.id && m.foilName(c, $('.foil-name', dlg), () => S.card === c.id && $('.foil-name', dlg))).catch(e => console.warn(e)); // which foil it has, with a way to the foil room
+  lazy(() => import('../past.js')).then(m => S.card === c.id && m.cardPast($('.past', dlg), c, index.home.asOf.slice(0, 10))).catch(e => console.warn(e)); // the line of its past prices
+  if (c.foil) lazy(() => import('../foilname.js')).then(m => S.card === c.id && m.foilName(c, $('.foil-name', dlg), () => S.card === c.id && $('.foil-name', dlg))).catch(e => console.warn(e)); // which foil it has, with a way to the foil room
   // Artist, flavor text and today's listings come from a file of their own.
   if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); offerFinder(c); } }); else offerFinder(c);
 }
@@ -515,7 +516,7 @@ function fillCard(c) {
 const WHICH = '<button type="button" class="which-one" data-which aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 4.500h-3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6"/><path d="M8.500 3.500h10a1 1 0 0 1 1 1v6"/><circle cx="14.800" cy="14.800" r="4"/><path d="M17.800 17.800L21 21"/></svg>Which one is yours?</button>';
 let finder; const overCard = () => joinedOpen() || !!finder?.finding(), closeOver = () => { closeJoined(); return finder?.closeFinder(); };
 const offerFinder = c => { const el = $('.yours', dlg); if (el && c.facts?.which) el.innerHTML = WHICH; };
-async function findMine(el) { const c = byId.get(S.card); try { finder ??= await import('../finder.js'); if (await finder.openFinder(c, el, () => enter({ card: true, joined: true, ...(more && { more }), ...besides() }), { owned, mark, report }) === 'lost') say('That didn’t load. Please try again.'); } catch (e) { console.warn(e); say('That didn’t load. Please try again.'); } }
+async function findMine(el) { const c = byId.get(S.card); try { finder ??= await lazy(() => import('../finder.js'), true); if (await finder.openFinder(c, el, () => enter({ card: true, joined: true, ...(more && { more }), ...besides() }), { owned, mark, report }) === 'lost') say('That didn’t load. Please try again.'); } catch (e) { console.warn(e); say('That didn’t load. Please try again.'); } }
 // The place the card came from, if it's in view.
 export const home = id => hiddenOpen() ? tileOf(id) : [...$$('.pocket[data-card],.list [data-card]', app), ...$$('.fanned', app)].find(p => p.dataset.card === id && p.offsetParent);
 
@@ -525,7 +526,7 @@ async function openCard(id, src) {
   if (turning) { if (!landNow()) return; src = home(id); if (!src) return; }
   S.busy = true;
   const c = byId.get(id), pic = src?.querySelector('img,.nopic'), rect = pic?.getBoundingClientRect();
-  if (c.foil) import('../foilname.js').then(m => m.ahead()).catch(() => {});
+  if (c.foil) lazy(() => import('../foilname.js')).then(m => m.ahead()).catch(() => {});
   await Promise.race([factsOf(c), limit(120)]);
   fillCard(c); dlg.showModal(); enter({ card: true, ...besides() }); /* so that going back closes it */ $('.close', dlg).focus({ preventScroll: true }); dlg.scrollTop = 0;
   src?.classList.add('away');
@@ -643,7 +644,7 @@ document.addEventListener('click', e => {
   else if (S.marking && (el = at('.list tr.row')) && !at('a')) markOne(byId.get($('[data-tick]', el).dataset.tick), e.shiftKey);
   else if (S.marking && (el = at('.pocket[data-card]'))) { if (!e.detail) markOne(byId.get(el.dataset.card), e.shiftKey); } // a pointer has done it already
   else if (el = at('[data-version]')) { const l = versions(byId.get(S.card)), to = l.find(x => x.id === el.dataset.version); if (to) turnTo(to, l.indexOf(to) > l.findIndex(x => x.id === S.card) ? 1 : -1); }
-  else if (at('[data-tour]')) import('./tour.js').then(t => t.start(openBinder)).catch(console.warn);
+  else if (at('[data-tour]')) lazy(() => import('./tour.js'), true).then(t => t.start(openBinder)).catch(console.warn);
   else if (el = at('[data-last]')) { const l = store.get('last', null); if (l?.key && binderOf(l.key)) openBinder(l.key, null, l.filter ?? {}, null, l.first); }
   else if (at('[data-send]')) sendCard(byId.get(S.card));
   else if (at('[data-wish-all]')) wishAll();
@@ -691,15 +692,15 @@ function agree() {
   if (S.busy) { wish = null; chore(agree); return; } // what was asked for before Back is over
   if (kit?.optionsOpen() && !history.state?.options) { hideOptions(true); return; }
   if (dlg.open) { if (!history.state?.card) closeCard(true).then(agree); return; }
-  if (!history.state?.hidden) leaveHidden(true);
   const q = query(), key = keyFrom(q), panel = panelIn(history.state);
+  // Forward, to a card that was closed: its entry leads nowhere now, so it's left again. Else Back would do nothing the next time.
+  if (S.view === 'binder' && key === S.b.key && deep(history.state)) { goBack(ours = deep(history.state)); return; }
+  if (!history.state?.hidden) leaveHidden(true);
   if (S.view === 'binder' && key === S.b.key && panel !== panelNow() && !history.state?.card) { setPanel(panel, true); return; }
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
 addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } ours = deep(history.state); if (overCard() && !history.state?.joined) { const mine = closeOver(); if (history.state?.card) { if (mine) turnTo(mine, 1); return; } } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop();
-  // Forward, to a card that was closed: its entry leads nowhere now, so it's left again. Else Back would do nothing the next time.
-  if (ours && S.view === 'binder' && !S.busy && !dlg.open && keyFrom(query()) === S.b.key) { goBack(ours); return; }
   agree(); });
 // Reloaded with a card or the print panel open: their entries lead nowhere now.
 { const s = history.state, n = deep(s) + !!s?.paper + !!s?.hidden + !!s?.options; if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }

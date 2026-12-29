@@ -1,5 +1,6 @@
 // The shelf on "My collection": pinned binders as spines, as tall as their pages and as thick as they have many. The card art on a spine is tinted in one color and gets its own back from below, card by card.
 // Two designs: each binder with its own art, or one picture across all of them, a card someone picks. What was chosen is kept as "own", or "one:<card>:<up or down, 0 to 100>".
+import { lazy } from './get.js';
 import { pathOf } from './share.js';
 import { made } from './made.js';
 import { getJson } from './pages.js';
@@ -57,7 +58,7 @@ export function shade(px) {
 // Which art looks best over a whole shelf: an alternate art or a special illustration, then another full art.
 const wide = c => ['alt-art', 'special-illustration-rare'].some(t => c.tags?.includes(t)) ? 2 : c.tags?.includes('full-art') ? 1 : 0;
 export async function shelf(box, { read, write, esc, pins, spare, prints }) {
-  const [data, base, sizes] = await Promise.all([import('./app/data.js'), import('./app/base.js'), import('./app/sizes.js')]), { S } = base;
+  const [data, base, sizes] = await Promise.all([lazy(() => import('./app/data.js')), lazy(() => import('./app/base.js')), lazy(() => import('./app/sizes.js'))]), { S } = base;
   const board = box.querySelector('.boards'), $ = q => box.querySelector(q), saved = () => { const [kind, id = '', y = ''] = String(read('shelf', 'own')).split(':'); return { one: kind === 'one', id, y: /^\d+$/.test(y) ? Math.min(100, +y) / 100 : null }; };
   let list = [], drawn = 0, rowsNow = [], fixed = Infinity; // fixed: how many of them, from the left, aren't pins and stay where they are
   await data.needIndex();
@@ -135,7 +136,7 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   }
 
   // A touch pulls a binder out and turns its cover to the front (cover.js). It's asked for when a hand or the focus comes near a spine.
-  let asking; const need = () => asking ??= import('./cover.js').then(async m => { await m.loaded(); kit = m.covers(box, { board, spines: () => rowsNow.flat(), base, data, faces, pathOf }); kit.ahead = m.ahead; return kit; }).catch(e => { asking = null; throw e; }), near = e => { const el = e.target.closest?.('.bk'), i = el ? [...board.querySelectorAll('.bk')].indexOf(el) : -1; if (i >= 0) need().then(k => { const s = rowsNow.flat()[i]; if (s) k.ahead(s); }, () => {}); };
+  let asking; const need = () => asking ??= lazy(() => import('./cover.js')).then(async m => { await m.loaded(); kit = m.covers(box, { board, spines: () => rowsNow.flat(), base, data, faces, pathOf }); kit.ahead = m.ahead; return kit; }).catch(e => { asking = null; throw e; }), near = e => { const el = e.target.closest?.('.bk'), i = el ? [...board.querySelectorAll('.bk')].indexOf(el) : -1; if (i >= 0) need().then(k => { const s = rowsNow.flat()[i]; if (s) k.ahead(s); }, () => {}); };
   for (const ev of ['pointerover', 'pointerdown', 'focusin']) board.addEventListener(ev, near, { passive: true });
   board.addEventListener('click', e => { const sp = e.target.closest('.sp'); if (sp) need().then(k => k.press(sp.parentNode, e.detail === 0), () => { location.href = pathOf(sp.parentNode.dataset.key); }); });
   box.addEventListener('keydown', e => { if (e.key === 'Escape' && kit?.close(true)) e.stopPropagation(); });
@@ -152,7 +153,7 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   }
   const first = () => offer(list.flatMap(s => { const b = data.binderOf(s.key); return [...(b.whole ?? b.cards)].filter(c => c.img && c.price).sort((x, y) => y.price - x.price).slice(0, 8); }).sort((x, y) => data.owned(y) - data.owned(x) || y.price - x.price));
   async function look() {
-    const text = field.value.trim(), turn = ++asked; if (!text) return first(); let l; try { l = await (await import('./findcards.js')).findCards(text); } catch { return offer([], 'The search didn’t load. Please try again.'); }
+    const text = field.value.trim(), turn = ++asked; if (!text) return first(); let l; try { l = await (await lazy(() => import('./findcards.js'))).findCards(text); } catch { return offer([], 'The search didn’t load. Please try again.'); }
     if (turn === asked) offer([...l.slice(0, l.exact), ...l.slice(l.exact).sort((x, y) => wide(y) - wide(x))]);
   }
   let later; field.addEventListener('input', () => { clearTimeout(later); later = setTimeout(look, 220); }); dlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(later); look(); });
@@ -162,6 +163,6 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.close')) dlg.close(); });
 
   let last = 0; new ResizeObserver(() => { const w = board.clientWidth; if (Math.abs(w - last) > 12) { last = w; lay(); } }).observe(board);
-  import('./shelfmove.js').then(m => m.start(board, { fixed: () => fixed, spots, put, ready: () => kit?.close(), name: i => rowsNow.flat()[i].name, calm: base.calm }), () => {});
+  lazy(() => import('./shelfmove.js')).then(m => m.start(board, { fixed: () => fixed, spots, put, ready: () => kit?.close(), name: i => rowsNow.flat()[i].name, calm: base.calm }), () => {});
   await draw(); if (history.state?.out) need().then(k => k.laid(), () => {}); return { draw };
 }

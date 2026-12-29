@@ -1,11 +1,12 @@
 // The camera, for the code on the other one's screen. Loaded when someone presses "Scan their code" (trade.js). The picture stays on the phone: the code is read right here.
+import { lazy } from './get.js';
 import { $ } from './app/base.js';
 
 const WHY = { NotAllowedError: 'This page isn’t allowed to use the camera. You can change that in your browser’s settings, or ask for the link instead.', NotFoundError: 'There’s no camera here. Ask for the link instead.', NotReadableError: 'Another app is using the camera. Close it and try again, or ask for the link instead.' };
 // What the browser can do itself is faster. Those that can't, Safari among them, get our own reader.
 async function reader() {
   try { if ('BarcodeDetector' in globalThis && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) { const d = new BarcodeDetector({ formats: ['qr_code'] }); return async canvas => (await d.detect(canvas))[0]?.rawValue ?? null; } } catch {}
-  const { read } = await import('./swapread.js'); return async (canvas, g) => read(g.getImageData(0, 0, canvas.width, canvas.height));
+  const { read } = await lazy(() => import('./swapread.js')); return async (canvas, g) => read(g.getImageData(0, 0, canvas.width, canvas.height));
 }
 
 // box: the dialog. enter(box) opens it. good(text): whether that's a trade. found(text): it was, and the camera is off again.

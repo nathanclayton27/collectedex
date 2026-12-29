@@ -1,4 +1,18 @@
 {
+ "league-mirror-energy": [
+  {"id":"108629-h","name":"Fire Energy","no":"","set":"League & Championship Cards","d":200700,"type":"Promo","variant":"League promo · 2007–2008","sp":[],"tags":["holo","promo","stamped","championship","basic-energy"],"img":"https://assets.tcgdex.net/en/dp/dp1/124","where":"full plain"},
+  {"id":"245967-h","name":"Darkness Energy","no":"","set":"League & Championship Cards","d":200700,"type":"Promo","variant":"League promo · 2007–2008","sp":[],"tags":["holo","promo","stamped","championship","basic-energy"],"img":"https://assets.tcgdex.net/en/dp/dp1/129","where":"full plain"},
+  {"id":"125562-r","name":"Fighting Energy","no":"","set":"League & Championship Cards","d":200700,"type":"Promo","variant":"League promo · 2007–2008 · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","championship","basic-energy"],"img":"https://assets.tcgdex.net/en/dp/dp1/128","where":"full"}
+ ],
+ "league-patches": [
+  {"id":"125655-h","name":"Fire Energy","no":"","set":"League & Championship Cards","d":200600,"type":"Promo","variant":"League promo · 2006–2007","sp":[],"tags":["holo","promo","stamped","championship","basic-energy"],"img":"https://assets.tcgdex.net/en/ex/ex1/108","where":"full plain"},
+  {"id":"125659-h","name":"Water Energy","no":"","set":"League & Championship Cards","d":200600,"type":"Promo","variant":"League promo · 2006–2007","sp":[],"tags":["holo","promo","stamped","championship","basic-energy"],"img":"https://assets.tcgdex.net/en/ex/ex1/106","where":"full plain"}
+ ],
+ "league-first": [
+  {"id":"125569-h","name":"Fire Energy","no":"","set":"League & Championship Cards","d":200200,"type":"Promo","variant":"League promo · 2002","sp":[],"tags":["holo","promo","stamped","championship","basic-energy"],"img":"https://assets.tcgdex.net/en/base/base4/126","where":"window plain"},
+  {"id":"127501-h","name":"Grass Energy","no":"","set":"League & Championship Cards","d":200200,"type":"Promo","variant":"League promo · 2002","sp":[],"tags":["holo","promo","stamped","championship","basic-energy"],"img":"https://assets.tcgdex.net/en/base/base4/127","where":"window plain"},
+  {"id":"127504-h","name":"Recycle Energy","no":"","set":"League & Championship Cards","d":200200,"type":"Promo","variant":"League promo · 2002","sp":[],"tags":["holo","promo","stamped","championship","special-energy"],"img":"https://assets.tcgdex.net/en/neo/neo1/105","where":"window plain"}
+ ],
  "given-away": [
   {"id":"694625-h","pid":694625,"name":"Ho-Oh 10","no":"10/86","set":"Chaos Rising","d":202605,"type":"Rare","variant":"GameStop exclusive","sp":[250],"tags":["holo","fire-type","rare"],"img":"https://images.scrydex.com/pokemon/me4-10gs/small","where":"frame plain"},
   {"id":"668959-h","pid":668959,"name":"Zoroark 62","no":"62/86","set":"White Flare","d":202507,"type":"Rare","variant":"White Flare stamp","sp":[571],"tags":["holo","stamped","darkness-type","rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sv/sv10.5w/062","where":"frame plain"},
@@ -69,9 +83,11 @@
   {"id":"161465-h","name":"Rockruff SM6","no":"SM6","set":"SM Promos","d":201701,"type":"Promo","variant":"General Mills promo","sp":[744],"tags":["holo","promo","fighting-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM06","where":"window plain"}
  ],
  "swsh-promos-cosmos": [
+  {"id":"251091-h","pid":251091,"name":"Zacian LV.X SWSH135","no":"SWSH135","set":"Sword & Shield Promos","d":202110,"type":"Promo","sp":[888],"tags":["lv-x","holo","promo","metal-type"],"foil":"window 8.3 10 92.3 50","img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH135","where":"window plain"},
   {"id":"247386-h","name":"Special Delivery Bidoof SWSH177","no":"SWSH177","set":"Sword & Shield Promos","d":202108,"type":"Promo","sp":[399],"tags":["holo","promo","colorless-type"],"img":"https://images.pokemontcg.io/swshp/SWSH177.png","where":"window plain"},
   {"id":"232453-h","name":"Dedenne SWSH80","no":"SWSH80","set":"Sword & Shield Promos","d":202101,"type":"Promo","sp":[702],"tags":["holo","promo","psychic-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH080","where":"window plain"},
-  {"id":"234283-h","name":"Arrokuda SWSH93","no":"SWSH93","set":"Sword & Shield Promos","d":202103,"type":"Promo","sp":[846],"tags":["holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH093","where":"window plain"}
+  {"id":"234283-h","name":"Arrokuda SWSH93","no":"SWSH93","set":"Sword & Shield Promos","d":202103,"type":"Promo","sp":[846],"tags":["holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH093","where":"window plain"},
+  {"id":"283301-h","pid":283301,"name":"Pikachu SWSH153","no":"SWSH153","set":"Sword & Shield Promos","d":202108,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH153","where":"window plain"}
  ],
  "sv-promos-glitter": [
   {"id":"595036-h","pid":595036,"name":"Sprigatito 191","no":"191","set":"Scarlet & Violet Promos","d":202503,"type":"Promo","variant":"","sp":[906],"tags":["holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/sv/svp/191","where":"frame plain"},
@@ -686,8 +702,6 @@
  "unproven": [
   {"id":"85663-h","pid":85663,"name":"Genesect BW99","no":"BW99","set":"Black and White Promos","d":201311,"type":"Promo","sp":[649],"tags":["holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW99","where":"window plain"},
   {"id":"126032-h","pid":126032,"name":"Pikachu SM4","no":"SM4","set":"SM Promos","d":201701,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM04","where":"window plain"},
-  {"id":"251091-h","pid":251091,"name":"Zacian LV.X SWSH135","no":"SWSH135","set":"Sword & Shield Promos","d":202110,"type":"Promo","sp":[888],"tags":["lv-x","holo","promo","metal-type"],"foil":"frame 8.3 10 92.3 50","img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH135","where":"frame plain"},
-  {"id":"283301-h","pid":283301,"name":"Pikachu SWSH153","no":"SWSH153","set":"Sword & Shield Promos","d":202108,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH153","where":"window plain"},
   {"id":"713289-h","pid":713289,"name":"Mewtwo 104","no":"104","set":"Mega Evolution Promos","d":202611,"type":"Promo","sp":[150],"tags":["holo","promo","psychic-type"],"img":"https://images.scrydex.com/pokemon/mep-104/small","where":"frame plain"},
   {"id":"232873","pid":232873,"name":"Gengar 5","no":"5/92","set":"Legend Maker","d":200602,"type":"Holo Rare","variant":"Gym Challenge","sp":[94],"tags":["promo","championship","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/ex/ex12/5","where":"window plain"},
   {"id":"245913-h","pid":245913,"name":"Dark Houndoom 37","no":"37/109","set":"Team Rocket Returns","d":200411,"type":"Uncommon","variant":"Prerelease","sp":[229],"tags":["dark","holo","promo","stamped","prerelease","fire-type","darkness-type","uncommon"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/ex/ex7/37","where":"window plain"},

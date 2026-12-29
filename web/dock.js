@@ -1,8 +1,9 @@
 // The hand of cards behind the bar (places.js): point at Binders or My cards, hold it with a finger and slide to a card, or press arrow up, and its pages rise as six small cards. A plain press still goes straight to the place.
 // Loaded when the pointer comes near or a finger comes down. What's on the cards comes from dock-told.js and the index of the binders (app/data.js).
+import { lazy, style } from './get.js';
 import { here, words, worth } from './dock-told.js';
 
-const css = new Promise(ok => { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./dock.css', import.meta.url).href, onload: ok, onerror: ok }); document.body.append(l); });
+let css; const styled = () => css ??= style(new URL('./dock.css', import.meta.url)).then(() => true, () => { css = null; return false; }); // without it there's no hand
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), nf = n => n.toLocaleString('en-US'), $ = (q, e) => e.querySelector(q), $$ = (q, e) => [...e.querySelectorAll(q)];
 const pic = (src, cls = '') => src ? `<img crossorigin="anonymous" src="${esc(src)}" alt="" draggable="false" decoding="async"${cls && ` class="${cls}"`}>` : '';
 // name, where it leads, what stands under the name, its key
@@ -30,12 +31,12 @@ function fill(h) {
 async function spines(h) {
   const l = (h.shelf.length ? h.shelf : h.sets ?? []).slice(0, 5), html = l => l.map(b => `<span class="sp"${b.src ? ` style="background-image:url('${esc(b.src)}')"` : ''}><b>${esc(b.name || 'My binder')}</b></span>`).join('');
   if (!l.length) { put('shelf', '<span class="sp"></span><span class="sp"></span><span class="sp"></span>'); return; } if (l.every(b => b.name)) put('shelf', html(l));
-  try { const { binderOf, needIndex } = await import('./app/data.js'); await needIndex(); const { address } = await import('./pictures.js'); let n = 0; const full = l.map(b => { const x = b.key.startsWith('made=') ? null : binderOf(b.key), src = x?.src && n < 2 ? (n++, address(x.src)) : ''; return { name: b.name ?? x?.name, src }; }).filter(b => b.name); if (up === 'mine') put('shelf', html(full)); } catch (e) { console.warn(e); }
+  try { const { binderOf, needIndex } = await lazy(() => import('./app/data.js')); await needIndex(); const { address } = await lazy(() => import('./pictures.js')); let n = 0; const full = l.map(b => { const x = b.key.startsWith('made=') ? null : binderOf(b.key), src = x?.src && n < 2 ? (n++, address(x.src)) : ''; return { name: b.name ?? x?.name, src }; }).filter(b => b.name); if (up === 'mine') put('shelf', html(full)); } catch (e) { console.warn(e); }
 }
 // How many there are of each, and one well-known binder of each as its picture: the same ones the search shows.
 async function kinds() {
   try {
-    const { index, needIndex } = await import('./app/data.js'), { address } = await import('./pictures.js'); await needIndex(); if (up !== 'binders') return;
+    const { index, needIndex } = await lazy(() => import('./app/data.js')), { address } = await lazy(() => import('./pictures.js')); await needIndex(); if (up !== 'binders') return;
     const by = { pokemon: ['p', index.pokemon], sets: ['set', index.sets], trainers: ['t', index.trainers], artists: ['artist', index.artists], kinds: ['kind', index.kinds], collections: ['c', index.collections] };
     for (const [k, [key, l]] of Object.entries(by)) { say(k, [nf(l.length)]); const x = index.popular.find(b => b.key.startsWith(key + '=')); put(k, pic(x && (x.fan?.[x.fan.length >> 1]?.img ?? address(x.src)), 'whole')); }
   } catch (e) { console.warn(e); }
@@ -51,11 +52,11 @@ function build() {
 }
 const button = k => $(`[data-place="${k}"]`, bar);
 async function deal(k, by) {
-  if (api.busy() || document.querySelector('dialog:modal') || !bar.getClientRects().length) return; clearTimeout(timer); how = by; if (up === k) return; up = k; await css; if (up !== k) return; if (!hand) build();
+  if (api.busy() || document.querySelector('dialog:modal') || !bar.getClientRects().length) return; clearTimeout(timer); how = by; if (up === k) return; up = k; if (!await styled()) { if (up === k) up = null; return; } if (up !== k) return; if (!hand) build();
   const l = HANDS[k], page = location.pathname.split('/').pop().replace(/\.html$/, ''), room = document.documentElement.dataset.room, now = !api.app && (page === 'collection' ? ROOM[room] : PAGE[page]), n = l.length;
   hand.getAnimations().forEach(a => a.cancel()); hand.hidden = false; hand.dataset.of = k; hand.setAttribute('aria-label', k === 'mine' ? 'My cards' : 'Binders');
   hand.innerHTML = l.map(([c, name, to], i) => `<a href="${to}" data-c="${c}" draggable="false" style="--n:${i - (n - 1) / 2}"${c === now ? ' aria-current="page"' : ''}><span class="cd"><span class="tx"><b>${name}</b><small></small></span><span class="pc" aria-hidden="true"></span></span></a>`).join(''); place(k); draw(k);
-  if (k === 'mine') import('./pending.js').then(m => { const e = $('[data-c=trades] b', hand); if (e) m.badge(e); }).catch(() => {}); // how many are pending
+  if (k === 'mine') lazy(() => import('./pending.js')).then(m => { const e = $('[data-c=trades] b', hand); if (e) m.badge(e); }).catch(() => {}); // how many are pending
   api.shade(true, by !== 'mouse').shut = () => down(false);
   if (!calm.matches) $$('.cd', hand).forEach((c, i) => { const m = Math.abs(i - (n - 1) / 2); c.animate([{ transform: `translate(calc(var(--from) - var(--dx,0px)),70%) scale(.3) rotate(${(n / 2 - i) * 6}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360 + m * 24, delay: m * 16, easing: 'cubic-bezier(.2,1.12,.35,1)', fill: 'backwards' }); });
   if (by === 'keys') $('a[aria-current],a', hand).focus({ preventScroll: true });
@@ -98,7 +99,7 @@ function drop(e) {
   if (a) go(a); else if (up && !history.state?.hand) history.pushState({ ...history.state, hand: true }, ''); // it stays, so there's time to choose. Back puts it away.
 }
 export function begin(a) {
-  api = a; bar = a.bar; css.then(() => {});
+  api = a; bar = a.bar; styled();
   bar.addEventListener('pointermove', over); bar.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; quiet = false; rest = null; if (up && how === 'mouse') away(280); else if (!up) clearTimeout(timer); });
   bar.addEventListener('pointerdown', press); for (const on of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(on, e => on === 'pointermove' ? slide(e) : drop(e), { passive: true });
   bar.addEventListener('click', e => { if (skip) { e.preventDefault(); e.stopPropagation(); skip = false; return; } if (up && e.target.closest('[data-place]') && !e.ctrlKey && !e.metaKey && !e.shiftKey) { if (history.state?.hand) { const b = e.target.closest('[data-place]'); e.preventDefault(); e.stopPropagation(); addEventListener('popstate', () => setTimeout(() => b.click(), 0), { once: true }); history.back(); } else shut(); } }, true);

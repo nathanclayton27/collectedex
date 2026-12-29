@@ -54,5 +54,5 @@ test('white words can be read on every color', () => {
 });
 
 test('the app has a way there and back', () => {
-  const engine = read('web/app/engine.js'), look = read('web/app/look.js'), phone = read('web/phone.js'); assert.match(engine, /far: \{ load: \(\) => import\('\.\.\/allpages\.js'\)/); assert.match(look, /farButton\(b\)/); assert.match(phone, /act\('far', 'All pages', 'button\[data-far\]'\)/); assert.doesNotMatch(engine + look, /^import [^\n]*allpages/m, 'loaded when it’s asked for, not before');
+  const engine = read('web/app/engine.js'), look = read('web/app/look.js'), phone = read('web/phone.js'); assert.match(engine, /far: \{ load: \(\) => lazy\(\(\) => import\('\.\.\/allpages\.js'\)/); assert.match(look, /farButton\(b\)/); assert.match(phone, /act\('far', 'All pages', 'button\[data-far\]'\)/); assert.doesNotMatch(engine + look, /^import [^\n]*allpages/m, 'loaded when it’s asked for, not before');
 });

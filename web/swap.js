@@ -1,6 +1,7 @@
 // The trade table: two binders with everybody's spares, and the table between them. What's taken out of one lies on the table and leaves an empty pocket.
 // A trade that's set up is pending: its cards wait on a page of their own in the binder they're from, and only “We traded” brings them into the other one.
 // It draws and moves; whose cards they are, addresses and what's saved are in trade.js, which lends it: setUp(), confirm(), undo(), drop(), change(), fresh(), changed(), message(), link(), wear(id, k), say(text).
+import { lazy } from './get.js';
 import { $, $$, calm, clamp, count, esc, picture, play, usd } from './app/base.js';
 import { drawing, symbolsOf } from './app/symbols.js';
 import { sift } from './caselink.js';
@@ -107,7 +108,7 @@ export function table(stage, api) {
       if (e.target === panel || e.target.closest('.x')) panel.close(); if (e.target.closest('.away')) { panel.close(); back(it); }
     };
     // Everything the foil needs is loaded with the first card that's opened.
-    const c = $('canvas', panel); light = performance.now(); (foil ??= import('./casefoil.js').catch(e => { foil = null; console.warn(e); })).then(m => {
+    const c = $('canvas', panel); light = performance.now(); (foil ??= lazy(() => import('./casefoil.js')).catch(e => { foil = null; console.warn(e); })).then(m => {
       if (!m) return; m.sharpen(it.c); const step = now => { if (!panel.open || panel.it !== it) return; const w = c.offsetWidth, h = w * 88 / 63, t = (now - light) / 1000, still = calm.matches; if (m.paint(c, it.c, w, h, w * (.5 + (still ? 0 : Math.sin(t * .9) * .5)), h * (.36 + (still ? 0 : Math.cos(t * .7) * .3)), Math.min(devicePixelRatio || 1, 2)) || c.key) c.classList.add('on'); requestAnimationFrame(step); }; requestAnimationFrame(step);
     });
   }
@@ -138,7 +139,7 @@ export function table(stage, api) {
   const soon = el => { for (const p of $$('.pk.new', el)) p.classList.add('soon'); };
   // What stands in the middle once the piles are gone. moves: it has just happened.
   let ends = 0; const shorter = () => who.length > 10 ? 'them' : them(), upon = m => m ? m > 0 ? `You put ${exact(m)} on top` : `${They()} ${s1('put')} ${exact(-m)} on top` : '', codeOf = (link, text) => link ? `<div class="take"><button type="button" class="see" aria-label="Show the code large"></button><div><p>${esc(text)}</p><button type="button" class="soft copy">${icon2.link}<span>Copy the link</span></button></div></div>` : '';
-  const coded = link => { end.dataset.link = link; end.classList.remove('dense'); return link && import('./swapcode.js').then(m => { const b = $('.see', end); if (b && end.dataset.link === link) { b.innerHTML = m.drawn(link); b.style.setProperty('--n', b.firstChild.style.getPropertyValue('--n')); end.classList.toggle('dense', +b.style.getPropertyValue('--n') > 50); } }).catch(e => { console.warn(e); $('.see', end)?.remove(); $('.code', end)?.remove(); }); };
+  const coded = link => { end.dataset.link = link; end.classList.remove('dense'); return link && lazy(() => import('./swapcode.js'), true).then(m => { const b = $('.see', end); if (b && end.dataset.link === link) { b.innerHTML = m.drawn(link); b.style.setProperty('--n', b.firstChild.style.getPropertyValue('--n')); end.classList.toggle('dense', +b.style.getPropertyValue('--n') > 50); } }).catch(e => { console.warn(e); $('.see', end)?.remove(); $('.code', end)?.remove(); }); };
   const stand = moves => { end.classList.remove('flip'); end.hidden = false; end.scrollTop = 0; stage.classList.add('over'); fit(); const y = $('.yes', end)?.getBoundingClientRect(), o = moves && y && spot; end.classList.toggle('flip', !!o && y.top < o.bottom && y.bottom > o.top && y.left < o.right && y.right > o.left); spot = null; if (moves) { play(end, [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 420, fill: 'none' }); $('h2', end).focus({ preventScroll: true }); } };
   // A pending trade. “We traded” may not lie where “Set up this trade” was a moment ago (stand), and for that moment a second press of the finger isn't one.
   async function waits(moves) {
@@ -162,7 +163,7 @@ export function table(stage, api) {
   const icon2 = { link: I('M9.500 14.500l5-5M8 11l-2.500 2.500a3.900 3.900 0 0 0 5.500 5.500L13.500 16.500M10.500 7.500L13 5a3.900 3.900 0 0 1 5.500 5.500L16 13') };
   // The code as large as the window allows, for the other phone's camera.
   function large(text, words) {
-    show.innerHTML = `<button type="button" class="x" aria-label="Close"></button><div class="sheet"><div class="qrbox"></div><p>${esc(words)}</p><div class="acts"><button type="button" class="white copy">Copy the link</button>${navigator.share ? '<button type="button" class="soft send">Send it</button>' : ''}</div></div>`; import('./swapcode.js').then(m => { $('.qrbox', show).innerHTML = m.drawn(text); }).catch(() => { $('.qrbox', show).textContent = 'The code didn’t load. The link works too.'; }); api.enter(show);
+    show.innerHTML = `<button type="button" class="x" aria-label="Close"></button><div class="sheet"><div class="qrbox"></div><p>${esc(words)}</p><div class="acts"><button type="button" class="white copy">Copy the link</button>${navigator.share ? '<button type="button" class="soft send">Send it</button>' : ''}</div></div>`; lazy(() => import('./swapcode.js'), true).then(m => { $('.qrbox', show).innerHTML = m.drawn(text); }).catch(() => { $('.qrbox', show).textContent = 'The code didn’t load. The link works too.'; }); api.enter(show);
     show.onclick = e => { if (e.target === show || e.target.closest('.x')) show.close(); const b = e.target.closest('.copy'); if (b) api.copy(b, text); if (e.target.closest('.send')) navigator.share({ title: 'Pokémon cards to trade', url: text }).catch(() => {}); };
   }
 

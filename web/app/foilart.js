@@ -8,6 +8,7 @@
 //   grit     fine sparkle on top of it, 0 to 1, or a piece of shader     tint   how much color white paper takes on (.50), or a piece of shader
 //   words    1: letters stay dark everywhere, not only where the text is     over   how far it runs over what's flat, as a piece of shader
 //   rest     the average of tone over a card, so the foil ends up as bright as the print (.85); a number or a piece of shader. GL=1 node bright.mjs measures it
+//   loose    true: the foil was cut from its roll anywhere, so every card has another piece of it (u starts somewhere else)
 //   through  how solid the flat part is: 1.04, or more if some of the foil shows through     last   a piece of shader just before the foil (lit) goes onto the card (c) where there is some (m)
 //
 // Only the piece a card needs is compiled, so they can't get in each other's way: change one, and no other card changes. A new one goes at the end.
@@ -244,7 +245,7 @@ export const ART = {
     ` },
 
   // like brushed metal: fine level scratches as wide as the picture, some of them bright for a while; the rainbow runs across it (photos of Snivy, Dratini, Dragonair and Salamence of Dragon Vault)
-  tinsel: { name: 'Tinsel', rest: 0.9, last: `
+  tinsel: { name: 'Tinsel', loose: true, rest: 0.9, last: `
       { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.90 * (1. - k) + F * 1.40) + F * F * .55 * (1. - c), .75); } // ink on metal: the streaks are bright on light colors too
     `, draw: `
       float h = H.x * .95 + H.y * .42 + .10 * fxNoise(u * vec2(2.1, 5.) + 3.), zone = .42 + .58 * fxLit(H.x * .42 + H.y * .22 + .12 * fxNoise(u * 2.3 + 7.) + .02, 1.);
@@ -284,14 +285,14 @@ export const ART = {
 
   // water web: bands like light on the ground of a pool, rising steeply to the right, in loops and with ragged edges, a whole rainbow across each. Between them the print is plain and a little darker
   // (photos of Uxie, Unified Minds; Espeon-GX, Sun & Moon; Solgaleo & Lunala-GX, Cosmic Eclipse; scan of Popplio, Sun & Moon 39)
-  web: { name: 'Water web', rest: 0.91, grit: .4, tint: .80, last: `
+  web: { name: 'Water web', loose: true, rest: 0.91, grit: .4, tint: .80, last: `
       if (fxa.y > 1.5) lit = mix(lit, c * .8, (1. - smoothstep(.40, .84, max(c.r, max(c.g, c.b)))) * step(.605, u.y) * step(u.y, .71)); // the rule of a Prism Star card is black ink, like all text (photo of Celebi 19)
     `, draw: `
       F = fxPool(u, H) * (abs(fxa.y - 1.) < .5 ? .60 : .98) + .045; tone = .88; // 1: Cosmic Eclipse's Pokémon with their Trainers, quieter. 2: Prism Star
     ` },
 
   // cracked ice: splinters with sharp corners, from small ones to a tenth of the card, each brushed its own way. A few flash white and yellow, most stay dim (photos of Cobalion BW72, Emboar 19, Frost Rotom RT2, Ninetales 7)
-  ice: { name: 'Cracked ice', rest: 0.75, through: 1.22, last: `
+  ice: { name: 'Cracked ice', loose: true, rest: 0.75, through: 1.22, last: `
       { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.90 * (1. - k) + F * 1.45) + F * .30 * (1. - c), .80); } // the print is thin ink on metal: on white the splinters show their own color
     `, draw: `
       vec2 v = u + .0056 * sin(u.yx * 34.2 + vec2(0., 2.)); float edge; vec3 i = fxSplinter(v, edge); edge *= fxW;
@@ -300,7 +301,7 @@ export const ART = {
     ` },
 
   // crosshatch: a square grid of tiny dots, standing on its corner. Single rows of dots light up, falling ones in some patches and rising ones in others, in one color after the other, and it's dark between them (photos of Scyther, Leafeon, Jolteon and the league's Energy cards)
-  crosshatch: { name: 'Crosshatch', rest: 0.85, last: `
+  crosshatch: { name: 'Crosshatch', loose: true, rest: 0.85, last: `
       { float k = max(F.r, max(F.g, F.b)); lit = mix(lit * fxDeep(c, .25), c * (.92 * (1. - k) + F * 1.45) + F * .30 * (1. - c), .55); } m *= (1. - (abs(fxa.y - 1.) < .5 ? fxBall(c, u) : .85 * fxFlat(c, u))) * (1. - fxHead(c, u)); // a[1]: basic Energy, Trainers
     `, draw: `
       vec2 w = vec2(u.x + u.y, u.x - u.y) * .7071, h = vec2(H.x + H.y, H.x - H.y) * .7071; float n1 = fxNoise(w * vec2(4.2, 5.4) + 3.), n2 = fxNoise(w.yx * vec2(4.2, 5.4) + 17.), tiny = 1. / (.0050 * fxW), fine = 1. - smoothstep(.45, .90, tiny); float hue = h.y * 1.15 + h.x * .50 + .75 * n1; F = vec3(0.);
@@ -312,7 +313,7 @@ export const ART = {
     ` },
 
   // confetti: blocky flakes edge to edge like a mosaic, .015 to .025 wide. Most are dull and only a little brighter or darker than each other; every fourth lights up, whole areas in related colors, and the print shows through it (photo of Pikachu, McDonald's 2018; those of 2023 to 2026 look the same in a binder). 1: Trading Card Game Classic, finer and loose
-  confetti: { name: 'Confetti', rest: 'fxa.y > .5 ? .98 : .88', through: 1.04, last: `
+  confetti: { name: 'Confetti', loose: true, rest: 'fxa.y > .5 ? .98 : .88', through: 1.04, last: `
       if (fxa.y < .5) { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (1. - .75 * k + F * 1.55) + F * .26 * (1. - c), smoothstep(.04, .30, k)); }
     `, draw: `
       if (fxa.y < .5) {
@@ -445,7 +446,7 @@ export const ART = {
     ` },
 
   // round flakes that lie over one another and cover everything; a few of them flash at a time: the Classic Collection of Celebrations
-  beads: { name: 'Round confetti', rest: 0.87, words: 1, draw: `
+  beads: { name: 'Round confetti', loose: true, rest: 0.87, words: 1, draw: `
       vec2 g = u / .0148, i = floor(g), f = fract(g); float best = -1., r = 0.; vec2 who = i; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = vec2(float(x), float(y)); float a = fxH(i + o + 3.), b = fxH(i + o + 7.), d = length(f - o - .5 - (vec2(a, b) - .5) * .7); if (d < .62 && a > best) { best = a; who = i + o; r = d; } }
       float b = fxH(who + 11.), c = fxH(who + 5.), l = fxLit(best * 4. + dot(H, vec2(b, c) * 5. - 2.5), .50), far = clamp(68. / fxW * 1.4 - .3, 0., 1.), rim = fxDown(.62, .50, r); l = mix(l * (.80 + .20 * rim), .30, far);
       F = mix(vec3(1.), fxSpec(dot(H, vec2(.45, .55)) + .25 * fxNoise(u * 3. + 2.) + (c - .5) * .30 + .1), .62) * (.09 + .86 * l); tone = mix(.80, 1., l);
@@ -522,7 +523,7 @@ export const ART = {
     ` },
 
   // small round flakes close together, all over the card: the Radiant Collection of Legendary Treasures (photos of Growlithe RC4, Pikachu RC7, Mew EX RC24)
-  flakes: { name: 'Confetti', rest: 0.95, draw: `
+  flakes: { name: 'Confetti', loose: true, rest: 0.95, draw: `
       float h = dot(H, vec2(.55, .70)) + .30 * fxNoise(u * 2.6 + 5.), zone = .25 + .75 * fxLit(H.x * .30 + H.y * .75 + .22 * fxNoise(u * 3.1 + 9.) + .05, 1.);
       for (int k = 0; k < 2; k++) { float f = float(k), pitch = k == 0 ? .0165 : .0215, px = 1. / (pitch * fxW), seen = 1. - .8 * smoothstep(.40, 1., px); vec2 g = fxTurn(f * .7 + .3) * u / pitch + f * 7.3, i = floor(g); float a = fxH(i + 1.7 + f), b = fxH(i + 4.1), s = fxH(i + 9.3); vec2 q = fract(g) - .5 - (vec2(b, s) - .5) * .30;
         float r = .30 + .12 * s, disc = 1. - smoothstep(r - px * .6, r + px * .6, length(q)), l = fxLit(a * 5. + dot(H, (vec2(b, s) - .5) * 5.), .75); F += seen * disc * mix(fxSpec(h + (b - .5) * .34), vec3(1.), .18 + .45 * l * l * step(.7, s)) * (.10 + .90 * l * zone) * (k == 0 ? .80 : .60); }
@@ -530,7 +531,7 @@ export const ART = {
     ` },
 
   // small square flakes at all angles, almost edge to edge, each with its own shade: McDonald's cards of 2011 and 2012 (scans of Maractus 2 and Scraggy 10)
-  mosaic: { name: 'Confetti', through: 1.12, last: `
+  mosaic: { name: 'Confetti', loose: true, through: 1.12, last: `
       { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.74 * (1. - k) + F * 1.35) + F * .30 * (1. - c), .75); } // ink on metal
     `, draw: `
       float h = dot(H, vec2(.50, .60)) + .25 * fxNoise(u * 3.1 + 5.); F = vec3(0.); float top = 0.;
@@ -577,7 +578,7 @@ export const ART = {
     ` },
 
   // Badges with eight corners and a square in them, bars, little rings, and many small scraps between them, pale pink, lilac and white on darker foil: the General Mills promos of 2021 (scan of Pikachu SWSH39)
-  badges: { name: 'Confetti badges', rest: 0.92, through: 1.04, draw: `
+  badges: { name: 'Confetti badges', loose: true, rest: 0.92, through: 1.04, draw: `
       float px = .7 / fxW, near = clamp(fxW / 260. - .55, 0., 1.); F = vec3(.05);
       for (int i = 0; i < 2; i++) { float k = float(i), pitch = .0480 - k * .0050; vec2 g = fxTurn(.15 + k * .8) * u / pitch + k * 4.7, id = floor(g); float a = fxH(id + 2.), b = fxH(id + 6.), c = fxH(id + 9.), l = fxLit(a * 4. + dot(H, vec2(b, c) * 2.6 - 1.3), .8), m;
         vec2 q = (fract(g) - .5 - (vec2(b, a) - .5) * .18) * pitch; float w = .0013 + px;
@@ -590,7 +591,7 @@ export const ART = {
     ` },
 
   // Sequins: little rings with eight corners, some leaves and bars between them, white, green and red (photo of the General Mills Pikachu SM86)
-  sequin: { name: 'Sequins', through: 1.22, draw: `
+  sequin: { name: 'Sequins', loose: true, through: 1.22, draw: `
       for (int i = 0; i < 2; i++) { float k = float(i), pitch = .0405 - k * .006, px = 1. / (pitch * fxW); vec2 g = fxTurn(k * .9 + .2) * u / pitch + k * 5.3, id = floor(g); float a = fxH(id + 3.), b = fxH(id + 8.), c = fxH(id + 1.), l = fxLit(a * 4. + dot(H, vec2(b, c) * 3. - 1.5), .70), w = .085 + px * .5;
         vec2 q = fxTurn(a * 3.) * (fract(g) - .5 - (vec2(b, c) - .5) * .22), e = abs(q); float d = max(max(e.x, e.y), (e.x + e.y) * .707), R = .25 + .06 * b, ring = 1. - smoothstep(w - px * .5, w + px * .5, abs(d - R + .05)), leaf = 1. - smoothstep(-px * .5, px * .5, e.x + e.y * e.y * 1.3 - .10), m2 = (c < .66 ? ring : c < .88 ? leaf : 0.) * mix(1., .5, clamp(px * 3. - .5, 0., 1.));
         F = max(F, m2 * (.16 + .84 * l) * mix(vec3(1.), fxSpec(b * 1.2 + dot(H, vec2(.4, .3))), .50)); }
@@ -628,5 +629,16 @@ export const ART = {
       vec2 d = u - vec2(.50, .42); float r = length(d) + .001, n = 110. * exp2(floor(log2(r / .055))), k = atan(d.y, d.x) / 6.2832 * n + 1.6 * fxNoise(u * 14.) + .5 * sin(r * 46.), far = clamp(160. / fxW * 2.2 - .35, 0., 1.), line = mix(smoothstep(-.8, .6, cos(6.2832 * k)), .55, far);
       float rim = step(min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y)), .046), x = dot(H, vec2(.62, .50)), l = fxLit(atan(d.y, d.x) * .48 + x * .9, 1.), band = .5 + .5 * sin(x * 9. + 1.2 * sin(u.y * 3.)); band *= band;
       F = mix(vec3(1., .80, .42) * (.05 + .66 * l * line + .10 * line), vec3(1., .86, .52) * (.08 + .70 * band), rim); tone = mix(.70 + .22 * line, .66 + .32 * band, rim);
+    ` },
+
+  // patches: small upright squares side by side, thirteen to a centimeter, light up together in large blots with stepped edges, alike to the left and right of an axis, each blot in colors that run into each other; dark in between, and a small dark point where four squares meet.
+  // Only on the League's Energy of 2006 to 2007 (photos of all six, poke-collect.com). The bars at the top and at the foot are flat, the letters at the top aren't.
+  patches: { name: 'Blots of small squares', rest: 0.80, last: `
+      { float k = max(F.r, max(F.g, F.b)); vec3 ink = c / max(.02, max(c.r, max(c.g, c.b))); ink *= mix(vec3(1.), ink, .5) * smoothstep(-.10, .75, max(c.r, max(c.g, c.b))); lit = c * mix(vec3(1.), ink, .35) * (.92 - .75 * k) + mix(F, vec3(k), .46) * (ink * 1.30 + .04); } m *= (1. - step(u.y, .134) * smoothstep(.42, .66, min(c.r, min(c.g, c.b)))) * step(max(abs(u.x - .5) + .822, u.y), 1.292) * step(.034, u.y);
+    `, draw: `
+      float pitch = .0124, px = 1. / (pitch * fxW), e; vec2 g = u / pitch, i = floor(g), p = (i + .5) * pitch, q = vec2(abs(p.x - .30 - .40 * fract(fxa.w * 5.7)), p.y) + fxa.w * vec2(7., 11.); e = fxH(i + 2.);
+      float big = fxNoise(q * vec2(4.6, 3.6)), n = big * .66 + fxNoise(q * vec2(11., 9.) + 9.) * .30 + e * .04, x = n * 1.9 + dot(H, vec2(.50, .80)), l = fxLit(x, 1.), on = smoothstep(.42, .60, l); vec2 f = abs(fract(g) - .5);
+      float joint = 1. - .62 * smoothstep(.62, .92, f.x + f.y) * (1. - smoothstep(.30, .60, px));
+      F = fxSpec(big * .75 + dot(H, vec2(.35, .75)) + .10) * mix(.05, .80 + .30 * l, on) * mix(1., joint, on) * (.90 + .20 * e); tone = .66 + .20 * on;
     ` },
 };

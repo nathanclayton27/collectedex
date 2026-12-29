@@ -1,7 +1,8 @@
 // The moment a page is full: the card that was missing drops into its pocket, foil light runs over the whole page, and it says what's complete. Loaded when it happens for the first time.
+import { style } from './get.js';
 import { $, calm } from './app/base.js';
 
-let css; const ready = () => css ??= new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./cheer.css', import.meta.url).href; l.onload = ok; l.onerror = () => { css = null; l.remove(); ok(); }; document.body.append(l); });
+let css; const ready = () => css ??= style(new URL('./cheer.css', import.meta.url)).catch(() => { css = null; });
 const make = (cls, r, host) => { const e = document.createElement('div'); e.className = cls; Object.assign(e.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` }); host.append(e); return e; };
 // The page still moves a little when a card goes back into it: waits until everything stands.
 async function still(els) { let last = '', n = 0; for (let i = 0; i < 80 && n < 3; i++) { const now = els.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width].map(x => x.toFixed(1)); }).join(); n = now === last ? n + 1 : 0; last = now; await new Promise(requestAnimationFrame); } }

@@ -41,7 +41,7 @@ export const KINDS = [
   ['label-sequin', 'sequin', { version: /sequin|general mills/i }],
   ['label-cosmos', 'cosmos', { version: /^Pixel holo$/i }], // Kyogre of Crown Zenith: cosmos of coarse grains, as on Prize Packs
   // ── single cards and small sets ──
-  ['swsh-promos-cosmos', 'cosmos', { set: /^Sword & Shield Promos$/, no: numbers('10-13 26-29 31-34 39-42 46-48 51-54 58-60 70-75 79-82 92-95 116-120 126-129 132 136-138 144 172-175 177 189-192 209-212 231-234 244-247 273-279') }],
+  ['swsh-promos-cosmos', 'cosmos', { set: /^Sword & Shield Promos$/, no: numbers('10-13 26-29 31-34 39-42 46-48 51-54 58-60 70-75 79-82 92-95 116-120 126-129 132 135-138 144 153 172-175 177 189-192 209-212 231-234 244-247 273-279') }],
   ['sv-promos-glitter', 'tera', { set: /^Scarlet & Violet Promos$/, no: numbers('191 192') }], // Sprigatito and Fuecoco with the logo of Horizons: fine glitter (scan)
   ['sv-promos-cosmos', 'cosmos', { set: /^Scarlet & Violet Promos$/, no: numbers('9-12 23-26 40-43 46-48 61-64 93-96 99 119-122 137-140 149 155-158 167-172 185-188 199-202') }],
   ['me-promos-cosmos', 'cosmos', { set: /^Mega Evolution Promos$/, no: numbers('5-8 18-21 68 69 78 79 86 87 94-98 115 116') }],
@@ -56,6 +56,7 @@ export const KINDS = [
   ['mcdonalds-first', 'mosaic', { set: /^McDonald's Promos 201[12]$/ }],
   ['radiant-collection', 'flakes', { set: /^Legendary Treasures: Radiant/ }], // a third smaller than the confetti of later promos
   ['victory-cup', 'crosshatch', { name: /^Victory Cup\b/ }], // around the picture
+  ['league-first', 'cosmos', { set: /^League & Championship Cards$/, before: 200300 }], ['league-patches', 'patches', { set: /^League & Championship Cards$/, from: 200600, before: 200700, tag: BASIC }], ['league-mirror-energy', 'mirror', { set: /^League & Championship Cards$/, from: 200700, before: 200800, tag: BASIC }],
   ['league-energy', 'crosshatch', { set: /^League & Championship Cards$/, from: 200900, before: 201200, tag: BASIC }], // leagues and shops gave them away
   ['sv-energy-2023', 'cosmos', { set: /^Scarlet & Violet Energies$/, version: /2023/ }],
   ['sv-energy-symbols', 'chains', { set: /^Scarlet & Violet Energies$/, version: /reverse/i, no: numbers('0-8') }],

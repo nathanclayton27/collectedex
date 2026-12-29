@@ -1,5 +1,6 @@
 // The wish list to take to a card show: by set, large enough to read at a table, and a tap puts a card into the collection.
 // What it shows is kept in this browser (binder-want), so it's there at once and also without internet. With "Save for offline" the page itself and the pictures are kept too (sw.js).
+import { lazy } from './get.js';
 import { have, SESSION, store, wish } from './pages.js';
 import { copies, copiesOf, setCopies } from './copies.js';
 import { $, $$, count, esc, find, usd } from './app/base.js';
@@ -72,7 +73,7 @@ let turn = 0;
 async function start() {
   const me = ++turn, ids = wish.list(); have.list(); copies(); draw();
   if (ids.length) try {
-    const { cardsWith } = await import('./findcards.js'), { index } = await import('./app/data.js'), l = await cardsWith(ids); if (me !== turn) return;
+    const { cardsWith } = await lazy(() => import('./findcards.js')), { index } = await lazy(() => import('./app/data.js')), l = await cardsWith(ids); if (me !== turn) return;
     const all = l.map(c => brief(c, rarityOf(c)?.[1] ?? c.rarity)); fresh = true; day = index.home.asOf.slice(0, 10); for (const c of all) cards.set(c.id, c); store.set('binder-want', JSON.stringify({ day, cards: all })); draw();
   } catch (e) { if (me !== turn) return; console.warn(e); if (!cards.size) { $('#lead').textContent = 'The cards didn’t load. Please open this page again when there’s internet.'; return; } }
   try { if (!sw || !globalThis.caches) return; if (await isKept()) { ready(); if (navigator.onLine && fresh) await save(true); } else if (ids.length) offer(); } catch (e) { console.warn(e); }
@@ -80,4 +81,4 @@ async function start() {
 have.watch(draw); wish.watch(start);
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
 await start();
-const cloud = JSON.parse($('#cloud')?.textContent || 'null'); if (cloud && store.get(SESSION)) import('./account.js').then(m => m.account({ cloud, redraw: start })).catch(console.warn);
+const cloud = JSON.parse($('#cloud')?.textContent || 'null'); if (cloud && store.get(SESSION)) lazy(() => import('./account.js')).then(m => m.account({ cloud, redraw: start })).catch(console.warn);
