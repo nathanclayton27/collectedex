@@ -716,10 +716,10 @@ body:has(.marker) #say{bottom:84px}
   & dl div{padding:calc(2.3*var(--u)) 0}
   & dl + p{padding-top:calc(2.8*var(--u))}
   /* Not .plate:has(.about): a :has() with only tags inside it makes the browser go through the whole page after every change anywhere. */
-  & h2:has(+ .about){zoom:.8} & .about ~ dl div{padding:calc(2*var(--u)) 0}
+  & h2:has(+ .about){--k:.8} & .about ~ dl div{padding:calc(2*var(--u)) 0}
 }
 @container (max-width:340px){#app[data-look=art] .plate{
-  & h2{zoom:.92} & h2:has(+ .about){zoom:.68}
+  & h2{--k:.92} & h2:has(+ .about){--k:.68}
   & dl div{padding:1.6cqw 0!important}
 }}
 @container (max-width:290px){#app[data-look=art] .plate .about ~ dl div:first-child{display:none}#app[data-look=art] .plate .mine{flex-direction:column;align-items:flex-start;gap:5px;& .enter{align-self:flex-start}}}
@@ -769,7 +769,7 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 #app[data-look=art] .plate .trio{flex:1 1 0;min-height:0;position:relative;container:trio/size;clip-path:inset(-60% -12% 0);margin:0 -4%}
 #app[data-look=art] .plate .trio + dl{margin-top:0}
 #app[data-look=art] .plate h2:has(+ .trio){margin-bottom:calc((var(--low,.24) - .5)*1em)}
-#app[data-look=art] .plate:has(.trio) h2:has(span + span){zoom:.74}
+#app[data-look=art] .plate:has(.trio) h2:has(span + span){--k:.74}
 .fanned{--w:min(38cqw,78cqh);position:absolute;left:50%;top:max(5px,calc((100cqh - var(--w)*1.5)/2));width:var(--w);aspect-ratio:63/88;padding:0;border:0;background:none;cursor:pointer;z-index:calc(2 - var(--a));transform:translate(calc(-50% + var(--k)*66%),calc(var(--a)*7%)) rotate(calc(var(--k)*11deg))}
 .fanned img{display:block;width:100%;height:100%;object-fit:fill;border-radius:4.6%/3.3%;box-shadow:0 5px 16px rgb(0 0 0/.6)}
 .fanned:is(.lifted,.away) :is(img,.fxc){visibility:hidden}.fanned .fxc{animation:glow .7s both}@keyframes glow{from{opacity:0}}.glass .fanned img{opacity:0;box-shadow:none}

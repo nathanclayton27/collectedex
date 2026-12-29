@@ -92,7 +92,7 @@ const onlyThose = b => [only(b) && `${only(b)} only`, b.filter.frame && b.choice
 const unpriced = b => w_(b) ? b.cards.filter(c => c.price == null).length : 0, w_ = b => b.cards?.some(c => c.price != null);
 const below = line => /[gjpqy]/.test(line) ? .24 : /[Q,;]/.test(line) ? .14 : 0; // how far the letters reach under the line, for one of their size
 const HEART = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z"/></svg>';
-const plateName = b => { const text = titleOf(b), f = plateFit(text, b.logo && text.length < 26 ? 1 : b.about ? 2 : 3, b.nums && b.logo ? .74 : 1); return `<h2 style="font-size:${(f.size / 4.8).toFixed(2)}cqw;font-stretch:${f.axis.toFixed(1)}%;--low:${below(f.lines.at(-1))}">${f.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</h2>`; };
+const plateName = b => { const text = titleOf(b), f = plateFit(text, b.logo && text.length < 26 ? 1 : b.about ? 2 : 3, b.nums && b.logo ? .74 : 1); return `<h2 style="font-size:calc(${(f.size / 4.8).toFixed(2)}cqw*var(--k,1));font-stretch:${f.axis.toFixed(1)}%;--low:${below(f.lines.at(-1))}">${f.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</h2>`; };
 const setFit = (el, f) => { el.style.fontSize = f.size.toFixed(1) + 'px'; el.style.fontStretch = f.axis.toFixed(1) + '%'; };
 
 function fitBar(view = $('.view.binder', app)) {
