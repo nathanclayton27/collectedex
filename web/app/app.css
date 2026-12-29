@@ -486,6 +486,8 @@ body:has(#card[open]) #fx{visibility:hidden}
   .marking{--more:26px;& .book{touch-action:none;cursor:cell} & .pocket[data-card]{cursor:cell} & .list tr.row{cursor:pointer}}
   .marker{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding-top:4px;& p{margin-right:10px;color:var(--dim);& b{color:#fff;font-variant-numeric:tabular-nums;margin-right:.35em}}
     & button{height:40px;padding:0 15px;border-radius:20px;background:rgb(255 255 255/.15);font-weight:600;font-size:15px;white-space:nowrap;transition:background .2s;&:hover{background:rgb(255 255 255/.26)}&[aria-disabled=true]{opacity:.4;cursor:default}&.done{background:#fff;color:#0a0c11}}& a{display:inline-flex;align-items:center;height:40px;padding:0 15px;border-radius:20px;background:rgb(255 255 255/.15);color:#fff;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;&:hover{background:rgb(255 255 255/.26)}}}
+  /* A pinned binder on its way to another place in the row (pinrow.js). */
+  .index{& .pin{cursor:grab;touch-action:pan-x;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} &.moving{& .pin{cursor:grabbing;transition:transform .22s cubic-bezier(.2,.9,.3,1),color .3s} & .lift{z-index:2;transition:none;color:#fff;& svg{translate:0 -3px;rotate:-14deg}} & .lift::after{content:'';position:absolute;z-index:-1;inset:2px -12px;border-radius:14px;background:#2a2f3cf2;box-shadow:0 10px 26px #000a,inset 0 0 0 1px #ffffff2e}} & .pin svg{transition:translate .2s,rotate .2s}}
   .index button{display:inline-flex;align-items:center;gap:6px;& svg{fill:#fff;width:16px;height:16px;flex:none}}
 
   .browse{position:relative;z-index:1;min-height:100cqh;padding:26px 3.4cqw 90px}
@@ -837,3 +839,17 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 @media (max-width:559px) and (max-height:700px){#app[data-look=art] .marking{--more:44px}}
 /* What only phones show (phone.css) */
 #app[data-look=art] :is(.got,.only,.dock-it,.dock-views),#app[data-look=art] .marker [data-mark=undo] svg{display:none}
+
+/* "All pages" (allpages.js): beside the book at the bottom right where there's room for it, else beside Pages and List. A phone has it in its options. */
+[data-look=art]{.far-it{display:none}.far-in svg{display:none}&[data-mode=list] .far-in,.marking .far-it{display:none!important}}
+@container app (min-width:1100px){#app[data-look=art]{
+  .far-in{display:none}.foot{position:relative}
+  .far-it{position:absolute;z-index:3;right:3.4cqw;bottom:44px;display:flex;align-items:center;gap:9px;height:46px;padding:0 20px;border-radius:23px;background:#fff;color:#0a0c11;font-weight:650;font-size:16px;white-space:nowrap;transition:transform .3s cubic-bezier(.2,.9,.3,1.3);&:hover{transform:scale(1.04)}}
+}}
+@container app (min-width:1100px) and (max-height:760px){#app[data-look=art]{.foot{padding-right:calc(3.4cqw + 172px)}.far-it{bottom:6px}.foot:has(.marker){padding-right:3.4cqw}.foot:has(.far-it) .thread{--bar:clamp(160px,20cqw - 112px,340px)}}} /* the bar gives the room, so all the symbols are still explained */
+@container app (min-width:1100px) and (max-width:1239px) and (max-height:760px){#app[data-look=art]{.foot:not(:has(.marker)){padding-right:calc(3.4cqw + 60px)}.far-it{width:46px;padding:0;justify-content:center;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}}
+/* With a third button the group may not widen the column the way back stands in, or the title loses as much. */
+@container app (min-width:560px) and (max-width:1099px) and (min-height:521px){#app[data-look=art] .bar{& .views:has(.far-in){margin-right:-33px;& + .views{margin-left:33px}}& .views:has(.far-in):not(:has(+ .views)){margin-right:-140px}}}
+/* A phone held sideways has no room in its bar, but beside the page. */
+@container app (max-height:520px) and (min-width:700px) and (max-width:1099px){#app[data-look=art]{.far-in{display:none}.far-it{position:absolute;z-index:3;right:3cqw;top:calc(100cqh - 58px);display:flex;align-items:center;gap:9px;height:46px;padding:0 18px;border-radius:23px;background:#fff;color:#0a0c11;font-weight:650;font-size:16px;white-space:nowrap}}}
+@media (prefers-reduced-motion:reduce){#app .far-it{transition:none}}

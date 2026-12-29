@@ -9,10 +9,11 @@ const LIBRARY = new URL('./vendor/supabase-2.121.0.min.js', import.meta.url).hre
 // The database takes 2,000 bytes for all settings together, or 24,000 once "roomy" stands in site/cloud.json. One byte too many and nothing would be saved any more, so each has a limit of its own.
 let roomy = false; export const takes = cloud => { roomy = cloud?.roomy === true; };
 const small = (v, most) => !!v && typeof v === 'object' && !Array.isArray(v) && new TextEncoder().encode(JSON.stringify(v)).length <= most;
-const yes = v => typeof v === 'boolean', SETTINGS = { case: v => small(v, 500), wall: v => roomy && small(v, 20_000), swapped: v => small(v, roomy ? 3000 : 700), cond: v => ['nm', 'lp', 'mp', 'any'].includes(v), prizes: yes, prints: yes, shelf: v => typeof v === 'string' && /^(own|one)(:[\w@-]{0,80}:\d{0,3})?$/.test(v) };
+const yes = v => typeof v === 'boolean', SETTINGS = { case: v => small(v, 500), wall: v => roomy && small(v, 20_000), swapped: v => small(v, roomy ? 1000 : 500), pending: v => small(v, 4400), cond: v => ['nm', 'lp', 'mp', 'any'].includes(v), prizes: yes, prints: yes, shelf: v => typeof v === 'string' && /^(own|one)(:[\w@-]{0,80}:\d{0,3})?$/.test(v) };
 const WATCHED = new Set(['binder-have', 'binder-wish', 'binder-pins', 'binder-made', 'binder-copies', 'binder-since', ...Object.keys(SETTINGS).map(k => 'binder-' + k)]);
 const id = x => /^[0-9a-z-]+$/.test(x), read = k => { try { return JSON.parse(store.get('binder-' + k)); } catch { return null; } }, write = (k, v) => store.set('binder-' + k, JSON.stringify(v));
-const settings = o => Object.fromEntries(Object.entries(SETTINGS).map(([k, fits]) => [k, o[k]]).filter(([k, v]) => SETTINGS[k](v)));
+// Pending trades (at most 2,200 bytes in one browser, swaps.js) go along as long as everything together fits. If not, which takes a full wall and two devices without internet, each device keeps its own.
+const settings = o => { const s = Object.fromEntries(Object.entries(SETTINGS).map(([k]) => [k, o[k]]).filter(([k, v]) => SETTINGS[k](v))); if (s.pending && !small(s, roomy ? 23_950 : 1_950)) delete s.pending; return s; };
 
 export const local = {
   kept: () => ![...WATCHED].some(k => store.held(k)),

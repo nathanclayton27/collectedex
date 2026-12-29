@@ -9,11 +9,11 @@ import { buildCatalog, CODE, noteShared } from './catalog.js';
 import { buildCollections } from './collections.js';
 import { addStamps, checkLogos, logosOf } from './stamps.js';
 import { needed, worker } from './offline.js';
-import { keepAddresses, keepPrintings, renamer } from './addresses.js';
+import { isNew, keepAddresses, keepPrintings, rememberPrintings, renamer } from './addresses.js';
 import { addEras } from './eras.js';
 import { factFiles, loadFacts } from './facts.js';
 import { foilFiles, foilIndex, foilRooms, foilText } from './foilrooms.js';
-import { judge, lastGood, measure, raritiesOf, remarks } from './health.js';
+import { idsOnline, judge, lastGood, measure, raritiesOf, remarks } from './health.js';
 import { drawings, fillPictures, loadOpenList } from './newsets.js';
 import { joinPictures } from './joined.js';
 import { doors, room, ROOM, roomsOf } from './doors.js';
@@ -210,7 +210,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     pictures = (await loadPictures({ dir, log })).map(c => c.image || !shots.cards[c.id] ? c : { ...c, image: shots.cards[c.id] });
     const fixed = {
       notPrinted: json('site/not-printed.json'),
-      dates: json('site/dates.json'), forms: json('site/forms.json'), pictures: shots.products, finish: json('site/finish.json'), known: keepPrintings({ dir, ids: before?.ids, products: prices.products, known: json('site/known-printings.json') }),
+      dates: json('site/dates.json'), forms: json('site/forms.json'), pictures: shots.products, finish: json('site/finish.json'), known: keepPrintings({ dir, ids: online && isNew(dir) ? await idsOnline(online, log) : null, known: json('site/known-printings.json') }),
       refs: Map.groupBy(Object.values(map).filter(m => m.pid), m => +m.pid),
     };
     species = await loadSpecies({ species: json('site/species.json'), groups: products, dir, log });
@@ -274,6 +274,9 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     // Stops here if it's clearly worse than what's online.
     const now = measure({ pockets, shelves, index, facts });
     write('api/health.json', judge({ now, dir, before, accept, notes: [...remarks({ prices, dir, now, rarities: raritiesOf(pockets), seen: json('site/foils.json').rarities }), ...past.notes], asOf, log }));
+    // Marks from before a card's printing was known (addresses.js).
+    const { once, moved } = rememberPrintings({ dir, pockets }), names = 'const NAMED = {};', list = light('moved.js', read('web/moved.js')); if (!list.includes(names)) throw new Error('web/moved.js has no place for the cards that have a printing now');
+    write('api/once.json', once); write('web/moved.js', list.replace(names, () => `const NAMED = ${JSON.stringify(moved)};`));
     write('data/compare.json', { asOf, ...compareRows({ pokemon: index.pokemon, pockets, sets, kinds, artists, trainers, collections }) });
     write('data/all.json', { asOf, ...everyCard(sets, pockets) }); write('data/where.json', productSets(sets));
     // What TCGplayer calls its sets, for lists from other apps (web/importer.js).

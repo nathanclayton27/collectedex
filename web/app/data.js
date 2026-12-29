@@ -223,7 +223,7 @@ export function worth(b) {
 }
 export const years = b => { const x = b.now ?? b; return !x.first ? '' : x.first === x.last ? `${x.first}` : `${x.first}–${x.last}`; };
 
-// ── pins ── The binders someone wants first on the front page, newest first. Each keeps its filters, so it opens the way it was left.
+// ── pins ── The binders someone wants first on the front page, a new one first until they’re put in another order. Each keeps its filters, so it opens the way it was left.
 let pins = [];
 // Read again before every change, so two open tabs don't undo each other's pins.
 const readPins = () => { const l = store.get('pins', pins); pins = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; };
@@ -233,6 +233,8 @@ const savePins = () => store.set('pins', pins);
 export const pinned = b => pins.some(p => p.key === b.key);
 export function pin(b, on) { readPins(); pins = pins.filter(p => p.key !== b.key); if (on) pins.unshift({ key: b.key, filter: { ...b.filter } }); return savePins(); }
 export function keepPin(b) { readPins(); const p = pins.find(x => x.key === b.key); if (p) { p.filter = { ...b.filter }; savePins(); } }
+// Another order. keys: those on the front page. One that couldn't be loaded today isn't among them and stays in its place.
+export function orderPins(keys) { readPins(); const of = new Map(pins.map(p => [p.key, p])), next = keys.filter(k => of.has(k)); let i = 0; pins = pins.map(p => next.includes(p.key) ? of.get(next[i++]) : p); return savePins(); }
 // Their cards are needed for the front page. One that doesn't load, or no longer exists, is left out this time.
 export const loadPins = () => Promise.allSettled(pins.map(async p => { const b = await findBinder(p.key); if (!b) return; Object.assign(b.filter, p.filter); await load(b); }));
 // Pinned with "Missing only" and complete by now: show all of it again, or the front page would have nothing to show for it.

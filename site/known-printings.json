@@ -29,8 +29,14 @@
  "85456": [
   "Reverse Holofoil"
  ],
+ "85463": [
+  "Reverse Holofoil"
+ ],
  "85466": [
   "Reverse Holofoil"
+ ],
+ "85495": [
+  "Normal"
  ],
  "85546": [
   "Reverse Holofoil"
@@ -70,6 +76,15 @@
  ],
  "87023": [
   "Reverse Holofoil"
+ ],
+ "87346": [
+  "Holofoil"
+ ],
+ "87352": [
+  "Reverse Holofoil"
+ ],
+ "87427": [
+  "Holofoil"
  ],
  "87716": [
   "Normal"
@@ -119,6 +134,9 @@
  "89171": [
   "1st Edition Holofoil"
  ],
+ "89207": [
+  "Holofoil"
+ ],
  "89236": [
   "Reverse Holofoil"
  ],
@@ -137,7 +155,70 @@
  "90141": [
   "Reverse Holofoil"
  ],
+ "90510": [
+  "Reverse Holofoil"
+ ],
  "90526": [
+  "Reverse Holofoil"
+ ],
+ "96390": [
+  "Holofoil"
+ ],
+ "96480": [
+  "Holofoil"
+ ],
+ "96860": [
+  "Holofoil"
+ ],
+ "98179": [
+  "Normal"
+ ],
+ "98189": [
+  "Normal"
+ ],
+ "98192": [
+  "Normal"
+ ],
+ "189458": [
+  "Holofoil"
+ ],
+ "211517": [
+  "Holofoil"
+ ],
+ "278685": [
+  "Reverse Holofoil"
+ ],
+ "278686": [
+  "Reverse Holofoil"
+ ],
+ "476037": [
+  "Normal"
+ ],
+ "489329": [
+  "Normal"
+ ],
+ "599455": [
+  "Holofoil"
+ ],
+ "617018": [
+  "Reverse Holofoil"
+ ],
+ "638215": [
+  "Normal"
+ ],
+ "662992": [
+  "Normal"
+ ],
+ "678764": [
+  "Holofoil"
+ ],
+ "714875": [
+  "Normal"
+ ],
+ "714878": [
+  "Holofoil"
+ ],
+ "717547": [
   "Reverse Holofoil"
  ]
 }

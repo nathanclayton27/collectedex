@@ -14,4 +14,5 @@ test('two devices\u2019 choices for the wall are put together per Pokémon, ever
   assert.deepEqual(of({}, { wall: { 1: '2-n' } }, { cond: 'mp' }), { wall: { 1: '2-n' }, cond: 'mp' }, 'only here'); assert.deepEqual(of({ wall: { 1: '2-n' } }, {}, { wall: { 1: '2-n' }, cond: 'mp' }).cond, 'mp');
   assert.deepEqual(of({ case: { name: 'a', cards: ['1-n'] } }, { case: { name: 'b', cards: ['1-n'] } }, { case: { name: 'a', cards: ['1-n', '2-n'] } }), { case: { name: 'b', cards: ['1-n'] } }, 'the display case is one thing');
   assert.deepEqual(of({ swapped: { aaaaaaaa: 9, bbbbbbbb: -9 } }, { swapped: { aaaaaaaa: 9, bbbbbbbb: -9, cccccccc: 10 } }, { swapped: { bbbbbbbb: -9, dddddddd: 10 } }), { swapped: { bbbbbbbb: -9, cccccccc: 10, dddddddd: 10 } }, 'every trade counts by itself, also one that was taken back');
+  assert.deepEqual(of({ pending: { a: [1, 2, 'x'], b: [0, 2, 'y'] } }, { pending: { b: [0, 2, 'y'], c: [1, 3, 'z'] } }, { pending: { a: [1, 2, 'x'], b: [0, 2, 'y'], d: [1, 3, 'w'] } }), { pending: { b: [0, 2, 'y'], c: [1, 3, 'z'], d: [1, 3, 'w'] } }, 'and every pending one');
 });

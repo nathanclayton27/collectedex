@@ -1,5 +1,5 @@
 // A binder with one page to see at a time, and pages that turn (swap.js). It only knows how many pages there are and what's on each: html(i).
-import { $, $$, calm, clamp } from './app/base.js';
+import { $, $$, calm, clamp, ownSwipe } from './app/base.js';
 
 export const Book = class {
   // turned(book): the page has changed, or how many there are. drawn(element): new pockets are in it. ahead(i): page i may be next, so its pictures can come already.
@@ -33,7 +33,7 @@ export const Book = class {
 
 // A finger or a mouse that goes sideways over the book turns a page. The tap that ends it is none.
 export function swipes(el, turn) {
-  let from = null, last = 0; el.addEventListener('pointerdown', e => { last = 0; from = e.button ? null : [e.clientX, e.clientY, e.pointerId]; });
+  ownSwipe(el); let from = null, last = 0; el.addEventListener('pointerdown', e => { last = 0; from = e.button ? null : [e.clientX, e.clientY, e.pointerId]; });
   el.addEventListener('pointermove', e => { if (!from || e.pointerId !== from[2]) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.4) { from = null; last = performance.now(); turn(dx < 0 ? 1 : -1); } });
   for (const on of ['pointerup', 'pointercancel']) addEventListener(on, () => { from = null; if (last) last = performance.now(); });
   el.addEventListener('click', e => { if (last && performance.now() - last < 400) { last = 0; e.stopPropagation(); e.preventDefault(); } }, true); el.addEventListener('dragstart', e => e.preventDefault());

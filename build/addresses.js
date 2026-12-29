@@ -14,14 +14,23 @@ export function keepAddresses({ sets, dir, online = [] }) {
   return sets;
 }
 
-// A card's id ends with its printing, and what people have marked is saved by id. A build without saved prices can't know the printing of a card that nobody has for sale today,
-// so it's taken from the site. ids: those on the site, if the saved data is gone. products: today's prices. known: site/known-printings.json. → { product: [printings] }, for catalog.js
-export function keepPrintings({ dir, ids, products, known }) {
-  const file = path.join(dir, 'printings.json'), names = new Map(Object.entries(CODE).map(([name, code]) => [code, name])), kept = load(file) ?? {}, out = { ...known };
-  for (const id of ids ?? []) { const [pid, code] = id.split('-'); if (names.has(code) && !products.has(+pid)) kept[pid] = [...new Set([...kept[pid] ?? [], names.get(code)])]; }
-  if (ids) save(file, kept);
-  for (const [pid, list] of Object.entries(kept)) if (!products.has(+pid)) out[pid] = [...new Set([...list, ...known[pid] ?? []])];
+// A card's id ends with its printing, and what people have marked is saved by id. TCGplayer lists a printing only while somebody sells it: a card that's sold out would get another id, and one printing of several would vanish, both with the mark in someone's collection.
+// So every printing the site has ever shown stays (cache/printings.json, '' for a card shown before its printing was known). One that was never made goes into site/not-printed.json.
+// ids: those on the site, if there's no such list yet or the saved data is gone. known: site/known-printings.json, from before the list. → { product: [printings] }, for catalog.js
+const NAMES = new Map(Object.entries(CODE).map(([name, code]) => [code, name])).set('', ''), book = dir => path.join(dir, 'printings.json');
+const note = (kept, ids) => { for (const id of ids) { const [pid, code = ''] = id.split('-'), name = NAMES.get(code); if (name !== undefined && !kept[pid]?.includes(name)) (kept[pid] ??= []).push(name); } return kept; };
+export const isNew = dir => load(book(dir))?.v !== 2;
+export function keepPrintings({ dir, ids, known }) {
+  const kept = note((isNew(dir) ? null : load(book(dir)).of) ?? {}, ids ?? []), out = { ...known }; save(book(dir), { v: 2, of: kept });
+  for (const [pid, list] of Object.entries(kept)) { const all = [...new Set([...list.filter(Boolean), ...known[pid] ?? []])]; if (all.length) out[pid] = all; }
   return out;
+}
+// After a build that's fine. → once: products the site has shown without a printing, for a build that has lost its cache. moved: their id then → the one of their first printing now, for web/moved.js.
+export function rememberPrintings({ dir, pockets }) {
+  const kept = note(load(book(dir))?.of ?? {}, pockets.map(c => c.id)), first = new Map(); save(book(dir), { v: 2, of: kept });
+  for (const c of pockets) if (c.id.includes('-') && !(first.get(c.pid)?.vo <= c.vo)) first.set(c.pid, c);
+  const once = Object.keys(kept).filter(pid => kept[pid].includes('')).map(Number);
+  return { once, moved: Object.fromEntries(once.filter(pid => first.has(pid)).map(pid => [pid, first.get(pid).id])) };
 }
 
 // "set=old-name" or "set=old-name&kind=gold" → the same with the set's address of today.

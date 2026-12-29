@@ -4,9 +4,9 @@ import { have } from '../pages.js';
 import { $, $$, app, calm, clamp, count, dlg, esc, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
 import { rel } from '../shops.js';
 import { browseHTML, browseReady } from './browse.js';
-import { binderOf, fillPins, front, index, load, owned, pinned, titleOf, worth, years } from './data.js';
+import { binderOf, fillPins, front, index, load, orderPins, owned, pinned, titleOf, worth, years } from './data.js';
 import { joinedButton } from './joined.js';
-import { cardsOn, faceOf, filterRow, home, legendRow, part, pinIcon, pinSwitch, searchHTML, shops, sides, underShops, turning, viewSwitch } from './engine.js';
+import { cardsOn, faceOf, filterRow, home, legendRow, part, pinIcon, pinSwitch, searchHTML, say, shops, sides, underShops, turning, viewSwitch, farButton } from './engine.js';
 import { foilOn } from './foilfx.js';
 import { sizeSwitch } from './sizes.js';
 import { covers } from './bend.js';
@@ -258,7 +258,7 @@ function backdrop() {
 const bd = backdrop(), room = backdrop();
 // What can't be seen rests: the page behind an opened card, and the first screen once it has been scrolled away.
 let covered = false;
-function settle() { bd.rest(rest.on || covered || !!H?.low); room.rest(rest.on || !dlg.open); app.classList.toggle('still', rest.on || covered || !!H?.low); app.classList.toggle('covered', covered); }
+function settle() { const quiet = rest.on || covered || !!S.far || !!H?.low; bd.rest(quiet); room.rest(rest.on || !dlg.open); app.classList.toggle('still', quiet); app.classList.toggle('covered', covered); }
 rest.with(() => settle());
 
 // ── landing page ──
@@ -729,11 +729,16 @@ export const look = {
       setTimeout(() => H === me && bd.burst(.7), 330);
     }
 
+    // Pinned ones can change places in the row at the bottom. What's in front stays in front.
+    const row = $('.index', view), own = list.filter(pinned).length; if (own > 1) import('./pinrow.js').then(m => { if (H === me) me.pins = m.start(row, own, order => {
+      const s = me.sets[me.goal], names = $$('[data-go]', row), kept = orderPins(order.slice(0, own).map(i => me.sets[i].b.key)); me.sets = order.map(i => me.sets[i]); $('.stage', view).append(...me.sets.map(x => x.root)); reel.append(...me.sets.map(x => x.tile.parentNode)); row.append(...order.map(i => names[i]));
+      $$('[data-go]', row).forEach((g, i) => { g.dataset.go = i; }); me.at = -1; go(me.sets.indexOf(s), true); if (!kept) say('This browser isn’t saving your pins. They’ll be gone when you close this page.');
+    }); }).catch(console.warn);
     reel.addEventListener('scroll', () => { me.sx = reel.scrollLeft; if (!me.run && me.w) me.goal = Math.round(me.sx / me.w); soon(); }, { passive: true });
     for (const ev of ['pointerdown', 'touchstart']) reel.addEventListener(ev, () => { if (me.run) { me.run.stop(); me.run = null; reel.style.scrollSnapType = ''; } }, { passive: true });
     // Scrolling down leads to everything else; the scene behind stays where it is and dims.
     const sunk = () => { const y = app.scrollTop / Math.max(1, me.h); bd.el.style.setProperty('--sunk', clamp(y * 1.25).toFixed(3)); view.classList.toggle('below', y > 1.02); if (!me.low !== !(y > .97)) { me.low = y > .97; settle(); } view.classList.toggle('deep', y > 2.2); };
-    me.off = () => app.removeEventListener('scroll', sunk); app.addEventListener('scroll', sunk, { passive: true }); sunk();
+    me.off = () => { app.removeEventListener('scroll', sunk); me.pins?.(); }; app.addEventListener('scroll', sunk, { passive: true }); sunk();
     view.addEventListener('click', e => { const g = e.target.closest('[data-go]'), by = e.target.closest('[data-by]'); if (g) { const q = $('#q', view); if (q?.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); } go(+g.dataset.go); } else if (by) go(me.goal + +by.dataset.by); else if (e.target.closest('[data-more]')) $('.browse', view).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); else if (e.target.closest('[data-up]')) { app.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); $('.more', view).focus({ preventScroll: true }); } });
     if (!calm.matches) {
       let on = false;
@@ -761,7 +766,7 @@ export const look = {
   binder: b => `<header class="bar"><button class="back" data-home aria-label="${siteName()}, all binders">${arrow(-1)}<span class="brand"><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</span></button><h1 tabindex="-1">${esc(titleOf(b))}</h1>${only(b) ? `<p class="only">${esc(only(b))}</p>` : ''}<p class="got" data-got></p><div class="tools">${pinSwitch()}${viewSwitch(b)}${sizeSwitch()}</div></header>
     ${Object.keys(b.choices ?? {}).length ? `<div class="filters">${filterRow(b)}</div>` : ''}
     <button class="side prev" data-turn="-1" aria-label="Previous page">${arrow(-1)}</button><div class="book"></div><button class="side next" data-turn="1" aria-label="Next page">${arrow(1)}</button>
-    <footer class="foot"><button type="button" class="dock-it${only(b) || b.filter.by || b.filter.frame ? ' some' : ''}" data-options aria-haspopup="dialog" aria-expanded="false" aria-label="Options">${dockIcon('M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5')}</button><span class="at"><span data-pages></span><span data-worth></span></span><div class="thread" role="slider" tabindex="0" aria-label="Page"><i></i></div><div class="views dock-views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button></div><button type="button" class="dock-it" data-marking aria-pressed="false" aria-label="Mark cards I have">${dockIcon('M3 12.500l4.200 4.200L15 8M12.500 16.200l.6.6L21 8')}</button>${legendRow(b)}</footer>`,
+    <footer class="foot"><button type="button" class="dock-it${only(b) || b.filter.by || b.filter.frame ? ' some' : ''}" data-options aria-haspopup="dialog" aria-expanded="false" aria-label="Options">${dockIcon('M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5')}</button><span class="at"><span data-pages></span><span data-worth></span></span><div class="thread" role="slider" tabindex="0" aria-label="Page"><i></i></div><div class="views dock-views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button></div><button type="button" class="dock-it" data-marking aria-pressed="false" aria-label="Mark cards I have">${dockIcon('M3 12.500l4.200 4.200L15 8M12.500 16.200l.6.6L21 8')}</button>${legendRow(b)}${farButton(b)}</footer>`,
 
   binderReady(view, b) {
     app.prepend(bd.el);
@@ -794,6 +799,8 @@ export const look = {
   // After a binder has opened or a card has been put back.
   leaned: () => follow?.(),
   settled() { if (covered || !dlg.open) { covered = false; settle(); } if (S.view === 'binder') Glass.show(); },
+  // All pages at once (allpages.js): the plain page lies under the 3D one, so it can get smaller at once.
+  far() { letGo(); Glass.hide(); settle(); },
   // A turn has ended. If it began before the 3D pages were there, they take over now.
   lying() { if (S.view === 'binder' && S.mode === 'pages' && !Glass.on) Glass.show(); },
 

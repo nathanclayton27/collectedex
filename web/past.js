@@ -113,7 +113,7 @@ function chart(box, { title, what, today, length, from = WHOLE, get }) {
   const near = e => { const x = e.clientX - plot.getBoundingClientRect().left; let best = 0; spots.forEach((s, i) => { if (Math.abs(s[0] - x) < Math.abs(spots[best][0] - x)) best = i; }); return best; };
   let later; const hide = () => { clearTimeout(later); if (plot.matches(':focus-visible')) return; point(-1); };
   plot.addEventListener('pointermove', e => { clearTimeout(later); if (real.length) point(near(e)); });
-  plot.addEventListener('pointerdown', e => { clearTimeout(later); if (real.length) point(near(e)); });
+  import('./app/base.js').then(m => m.ownSwipe(plot)); plot.addEventListener('pointerdown', e => { clearTimeout(later); if (real.length) point(near(e)); });
   plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); else { clearTimeout(later); later = setTimeout(hide, 1800); } });
   plot.addEventListener('pointercancel', hide);
   plot.addEventListener('focus', () => { if (plot.matches(':focus-visible') && real.length) point(on < 0 ? real.length - 1 : on); }); plot.addEventListener('blur', () => point(-1));

@@ -21,6 +21,14 @@ export const phone = matchMedia('(max-width: 559px)'), slim = matchMedia('(max-w
 // How much of a pocket its card fills: [of its width, of its height]. A phone's pages have no room to give away (phone.css has the same figures).
 export const inPocket = () => phone.matches ? [.985, .985] : [.94, .96];
 // Was that a swipe to the next card? far: on a phone, how far to the side the finger has been. There a somewhat slower one counts as well if it went a good way and didn't turn round: a finger that goes to and fro plays with the light.
+// An area that answers swipes itself (its CSS has a touch-action). The page has to take the swipe over: if only touch-action refuses it, Chrome treats a fast one as still rolling and swallows the next tap. Which directions belong to the browser is read from the CSS.
+const owns = new WeakSet();
+export function ownSwipe(el) {
+  if (owns.has(el)) return; owns.add(el);
+  let x = 0, y = 0, how = '';
+  el.addEventListener('touchstart', e => { how = ''; const t = e.touches; if (t.length !== 1) return; x = t[0].clientX; y = t[0].clientY; for (let n = e.target; n && !how; n = n === el ? null : n.parentElement) { const a = getComputedStyle(n).touchAction; if (a !== 'auto' && a !== 'manipulation') how = a; } }, { passive: true });
+  el.addEventListener('touchmove', e => { if (!how || e.touches.length !== 1 || !e.cancelable) return; const t = e.touches[0], flat = Math.abs(t.clientX - x) > Math.abs(t.clientY - y); if (!how.includes(flat ? 'pan-x' : 'pan-y')) e.preventDefault(); }, { passive: false });
+}
 export const flicked = (dx, dy, ms, far = 0) => Math.abs(dx) > Math.abs(dy) * 2.2 && (ms < 320 && Math.abs(dx) > 56 || far > 0 && ms < 450 && Math.abs(dx) > 100 && far - Math.abs(dx) < 20);
 // A limit for waiting on something, which holds with reduced motion too (wait() is for pauses in an animation).
 export const limit = ms => new Promise(r => setTimeout(r, ms));

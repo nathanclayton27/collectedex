@@ -1,7 +1,7 @@
 // The display case: up to seven of someone's own cards, one after the other on a stage (casestage.js), with a name and a link that holds all of it (caselink.js).
 // #case=… is somebody's link and shows only the stage. #friend shows one's own case the same way, #choose has the cards to choose from open.
 import { have, lost, SESSION, store } from './pages.js';
-import { $, $$, calm, clamp, copyText, esc, picture } from './app/base.js';
+import { $, $$, calm, clamp, copyText, esc, ownSwipe, picture } from './app/base.js';
 import { fewCards } from './app/data.js';
 import { fromLink, keep, kept, linkOf, MOST, moved, tame } from './caselink.js';
 import { spoken, stage } from './casestage.js';
@@ -49,7 +49,7 @@ $('#acts').addEventListener('click', e => {
 let drag = null, dragged = false;
 tray.addEventListener('click', e => { if (dragged) { dragged = false; return; } const b = e.target.closest('.slot'); if (!b) return; if (b.dataset.slot) show.go(+b.dataset.slot); else ask('#choose'); });
 // A small card pulled sideways goes to another place.
-tray.addEventListener('pointerdown', e => { const b = e.target.closest('[data-slot]'); dragged = false; if (!b || e.button || drag || list.length < 2) return; const s = $$('.slot', tray), step = s[1].getBoundingClientRect().left - s[0].getBoundingClientRect().left; drag = { b, id: e.pointerId, x: e.clientX, from: +b.dataset.slot, to: +b.dataset.slot, step, on: false }; });
+ownSwipe(tray); tray.addEventListener('pointerdown', e => { const b = e.target.closest('[data-slot]'); dragged = false; if (!b || e.button || drag || list.length < 2) return; const s = $$('.slot', tray), step = s[1].getBoundingClientRect().left - s[0].getBoundingClientRect().left; drag = { b, id: e.pointerId, x: e.clientX, from: +b.dataset.slot, to: +b.dataset.slot, step, on: false }; });
 addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return; const d = e.clientX - drag.x; if (!drag.on) { if (Math.abs(d) < 7) return; drag.on = true; tray.classList.add('sorting'); drag.b.classList.add('up'); }
   const { b, from, step } = drag, far = clamp(d, -from * step - 12, (list.length - 1 - from) * step + 12); drag.to = clamp(from + Math.round(far / step), 0, list.length - 1); b.style.translate = `${far}px -8px`;

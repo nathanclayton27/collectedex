@@ -2,7 +2,7 @@
 import { address } from './pictures.js';
 import { pathOf } from './share.js';
 import { binderOf, cardIn, index, load, loadTitles, needIndex, search, titlesReady, worth } from './app/data.js';
-import { $, $$, app, esc, S, signs, store, total, usd } from './app/base.js';
+import { $, $$, app, esc, ownSwipe, S, signs, store, total, usd } from './app/base.js';
 
 const FEW = 12, KEPT = 3, nf = n => n.toLocaleString('en-US');
 const DOORS = [['p', 'Pokémon'], ['set', 'Sets'], ['t', 'Trainers'], ['artist', 'Artists'], ['kind', 'Kinds of card'], ['c', 'Collections']]; // the tabs of the front page (browse.js)
@@ -66,7 +66,7 @@ function door(kind) {
 }
 
 export function start(b, small) {
-  box = b; phone = small; field = $('input', box); hits = $('.hits', box); before = $('.before', box); say = $('[role=status]', box);
+  box = b; ownSwipe(box); phone = small; field = $('input', box); hits = $('.hits', box); before = $('.before', box); say = $('[role=status]', box);
   hits.addEventListener('scroll', () => hits.rest?.(), { passive: true });
   box.addEventListener('click', e => {
     const at = q => e.target.closest(q), el = at('[data-open]'), d = at('[data-door]'); if (el) { e.stopPropagation(); open(el); } else if (d) { e.stopPropagation(); door(d.dataset.door); }

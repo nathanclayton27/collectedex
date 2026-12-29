@@ -1,5 +1,5 @@
 // The stage of the display case: one card in the light, the others in the dark beside it. Swipe, arrows, dots or keys go on to the next, and its foil follows the mouse, the finger or the tilted phone.
-import { $, calm, clamp, mix, play, rest, signs } from './app/base.js';
+import { $, calm, clamp, mix, ownSwipe, play, rest, signs } from './app/base.js';
 import { lean, listen } from './app/lean.js';
 import { pacer } from './app/pace.js';
 import { hold, isThere, mirror, paint, sharpen } from './casefoil.js';
@@ -65,7 +65,7 @@ export function stage(el, arrived = () => {}) {
   // ── hands ──
   arrows[0].addEventListener('click', () => go(at() - 1)); arrows[1].addEventListener('click', () => go(at() + 1)); dots.addEventListener('click', e => { const i = [...dots.children].indexOf(e.target.closest('button')); if (i >= 0) go(i); });
   addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, dialog, [data-keys]') || document.querySelector('dialog[open]') || !list.length) return; const i = { ArrowLeft: at() - 1, ArrowRight: at() + 1, Home: 0, End: list.length - 1 }[e.key]; if (i === undefined) return; e.preventDefault(); go(i); });
-  ring.addEventListener('pointerdown', e => { if (e.button || drag || !list.length) return; drag = { x: e.clientX, from: pos, id: e.pointerId, far: 0 }; });
+  ownSwipe(ring); ring.addEventListener('pointerdown', e => { if (e.button || drag || !list.length) return; drag = { x: e.clientX, from: pos, id: e.pointerId, far: 0 }; });
   addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const d = e.clientX - drag.x; drag.far = Math.max(drag.far, Math.abs(d)); if (drag.far < 8) return; el.classList.add('held'); to = clamp(drag.from - d / (w * .3), -.35, list.length - .65); wake(); }, { passive: true });
   const end = e => {
     if (!drag || e.pointerId !== drag.id) return; const { x, from, far } = drag, start = Math.round(from), d = e.clientX - x; drag = null; el.classList.remove('held');

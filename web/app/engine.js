@@ -2,9 +2,10 @@
 // look.js brings the scenes and motion, glass.js the 3D pages. They only put data-attributes in their markup; the clicks are handled here.
 import { layout } from '../calc.js';
 import { have, wish as wants } from '../pages.js';
+import { nowOf } from '../moved.js';
 import { CONDITIONS, rel, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
-import { $, $$, app, calm, clamp, copyText, count, dlg, esc, flicked, icon, limit, mix, offerTour, phone, picture, play, S, signs, slim, spring, store, tell, usd, total, whole } from './base.js';
+import { $, $$, app, calm, clamp, copyText, count, dlg, esc, flicked, icon, limit, mix, offerTour, ownSwipe, phone, picture, play, S, signs, slim, spring, store, tell, usd, total, whole } from './base.js';
 import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, pinsAgain, search, setPrizes, slotPages, symbolOf, tagOn, titleOf, titlesReady, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, holdCard, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
@@ -152,6 +153,7 @@ app.addEventListener('pointermove', e => { if (scrub?.id === e.pointerId) follow
 for (const ev of ['pointerup', 'pointercancel']) app.addEventListener(ev, e => { if (scrub?.id !== e.pointerId) return; const { bar, s, rest } = scrub; clearTimeout(rest); scrub = null; bar.classList.remove('held-bar'); goTo(s); });
 
 function dragPages(book) {
+  ownSwipe(book); const bar = $('.thread', app); if (bar) ownSwipe(bar);
   let x0, y0, id = null, on = false, end = false, lastX, lastT, v, wide, unhold = null;
   book.addEventListener('pointerdown', e => { if (e.button || on || S.busy || S.marking) return; x0 = lastX = e.clientX; y0 = e.clientY; id = e.pointerId; on = false; v = 0; lastT = e.timeStamp; unhold?.(); unhold = phone.matches && e.isPrimary && !turning && !S.paper ? holdCard(e, () => { id = null; }) : null; });
   book.addEventListener('pointermove', e => {
@@ -178,6 +180,10 @@ function dragPages(book) {
     const fast = -v * (turning?.dir ?? 1); if (turning) endTurn(turning.t > .42 && fast > -.3 || fast > .45, clamp(fast * 3, -4, 6));
   };
   book.addEventListener('pointerup', up); book.addEventListener('pointercancel', up);
+  // Two fingers drawn together: all pages at once. Not while the browser shows the page enlarged, there they make it smaller again.
+  let two = 0; const apart = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  book.addEventListener('touchstart', e => { two = e.touches.length === 2 && !on && !turning && !S.busy && !S.marking && !panelNow() && !(window.visualViewport?.scale > 1.01) ? apart(e.touches) : 0; if (two) id = null; }, { passive: true });
+  book.addEventListener('touchmove', e => { if (two && e.touches.length === 2 && apart(e.touches) < two * .8) { two = 0; setPanel('far'); } }, { passive: true });
 }
 
 // ── the list ──
@@ -211,7 +217,8 @@ function drawSums(b) {
 }
 
 // ── switches ── Shared by the bar of every binder.
-export const viewSwitch = b => `<div class="views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button>${b?.dex ? '<a href="wall" aria-label="All of them on one wall">Wall</a>' : ''}</div>${b?.dex || b?.slots ? '' : `
+export const farButton = (b, cls = 'far-it') => b?.cards?.length ? `<button type="button" class="${cls}" data-far aria-haspopup="dialog" title="Every page at once, with names to search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>All pages</span></button>` : '';
+export const viewSwitch = b => `<div class="views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button>${farButton(b, 'far-in')}${b?.dex ? '<a href="wall" aria-label="All of them on one wall">Wall</a>' : ''}</div>${b?.dex || b?.slots ? '' : `
   <div class="views" role="group" aria-label="Which cards"><button data-prints="1">Every version</button><button data-prints="0">One per card</button></div>`}`;
 const PIN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300z"/><path d="M12 14.500V21"/></svg>';
 export const pinIcon = PIN;
@@ -318,7 +325,7 @@ export function refresh() {
     kit?.refreshOptions(); wishWords(b);
   }
   if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = slim.matches ? on ? 'I have it' : 'Add to my cards' : on ? 'In my collection' : 'Add to my collection'; } const m = $('.many', dlg); if (m) { const n = copiesOf(c); m.hidden = !on; $('b', m).textContent = n === 1 ? '1 copy' : `${n} copies`; $('[data-copies="-1"]', m).disabled = n < 2; $('[data-copies="1"]', m).disabled = n >= MANY; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
-  refreshHidden(); look.refresh(); (S.paper ?? S.poster)?.refresh();
+  refreshHidden(); look.refresh(); (S.paper ?? S.poster ?? S.far)?.refresh();
 }
 // ── the sheet of options on a phone ── What the bars above and below the pages hold on a computer (phone.js). It has an entry of its own in the history, so Back closes it.
 let kit = null; const sheets = async () => kit ??= await import('../phone.js').catch(e => { console.warn(e); say('That didn’t load. Please try again.'); return null; });
@@ -336,10 +343,10 @@ async function sendBinder() {
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title, url: at.href }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   say(await copyText(at.href) ? 'Link copied.' : at.href);
 }
-// ── a panel beside the binder ── Print, where the empty pockets fill with paper (paper.js), or a picture of the open page (poster.js). Each module comes when it's first asked for.
+// ── a panel beside the binder ── Print, where the empty pockets fill with paper (paper.js), a picture of the open page (poster.js), or over it all its pages at once (allpages.js). Each module comes when it's first asked for.
 // The panel has an entry of its own in the history, so Back closes it; its `paper` is true for Print, else the panel's name. popped: the browser has gone there already.
-const PANELS = { paper: { load: () => import('../paper.js'), cls: 'papering', button: '.print-it' }, poster: { load: () => import('../poster.js'), cls: 'postering', button: '.pic-it' } };
-const panelNow = () => S.paper ? 'paper' : S.poster ? 'poster' : null, panelIn = state => !state?.paper ? null : state.paper === true ? 'paper' : state.paper, besides = (panel = panelNow()) => panel && { paper: panel === 'paper' || panel };
+const PANELS = { paper: { load: () => import('../paper.js'), cls: 'papering', button: '.print-it' }, poster: { load: () => import('../poster.js'), cls: 'postering', button: '.pic-it' }, far: { load: () => import('../allpages.js'), cls: 'stepped', button: '[data-far]' } };
+const panelNow = () => S.paper ? 'paper' : S.poster ? 'poster' : S.far ? 'far' : null, panelIn = state => !state?.paper ? null : state.paper === true ? 'paper' : state.paper, besides = (panel = panelNow()) => panel && { paper: panel === 'paper' || panel };
 let coming = false, shut = false, closed = -1e4; const stepOut = () => { if (history.state?.paper) { ignore++; shut = true; history.back(); } };
 const leavePanel = () => { const { mod, cls } = PANELS[panelNow()]; mod.close(); document.body.classList.remove(cls); across = null; };
 export async function setPanel(panel, popped) {
@@ -351,9 +358,11 @@ export async function setPanel(panel, popped) {
   try { it.mod ??= await it.load(); await it.mod.ready(); } catch (e) { console.error(e); it.mod = null; say('That didn’t load. Please try again.'); return; } finally { coming = false; }
   if (S.view !== 'binder' || S.b !== b || S.mode === 'list' || dlg.open) return;
   if (!popped) history[now ? 'replaceState' : 'pushState']({ ...history.state, ...besides(panel) }, '');
-  await swap(() => { if (panelNow() === panel) return; if (panelNow()) leavePanel(); S.marking = false; document.body.classList.add(it.cls); across = null; it.mod.open({ pages: () => pagesOf(panel === 'paper' && S.b.full ? { cards: S.b.full } : S.b), sides, redraw: () => redraw(() => {}), say }); keepSides(); });
+  await swap(() => { if (panelNow() === panel) return; if (panelNow()) leavePanel(); S.marking = false; document.body.classList.add(it.cls); across = null; it.mod.open({ pages: () => pagesOf(panel === 'paper' && S.b.full ? { cards: S.b.full } : S.b), sides, redraw: () => redraw(() => {}), say, show, close: () => setPanel(null), far: () => look.far(), settled: () => look.settled() }); keepSides(); });
   $(`#${panel} .shut`)?.focus({ preventScroll: true });
 }
+// Another page, without turning to it: nobody sees the book meanwhile.
+const show = p => { const s = Math.floor((p + (sides() === 2 ? 1 : 0)) / sides()); if (s !== S.spread) { S.spread = s; $('.book .spread', app).replaceWith(spreadEl(S.b, s)); } };
 // The binder is narrower or wider now: it may show one page instead of two, but the same cards.
 function keepSides() { const k = sides(); if (k !== was) { was = k; S.spread = spreadOfFirst(first); } }
 // A card or its tick changed.
@@ -410,7 +419,7 @@ export async function fromAddress() {
   Object.assign(b.filter, filtersFrom(q, key));
   try { await load(b); if (mine !== opening) return; } catch (e) { console.error(e); if (mine !== opening) return; S.view = 'home'; draw(); say('The cards didn’t load. Please try again.'); return; }
   [S.cols, S.rows] = sizeFrom(b.size || pinned(b) && b.filter.size || store.get('size', 3)); S.view = 'binder'; S.b = b; choose(b); S.spread = spreadOfFirst(history.state?.first);
-  const id = q.get('card'), c = id && /^\d+(-\w+)?$/.test(id) && b.all.find(x => x.id === id);
+  const [id] = nowOf([q.get('card')]), c = id && /^\d+(-\w+)?$/.test(id) && b.all.find(x => x.id === id);
   if (c && b.cards.includes(c)) S.spread = spreadOf(b, c); draw(); keepSpread();
   history.replaceState(history.state, '', addressOf(b)); // as this site writes it: else closing a card with Back draws the whole binder again
   { if (c) setTimeout(() => S.view === 'binder' && S.b === b && !dlg.open && openCard(c.id, home(c.id)), 900); }
@@ -659,6 +668,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-step]')) stepCard(+el.dataset.step);
   else if (at('button[data-paper]:not(.pocket)')) setPanel(S.paper ? null : 'paper');
   else if (at('button[data-poster]')) setPanel(S.poster ? null : 'poster');
+  else if (at('[data-far]')) { if (turning) landNow(); setPanel('far'); }
   else if (at('[data-marking]')) setMarking(!S.marking);
   else if (el = at('[data-mark]')) markMany(el.dataset.mark);
   else if (S.marking && (el = at('.list tr.row')) && !at('a')) markOne(byId.get($('[data-tick]', el).dataset.tick), e.shiftKey);
@@ -703,7 +713,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !e.target.closest?.('#seek') && (e.target.closest?.('.hits') || (e.target === app || e.target === document.body) && $('.hits:not([hidden])', app))) { e.preventDefault(); const q = $('#q', app); q.value = ''; q.focus(); q.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.id === 'q' && e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; e.target.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.matches?.('input,select')) return;
-  if (S.view === 'binder') { if (arrow) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else if (panelNow()) setPanel(null); else goHome(); } }
+  if (S.view === 'binder') { if (arrow && !S.far) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else if (panelNow()) setPanel(null); else goHome(); } }
   else look.key(e);
 });
 document.addEventListener('cancel', e => { if (isHidden(e.target)) { e.preventDefault(); leaveHidden(); } }, true);
@@ -741,7 +751,7 @@ document.addEventListener('load', e => { const i = e.target; if (i.tagName !== '
 const blank = name => { const s = document.createElement('span'); s.className = 'noimg'; s.textContent = name; return s; };
 app.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const t = e.target.closest?.('.tile, .hits button, .list tr'); if (t && e.target.tagName === 'IMG') { e.target.replaceWith(blank($('b', t)?.textContent ?? '')); return; } const p = e.target.closest?.('.pocket'); if (!p) return; if (!p.dataset.card) { e.target.remove(); return; } const c = byId.get(p.dataset.card); c.failed = Date.now(); p.outerHTML = pocket(c); }, true);
 app.addEventListener('error', e => { if (e.target.matches?.('.plate .logo')) e.target.remove(); }, true);
-dlg.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const face = e.target.closest?.('.big .face'), c = byId.get(S.card); if (!face || !c || e.target.tagName !== 'IMG') return; if (e.target.previousElementSibling) { e.target.remove(); return; } face.closest('.big').dataset.foil = 0; e.target.outerHTML = `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>The picture isn’t loading right now.</span>`; }, true);
+ownSwipe(dlg); dlg.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const face = e.target.closest?.('.big .face'), c = byId.get(S.card); if (!face || !c || e.target.tagName !== 'IMG') return; if (e.target.previousElementSibling) { e.target.remove(); return; } face.closest('.big').dataset.foil = 0; e.target.outerHTML = `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>The picture isn’t loading right now.</span>`; }, true);
 addEventListener('beforeprint', () => $('.list .rows', app)?.whole?.());
 let was;
 function resized() {

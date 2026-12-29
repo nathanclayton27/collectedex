@@ -30,20 +30,25 @@ export function mergeMap(last, mine, theirs) {
 }
 
 const byKey = pins => Object.fromEntries((Array.isArray(pins) ? pins : []).filter(p => typeof p?.key === 'string').map(p => [p.key, p.filter ?? {}])), asPins = map => Object.entries(map).map(([key, filter]) => ({ key, filter }));
+// Their order too: as here if it was changed here since the last time, otherwise as in the account. New ones of the other side come first, as a new pin does.
+export function mergePins(last, mine, theirs) {
+  const all = mergeMap(last && byKey(last), byKey(mine), byKey(theirs)), keys = l => Object.keys(byKey(l)), m = keys(mine), t = keys(theirs), was = last ? keys(last) : [], line = (l, o) => l.filter(k => o.includes(k)).join('\n'), first = last && line(m, was) !== line(was, m) ? m : t;
+  return asPins(Object.fromEntries([...Object.keys(all).filter(k => !first.includes(k)), ...first.filter(k => k in all)].map(k => [k, all[k]])));
+}
 // Binders someone put together: by their id, each with its name, size and pockets as one thing.
 const byId = own => Object.fromEntries((Array.isArray(own) ? own : []).filter(b => typeof b?.id === 'string').map(({ id, ...b }) => [id, b])), asOwn = map => Object.entries(map).map(([id, b]) => ({ id, ...b }));
 const object = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list = v => Array.isArray(v) ? v : [], parsed = t => { try { return JSON.parse(t); } catch { return null; } };
-// The settings, each as one thing, except the wall: there every Pokémon’s card is a choice of its own. And the trades someone has taken over (swaps.js): each counts by itself.
-const mergeSettings = (last, mine, theirs) => { const all = mergeMap(last, mine, theirs); for (const k of ['wall', 'swapped']) if (mine[k] && theirs[k]) all[k] = mergeMap(last && object(last[k]), object(mine[k]), object(theirs[k])); return all; };
+// The settings, each as one thing, except the wall: there every Pokémon’s card is a choice of its own. And someone's trades, pending and done (swaps.js): each counts by itself.
+const mergeSettings = (last, mine, theirs) => { const all = mergeMap(last, mine, theirs); for (const k of ['wall', 'swapped', 'pending']) if (mine[k] && theirs[k]) all[k] = mergeMap(last && object(last[k]), object(mine[k]), object(theirs[k])); return all; };
 export function merge(last, mine, theirs) {
   return {
     cards: mergeList(last?.cards ?? [], mine.cards, theirs.cards), wishes: mergeList(last?.wishes ?? [], mine.wishes, theirs.wishes),
-    pins: asPins(mergeMap(last && byKey(last.pins), byKey(mine.pins), byKey(theirs.pins))), settings: mergeSettings(last && object(last.settings), mine.settings, theirs.settings),
+    pins: mergePins(last?.pins, mine.pins, theirs.pins), settings: mergeSettings(last && object(last.settings), mine.settings, theirs.settings),
     own: asOwn(mergeMap(last && byId(last.own), byId(mine.own), byId(theirs.own))), copies: mergeMap(last && object(last.copies), object(mine.copies), theirs.copies), since: mergeMap(last && object(last.since), object(mine.since), object(theirs.since)),
   };
 }
-// What isn't the same in two of them. The order of cards and pins doesn't count.
-const alike = { cards: v => [...v].sort().join(), wishes: v => [...v].sort().join(), pins: v => word(byKey(v)), settings: word, own: v => word(byId(v)), copies: v => word(object(v)), since: v => word(object(v)) };
+// What isn't the same in two of them. The order of cards doesn't count, that of pins does.
+const alike = { cards: v => [...v].sort().join(), wishes: v => [...v].sort().join(), pins: v => word(Object.entries(byKey(v))), settings: word, own: v => word(byId(v)), copies: v => word(object(v)), since: v => word(object(v)) };
 const COLUMN = { pins: JSON.stringify, settings: JSON.stringify, own: JSON.stringify, copies: JSON.stringify, since: v => JSON.stringify(byDay(v)) }; // written as text
 const ROOM = { pins: 190_000, own: 290_000, copies: 290_000, since: 880_000 }; // the longest text the database takes for these, with some room
 export const differs = (a, b, but) => Object.keys(alike).filter(k => k !== but && alike[k](a[k]) !== alike[k](b[k]));

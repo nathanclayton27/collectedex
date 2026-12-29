@@ -1,5 +1,5 @@
-// What a trade is: as a short link for the other phone, and in someone's collection. Nothing here needs a page (test/swap.test.js); what one sees of it is in swap.js.
-// Taking over a trade changes someone's cards. So it happens in one go or not at all, once per trade, and what changed is kept for Undo.
+// What a trade is: as a short link for the other phone, agreed but not traded yet (pending), and in someone's collection. Nothing here needs a page (test/swap.test.js); what one sees of it is in swap.js.
+// Setting up a trade changes nothing. Only when someone says that it happened in person do their cards change: in one go or not at all, once per trade, and what changed is kept for Undo.
 import { have, putSince, since, store, wish } from './pages.js';
 import { copies, MANY, putCopies } from './copies.js';
 import { nowOf } from './moved.js';
@@ -76,12 +76,12 @@ export function inSet(all, has) { const m = new Map(); for (const c of all) { co
 
 // ── what's been traded ── In this browser: the last ones with everything that changed ("binder-swaps"; for each card: how many more or fewer, since when it was there, whether it was wished for, how many there were then), and the numbers of many more ("binder-swapped": { number: day, below zero for a trade one made oneself }).
 // The numbers are in the account too (account.js), so a trade isn't taken over again on someone's other phone.
-const KEY = 'binder-swaps', DONE = 'binder-swapped', KEEP = 24, OLD = 500, KNOW = 80; // with Undo; without it, in this browser; in the account, which has little room for settings
+const KEY = 'binder-swaps', DONE = 'binder-swapped', KEEP = 24, OLD = 500, KNOW = 30; // with Undo; without it, in this browser; in the account, which has little room for settings
 const isId = x => /^[\w-]{8}$/.test(x), parsed = k => { try { return JSON.parse(store.get(k)); } catch { return null; } };
 export const daysDone = o => Object.fromEntries(Object.entries(o && typeof o === 'object' && !Array.isArray(o) ? o : {}).filter(([id, d]) => isId(id) && Number.isInteger(d) && d));
 export const kept = () => { const l = parsed(KEY); return (Array.isArray(l) ? l : []).filter(r => r && isId(r.id) && (r.old || Array.isArray(r.change) && typeof r.code === 'string')); };
 export const recordOf = id => kept().find(r => r.id === id) ?? null;
-// A trade one made and took back (off) is remembered too: its link would offer one's own cards from the other side of the table.
+// A trade one made and called off (off) is remembered too: its link would offer one's own cards from the other side of the table.
 export const tookBack = id => !!recordOf(id)?.off;
 // 'made', 'took' or null
 export const doneAs = id => { const r = recordOf(id), d = daysDone(parsed(DONE))[id]; return r?.off ? null : r ? r.side === 'made' ? 'made' : 'took' : d ? d < 0 ? 'made' : 'took' : null; };
@@ -89,6 +89,19 @@ export const doneAs = id => { const r = recordOf(id), d = daysDone(parsed(DONE))
 export const note = (id, more) => { const l = kept(), r = l.find(x => x.id === id); if (r) { Object.assign(r, more); store.set(KEY, JSON.stringify(l), false); } };
 // What came from someone's list already, by card: their link still has it in it.
 export const tookFrom = list => { const n = new Map(); for (const r of kept()) if (list && r.list === list) for (const x of unpack(`swap=${r.code}`)?.get ?? []) n.set(x.id, (n.get(x.id) ?? 0) + 1); return n; };
+
+// ── agreed, not traded yet ── "binder-pending": { number: [1 for whoever made it or 0 for whoever got it, day, the trade's word as in its link, who the other one is, their list] }. It goes with the account (account.js).
+const PEND = 'binder-pending', ROOM = 2200; // bytes: about 24 trades of a few cards, or 6 of thirty for thirty. More would take the account's room for everything else (settings_fit), so then one has to be finished first.
+const agreed = () => Object.fromEntries(Object.entries(object(parsed(PEND))).filter(([id, v]) => isId(id) && Array.isArray(v) && Number.isInteger(v[1]) && typeof v[2] === 'string'));
+const object = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {}, bytes = o => new TextEncoder().encode(JSON.stringify(o)).length;
+const deal = ([id, [made, day, code, who, list]]) => { const t = unpack(`swap=${code}`); return t?.id === id ? { id, code, day, side: made ? 'made' : 'took', who: typeof who === 'string' && nameOf(who) || (made ? '' : t.name), list: typeof list === 'string' ? list : '', trade: made ? t : turned(t) } : null; };
+// The latest first. trade: as this person sees it. One that's done already, here or on another device, is none anymore.
+export const pendings = () => Object.entries(agreed()).filter(([id]) => !doneAs(id)).map(deal).filter(Boolean).sort((a, b) => b.day - a.day);
+export const pendingOf = id => pendings().find(p => p.id === id) ?? null;
+// Which of one's own cards are promised, how many and to whom: Map of { n, who }. And what's on its way from someone's list. but: a trade that doesn't count, because it's being changed.
+const tally = (l, side) => { const m = new Map(); for (const p of l) for (const x of p.trade[side]) { const h = m.get(x.id) ?? { n: 0, who: p.who }; h.n++; m.set(x.id, h); } return m; };
+export const promised = (but = '') => tally(pendings().filter(p => p.id !== but), 'give');
+export const coming = (list, but = '') => tally(pendings().filter(p => list && p.list === list && p.id !== but), 'get');
 
 export const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
 const plain = id => ({ id, pid: id.split('-')[0] }), clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -109,28 +122,47 @@ function write(list, wants = new Map()) {
 const picture = () => ({ cards: have.list(), n: { ...copies() }, days: since(), wants: wish.list() });
 function putBack(p) { have.replace(p.cards); putCopies(p.n); putSince(p.days, true); wish.replace(p.wants); }
 
-// Takes a trade into the collection: { ok: record } or { no: why }. trade: as this person sees it. side: 'made' at one's own table, or 'took' from someone's link.
-//   done: it has been before. full: the browser saves nothing. gone: a card on one's own table isn't free anymore, because another tab was faster. One of each stays, unless it was put there as the only one (only: true).
-//   Whoever takes over a trade isn't asked for that: they may never have marked the card they gave.
+const off = (id, day) => ({ id, side: 'made', day, old: 1, off: 1 }), unmarked = id => store.set(KEY, JSON.stringify(kept().filter(r => r.id !== id || !r.off)), false);
+// What's there of the notes, for when the browser has no room for the new ones: then all of it stays as it was.
+const keep = (...keys) => { const was = keys.map(k => [k, store.get(k)]); return () => { for (const [k, v] of was) store.set(k, v ?? (k === KEY ? '[]' : '{}'), false); }; };
+
+// Sets up a trade: { ok: it } or { no: why }. Nothing in the collection changes. trade: as this person sees it. side: 'made' at one's own table, or 'took' from someone's link. instead: the number of the trade it takes the place of.
+//   gone: a card isn't free anymore, because another tab was faster. One of each stays, unless it was put there as the only one (only: true). many: there's no room for another one. full: the browser saves nothing. done: it has been traded before.
+//   Whoever gets a trade isn't asked for that: they may never have marked the card they give.
+// known: false for one's own trade on another device, which may not know the cards at all.
 // list, stock: which list the cards one gets are from, and how many of each are in it.
-export const carry = (trade, { side, list = '', stock = null, who = '' }) => alone(() => {
-  if (doneAs(trade.id)) return { no: 'done' }; const count = counter(), net = new Map(), given = new Map(), got = tookFrom(list), only = new Set(trade.give.filter(x => x.only).map(x => x.id)), more = (m, id, by) => m.set(id, (m.get(id) ?? 0) + by);
-  for (const x of trade.give) { more(net, x.id, -1); more(given, x.id, 1); } for (const x of trade.get) { more(net, x.id, 1); more(got, x.id, 1); }
-  if (side === 'made' && ([...given].some(([id, n]) => count(plain(id)) < n + (only.has(id) ? 0 : 1)) || stock && trade.get.some(x => got.get(x.id) > (stock.get(x.id) ?? 0)))) return { no: 'gone' };
+export const setUp = (trade, { side, list = '', stock = null, who = '', instead = '', known = true }) => alone(() => {
+  if (doneAs(trade.id)) return { no: 'done' }; const o = agreed(); if (o[trade.id]) return { ok: pendingOf(trade.id) };
+  if (side === 'made' && known) { const count = counter(), only = new Set(trade.give.filter(x => x.only).map(x => x.id)), n = l => { const m = new Map(); for (const x of l) m.set(x.id, (m.get(x.id) ?? 0) + 1); return m; }, mine = promised(instead), way = coming(list, instead), took = tookFrom(list); if ([...n(trade.give)].some(([id, k]) => count(plain(id)) - (mine.get(id)?.n ?? 0) < k + (only.has(id) ? 0 : 1)) || stock && [...n(trade.get)].some(([id, k]) => k + (took.get(id) ?? 0) + (way.get(id)?.n ?? 0) > (stock.get(id) ?? 0))) return { no: 'gone' }; }
+  const next = { [trade.id]: [side === 'made' ? 1 : 0, today(), trade.code, nameOf(who), list], ...Object.fromEntries(Object.entries(o).filter(([id]) => id !== instead && !doneAs(id))) }; if (bytes(next) > ROOM && bytes(next) > bytes(o)) return { no: 'many' };
+  const back = keep(PEND, KEY); if (!store.set(PEND, JSON.stringify(next), false)) { back(); return { no: 'full' }; } if (recordOf(trade.id)?.off) unmarked(trade.id); if (o[instead]?.[0]) store.set(KEY, JSON.stringify([off(instead, today()), ...kept()]), false); return { ok: pendingOf(trade.id) };
+});
+// It's off: nothing has changed, and nothing will. Returns what brings it back (undrop).
+export const drop = id => alone(() => { const o = agreed(), was = o[id]; if (!was) return null; delete o[id]; if (was[0]) store.set(KEY, JSON.stringify([off(id, today()), ...kept().filter(r => r.id !== id)]), false); store.set(PEND, JSON.stringify(o)); return { id, was }; });
+export const undrop = ({ id, was }) => alone(() => { if (doneAs(id)) return; unmarked(id); store.set(PEND, JSON.stringify({ [id]: was, ...agreed() })); });
+
+// It happened: takes the trade into the collection. { ok: record } or { no: why }.
+//   off: it isn't pending anymore. done: it's in there already. missing: cards one gave that aren't in the collection (gone: which), unless anyway. full: the browser saves nothing.
+export const confirm = (id, { anyway = false } = {}) => alone(() => {
+  if (doneAs(id)) return { no: 'done' }; const p = pendingOf(id); if (!p) return { no: 'off' };
+  const { trade } = p, count = counter(), net = new Map(), given = new Map(), more = (m, id, by) => m.set(id, (m.get(id) ?? 0) + by);
+  for (const x of trade.give) { more(net, x.id, -1); more(given, x.id, 1); } for (const x of trade.get) more(net, x.id, 1);
+  const gone = [...given].filter(([id, n]) => count(plain(id)) < n).map(x => x[0]); if (gone.length && !anyway) return { no: 'missing', gone };
   const days = since(), day = today(), change = [], wants = new Map(); wish.list();
   for (const [id, by] of net) { const c = plain(id), n = count(c), to = clamp(n + by, 0, MANY), wished = by > 0 && wish.has(c); if (wished) wants.set(id, false); if (to !== n || wished) change.push([id, to - n, n ? days[id] ?? days[c.pid] ?? 0 : 0, wished ? 1 : 0, to]); }
-  // First what's needed to take it back, then the cards. If the browser has no room for one of them, all of it stays as it was.
-  const before = picture(), was = [store.get(KEY), store.get(DONE)], record = { id: trade.id, code: trade.code, side, day, change, ...(list && { list }), ...(who && { who }) }, back = () => { for (const [k, v] of [[KEY, was[0]], [DONE, was[1]]]) store.set(k, v ?? (k === KEY ? '[]' : '{}'), false); };
-  if (!store.set(KEY, JSON.stringify([record, ...kept().filter(r => r.id !== trade.id)].slice(0, OLD).map((r, i) => i < KEEP || r.old ? r : { id: r.id, side: r.side, day: r.day, old: 1 })), false) || !store.set(DONE, JSON.stringify(newest({ ...daysDone(parsed(DONE)), [trade.id]: side === 'made' ? -day : day }, trade.id)), false)) { back(); return { no: 'full' }; }
+  // First what's needed to take it back, then the cards, and at last it isn't pending anymore. If the browser has no room for one of them, all of it stays as it was.
+  const before = picture(), back = keep(KEY, DONE), record = { id, code: p.code, side: p.side, day, set: p.day, change, ...(p.list && { list: p.list }), ...(p.who && { who: p.who }) };
+  if (!store.set(KEY, JSON.stringify([record, ...kept().filter(r => r.id !== id)].slice(0, OLD).map((r, i) => i < KEEP || r.old ? r : { id: r.id, side: r.side, day: r.day, old: 1 })), false) || !store.set(DONE, JSON.stringify(newest({ ...daysDone(parsed(DONE)), [id]: p.side === 'made' ? -day : day }, id)), false)) { back(); return { no: 'full' }; }
   if (stuck()) { back(); return { no: 'full' }; }
-  write(change.map(([id, by]) => ({ id, to: count(plain(id)) + by, day })), wants); if (stuck()) { putBack(before); back(); return { no: 'full' }; } return { ok: record };
+  write(change.map(([id, by]) => ({ id, to: count(plain(id)) + by, day })), wants); if (stuck()) { putBack(before); back(); return { no: 'full' }; }
+  const o = agreed(); delete o[id]; store.set(PEND, JSON.stringify(o)); return { ok: record };
 });
 const newest = (o, id) => { const l = Object.entries(o); return l.length <= KNOW ? o : Object.fromEntries(l.sort((a, b) => (b[0] === id) - (a[0] === id) || Math.abs(b[1]) - Math.abs(a[1])).slice(0, KNOW)); };
 
-// Takes it back: what came in goes, what went comes back, with the day it had. Only what this trade changed, so cards marked since then stay. Whether there was anything to take back.
+// Takes it back: what came in goes, what went comes back, with the day it had. Only what this trade changed, so cards marked since then stay. The trade itself is pending again. Whether there was anything to take back.
 export const undo = id => alone(() => {
   const r = recordOf(id); if (!r || r.old) return false; const count = counter(), wants = new Map(), list = r.change.filter(x => Array.isArray(x) && /^\d+(-\w{1,3})?$/.test(x[0]) && Number.isInteger(x[1])).map(([id, by, day, wished]) => { const to = clamp(count(plain(id)) - by, 0, MANY); if (wished && !to) wants.set(id, true); return { id, to, day }; });
-  write(list, wants); store.set(KEY, JSON.stringify(kept().flatMap(x => x.id !== id ? [x] : x.side === 'made' ? [{ id, side: 'made', day: x.day, old: 1, off: 1 }] : []))); const o = daysDone(parsed(DONE)); delete o[id]; store.set(DONE, JSON.stringify(o)); return true;
+  write(list, wants); store.set(KEY, JSON.stringify(kept().filter(x => x.id !== id)), false); store.set(PEND, JSON.stringify({ [id]: [r.side === 'made' ? 1 : 0, r.set ?? r.day, r.code, r.who ?? '', r.list ?? ''], ...agreed() })); const o = daysDone(parsed(DONE)); delete o[id]; store.set(DONE, JSON.stringify(o)); return true;
 });
 
 // The condition of one's spares: { "<card>": "LP" }, in this browser under "binder-wear".

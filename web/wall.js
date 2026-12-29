@@ -1,6 +1,6 @@
 // All Pokémon on one wall: a card for each, someone's own ones in color, the others in gray. Drawn on one canvas; around the pointer or the finger the cards grow, as under a lens, and the whole wall comes closer with two fingers, the wheel or the buttons.
 // Which card is whose and where they hang: walldata.js. Their pictures: wallpics.js. What's chosen is kept as binder-wall: { Pokémon's number: card's id }.
-import { $, $$, calm, clamp, count, esc, picture, play, store } from './app/base.js';
+import { $, $$, calm, clamp, count, esc, ownSwipe, picture, play, store } from './app/base.js';
 import { fewCards, inDex, owned } from './app/data.js';
 import { fullOf } from './app/pace.js';
 import { REGION } from './names.js';
@@ -113,7 +113,7 @@ let pinch = 1; for (const ev of ['gesturestart', 'gesturechange']) cv.addEventLi
 // ── hands ── One finger on the whole wall moves the lens, which stays when it's lifted, so a tap can open what's under it. Closer up it moves the wall. A mouse has the lens all the time and pulls the wall when it's pressed.
 const hands = new Map(), lift = e => e.pointerType === 'mouse' ? 0 : 34; let grip = null, down = null, trail = [];
 function lensTo(x, y, now) { mx = x; my = y; if (lens < .05 || now) { px = x; py = y; } wants = 1; chosen = null; wake(); }
-cv.addEventListener('pointerdown', e => {
+ownSwipe(cv); cv.addEventListener('pointerdown', e => {
   if (e.button) return; try { cv.setPointerCapture(e.pointerId); } catch {} const [x, y] = spot(e); hands.set(e.pointerId, [x, y]); fly = glide = null; trail = [];
   if (hands.size === 2) { const [a, b] = [...hands.values()]; grip = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: v.z }; down = null; wants = 0; wake(); return; }
   // Under the lens a tap means the card that's seen there, not the one that hangs there.

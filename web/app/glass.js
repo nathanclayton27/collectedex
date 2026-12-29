@@ -273,7 +273,7 @@ export const Glass = {
     const me = ++call; bar();
     if (on) { pages.forEach(drop); pages = []; on = false; }
     if (!await ready() || me !== call) return;
-    const fine = () => me === call && S.view === 'binder' && S.mode === 'pages' && !dlg.open && !turning && !!$('.book .spread', app);
+    const fine = () => me === call && S.view === 'binder' && S.mode === 'pages' && !S.far && !dlg.open && !turning && !!$('.book .spread', app);
     if (!fine()) return;
     view = $('.view', app); measure();
     await Promise.race([Promise.all(pages.flatMap(g => g.cards.map(m => m.ready))), limit(900)]);

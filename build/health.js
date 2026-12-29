@@ -61,6 +61,14 @@ export function remarks({ prices, dir, now, rarities = {}, seen = Object.keys(ra
   return out;
 }
 
+// The ids of the cards on the site, so they stay what they are (addresses.js), with those that were once shown without a printing.
+export async function idsOnline(live, log = console.log) {
+  try {
+    const { sets, rest } = await askJson(`${live}data/all.json`), once = await ask(`${live}api/once.json`, { tries: 2 }).then(r => r.ok ? JSON.parse(r.body) : []);
+    return [...new Set([...[...sets.map(s => s[1]), rest].join(';').split(';').map(x => x.split('|')[0]).filter(Boolean), ...once.map(String)])];
+  } catch (e) { log(`the ids of the cards online couldn’t be read: ${e.message}`); return null; }
+}
+
 // Judges the build and keeps its measures for the next one. accept: publish it anyway, because someone looked and it's right.
 export function judge({ now, dir, before, accept = false, notes = [], asOf, log = console.log }) {
   const why = problems(now, before), file = path.join(dir, 'refused.json');
@@ -92,8 +100,6 @@ export async function lastGood({ dir, live, log = console.log }) {
       if (!fs.existsSync(seen)) save(seen, [...all]);
       // The sets' addresses, so a renamed one keeps its old one (addresses.js).
       health.addresses = lists[1].sets.map(({ slug, was, groups }) => ({ slug, was, groups }));
-      // The cards' ids, so they stay what they are (addresses.js).
-      const { sets, rest } = await askJson(`${live}data/all.json`); health.ids = [...sets.map(s => s[1]), rest].join(';').split(';').map(x => x.split('|')[0]).filter(Boolean);
       log(`the cache is gone; taken from the site: its measures and ${all.size} pictures`);
     } catch (e) { log(`the pictures have to be looked at again: ${e.message}`); }
     return health.pockets ? health : null;

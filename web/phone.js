@@ -8,6 +8,7 @@ import { have } from './pages.js';
 
 const line = (d, w = 24) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICON = {
+  far: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   wall: 'M3.500 5h4.500v5.500H3.500zM9.750 5h4.500v5.500h-4.500zM16 5h4.500v5.500H16zM3.500 13.500h4.500V19H3.500zM9.750 13.500h4.500V19h-4.500zM16 13.500h4.500V19H16z',
   x: 'M6 6l12 12M18 6L6 18', list: 'M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5', pages: 'M5 3.500h14v17H5zM5 9.200h14M5 14.800h14M9.700 3.500v17M14.300 3.500v17', print: 'M7 8.500v-5h10v5M7 17H4.500a1 1 0 0 1-1-1v-6.500a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H17M7 14h10v6.500H7z',
   cam: 'M8 6.500L9.500 4h5L16 6.500h3.500a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM12 16.100a3.600 3.600 0 1 0 0-7.200a3.600 3.600 0 0 0 0 7.200', pin: 'M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300zM12 14.500V21', share: 'M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18',
@@ -60,7 +61,7 @@ function html() {
     ${c.kind ? `<div class="chips" role="group" aria-label="Kind of card">${c.kind.map(([v, t]) => `<button type="button" data-filter="kind" data-value="${esc(v)}" aria-pressed="${(f.kind || '') === v}">${esc(v ? t : 'Every kind')}</button>`).join('')}</div>` : ''}
     ${list ? '' : `<div class="fits" role="group" aria-label="Pockets on a page">${TILES.map(tile).join('')}</div>`}
     ${api.prints ? seg('Which cards', [['1', 'Every version'], ['0', 'One per card']], String(+S.prints), v => `data-prints="${v}"`) : ''}
-    <div class="does5">${list ? act('pages', 'Pages', 'button[data-mode=pages]') : act('list', 'List', 'button[data-mode=list]')}${list ? '' : act('print', 'Print', 'button[data-paper]:not(.pocket)') + act('cam', 'Picture', 'button[data-poster]')}<button type="button" data-press="[data-pin]" class="${pinned(b) ? 'full' : ''}">${line(ICON.pin, 25)}${pinned(b) ? 'Unpin' : 'Pin'}</button>${api.send ? `<button type="button" data-send-binder>${line(ICON.share, 25)}Share</button>` : ''}</div>
+    <div class="does5">${list ? act('pages', 'Pages', 'button[data-mode=pages]') : act('list', 'List', 'button[data-mode=list]')}${list || !n ? '' : act('far', 'All pages', 'button[data-far]')}${list ? '' : act('print', 'Print', 'button[data-paper]:not(.pocket)') + act('cam', 'Picture', 'button[data-poster]')}<button type="button" data-press="[data-pin]" class="${pinned(b) ? 'full' : ''}">${line(ICON.pin, 25)}${pinned(b) ? 'Unpin' : 'Pin'}</button>${api.send ? `<button type="button" data-send-binder>${line(ICON.share, 25)}Share</button>` : ''}</div>
     ${picks.length ? `<div class="picks">${picks.map(k => `<label class="pick"><span class="sr">${NAMES[k]}</span><select data-filter="${k}">${c[k].map(([v, t]) => `<option value="${esc(v)}"${(f[k] || '') === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
     ${c.frame ? `<button type="button" role="switch" class="row sw" data-frame aria-checked="${!!f.frame}"><span>${esc(c.frame[0][1])}</span><i aria-hidden="true"></i></button>` : ''}
     <div class="lines">${some ? `<button type="button" class="row" data-wish-all>${line(ICON.heart)}<span></span></button>` : ''}
@@ -97,6 +98,7 @@ export function openOptions(lent) {
     else if (at('[data-mark-all]')) { const go = api.markAll; api.close().then(go); }
   });
   sheet.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); shut(); } e.stopPropagation(); }); // the arrows would turn the pages behind it
+  if (S.mode !== 'list') import('./allpages.js').then(m => m.ready()).catch(() => {}); // one tap away: it's there when it's asked for
   $('[data-options]', app)?.setAttribute('aria-expanded', true); void sheet.offsetHeight; for (const x of [sheet, shade]) x.classList.add('in'); $('.shut', sheet).focus({ preventScroll: true }); lead($('.chips [aria-pressed=true]', sheet), false);
 }
 // Says whether it was open. The page behind can be used at once, while it's still on its way down.

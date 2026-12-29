@@ -1,6 +1,6 @@
 // The foil room (/foils): one foil at a time on a real card, in one's own light, and all of them by year in a row. The words, years and numbers come from data/foils.json (build/foilrooms.js, site/foilrooms.json).
 // The address says which one: /foils#cosmos. What's on the page without this script is the same foils as text.
-import { $, $$, calm, clamp, esc, mix, picture, play, rest } from './app/base.js';
+import { $, $$, calm, clamp, esc, mix, ownSwipe, picture, play, rest } from './app/base.js';
 import { foilOf } from './foil.js';
 import { andYears, cardsText } from './foilrooms.js';
 import { address, large, marked } from './pictures.js';
@@ -67,7 +67,7 @@ function start({ rooms }) {
   // From the list below, from a link and with Back.
   addEventListener('hashchange', () => { const i = wanted(); if (i < 0) return; bring(i, Math.sign(i - at), false); show.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' }); });
   $('.every').addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a?.hash === location.hash) { e.preventDefault(); show.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' }); } }); // already the one that's shown
-  for (const ev of ['pointermove', 'pointerdown']) show.addEventListener(ev, shine, { passive: true });
+  ownSwipe(show); for (const ev of ['pointermove', 'pointerdown']) show.addEventListener(ev, shine, { passive: true });
   new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; wake(); }, { rootMargin: '80px' }).observe(room); for (const b of reel.children) eye.observe(b);
   news.with = wake; let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; fit(); } wake(); }); document.fonts?.ready.then(fit); rest.with(() => wake()); calm.addEventListener?.('change', wake);
 }

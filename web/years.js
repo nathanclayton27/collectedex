@@ -1,6 +1,6 @@
 // Every set by year (sets.html). The strips are in the page already (build/years.js); this opens and closes them, fetches the pictures of the open one, says how much of each set someone has, and shows a set up close.
 // The address says what's open: sets#2004, and sets#2004/hidden-legends for a set, so Back, a reload and a shared link find it again.
-import { $, $$, calm, clamp, count, esc, picture, play } from './app/base.js';
+import { $, $$, calm, clamp, count, esc, ownSwipe, picture, play } from './app/base.js';
 import { getJson, have, store } from './pages.js';
 import { address, large } from './pictures.js';
 
@@ -43,7 +43,7 @@ rows.addEventListener('scroll', ends, { capture: true, passive: true }); addEven
 // A mouse opens what it's over. A finger opens with a tap, or by sliding along the years. Keys: the arrows.
 rows.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !(e.movementX || e.movementY)) return; const s = e.target.closest('.strip'); if (s && (!rail.matches || e.target.closest('.yr'))) show(els.indexOf(s)); });
 let slide = null, down = 0; // what a finger opened on the way down stays open, even if the years have moved under it by the time it lets go
-rows.addEventListener('pointerdown', e => { const s = e.target.closest('.yr')?.closest('.strip'); if (e.pointerType === 'mouse' || !s) return; if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId); slide = { i: els.indexOf(s), x: e.clientX, y: e.clientY, id: e.pointerId }; show(slide.i); down = performance.now(); });
+ownSwipe(rows); rows.addEventListener('pointerdown', e => { const s = e.target.closest('.yr')?.closest('.strip'); if (e.pointerType === 'mouse' || !s) return; if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId); slide = { i: els.indexOf(s), x: e.clientX, y: e.clientY, id: e.pointerId }; show(slide.i); down = performance.now(); });
 addEventListener('pointermove', e => { if (slide?.id === e.pointerId) show(slide.i + Math.round((rail.matches ? (e.clientY - slide.y) / rows.clientHeight : (e.clientX - slide.x) / rows.clientWidth) * els.length)); }, { passive: true });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (slide?.id !== e.pointerId) return; down = performance.now(); slide = null; });
 rows.addEventListener('click', e => {
