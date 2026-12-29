@@ -52,7 +52,7 @@ export const KINDS = [
   ['victory-cup', 'crosshatch', { name: /^Victory Cup\b/ }], // around the picture
   ['league-energy', 'crosshatch', { set: /^League & Championship Cards$/, from: 200900, before: 201200, tag: BASIC }], // leagues and shops gave them away
   ['sv-energy-2023', 'cosmos', { set: /^Scarlet & Violet Energies$/, version: /2023/ }],
-  ['sv-energy-symbols', 'parallel', { set: /^Scarlet & Violet Energies$/, version: /reverse/i, no: numbers('0-8') }],
+  ['sv-energy-symbols', 'chains', { set: /^Scarlet & Violet Energies$/, version: /reverse/i, no: numbers('0-8') }],
   ['sv-energy-tinsel', 'tinsel', { set: /^Scarlet & Violet Energies$/, version: /reverse/i }],
   ['tcg-classic', 'confetti', { set: /^Trading Card Game Classic$/, name: /^(?!.* ex\b)/ }], // finer than the others: glitter
   ['celebrations-classics', 'beads', { set: /^Celebrations: Classic Collection$/ }],

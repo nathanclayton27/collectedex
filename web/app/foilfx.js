@@ -2,13 +2,14 @@
 //
 //   patternOf(card) → a key of PATTERNS
 //   foilFx(card)    → { key, n, a: [sign, layout, 1, seed], stamp: { url, box, color } or null, mark: [x, y, size, sign] or null, gild }
-//   FOILFX          the shader part: vec3 foiled(vec3 color, vec2 p, vec2 size, vec2 at, float m)
+//   FOILFX          the shader part: vec3 foiled(vec3 color, vec2 p, vec2 size, vec2 at, float m). It reads the card's picture too: uniform sampler2D map has to stand before it
 //   maskOf(card)    → a promise for the outline of what's in the picture, { w, h, data }, or null
-//   signSheet(card, size)   a canvas for the shader's `signs`: the energy symbols and balls, or for Scarlet & Violet's reverse holos the mosaic of the card's type (mosaic.js)
+//   signSheet(card, size)   a canvas for the shader's `signs`: the energy symbols and balls, or for Scarlet & Violet's reverse holos the mosaic of the card's type (mosaic.js), or the balls and symbols of special sets (balls.js)
 //   foilView()      the same foil on a canvas of its own, for one opened card
 //
 // Real foil doesn't move: the pattern stands still on the card, and the angle decides which parts light up, and in which color.
 
+import { ballSheet } from './balls.js';
 import { ART } from './foilart.js';
 import { isReverse, kindOf } from './foilkinds.js';
 import { mosaicSheet } from './mosaic.js';
@@ -71,6 +72,7 @@ export function foilFx(c) {
   if (key === 'symbols') { a[1] = c.d >= 201702 ? 1 : 0; if (a[0] < 0) a[0] = 11; }
   if (key === 'chevron' && a[0] < 0) a[0] = SIGNS.indexOf(/^(\w+) Energy\b/.exec(c.name)?.[1].toLowerCase()); // basic Energy has its own type in the tiles
   if (key === 'tiles' && c.tags?.includes('special-energy')) { a[0] = 8; a[1] = 1; } // special Energy has the mosaic of Colorless, lower down and only behind the text
+  if (key === 'chains' && c.tags?.includes('basic-energy')) a[1] = 1;
   if ((key === 'chevron' || key === 'tiles') && a[0] < 0) a[0] = 11;
   if (key === 'chevron') a[1] = c.sp?.length ? 1 : 0; // a Pokémon card, with its two silver bars
   if (key === 'parallel') {
@@ -112,18 +114,16 @@ const SIGN = {
 };
 const CELL = 128, ACROSS = 8, DOWN = 4;
 let sheet;
-export function signSheet(c, W) {
-  const x = c && foilFx(c); if (x?.key === 'tiles') { const type = SIGNS[x.a[0]]; return mosaicSheet(type, SIGN[type], W); }
-  if (sheet) return sheet;
-  sheet = document.createElement('canvas'); sheet.width = CELL * ACROSS; sheet.height = CELL * DOWN;
-  const g = sheet.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, sheet.width, sheet.height); g.lineCap = g.lineJoin = 'round';
+// How each of SIGNS is drawn on g, in a box of 24.
+function drawings(g) {
+  g.lineCap = g.lineJoin = 'round';
   const fill = (d, on = 1) => { g.fillStyle = on ? '#fff' : '#000'; g.fill(new Path2D(d), 'evenodd'); }, line = (d, w = 1.5, on = 1) => { g.strokeStyle = on ? '#fff' : '#000'; g.lineWidth = w; g.stroke(new Path2D(d)); };
   const disc = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`, star = (n, R, r, turn = 0) => 'M' + [...Array(n * 2)].map((_, i) => { const a = (i / n + turn) * Math.PI, k = i % 2 ? r : R; return `${(12 + Math.sin(a) * k).toFixed(2)} ${(12 - Math.cos(a) * k).toFixed(2)}`; }).join('L') + 'z';
   const ball = (top = '') => { line(disc(12, 12, 9.6), 1.7); line('M2.500 12h6M15.500 12h6', 1.7); line(disc(12, 12, 3.3), 1.7); if (top) line(top, 1.5); };
   // Read off the averaged scans of Ascended Heroes and Prismatic Evolutions, which have them printed large: there they fill a disc around 12, 12.7 with radius 11.
   const disc12 = (...paths) => { g.translate(0, -.7); for (const d of paths) fill(d); }, real = d => { g.translate(12, 12); g.scale(1.15, 1.15); g.translate(-12, -12.7); fill(d); };
   const BARS = 'M1.2 10.9H7.66A4.7 4.7 0 0 1 16.34 10.9H22.8L23 12H15.43A3.5 3.5 0 0 0 8.57 12H1zM1 13.4H8.57A3.5 3.5 0 0 0 15.43 13.4H23L22.8 14.5H16.34A4.7 4.7 0 0 1 7.66 14.5H1.2zM9.9 12.7a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0z', BALL = 'M1.2 10.9H7.66A4.7 4.7 0 0 1 16.34 10.9H22.8L23 12H15.43A3.5 3.5 0 0 0 8.57 12H1zM1 13.4H8.57A3.5 3.5 0 0 0 15.43 13.4H23L22.8 14.5H16.34A4.7 4.7 0 0 1 7.66 14.5H1.2zM9.9 12.7a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0zM2.6 15.8H6.98A5.9 5.9 0 0 0 17.02 15.8H21.4A9.9 9.9 0 0 1 2.6 15.8z';
-  const DRAW = {
+  return {
     ...Object.fromEntries(Object.entries(SIGN).map(([k, d]) => [k, () => real(d)])),
     fairy() { fill('M12 9C9.500 2 2.500 2.500 2.500 8c0 4 4 5.500 7.500 5C7 15 5.500 18.500 7.500 22c2.700-1.200 4.200-4 4.500-7.500.3 3.500 1.800 6.300 4.500 7.500 2-3.500.5-7-2.500-9 3.500.5 7.500-1 7.500-5 0-5.500-7-6-9.500 1z'); fill(disc(12, 11.5, 1.5), 0); },
     ball() { ball(); }, master() { ball('M9.600 7V3.900l2.400 2 2.400-2V7'); fill(disc(6.300, 7, 1.700)); fill(disc(17.700, 7, 1.700)); },
@@ -133,6 +133,13 @@ export function signSheet(c, W) {
     bigball() { disc12(BALL); }, bigmaster() { disc12(BALL, 'M2.4 7.4C2.2 5.5 4.5 3.2 7.5 2.9C7.8 5 5 7.9 2.4 7.4zM21.6 7.4C21.8 5.5 19.5 3.2 16.5 2.9C16.2 5 19 7.9 21.6 7.4zM10 6L11.1 3.2L12 4.7L12.9 3.2L14 6H12.9L12.6 5L12 5.9L11.4 5L11.1 6z'); }, friend() { disc12(BALL, 'M11 4.1a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM9.4 7.2C7.6 6.8 6.6 5.3 7.2 4.6C8.2 4 9.3 5.2 9.4 7.2zM14.6 7.2C14.7 5 15.8 4 16.8 4.5C17.6 5.5 16.4 7 14.6 7.2zM6.9 9.2C5 9.5 3.5 8.6 3.8 7.7C4.3 7 6 7.5 6.9 9.2zM17 9.2C18 7.5 19.6 7 20.2 7.7C20.5 8.7 19 9.5 17 9.2z'); }, love() { disc12(BALL, 'M8.2 10.3C6.2 8.7 5.5 6.5 6.3 4.7C7.4 2.7 10.4 2.9 12 3.8C13.6 2.9 16.6 2.7 17.7 4.7C18.5 6.5 17.8 8.7 15.8 10.3L15 9.4C16.7 8 17.3 6.5 16.7 5.2C15.9 3.9 13.6 4.1 12 4.9C10.4 4.1 8.1 3.9 7.3 5.2C6.7 6.5 7.3 8 9 9.4zM11.4 6.6a.6 .95 0 1 0 1.2 0a.6 .95 0 1 0-1.2 0z'); },
     quick() { disc12(BARS, 'M7.8 3.8L9.6 6.2L12 4.5L14.3 6.2L16.2 3.8L19.8 6.6L17.6 8.6L18.8 9.6H17.02A5.9 5.9 0 0 0 6.98 9.6L4.2 6.6zM5.2 15.8L6.4 16.8L4.2 18.8L7.8 21.6L9.6 19.3L12 21L14.3 19.3L16.2 21.6L19.8 18.8L17.6 16.8L18.8 15.8H17.02A5.9 5.9 0 0 1 6.98 15.8z'); }, dusk() { disc12(BARS + 'M10.75 12.7a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0z', 'M6.6 9.8A5.47 5.47 0 0 1 17.4 9.8H17A5.9 5.9 0 0 0 7 9.8zM6.6 15.6A5.47 5.47 0 0 0 17.4 15.6H17A5.9 5.9 0 0 1 7 15.6zM8.7 3.5Q12 2.2 15.3 3.5Q12 4.9 8.7 3.5zM8.7 22Q12 20.5 15.3 22Q12 23.3 8.7 22zM2.7 9.8H4.7L3.6 7.4zM19.3 9.8H21.3L20.4 7.4zM2.7 15.8H4.7L3.8 18.1zM19.3 15.8H21.2L20.2 18z'); },
   };
+}
+export function signSheet(c, W) {
+  const x = c && foilFx(c), [n, kind] = x?.a ?? []; if (x?.key === 'tiles') return mosaicSheet(SIGNS[n], SIGN[SIGNS[n]], W);
+  if (x?.key === 'parallel') return ballSheet(kind, kind === 1 ? SIGNS[n] : n === 20 ? 'Master Ball' : 'Poké Ball', g => { if (n < 11) g.scale(1 / 1.15, 1 / 1.15); g.translate(-12, -12); drawings(g)[SIGNS[n]](); }, W);
+  if (sheet) return sheet;
+  sheet = document.createElement('canvas'); sheet.width = CELL * ACROSS; sheet.height = CELL * DOWN;
+  const g = sheet.getContext('2d', { willReadFrequently: true }), DRAW = drawings(g); g.fillStyle = '#000'; g.fillRect(0, 0, sheet.width, sheet.height);
   SIGNS.forEach((s, i) => { g.setTransform(4, 0, 0, 4, i % ACROSS * CELL + 16, Math.floor(i / ACROSS) * CELL + 16); DRAW[s](); }); g.setTransform(1, 0, 0, 1, 0, 0);
   const pic = g.getImageData(0, 0, sheet.width, CELL * DOWN), d = pic.data, w = sheet.width, h = CELL * DOWN; let a = new Uint8Array(w * h), b = new Uint8Array(w * h);
   for (let i = 0; i < a.length; i++) a[i] = d[i * 4];
@@ -200,6 +207,7 @@ export const FOILFX = `
   // From the nearest point of a grid of rows that needn't be upright: a and b lead to its neighbors.
   vec2 fxRow(vec2 v, vec2 a, vec2 b){ float d = a.x * b.y - a.y * b.x; vec2 n = floor(vec2(v.x * b.y - v.y * b.x, a.x * v.y - a.y * v.x) / d + .5); return v - n.x * a - n.y * b; }
   // What's printed in white or silver on a reverse holo lies on top of the foil: the bars, the Energy's circles. Colorless cards (8) are white all over and foil all the same.
+  float fxDark(vec2 a, vec2 b){ vec4 d = texture2D(map, vec2(a.x, 1. - a.y * .7159)) - texture2D(map, vec2(b.x, 1. - b.y * .7159)); return step(1.1, d.r + d.g + d.b); } // 1 where the card's picture is much darker at b than at a
   float fxFlat(vec3 c, vec2 u){ float lo = min(c.r, min(c.g, c.b)), hi = max(c.r, max(c.g, c.b)); return smoothstep(.74, .88, lo) * smoothstep(.80, .91, lo / max(hi, .01)) * (1. - step(7.5, fxa.x) * step(fxa.x, 8.5)) * step(-.5, fxa.x) * max(step(.69, u.y), max(step(u.y, .16), step(.42, abs(u.x - .5)))); }
   // On basic Energy: the ball in the middle and the bar above it, but not its letters. The white rays let less through.
   float fxBall(vec3 c, vec2 u){ float lo = min(c.r, min(c.g, c.b)); return max(fxDown(.245, .239, length(u - vec2(.5, .868))), max(step(u.y, .128) * smoothstep(.45, .72, lo), .55 * smoothstep(.70, .95, lo))); }
@@ -432,7 +440,7 @@ export function foilView() {
   const place = k => { if (!now.at.has(k)) now.at.set(k, gl.getUniformLocation(now.prog, k)); return now.at.get(k); }, put = (k, v) => Array.isArray(v) ? gl[`uniform${v.length}fv`](place(k), v) : gl.uniform1f(place(k), v);
   const texture = unit => { const t = gl.createTexture(); return image => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     if (image) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    const mips = !!image && (!!two || image.width === 1024 && !(image.height % 512)); if (mips) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [['MIN_FILTER', mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); }; };
+    const mips = !!image && (!!two || !(image.width % 512 || image.height % 512)); if (mips) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [['MIN_FILTER', mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); }; };
   const map = texture(0), signs = texture(1), stamp = texture(2), outline = gl.createTexture(); let sheet = null; stamp(null);
   gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, outline); for (const [k, v] of [['MIN_FILTER', gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 1, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array(1));
   return {

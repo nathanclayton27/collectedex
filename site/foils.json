@@ -34,13 +34,21 @@
   "label-symbols": [
    {
     "title": "Poké Ball and Master Ball pattern, Black Bolt and White Flare",
-    "look": "Rows of balls in two sizes, pressed on top of the ink over the whole card, also over picture, name and border; under them rainbow mirror. A few balls at a time flash in clear rainbow colors where the light is.",
+    "look": "Rows of balls in two sizes, .1985 card widths from middle to middle, the small ones .59 as large, pressed on top of the ink over the whole card, also over picture, text, circles and border. They are lines, not filled: the outline, the ring in the middle and the two edges of the band are bright, the upper half is speckled, the lower half is open. On Master Balls the two humps and the M as well. Under a scanner all of them are bright; in the hand they show faintly and a few at a time flash in clear rainbow colors where the light is. The rows sit higher or lower and more left or right from card to card, so they stand where the picture of the card has them.",
     "where": "mirror: all but the picture and the border. The balls: whole card, weaker over the picture",
     "sure": "photo",
     "sources": [
      {
+      "url": "https://magicmadhouse.co.uk/pokemon-sv-white-flare-015086-simisear-poke-ball-reverse-holo",
+      "shows": "scans of Simisear 15 with Poké Balls and with Master Balls, and of Ignition Energy 86"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sv-black-bolt-061086-klink-master-ball-reverse-holo",
+      "shows": "scans of Klink 61 with Poké Balls and with Master Balls, and of Zorua 61, White Flare, with Master Balls"
+     },
+     {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/4/4/b/44b4e44063c503fb64f9951d833641c0bd072ad8.jpeg",
-      "shows": "Caterpie of the Korean 151, the same foil: balls light up over name, picture and border"
+      "shows": "Caterpie of the Korean 151 in the hand: balls light up over name, picture and border, only near the light; no speckle to be seen there"
      },
      {
       "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
@@ -50,10 +58,14 @@
    },
    {
     "title": "Poké Ball and Master Ball pattern, Prismatic Evolutions",
-    "look": "One large ball in the text box, printed in opaque ink over the foil; around it facets like cut glass, textured. No close photo of an English one found.",
+    "look": "One large ball in the text box, .44 card widths wide, smooth foil with sharp edges, a little lighter than the ground. Everything around it is facets like cut glass, about .1 card widths wide behind the text and .06 in the frame, each with fine straight grooves its own way: how bright a facet is depends on the direction of its grooves. The facets are the same on every card.",
     "where": "all but the picture, the silver bar and the border",
-    "sure": "text",
+    "sure": "photo",
     "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sv-prismatic-evolutions-074-131-eevee-poke-ball-pattern-holo",
+      "shows": "scans of Eevee 74 with a Poké Ball and with a Master Ball, and of Dreepy 71: the same facets on all three"
+     },
      {
       "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
       "shows": "text: the patterns of English cards since 1999, written from close-up videos"
@@ -66,13 +78,57 @@
    },
    {
     "title": "Energy symbol and ball patterns, Ascended Heroes",
-    "look": "Dark mirror in the color of the card; on it a disc of .44 card widths in opaque ink, with the type’s symbol or the ball’s parts left open. Away from the light ground and symbol are olive dark and the disc looks light; in the light ground and symbol shine and the disc looks dull.",
+    "look": "Dark mirror in the color of the card; on it a disc of .44 card widths in light ink, with the type’s symbol or the ball’s parts left open. Team Rocket’s R has no disc: there the letter itself is the light ink. Away from the light ground and symbol are dark and the disc looks light; in the light ground and symbol shine and the disc looks dull.",
     "where": "all but the picture, the silver bar and the border",
     "sure": "photo",
     "sources": [
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/3/8/a/38a6ecb2c770b6dc23e019130da1ecde6de8b420.jpeg",
       "shows": "Pikachu 55 with Energy Symbol and Friend Ball pattern (bottom row)"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-056217-raichu-reverse-holo-energy-symbol",
+      "shows": "scans of Raichu 56, Lightning symbol and Friend Ball, and of Mightyena 129, Darkness symbol"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-013217-beautifly-reverse-holo-ball-symbol",
+      "shows": "scans of Beautifly 13, Grass symbol and Love Ball"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-025217-entei-reverse-holo-ball-symbol",
+      "shows": "scans of Entei 25, Fire symbol and Quick Ball"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-041217-totodile-reverse-holo-ball-symbol",
+      "shows": "a scan of Totodile 41, Water symbol"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-085217-misdreavus-reverse-holo-ball-symbol",
+      "shows": "scans of Misdreavus 85, Psychic symbol and Dusk Ball"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-102217-hitmontop-reverse-holo-energy-symbol",
+      "shows": "a scan of Hitmontop 102, Fighting symbol"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-144217-mawile-reverse-holo-ball-symbol",
+      "shows": "a scan of Mawile 144, Metal symbol"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-165217-skitty-reverse-holo-energy-symbol",
+      "shows": "a scan of Skitty 165, Colorless symbol"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-153217-rayquaza-reverse-holo-ball-symbol",
+      "shows": "a scan of Rayquaza 153, Dragon symbol"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-001217-erikas-oddish-reverse-holo-ball-symbol",
+      "shows": "a scan of Erika’s Oddish 1, Poké Ball"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-101217-team-rockets-dugtrio-reverse-holo-rocket-symbol",
+      "shows": "a scan of Team Rocket’s Dugtrio 101: the R is light ink, without a disc"
      }
     ]
    }
@@ -659,10 +715,36 @@
   ],
   "sv-energy-symbols": [
    {
-    "title": "Basic Energy, energy symbol pattern (Shrouded Fable, leagues)",
-    "look": "Not seen.",
-    "where": "whole card",
-    "sure": "none"
+    "title": "Basic Energy, reverse (Shrouded Fable)",
+    "look": "The hexagons of Shrouded Fable’s reverse holos, at the same places on all eight types: standing on a corner, .19 card widths from middle to middle, each with a double outline and a Poké Ball in it. Half of them have dark lines, the others light ones, in turn.",
+    "where": "the colored field and the letters of the bar at the top; the ball with the symbol, the name and the bars are flat, and the white rays let little through",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-sve-en08-basic-metal-energy-pattern-reverse-holo",
+      "shows": "scans of Metal 8 and Grass 1"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-sve-en02-basic-fire-energy-pattern-reverse-holo",
+      "shows": "scans of Fire 2 and Water 3"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-sve-en04-basic-lightning-energy-pattern-reverse-holo",
+      "shows": "a scan of Lightning 4"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-sve-en05-basic-psychic-energy-pattern-reverse-holo",
+      "shows": "a scan of Psychic 5"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-sve-en06-basic-fighting-energy-pattern-reverse-holo",
+      "shows": "a scan of Fighting 6"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-sve-en07-basic-darkness-energy-pattern-reverse-holo",
+      "shows": "a scan of Darkness 7"
+     }
+    ]
    }
   ],
   "sv-energy-tinsel": [
@@ -1147,7 +1229,7 @@
    {
     "title": "Reverse holos, Scarlet & Violet to White Flare",
     "look": "A mosaic of stones laid closely, light ink with darker foil in the narrow joints. The arrangement is the same on every card, but each type has its own cut: its sign is a stone in 22 places, each turned its own way, and the stones around it fit. Right of the middle a wheel (middle at .714, .954, ring to .191 card widths) with ten spikes, ten dark spokes, a small sign in each of the ten segments and a large one on the dark disc. Trainers have Poké Balls and no foil above the picture but in the letters of the bar; special Energy has the mosaic of Colorless, .096 lower and only behind the text. The ink lets more or less foil through: joints 78 %, the darkest stones 70 %, most 43 to 58 %, the signs about 42 %, the ring 36 %. Under a scanner the joints are a quarter darker than the stones; where a lamp shines on it they get as bright and the pattern dissolves, with a soft rainbow in broad diagonal bands.",
-    "where": "all but the picture, the silver bar and the border: the gray border is print",
+    "where": "all but the picture, the silver bars, the circles of weakness, resistance and retreat, and the border: the gray border is print",
     "sure": "photo",
     "sources": [
      {
@@ -1226,7 +1308,7 @@
   "reverse-shrouded": [
    {
     "title": "Reverse holos, Shrouded Fable",
-    "look": "Hexagons standing on a corner, close together, .19 card widths from middle to middle, each with a double outline and a Poké Ball in it, pressed into the foil. Some links are darker, some lighter than the ground, depending on the light.",
+    "look": "Hexagons standing on a corner, close together, .19 card widths from middle to middle, each with a double outline and a Poké Ball in it, pressed into the foil. Half of them have dark lines, the others light ones, in turn; the pattern is at the same place on every card. Basic Energy has the same.",
     "where": "all but the picture, the silver bar and the border",
     "sure": "photo",
     "sources": [
@@ -1251,7 +1333,7 @@
    {
     "title": "Reverse holos, Scarlet & Violet to White Flare",
     "look": "A mosaic of stones laid closely, light ink with darker foil in the narrow joints. The arrangement is the same on every card, but each type has its own cut: its sign is a stone in 22 places, each turned its own way, and the stones around it fit. Right of the middle a wheel (middle at .714, .954, ring to .191 card widths) with ten spikes, ten dark spokes, a small sign in each of the ten segments and a large one on the dark disc. Trainers have Poké Balls and no foil above the picture but in the letters of the bar; special Energy has the mosaic of Colorless, .096 lower and only behind the text. The ink lets more or less foil through: joints 78 %, the darkest stones 70 %, most 43 to 58 %, the signs about 42 %, the ring 36 %. Under a scanner the joints are a quarter darker than the stones; where a lamp shines on it they get as bright and the pattern dissolves, with a soft rainbow in broad diagonal bands.",
-    "where": "all but the picture, the silver bar and the border: the gray border is print",
+    "where": "all but the picture, the silver bars, the circles of weakness, resistance and retreat, and the border: the gray border is print",
     "sure": "photo",
     "sources": [
      {

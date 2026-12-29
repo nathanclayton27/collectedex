@@ -39,8 +39,8 @@ const BEND = `
     gl_Position = projectionMatrix * viewMatrix * w;
   }`;
 // A card: its picture, its foil (foilfx.js) and a gloss, all lit from where the light stands over the card.
-const CARD = HEAD + FOILFX + AREA + GLOSS + `
-  uniform sampler2D map; uniform float ready, ghost, tuck; uniform vec2 size; varying float vY;
+const CARD = HEAD + 'uniform sampler2D map;' + FOILFX + AREA + GLOSS + `
+  uniform float ready, ghost, tuck; uniform vec2 size; varying float vY;
   #if FX == 0
   // An empty pocket of a page that turns (opens) is a window: the card behind it lies on the page underneath and stays there (through.js). So follow the line from the eye (from, in the book's own space)
   // through this point down to that page. below: a small picture of it (paint); lies: where it begins, how wide and how high it is. own: how much of what the pocket shows at rest is still to be seen.

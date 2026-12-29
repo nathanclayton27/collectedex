@@ -180,7 +180,9 @@ export const ART = {
         m *= fxDown(.018 + s, .018 - s, length(o)) * (1. - fxDown(s, -s, max(b.x, b.y)));
         if (one > .5) {
           float n = clamp(floor(q.x / .0395 + .5), 0., 3.), flat1 = max(fxDown(.0041 + s, .0041 - s, abs(abs(q.y) - .0259)), fxDown(s, -s, abs(q.y) - .026) * max(fxDown(.021 + s, .021 - s, abs(u.x + 1.3 * q.y - .580)), fxDown(.003 + s, .003 - s, abs(u.x - .287))));
-          flat1 = max(flat1, fxDown(.0165 + s, .0165 - s, length(q - vec2(n * .0395, 0.))) * (n < .5 ? 1. : (1. - gray) * smoothstep(.72, .85, lo / max(max(c.r, max(c.g, c.b)), .01)))); flat1 = max(flat1, fxDown(.0353 + s, .0353 - s, length(u - vec2(.9134, .0845))));
+          flat1 = max(flat1, fxDown(.0353 + s, .0353 - s, length(u - vec2(.9134, .0845))));
+          // the circles of retreat and resistance, as many as the picture has: a circle is there where its sign is dark next to its light ground
+          flat1 = max(flat1, fxDown(.0165 + s, .0165 - s, length(q - vec2(n * .0395, 0.))) * fxDark(vec2(.7265 + n * .0395, 1.2169), vec2(.7375 + n * .0395, 1.2224))); flat1 = max(flat1, fxDown(.0165 + s, .0165 - s, length(q + vec2(.3005, 0.))) * fxDark(vec2(.4245, 1.2184), vec2(.4445, 1.2284)));
           if (fxa.x < 8.5) flat1 = max(flat1, fxDown(.0165 + s, .0165 - s, length(q + vec2(.5648, 0.)))); m *= (1. - fxBar(u)) * (1. - flat1) * (1. - fxFlat(c, u) * (1. - gray));
         } else m *= max(fxDown(.62, .46, lo) * step(max(abs(u.x - .5) - .45, abs(u.y - .066) - .028), 0.), fxa.y > .5 ? fxDown(s, -s, abs(u.y - 1.0995) - .1965) : step(.191, u.y));
       }
@@ -261,14 +263,21 @@ export const ART = {
       F += .03; tone = .92;
     ` },
 
-  // balls or symbols: in rows, or one large one
-  parallel: { name: 'Ball and symbol pattern', rest: 'fxa.y > 1.5 ? .73 : fxa.y > .5 ? .60 : .85', over: 'fxa.y < .5 ? .38 : 0.', last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); if (fxa.y > .5) { float big = fxa.x < 9.5 ? .421 : fxa.y > 1.5 ? .470 : .484; vec2 q = u - vec2(.5, fxa.y > 1.5 ? .945 : .949); m *= (1. - fxBar(u)) * (1. - .94 * fxDown(.2215, .2190, length(q)) * (1. - fxSign(q / big, fxa.x, big * fxW))); }', draw: `
-      float m, top = 0., l; vec3 hu = fxSpec(H.y * .8 + H.x * .5);
-      if (fxa.y < .5) { float y = (u.y - .803) / .1967 + .5, row = floor(y), x = (u.x - .204) / .1985 + .5, col = floor(x), s = mod(col + row, 2.) > .5 ? 1. : .59; vec2 q = (vec2(fract(x), fract(y)) - .5) * vec2(.1985, .1967) / (.185 * s); m = fxSign(q, fxa.x, .185 * s * fxW); float r = length(q); top = fxDown(.45, .43, r) * step(q.y, -.09) * step(.24, r); l = fxLit(col * .13 + H.x * .5 + H.y * .4, 1.);
-        F = m * (.30 + .65 * l) * mix(vec3(1.), hu, .5) + top * (fxDots(u, H, .012, 1., .8, .2, .5, .1) * .9 + .15) + .07; tone = mix(.80, 1., max(m, top)); }
-      else { // the disc that's printed there is opaque ink with the sign left open (see last): sign and ground are the same mirror
-        l = fxLit(H.x * .4 + H.y * .4 + .1, 1.); F = vec3(.03) + (.06 + .30 * l) * mix(vec3(1.), hu, .4) + fxLevels(u, H, .62) * .42; tone = fxa.y > 1.5 ? .74 : .60;
-        if (fxa.y > 1.5) { vec2 v = u + .012 * sin(u.yx * 21.); vec3 a = vec3(dot(v, vec2(.9, .3)), dot(v, vec2(-.25, .95)), dot(v, vec2(.7, -.6))) * vec3(8., 8.6, 5.); vec3 i = floor(a); float r = fxH(i.xy + i.z * 5.); F += (.05 + .32 * fxLit(r * 2. + H.x * .7 + H.y * .5, .9)) * mix(vec3(1.), fxSpec(r * .4 + H.y), .5); } }
+  // Balls or symbols. fxa.y 0: rows of balls in two sizes, bright lines pressed on top of the ink over the whole card (Black Bolt, White Flare). 1: one disc of thicker ink behind the text, with the sign left open; Team Rocket's R is that ink itself (Ascended Heroes). 2: one smooth ball there, and around it facets of fine grooves (Prismatic Evolutions). Their sheets: balls.js
+  parallel: { name: 'Ball and symbol pattern', rest: 'fxa.y > 1.5 ? .765 : fxa.y > .5 ? .745 : .81', over: 'fxa.y < .5 ? .38 : 0.', last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); if (fxa.y > .5) m *= 1. - fxBar(u); else if (m < .39) m *= min(1., 9. * max(fxTop.r, fxTop.g));', draw: `
+      if (fxa.y < .5) {
+        float y = (u.y - .803) / .1967 + .5, row = floor(y), x = (u.x - .204) / .1985 + .5, col = floor(x), s = mod(col + row, 2.) > .5 ? .1938 : .1143, w = clamp(105. / (s * fxW), .08, .5); // the small ones are .59 as large
+        vec2 q = vec2(fract(x) - .5, .5 - fract(y)) * vec2(.1985, .1967) / s, T = texture2D(signs, .5 + clamp(q, -.5, .5)).rg * step(max(abs(q.x), abs(q.y)), .47); float line = smoothstep(.5 - w, .5 + w, T.r), top = smoothstep(.5 - w, .5 + w, T.g) * (1. - line) * mix(.30 + .60 * fxH(floor(u * 330.) + 3.), .60, clamp(330. / fxW * 1.6 - .4, 0., 1.));
+        float l = .34 + .66 * exp(-2.6 * dot(H, H)) * (.72 + .28 * fxLit(col * .37 + row * .21 + H.x * .6, 1.)), k = line + .55 * top; vec3 hu = mix(vec3(1.), fxSpec(H.y * 1.1 + H.x * .7 + .06 * col), .42);
+        F = vec3(.07) + (.10 + .16 * fxLit(H.y * .5 + H.x * .4 + .1, 1.)) * mix(vec3(1.), fxSpec(H.y * .8 + H.x * .5), .5) * (1. - k) + k * l * .95 * hu; fxTop = k * l * .34 * hu; tone = mix(.82, 1.12, k);
+      } else if (fxa.y < 1.5) {
+        vec2 q = (u - vec2(.5, .949)) / .5043; float w = clamp(105. / (.5043 * fxW), .08, .5), sign = smoothstep(.5 - w, .5 + w, texture2D(signs, .5 + clamp(vec2(q.x, -q.y), -.5, .5)).r), ink = abs(fxa.x - 13.) < .5 ? sign : fxDown(.2203 + .7 / fxW, .2203 - .7 / fxW, .5043 * length(q)) * (1. - sign), l = fxLit(H.x * .4 + H.y * .4 + .1, 1.);
+        F = (vec3(.03) + (.06 + .30 * l) * mix(vec3(1.), fxSpec(H.y * .8 + H.x * .5), .4) + fxLevels(u, H, .62) * .42) * (1. - .88 * ink); tone = mix(.73, 1.10, ink); // the disc: dull in the light, and lighter than the mirror around it where there is none
+      } else {
+        vec2 at = vec2(u.x, 1. - u.y * .7159); vec3 T = texture2D(signs, at).rgb; vec2 d = T.gb * 2. - 1.; float w = clamp(210. / fxW, .08, .5), ball = smoothstep(.5 - w, .5 + w, T.r), box = step(.058, u.x) * step(u.x, .937) * step(.70, u.y) * step(u.y, 1.1975);
+        float turn = .4 + 2.4 * H.x + 1.9 * H.y, l = .5 + .5 * dot(d, vec2(cos(turn), sin(turn))), way = .5 * atan(d.y, d.x), hair = mix(.5 + .5 * cos(6.2832 * dot(u, vec2(cos(way), sin(way))) * 165.), .5, clamp(165. / fxW * 2.6 - .35, 0., 1.)), s = fxLit(H.y * .5 + H.x * .35 + .1, 1.); // which way a facet's grooves run says when it lights up
+        F = (.05 + (.06 + .50 * l * (.35 + .65 * s)) * (.80 + .40 * hair) * (1. - .45 * box) * mix(vec3(1.), fxSpec(H.y * .9 + H.x * .6 + .35 * l), .62)) * (1. - ball) + ball * (.08 + .34 * fxLit(H.x * .5 + H.y * .6 + .35, 1.)) * mix(vec3(1.), fxSpec(H.y * .7), .3);
+        tone = mix(.74 + .12 * l, .95, ball) + .17 * texture2D(signs, at, 2.5).r; } // the picture of these cards has the ball in it already, darker and blurred: that's made up for
     ` },
 
   // etched, with the stripes of its time on top
@@ -317,12 +326,13 @@ export const ART = {
       F = (.05 + .07 * up + .80 * l * ray) * mix(vec3(1.), fxSpec(t * .42 + a * .8 + r * .25), .22 + .42 * l) * (.55 + .45 * edge); tone = mix(.80, .97, max(l, .35 * up)) * (.90 + .10 * edge);
     ` },
 
-  // Poké Balls in rings with six corners
-  chains: { name: 'Poké Balls in chains', rest: 0.64, tint: .55, last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); m *= 1. - fxBar(u);', draw: `
-      // six-cornered links close together, each a double line around a ball, pressed into the foil
-      vec2 g = (u - vec2(.110, 1.111)) / .1916, s = vec2(1., 1.732), a = mod(g + s * .5, s) - s * .5, b = mod(g, s) - s * .5, h = dot(a, a) < dot(b, b) ? a : b, id = floor((g - h) * 2. + .5), k = abs(h); float px = 1. / (.1916 * fxW), d = max(k.x, dot(k, vec2(.5, .866))), r = length(h), w = .013 + px * .5;
-      float line = fxDown(w + px, w - px * .5, abs(d - .452)) + .8 * fxDown(w + px, w - px * .5, abs(d - .385)) + fxDown(w + px, w - px * .5, abs(r - .300)) + fxDown(w + px, w - px * .5, abs(r - .118)) + .8 * fxDown(w + px, w - px * .5, abs(r - .062)) + fxDown(w + px, w - px * .5, abs(k.y - .024)) * step(.118, r) * step(r, .30); line = min(line, 1.);
-      float up = fxLit(fxH(id + 4.) * .5 + dot(H, vec2(.6, .8)) + .1, 1.), x = dot(H, vec2(.35, .85)); F = (.05 + fxBeams(x * 2.2 + 40.5, .75) * .42 + .16 * fxLit(x * .8 + .1, 1.)) * (1. - .35 * line) + line * up * up * .20; tone = mix(.84 + .10 * up, .40 + .30 * up, line);
+  // Poké Balls in six-cornered links, every other one in a row with dark lines, the ones between with light ones. Measured on eight scans of basic Energy laid on each other and on a photo of Absol: the same places on both. fxa.y 1: basic Energy, where only the colored field is foil, not the ball in it and little of the white rays, and the letters on top
+  chains: { name: 'Poké Balls in chains', rest: 'fxa.y > .5 ? .82 : .79', tint: .55, last: `if (fxa.z > 2.5) lit = fxLetters(c, lit, u); m *= 1. - fxBar(u);
+      if (fxa.y > .5) { float lo = min(c.r, min(c.g, c.b)), s = .8 / fxW; vec2 b = abs(u - vec2(.4988, .7421)) - vec2(.4597, .5512); m *= max(fxDown(s, -s, max(b.x, b.y)) * smoothstep(.2400 - s, .2400 + s, length(u - vec2(.4988, .7394))) * (1. - .55 * smoothstep(.62, .92, lo)), fxDown(.42, .22, lo) * step(abs(u.y - .066), .030)); }`, draw: `
+      vec2 g = (u - vec2(.2113, .2859)) / .1914, s = vec2(1., 1.732), a = mod(g + s * .5, s) - s * .5, b = mod(g, s) - s * .5, h = dot(a, a) < dot(b, b) ? a : b, o = g - h, k = abs(h); float px = .5 / (.1914 * fxW), row = floor(o.y / .866 + .5), dark = 1. - mod(floor(o.x - row * .5 + .5), 2.), d = max(k.x, dot(k, vec2(.5, .866))), r = length(h), w = .0115 + px * .6;
+      float line = fxDown(w + .006 + px, w + .006 - px, abs(d - .462)) + fxDown(w + px, w - px, abs(d - .382)) + fxDown(w + px, w - px, abs(r - .0900)) + (fxDown(w + px, w - px, abs(r - .2884)) + fxDown(w + px, w - px, abs(r - .1546))) * smoothstep(.0355 - w - px, .0355 - w + px, k.y) + fxDown(w + px, w - px, abs(k.y - .0355)) * step(.1546, r) * step(r, .2884); line = min(line, 1.);
+      float up = clamp(1. - dark + (dark - .5) * .22 * (1. - cos(2.6 * dot(H, vec2(.5, .6)))), 0., 1.), x = dot(H, vec2(.35, .85)); // light lines and dark ones: they change a little with the light
+      F = (.05 + fxBeams(x * 2.2 + 40.5, .75) * .42 + .16 * fxLit(x * .8 + .1, 1.)) * (1. - .45 * line * (1. - up)) + line * up * (.05 + .16 * fxLit(x * .8 + .1, 1.)); tone = mix(.86, .90, dark) + line * mix(-.19, .19, up);
     ` },
 
   // confetti: small flakes close together, each area in a color of its own that moves with the light, and a few stars among them. The gold between them is dark.
