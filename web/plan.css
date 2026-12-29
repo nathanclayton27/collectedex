@@ -57,3 +57,7 @@ main{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(320px,27v
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:599px){#tools select{height:44px;border-radius:22px}#q{height:44px;border-radius:22px}#tools .soft,#all{padding-block:10px}}
 @media(max-width:379px){#name{font-size:18px;font-stretch:88%}.seg button{padding-inline:9px}#q{padding-inline:12px}}
+/* larger windows: the bar with the places is small, in the corner beside the size of the pages (places.css) */
+@media(min-width:560px){body>.places.corner{left:14px!important;bottom:8px!important}}
+/* upright tablets have the cards at the bottom, all across: there it has a row of its own under them */
+@media(min-width:560px) and (max-width:899px) and (orientation:portrait){body{grid-template-rows:auto minmax(0,1fr) 66px}body>.places.corner{position:relative;left:auto!important;bottom:auto!important;place-self:center}}

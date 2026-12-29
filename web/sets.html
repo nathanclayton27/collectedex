@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="web/fonts.css">
 <link rel="stylesheet" href="web/years.css">
 <link rel="stylesheet" href="web/years-rail.css" media="(max-width:{{rail}}px)">
-<link rel="stylesheet" href="web/places.css" media="(max-width:559px)">
+<link rel="stylesheet" href="web/places.css">
 </head>
 <body>
 <header class="hbar">
@@ -27,6 +27,7 @@
 <main class="rows" id="years" style="--of:{{strips}}">
 {{{years}}}
 </main>
+{{{bar}}}
 <script>
 // Just after an update one of the scripts can still be the old one from the browser's cache: then they're fetched again, once.
 addEventListener('error', function (e) {

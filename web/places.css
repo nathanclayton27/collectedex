@@ -1,41 +1,132 @@
-/* Phones only (max-width:559px, in the link): the bar with the four places, the search it opens, and the front page's first screen. Nothing of this is used on a computer. */
-:root{--safe:env(safe-area-inset-bottom,0px);--places:calc(72px + max(10px,var(--safe)))} /* --places: the room to leave free at the end of a page */
-.places,#seek{--face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;font-family:var(--text);color:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.places{position:fixed;z-index:30;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,var(--safe));height:62px;margin:0;padding:0 5px;display:flex;align-items:center;border-radius:31px;background:#171b26d9;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px #ffffff2e,0 14px 40px -8px #000c;transition:translate .3s cubic-bezier(.16,.9,.24,1),opacity .2s,visibility 0s;view-transition-name:places}
+/* The bar with the four places on every screen (places.js; a page gets it with {{{bar}}}, build.js, so it's there with the first paint), the search it opens, and the room both need. What opens above it later has its styles in dock.css and dock-add.css. */
+:root{--safe:env(safe-area-inset-bottom,0px);--places:calc(80px + max(14px,var(--safe)))} /* --places: the room to leave free at the end of a page */
+.places,dialog#seek{--face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;font-family:var(--text);color:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.places{--pad:6px;--at:0;position:fixed;z-index:30;isolation:isolate;box-sizing:border-box;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,var(--safe));height:62px;margin:0;padding:0 var(--pad);display:flex;align-items:center;border-radius:33px;background:#171b26d9;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px #ffffff2e,0 14px 40px -8px #000c;transition:translate .3s cubic-bezier(.16,.9,.24,1),opacity .2s,visibility 0s;view-transition-name:places;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .places[hidden]{display:none}.places.away{translate:0 40px;opacity:0;visibility:hidden;transition:translate .2s,opacity .15s,visibility 0s .2s}
-.places>*{flex:1 1 0;min-width:0;height:52px;display:grid;justify-items:center;align-content:center;gap:4px;padding:0;border:0;border-radius:26px;background:none;color:#ffffffd9;font:600 13.5px/1.1 var(--text);text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .2s;touch-action:manipulation}
-.places>:active{transform:scale(.94)}.places>[aria-current]{background:#fff;color:#0a0c12}.places svg{display:block}.places :focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:26px}.places [aria-current]:focus-visible{outline-offset:-5px;outline-color:#0a0c12}
-/* a binder's page has a bar of its own, and while the site loads there's nothing to go to */
-#app:not([data-view=home])~.places{display:none}
+.places>*{position:relative;flex:1 1 0;min-width:0;height:52px;display:grid;justify-items:center;align-content:center;gap:4px;padding:0;border:0;border-radius:99px;background:none;color:#ffffffe0;font:600 13.5px/1.1 var(--text);text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,color .25s,scale .2s;touch-action:none}
+.places>:active{scale:.94}.places svg{display:block}.places>[aria-current]{color:#0a0c12}.places :focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:99px}.places [aria-current]:focus-visible{outline-offset:-5px;outline-color:#0a0c12}
+/* the white pill slides to where one is: all four are as wide as each other, so it never has to be measured, and no word moves another */
+.places::before{content:'';position:absolute;z-index:-1;inset:5px auto 5px var(--pad);width:calc((100% - 2*var(--pad))/4);border-radius:99px;background:#fff;opacity:0;transform:translateX(calc(var(--at)*100%));transition:transform .45s cubic-bezier(.3,1.2,.4,1),opacity .2s}
+.places[data-at]::before{opacity:1}.places[data-at=search]{--at:1}.places[data-at=add]{--at:2}.places[data-at=mine]{--at:3}
+html[data-room=numbers] .places[data-at=mine]:not(.up){--at:2;& [data-place=mine]{color:#ffffffe0}& [data-place=add]{color:#0a0c12}} /* collection#numbers, before the script knows */
+.darken{position:fixed;inset:0;z-index:28;background:#05060a;opacity:0;pointer-events:none;transition:opacity .22s}.darken.on{opacity:.6}.darken.on.shuts{pointer-events:auto}
+@media(hover:hover){.places>:not([aria-current]):hover{background:#ffffff1f}}
+/* the strip for the 3D pages (glass.js, 46px) stands under the page for those who need it, and pushes it up: the bar and what it opens go with it */
+#fx~.places{margin-bottom:46px}@media(min-width:560px){#fx~:is(#seek,#quick):not(.keys){margin-bottom:46px}#fx~#quick:not(.keys),#fx~dialog#seek .search{max-height:min(600px,100vh - 170px);max-height:min(600px,100dvh - 170px)}}
+@media(scripting:none){.places{display:none}}@media(max-width:559px){.goback,.places.corner{display:none}}
 
-/* ── the search ── */
-#seek{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:#0b0e16;overflow:hidden;font-size:16px;line-height:1.3;overscroll-behavior:contain;outline:0}
-#seek::backdrop{background:none}#seek *{box-sizing:border-box;min-width:0}#seek :is(h2,p){margin:0}#seek .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#seek [hidden]{display:none!important}
-#seek[open]{animation:seek .3s cubic-bezier(.16,.9,.24,1)}@keyframes seek{from{opacity:0;transform:translateY(36px)}}
-/* The keyboard takes the lower part of the screen: --y and --h are what's left (places.js). The field is first in the page and lowest on the screen. */
-#seek .search{position:absolute;left:0;right:0;top:var(--y,0px);height:var(--h,100%);display:flex;flex-direction:column-reverse;padding:env(safe-area-inset-top,0px) 0 max(8px,var(--safe));transition:height .2s,top .2s}
-#seek .fld{flex:none;display:flex;align-items:center;height:52px;margin:6px 10px 0;padding:0 4px 0 18px;border-radius:26px;background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff3d}#seek .fld:focus-within{box-shadow:inset 0 0 0 1.5px #fff}
-#seek input{flex:1;height:52px;padding:0;border:0;border-radius:0;outline:0;background:none;color:#fff;font:600 18px/1.2 var(--text);-webkit-appearance:none;appearance:none;text-overflow:ellipsis;-webkit-user-select:text;user-select:text}#seek input::placeholder{color:#ffffffb3;font-weight:500;opacity:1}#seek input::-webkit-search-cancel-button{display:none}
-#seek button{border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}#seek .x{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
-#seek :is(button):focus-visible{outline:2px solid #fff;outline-offset:-2px;border-radius:12px}
-#seek :is(.hits,.before){flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}#seek :is(.hits,.before)::-webkit-scrollbar{display:none}
+@media(min-width:560px){
+  .places{left:calc(50% - 238px);right:auto;width:476px;bottom:max(14px,var(--safe));height:66px;transition:left .5s cubic-bezier(.2,.9,.24,1),bottom .5s cubic-bezier(.2,.9,.24,1),width .5s cubic-bezier(.2,.9,.24,1),height .5s cubic-bezier(.2,.9,.24,1),translate .3s,opacity .2s,visibility 0s}
+  .places>*{height:54px;font-size:14px}
+  /* A binder's page needs all of the height for its cards. There the bar steps aside, into the corner beside the page number and the slider: the same four, smaller, as symbols that say their name when they're pointed at. */
+  #app:not([data-view])~.places{visibility:hidden;transition:none}
+  :is(#app[data-view=binder]:not([data-mode=list])~.places,.places.corner){--pad:4px;left:3.4vw;bottom:49px;width:192px;height:52px;border-radius:26px;&::before{inset-block:4px}
+    & >*{height:44px}& svg{width:21px;height:21px}}
+  /* as a list it has the height, so the bar stays where it is */
+  #app[data-look=art][data-view=binder][data-mode=list]{& .list{max-height:calc(100cqh - 76px - var(--places))}& .binder:has(.filters) .list{max-height:calc(100cqh - 128px - var(--places))}& .binder.marking .list{max-height:calc(100cqh - 188px - var(--places))}& .marking .foot{padding-bottom:calc(var(--places) + 4px)}
+    @media(max-width:1099px){& .list{max-height:calc(100cqh - 122px - var(--places))}& .binder:has(.filters) .list{max-height:calc(100cqh - 184px - var(--places))}& .binder.marking .list{max-height:calc(100cqh - 246px - var(--places))}}}
+  #app[data-view=home]~#say,main #sum{bottom:calc(var(--places) + 6px)}
+  body>main.wrap{padding-bottom:calc(var(--places) + 30px)}
+  /* the way back stands beside the bar on every page behind the first two. The arrows and links at the top of those pages are for phones; the site's name stays there. */
+  .goback{position:fixed;z-index:30;right:calc(50% + 248px);bottom:calc(max(14px,var(--safe)) + 6px);height:54px;display:flex;align-items:center;gap:8px;padding:0 20px 0 15px;border-radius:27px;background:#171b26d9;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px #ffffff2e,0 14px 40px -8px #000c;color:#fff;font:600 15px/1 'Hanken Grotesk',system-ui,sans-serif;text-decoration:none;view-transition-name:goback;& svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.3)}&:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:27px}@media(hover:hover){&:hover{background:#2c3140e6;& svg{transform:translateX(-3px)}}}}
+  html:is([data-room=home],.guest) .goback{display:none}
+  body:has(>.goback){& .back:is([href=collection],.hbar *){display:none}& .back[href='./']>svg:first-child{display:none}}
+  /* the front page's first screen: what one can go on to stands beside the bar */
+  #app[data-look=art] .home{
+    & .index{bottom:calc(var(--places) - 6px);height:50px}& .figs{bottom:calc(var(--places) + 56px)}& .huge{--foot:calc(var(--places) + 108px)}
+    & .more .brief{display:none}& .more{left:calc(50% + 254px);bottom:calc(max(14px,var(--safe)) + 11px);translate:none}
+    & .first .tourist{left:3.4cqw;right:auto;bottom:calc(max(14px,var(--safe)) + 11px);margin:0}
+    & .browse{padding-bottom:calc(var(--places) + 10px);& .up{bottom:calc(max(14px,var(--safe)) + 11px)}}}
+}
+@media(min-width:560px) and (max-width:1219px){#app[data-look=art] .home .more{& .brief{display:inline}& .full{display:none}}}
+@media(min-width:560px) and (max-width:959px){
+  .places{left:calc(50% - 196px);width:392px}.goback{right:calc(50% + 204px)}
+  #app[data-look=art] .home{& .more{left:calc(50% + 208px)}
+    & .first .tourist{left:auto;right:3.4cqw;bottom:auto;top:10px;margin:0;@container app (max-width:859px){right:20px}}}
+}
+@media(min-width:560px) and (max-width:659px){.goback{width:54px;padding:0;justify-content:center;& b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}
+@media(min-width:560px) and (max-width:699px){#app[data-look=art] .home .more{gap:0;& .brief{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}& svg{margin:10px}}}
+/* low windows: the names of the binders stand between the two figures, in one line (pinned ones are moved there) */
+@media(min-width:560px) and (max-height:700px){#app[data-look=art] .home{& .index{left:calc(3.4cqw + 176px);right:calc(3.4cqw + 264px);bottom:calc(var(--places) + 1px);height:44px;border:0;gap:22px}& .figs{bottom:calc(var(--places) + 8px)}& .huge{--foot:calc(var(--places) + 58px)}}}
+@media(min-width:560px) and (max-width:899px) and (max-height:700px){#app[data-look=art] .home{& .index{inset-inline:3.4cqw}& .figs{display:none}}}
+@media(min-width:560px) and (max-height:520px){#app[data-look=art] .home{& .first .tourist{display:none}& .figs{display:flex;bottom:calc(var(--places) + 2px)}& .huge{--foot:calc(var(--places) + 34px)}}}
+@media(min-width:560px) and (min-height:521px) and (max-height:700px),(min-width:560px) and (max-width:699px) and (max-height:700px){#app[data-look=art] .home .figs>:nth-child(2){visibility:hidden}}
+@media(min-width:560px) and (max-width:679px){#app[data-look=art] .home .first .tourist{font-size:0;& b{font-size:15px}}}
+/* the search isn't at the top anymore, so the name can stand there at every width, beside the cards and not on them */
+@media(min-width:560px) and (max-width:859px){#app[data-look=art] .home .top .sign-on{top:20px;left:0;right:0;justify-content:flex-start;gap:0 18px;&:has(.again){top:14px}}}
+@media(min-width:560px) and (max-height:520px){#app[data-look=art] .home .top .sign-on{display:flex;& :is(.again,.what){display:none}}}
+/* where there's room for them in a binder, the names stay */
+@media(min-width:1440px) and (min-height:761px){:is(#app[data-view=binder]:not([data-mode=list])~.places,.places.corner){width:396px;height:56px;border-radius:28px;bottom:52px;& >*{height:48px;gap:3px;font-size:13px}}}
+@media(min-width:560px) and (max-width:1439px),(min-width:560px) and (max-height:760px){
+  :is(#app[data-view=binder]:not([data-mode=list])~.places,.places.corner) span{position:absolute;left:50%;bottom:calc(100% + 13px);translate:-50% 4px;padding:8px 13px;border-radius:99px;background:#fff;color:#0a0c12;font-size:14px;opacity:0;pointer-events:none;transition:opacity .15s,translate .15s}
+  :is(#app[data-view=binder]:not([data-mode=list])~.places,.places.corner):not(.up){@media(hover:hover){& >:hover span{opacity:1;translate:-50% 0;transition-delay:.12s}}& >:focus-visible span{opacity:1;translate:-50% 0}}
+}
+/* low windows: page number, slider and symbols share one line there (app.css), and the bar comes first in it */
+@media(min-width:1100px) and (max-height:760px){:is(#app[data-view=binder]:not([data-mode=list])~.places,.places.corner){bottom:8px}}
+@container app (min-width:1100px) and (max-height:760px){body:not(.papering,.postering) #app[data-look=art] .binder .foot:not(:has(.marker)){padding-left:calc(3.4vw + 216px);grid-template-columns:minmax(104px,.2fr) auto minmax(0,1fr)}}
+@container app (min-width:1100px) and (max-width:1339px) and (max-height:760px){body:not(.papering,.postering) #app[data-look=art] .binder .foot:not(:has(.marker)){padding-left:calc(3.4vw + 206px);grid-template-columns:auto auto minmax(0,1fr);column-gap:18px;& .thread{--bar:158px}& .legend{column-gap:12px;& li{gap:5px}}}}
+@container app (min-width:1100px) and (max-width:1239px) and (max-height:760px){body:not(.papering,.postering) #app[data-look=art] .binder .foot:not(:has(.marker)){padding-left:calc(3.4vw + 200px);column-gap:12px;& .thread{--bar:154px}& .legend{column-gap:9px;font-size:13px;& li{gap:4px}}}}
+/* "All pages" (allpages.js) stands at the right end of that line. Up to here it's only its symbol, as in narrower windows. */
+@container app (min-width:1240px) and (max-width:1439px) and (max-height:760px){#app[data-look=art] .binder .foot:has(.far-it):not(:has(.marker)){padding-right:calc(3.4cqw + 60px);& .far-it{width:46px;padding:0;justify-content:center;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}}
+/* tablets: both arrows are at the right then, the bar is at the left, and between them page number and slider */
+@container app (min-width:560px) and (max-width:1099px){
+  body:not(.papering,.postering) #app[data-look=art] .binder{& .side.next{justify-self:end;margin-right:3cqw}& .side.prev{grid-area:4/3;justify-self:end;margin-right:calc(3cqw + 54px)}& .foot :is(.at,.thread){margin-left:calc(200px + 3.4vw - 3.4cqw);margin-right:104px}& .thread{--bar:min(460px,100cqw - 320px - 6.8vw)}
+    & .under{flex-wrap:nowrap;& .left{flex:none;white-space:nowrap;& span{display:none}}}}
+}
+/* the panels for printing and for a picture take the room of the bar: it's back when they're closed */
+body:is(.papering,.postering) .places{translate:0 40px;opacity:0;visibility:hidden}
+
+/* ── the search ── the field is first in the page and lowest on the screen, what’s found grows upward from it */
+dialog#seek{position:fixed;margin:0;padding:0;border:0;max-width:none;overflow:hidden;z-index:29;font-size:16px;line-height:1.3;overscroll-behavior:contain;outline:0}
+dialog#seek::backdrop{background:none}dialog#seek *{box-sizing:border-box;min-width:0}dialog#seek :is(h2,p){margin:0}dialog#seek .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}dialog#seek [hidden]{display:none!important}
+dialog#seek[open]{animation:seek .3s cubic-bezier(.16,.9,.24,1)}@keyframes seek{from{opacity:0;transform:translateY(36px)}}
+/* On phones it’s the whole screen. The keyboard takes the lower part of it: --y and --h are what’s left (places.js). */
+dialog#seek .fld{flex:none;display:flex;align-items:center;height:52px;margin:6px 10px 0;padding:0 4px 0 18px;border-radius:26px;background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff3d}dialog#seek .fld:focus-within{box-shadow:inset 0 0 0 1.5px #fff}
+dialog#seek input{flex:1;height:52px;padding:0;border:0;border-radius:0;outline:0;background:none;color:#fff;font:600 18px/1.2 var(--text);-webkit-appearance:none;appearance:none;text-overflow:ellipsis;-webkit-user-select:text;user-select:text}dialog#seek input::placeholder{color:#ffffffb3;font-weight:500;opacity:1}dialog#seek input::-webkit-search-cancel-button{display:none}
+dialog#seek button{border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}dialog#seek .x{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+dialog#seek :is(button):focus-visible{outline:2px solid #fff;outline-offset:-2px;border-radius:12px}
+dialog#seek :is(.hits,.before){flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}dialog#seek :is(.hits,.before)::-webkit-scrollbar{display:none}
 /* What's found grows upward: the first one stands right above the field. */
-#seek .hits{display:flex;flex-direction:column-reverse;padding:14px 14px 0}#seek .hits>p{flex:none;padding:6px 4px 2px;color:#ffffffb8;font-size:14.5px}#seek .hits>p:only-child{padding:14px 6px;color:#fff;font-size:18px;line-height:1.4}
-#seek .hits:not([hidden]):has(>p:only-child){flex:0 0 auto}
-#seek .hits>button,#seek .recent button[data-open]{flex:none;position:relative;display:grid;grid-template:auto auto/44px minmax(0,1fr) auto;gap:0 13px;align-items:center;width:100%;min-height:74px;padding:6px 4px;border-top:1px solid #ffffff1f}
-#seek .hits>button:last-child,#seek .recent div>button:last-child{border-top-color:#0000}
-#seek :is(.hits>button,.recent button)>:is(img,.noimg){grid-row:1/3;width:44px;height:61.5px;border-radius:3px;object-fit:cover;background:#ffffff1f}#seek .hits .noimg{animation:none}
-#seek :is(.hits,.recent) b{align-self:end;font-weight:600;font-size:17px;line-height:1.2;overflow-wrap:anywhere}#seek :is(.hits,.recent) small{grid-column:2;align-self:start;margin-top:3px;font-size:14.5px;line-height:1.25;color:#ffffffc4}#seek .hits em{grid-area:1/3/3/4;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
-#seek .sign{display:inline-block;width:.8em;height:.8em;vertical-align:-.04em}
-#seek button[data-open]:active{background:#ffffff14}#seek .waiting{animation:waits .8s ease-in-out infinite alternate}@keyframes waits{to{opacity:.45}}
+dialog#seek .hits{display:flex;flex-direction:column-reverse;padding:14px 14px 0}dialog#seek .hits>p{flex:none;padding:6px 4px 2px;color:#ffffffb8;font-size:14.5px}dialog#seek .hits>p:only-child{padding:14px 6px;color:#fff;font-size:18px;line-height:1.4}
+dialog#seek .hits:not([hidden]):has(>p:only-child){flex:0 0 auto}
+dialog#seek .hits>button,dialog#seek .recent button[data-open]{flex:none;position:relative;display:grid;grid-template:auto auto/44px minmax(0,1fr) auto;gap:0 13px;align-items:center;width:100%;min-height:74px;padding:6px 4px;border-top:1px solid #ffffff1f}
+dialog#seek .hits>button:last-child,dialog#seek .recent div>button:last-child{border-top-color:#0000}
+dialog#seek :is(.hits>button,.recent button)>:is(img,.noimg){grid-row:1/3;width:44px;height:61.5px;border-radius:3px;object-fit:cover;background:#ffffff1f}dialog#seek .hits .noimg{animation:none}
+dialog#seek :is(.hits,.recent) b{align-self:end;font-weight:600;font-size:17px;line-height:1.2;overflow-wrap:anywhere}dialog#seek :is(.hits,.recent) small{grid-column:2;align-self:start;margin-top:3px;font-size:14.5px;line-height:1.25;color:#ffffffc4}dialog#seek .hits em{grid-area:1/3/3/4;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+dialog#seek .sign{display:inline-block;width:.8em;height:.8em;vertical-align:-.04em}
+dialog#seek button[data-open]:active{background:#ffffff14}dialog#seek .waiting{animation:waits .8s ease-in-out infinite alternate}@keyframes waits{to{opacity:.45}}
 /* Nothing typed yet. The nearest to the thumb is what was looked for last. */
-#seek .before{display:flex;flex-direction:column-reverse;gap:18px;padding:16px 14px 8px}#seek .before>*{flex:none}#seek .before>p{padding:14px 6px;font-size:18px}#seek h2{margin-bottom:9px;font:500 14.5px/1.2 var(--text);color:#ffffffc4}
-#seek .recent{position:relative}#seek .recent h2{margin-bottom:2px}#seek .recent>div{display:flex;flex-direction:column-reverse}#seek .soft{position:absolute;right:0;top:-14px;height:44px;padding:0 4px;font-size:14.5px;color:#ffffffd9;text-decoration:underline;text-underline-offset:3px}
-#seek .chips{display:flex;gap:8px;overflow:auto hidden;scrollbar-width:none;margin-inline:-14px;padding-inline:14px;overscroll-behavior-x:contain;touch-action:pan-x}#seek .chips::-webkit-scrollbar{display:none}#seek .chips button{flex:none;display:flex;align-items:center;gap:9px;height:48px;padding:0 16px 0 7px;border-radius:12px;background:#ffffff1c;touch-action:pan-x}#seek .chips :is(img,.noimg){width:26px;height:36px;border-radius:2px;object-fit:cover;background:#ffffff1f}#seek .chips b{font-weight:600;font-size:15px;white-space:nowrap}
-#seek .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#seek .doors button{position:relative;height:88px;border-radius:15px;overflow:hidden;background:#ffffff14;isolation:isolate}#seek .doors img{position:absolute;inset:0;width:100%;height:170%;object-fit:cover;object-position:50% 12%}#seek .doors button::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 25%,#000000d9)}#seek .doors span:not(.noimg){position:absolute;z-index:1;left:10px;right:6px;bottom:9px;font-weight:650;font-size:15px;line-height:1.15;text-shadow:0 1px 5px #000}
-#seek.keys .search{padding-bottom:8px}/* the keyboard covers the edge an iPhone wants free */
-html:has(#seek[open]){overflow:hidden}
+dialog#seek .before{display:flex;flex-direction:column-reverse;gap:18px;padding:16px 14px 8px}dialog#seek .before>*{flex:none}dialog#seek .before>p{padding:14px 6px;font-size:18px}dialog#seek h2{margin-bottom:9px;font:500 14.5px/1.2 var(--text);color:#ffffffc4}
+dialog#seek .recent{position:relative}dialog#seek .recent h2{margin-bottom:2px}dialog#seek .recent>div{display:flex;flex-direction:column-reverse}dialog#seek .soft{position:absolute;right:0;top:-14px;height:44px;padding:0 4px;font-size:14.5px;color:#ffffffd9;text-decoration:underline;text-underline-offset:3px}
+dialog#seek .chips{display:flex;gap:8px;overflow:auto hidden;scrollbar-width:none;margin-inline:-14px;padding-inline:14px;overscroll-behavior-x:contain;touch-action:pan-x}dialog#seek .chips::-webkit-scrollbar{display:none}dialog#seek .chips button{flex:none;display:flex;align-items:center;gap:9px;height:48px;padding:0 16px 0 7px;border-radius:12px;background:#ffffff1c;touch-action:pan-x}dialog#seek .chips :is(img,.noimg){width:26px;height:36px;border-radius:2px;object-fit:cover;background:#ffffff1f}dialog#seek .chips b{font-weight:600;font-size:15px;white-space:nowrap}
+dialog#seek .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}dialog#seek .doors button{position:relative;height:88px;border-radius:15px;overflow:hidden;background:#ffffff14;isolation:isolate}dialog#seek .doors img{position:absolute;inset:0;width:100%;height:170%;object-fit:cover;object-position:50% 12%}dialog#seek .doors button::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 25%,#000000d9)}dialog#seek .doors span:not(.noimg){position:absolute;z-index:1;left:10px;right:6px;bottom:9px;font-weight:650;font-size:15px;line-height:1.15;text-shadow:0 1px 5px #000}
 
+@media(min-width:560px){
+  dialog#seek{inset:auto auto calc(var(--places) - 4px) calc(50% - 280px);width:560px;height:auto;border-radius:28px;background:#1b1f2bf7;box-shadow:inset 0 0 0 1px #ffffff38,0 30px 70px -20px #000;transform-origin:50% 100%}
+  dialog#seek .search{display:flex;flex-direction:column-reverse;max-height:min(600px,100vh - var(--places) - 12px);max-height:min(600px,100dvh - var(--places) - 12px);padding:4px 2px 10px}
+  dialog#seek .fld{height:56px;border-radius:28px;margin-top:8px}dialog#seek .hits>button,dialog#seek .recent button[data-open]{min-height:68px;border-radius:12px;padding-inline:8px}dialog#seek :is(.hits,.recent)>button:hover,dialog#seek .recent div>button:hover,dialog#seek .hits>button:focus-visible{background:#ffffff14}
+  dialog#seek .hits,dialog#seek .before{scrollbar-width:thin;scrollbar-color:#ffffff4d #0000;touch-action:auto}dialog#seek :is(.hits,.before)::-webkit-scrollbar{display:block;width:8px}
+  dialog#seek .doors{grid-template-columns:repeat(6,minmax(0,1fr));& button{height:84px}& span:not(.noimg){left:8px;font-size:13.5px}}
+  dialog#seek .doors button:hover img{scale:1.06}dialog#seek .doors img{transition:scale .3s}dialog#seek .chips button:hover{background:#ffffff30}
+  /* in a binder the bar is in the corner, so what it opens stands there too */
+  :is(#app[data-view=binder]:not([data-mode=list]),.corner)~dialog#seek{left:max(14px,3.4vw - 6px);bottom:112px;& .search{max-height:min(600px,100dvh - 124px)}}
+  @media(min-width:1100px) and (max-height:760px){:is(#app[data-view=binder]:not([data-mode=list]),.corner)~dialog#seek{bottom:70px;& .search{max-height:min(600px,100dvh - 82px)}}}
+  /* a keyboard on the screen takes the place of the bar */
+  dialog#seek.keys{bottom:calc(var(--k,0px) + 10px)!important;& .search{max-height:calc(var(--h) - 20px)}}
+}
+@media(min-width:560px) and (max-width:600px){dialog#seek{left:10px;width:calc(100% - 20px)}}
+
+/* ── phones ── */
+@media(max-width:559px){
+:root{--places:calc(72px + max(10px,var(--safe)))}
+.places{--pad:5px}.places::before{inset-block:5px}
+.home .more .full{display:none}
+dialog#seek{inset:0;width:100%;height:100%;max-height:none;background:#0b0e16}
+dialog#seek .search{position:absolute;left:0;right:0;top:var(--y,0px);height:var(--h,100%);display:flex;flex-direction:column-reverse;padding:env(safe-area-inset-top,0px) 0 max(8px,var(--safe));transition:height .2s,top .2s}
+dialog#seek.keys .search{padding-bottom:8px}/* the keyboard covers the edge an iPhone wants free */
+html:has(dialog#seek[open]){overflow:hidden}
+/* a binder’s page has a bar of its own, and while the site loads there’s nothing to go to */
+#app:not([data-view=home])~.places{display:none}
 /* ── the front page's first screen ── What stood at its top edge and the two rows at its bottom are in the bar now. */
 #app[data-look=art] .home{
   & .top{inset-inline:18px;height:56px;gap:12px}
@@ -55,14 +146,14 @@ html:has(#seek[open]){overflow:hidden}
 #app[data-look=art] .home:has(.tourist:not([hidden])) .more svg{display:none}
 /* very low windows (a phone lying down is wider than this) */
 @media(max-height:520px){#app[data-look=art] .home{& .more,& .first .tourist{display:none}& .figs{bottom:calc(var(--places) + 4px)}& .huge{--foot:calc(var(--places) + 40px)}}}
-/* a very narrow window, or everything twice as large: only the symbols */
-@media(max-width:259px){.places span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#seek .doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:374px){.places>*{font-size:12.5px}#app[data-look=art] .home .top .sign-on .what{font-size:13.5px}}
-
-/* ── the other pages ── */
 /* what keeps to the lower edge stays above the bar: the sum of a trade, and short messages on the front page */
 main #sum{bottom:calc(var(--places) + 2px)}#app[data-view=home]~#say{bottom:calc(var(--places) + 6px)}
 body>main.wrap{padding-bottom:calc(var(--places) + 16px)}
-@media(prefers-reduced-motion:reduce){.places,.places>*,#seek .search{transition:none}#seek[open],#seek .waiting{animation:none}}
-@media(prefers-reduced-transparency:reduce){.places{background:#171b26}#seek{background:#0b0e16}}
-@media(forced-colors:active){.places{border:1px solid CanvasText}.places>[aria-current]{forced-color-adjust:none;background:Highlight;color:HighlightText}#seek{border:1px solid CanvasText}#seek .fld{border:1px solid ButtonText}}
+}
+/* a very narrow window, or everything twice as large: only the symbols */
+@media(max-width:259px){.places span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}dialog#seek .doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.places,.places::before,.places>*,.darken,dialog#seek .search{transition:none}dialog#seek[open],dialog#seek .waiting{animation:none}}
+@media(prefers-reduced-transparency:reduce){.places{background:#171b26}dialog#seek{background:#0b0e16}}
+@media(forced-colors:active){.places{border:1px solid CanvasText}.places::before{display:none}.places>[aria-current]{forced-color-adjust:none;background:Highlight;color:HighlightText}dialog#seek{border:1px solid CanvasText}dialog#seek .fld{border:1px solid ButtonText}}
+@media print{.places,.goback,.darken,.hand,dialog#seek{display:none!important}}

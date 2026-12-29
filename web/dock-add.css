@@ -1,0 +1,21 @@
+/* "Add cards" above the bar (dock-add.js). The cards of the set are at the top, the field is at the bottom, next to the bar. */
+#quick{--text:'Hanken Grotesk',system-ui,sans-serif;--face:Anybody,'Arial Black',system-ui,sans-serif;--dim:#ffffffcc;position:fixed;z-index:29;inset:auto auto calc(var(--places) - 4px) calc(50% - 300px);width:600px;max-width:none;height:auto;max-height:min(640px,100vh - var(--places) - 12px);max-height:min(640px,100dvh - var(--places) - 12px);margin:0;padding:0;border:0;overflow:hidden;border-radius:28px;background:#1b1f2bf7;box-shadow:inset 0 0 0 1px #ffffff38,0 30px 70px -20px #000;color:#fff;font:400 16px/1.4 var(--text);outline:0;transform-origin:50% 100%}
+#quick[open]{display:flex;flex-direction:column;animation:quick .3s cubic-bezier(.2,1.1,.35,1)}@keyframes quick{from{opacity:0;transform:translateY(36px) scale(.96)}}
+:is(#app[data-view=binder]:not([data-mode=list]),.corner)~#quick{left:max(14px,3.4vw - 6px);bottom:112px;max-height:min(640px,100dvh - 124px)}
+@media(min-width:1100px) and (max-height:760px){:is(#app[data-view=binder]:not([data-mode=list]),.corner)~#quick{bottom:70px;max-height:calc(100dvh - 82px)}}
+#quick.keys{bottom:calc(var(--k,0px) + 10px)!important;max-height:calc(var(--h) - 20px)!important}
+#quick *{box-sizing:border-box;min-width:0}#quick [hidden]{display:none!important}#quick :is(h2,p){margin:0}#quick .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#quick #numbers{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px;padding:18px 18px 14px;border:0}
+#quick h2{padding-right:170px;font:700 20px/1.2 var(--face);font-stretch:112%}#quick .sub{color:var(--dim);font-size:15px;line-height:1.35;max-width:none}#quick .sub.small-only,#quick #inbinder{display:none}
+#quick .whole{position:absolute;right:18px;top:7px;padding:10px 0;color:#fff;font-weight:500;font-size:15px;text-underline-offset:3px}
+#quick #set{flex:1 1 auto;min-height:96px;max-height:none;overflow-y:auto;margin:0 -8px;grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}
+#quick form{order:9;flex-wrap:nowrap;margin:0;padding:0;background:none}#quick form>*{flex:0 1 auto}#quick .pickset{flex:0 0 172px}#quick #litrow{order:8;font-size:15.5px;min-height:26px;color:var(--dim)}
+#quick #nos{flex:1 1 0;width:auto;height:52px;padding:0 18px;border:0;border-radius:26px;outline:0;background:#ffffff26;color:#fff;box-shadow:inset 0 0 0 1px #ffffff3d}#quick #nos:focus{box-shadow:inset 0 0 0 1.5px #fff}#quick .pickset select{height:52px;border-radius:26px;padding:0 38px 0 18px}#quick .pickset::after{top:20px}
+#quick .big{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:120px;height:52px;padding:0 20px;border:0;border-radius:26px;background:#fff;color:#0a0c11;font:600 16px/1 var(--text);cursor:pointer}#quick .big:disabled{opacity:.45;cursor:default}
+#quick .soft{border:0;background:none;color:#ffffffd9;font:500 16px/1.4 var(--text);text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:0;cursor:pointer}
+#quick .seg{display:inline-flex;align-self:flex-start;gap:2px;padding:3px;border-radius:22px;background:#ffffff1f}#quick .seg button{height:36px;padding:0 15px;border:0;border-radius:18px;background:none;color:#ffffffe0;font:600 15px/1 var(--text);cursor:pointer}#quick .seg [aria-pressed=true]{background:#fff;color:#0a0c11}
+#quick :focus-visible{outline:2px solid #fff;outline-offset:2px}#quick #nos:focus-visible{outline:0}
+@media(max-width:640px){#quick{left:10px!important;width:calc(100% - 20px)}#quick .pickset{flex-basis:130px}#quick .big{min-width:0}}
+@media(max-height:640px){#quick .sub{display:none}}
+@media(prefers-reduced-motion:reduce){#quick[open]{animation:none}}@media print{#quick{display:none!important}}
+@media(forced-colors:active){#quick{border:1px solid CanvasText}#quick :is(.big,#nos,select){border:1px solid ButtonText}}

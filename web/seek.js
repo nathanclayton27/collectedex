@@ -1,12 +1,13 @@
-// The phone's search (places.js opens it, on any page): what's found is a list that grows up from the field, the best match nearest to the thumb. Before anything is typed there's what was opened from here last, popular binders, and a way to all of them.
+// The search (places.js opens it, on any page: on a phone it's the whole screen, elsewhere it stands above the bar): what's found is a list that grows up from the field, the best match nearest to it. Before anything is typed there's what was opened from here last, popular binders, and a way to all of them.
 import { address } from './pictures.js';
+import { kind as toKind, KINDS } from './places.js';
 import { pathOf } from './share.js';
 import { binderOf, cardIn, index, load, loadTitles, needIndex, search, titlesReady, worth } from './app/data.js';
 import { $, $$, app, esc, ownSwipe, S, signs, store, total, usd } from './app/base.js';
 
 const FEW = 12, KEPT = 3, nf = n => n.toLocaleString('en-US');
 const DOORS = [['p', 'Pokémon'], ['set', 'Sets'], ['t', 'Trainers'], ['artist', 'Artists'], ['kind', 'Kinds of card'], ['c', 'Collections']]; // the tabs of the front page (browse.js)
-let box, field, hits, before, say, phone, asked = 0; // say: for screen readers
+let box, field, hits, before, say, phone, asked = 0, going = false; // say: for screen readers, going: a binder from here is about to open
 
 const img = src => src ? `<img crossorigin="anonymous" src="${esc(src)}" alt="" decoding="async">` : '<span class="noimg"></span>';
 const counted = list => { const c = list.filter(x => x.card).length, b = list.length - c, s = (n, w) => n ? `${n} ${w}${n > 1 ? 's' : ''}` : ''; return [s(b, 'binder'), s(c, 'card')].filter(Boolean).join(' and '); };
@@ -56,14 +57,12 @@ function suggest() {
 // ── opening ──
 async function open(el) {
   const { open: key, kind, in: set, no, id } = el.dataset, typed = field.value; if (el.closest('.hits')) remember(el); field.blur(); history.replaceState({ ...history.state, seek: typed }, '');
-  if (app) { el.classList.add('waiting'); const { openBinder } = await import('./app/engine.js'); return openBinder(key, el, kind ? { kind, line: false, form: '' } : undefined, set && [set, no, typed || $('small', el)?.textContent]); }
+  if (app && S.view === 'binder' && S.b.key === key) { await new Promise(r => { addEventListener('popstate', r, { once: true }); history.back(); }); } // it's the one under the search: that closes first
+  if (app) { going = true; el.classList.add('waiting'); const { openBinder } = await import('./app/engine.js'); return openBinder(key, el.isConnected && box.open ? el : null, kind ? { kind, line: false, form: '' } : undefined, set && [set, no, typed || $('small', el)?.textContent]).finally(() => { going = false; }); }
   const at = new URL(pathOf(key), document.baseURI); if (kind) at.searchParams.set('kind', kind);
   if (set && !id) { el.classList.add('waiting'); await one(el); } const card = el.dataset.id; if (set && card) at.searchParams.set('card', card); location.href = at.href;
 }
-function door(kind) {
-  if (app && S.view === 'home') { history.back(); $(`[data-tab="${kind}"]`, app).click(); setTimeout(() => $('[data-more]', app)?.click(), 60); return; }
-  store.set('browse', { ...store.get('browse', {}), tab: kind, sort: '' }); location.href = './#all';
-}
+function door(k) { const name = Object.keys(KINDS).find(x => KINDS[x] === k); if (!app) { location.href = `./#${name}`; return; } addEventListener('popstate', () => setTimeout(() => toKind(name), 60), { once: true }); history.back(); }
 
 export function start(b, small) {
   box = b; ownSwipe(box); phone = small; field = $('input', box); hits = $('.hits', box); before = $('.before', box); say = $('[role=status]', box);
@@ -72,11 +71,13 @@ export function start(b, small) {
     const at = q => e.target.closest(q), el = at('[data-open]'), d = at('[data-door]'); if (el) { e.stopPropagation(); open(el); } else if (d) { e.stopPropagation(); door(d.dataset.door); }
     else if (at('[data-forget]')) { store.set('finds', []); suggest(); field.focus({ preventScroll: true }); }
   });
+  // The arrow keys go through what's there: the field is at the bottom, so up is on. Nothing of it reaches the page under it.
+  box.addEventListener('keydown', e => { if (/^(Arrow(Left|Right)|Page)/.test(e.key)) e.stopPropagation(); const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (!d) return; const l = [field, ...$$('button[data-open]', hits.hidden ? $('.recent', before) ?? before : hits)], i = l.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); e.stopPropagation(); l[Math.max(0, Math.min(l.length - 1, i + d))].focus(); });
   $('form', box).addEventListener('submit', e => { e.preventDefault(); e.stopPropagation(); $('button[data-open]', hits)?.click(); });
   // A picture that isn't there: an empty place for it.
   box.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.replaceWith(Object.assign(document.createElement('span'), { className: 'noimg' })); }, true);
   // Open while the binder from here gets ready, so its cards can fly out of the list. Then it goes.
-  if (app) new MutationObserver(() => { if (app.dataset.view === 'binder' && box.open) box.close(); }).observe(app, { attributeFilter: ['data-view'] });
+  if (app) new MutationObserver(() => { if (going && app.dataset.view === 'binder' && box.open) box.close(); }).observe(app, { attributeFilter: ['data-view'] });
 }
 let later; const keep = () => { clearTimeout(later); later = setTimeout(() => { if (box.open && typeof history.state?.seek === 'string') history.replaceState({ ...history.state, seek: field.value }, ''); }, 300); }; // for a reload, and for Back
 export async function typed() { const me = ++asked; keep(); try { await needIndex(); } catch { return sorry(); } if (me !== asked) return; if (field.value.trim() || !hits.hidden) draw(); titles(); }

@@ -30,3 +30,5 @@ main{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;padding:0 0
 @media(max-width:439px){.seg button{padding:0 10px}.seg button>span{display:none}}@media(max-width:374px){.seg button{padding:0 8px;font-size:14px}.tools{gap:4px}}
 @media(max-height:499px){body{height:auto;overflow:visible}.wall{flex:none;height:max(300px,100vh - 70px)}header .back{height:52px}header .wrap{min-height:52px}.about,.about.left{position:fixed;bottom:8px;max-height:calc(100vh - 16px)}}
 @media(forced-colors:active){.zoom button,.x,.big,.hang button,#search{border:1px solid ButtonText}.hang [aria-pressed=true]{outline:3px solid Highlight}}
+/* larger windows: the way back and the places are at the bottom (places.css), and the wall ends above them */
+@media(min-width:560px){header{padding-top:clamp(10px,1.8vh,18px)}body{padding-bottom:calc(var(--places) - 4px)}}

@@ -78,3 +78,5 @@ main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*,#charts{max-width
   body *{color:#000!important;-webkit-text-fill-color:currentcolor!important;text-shadow:none!important}body text{fill:#000!important}h1{background:none!important}
   body :is(input,select,button),.seg{background:none!important}.back,dialog,#room,.places{display:none!important}
 }
+/* What it says there is longer for some kinds of binders than for others. Its lines are kept free, so the buttons under it stay where they are. */
+#takeaway{min-height:4.5em}@media(min-width:1100px){#takeaway{max-width:112ch;min-height:3em}}@media(max-width:599px){#takeaway{min-height:6em}}@media(max-width:459px){#takeaway{min-height:7.5em}}@media(max-width:374px){#takeaway{min-height:9em}}

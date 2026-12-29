@@ -266,8 +266,6 @@ rest.with(() => settle());
 // ── landing page ──
 let H = null, keepShut = false, moving = false, back = null;
 // On a phone the search and My collection are in the bar at the bottom (places.js), and the search has a window of its own.
-const smallScreen = matchMedia('(max-width:559px)'), searchHere = () => smallScreen.matches ? '' : searchHTML();
-smallScreen.addEventListener?.('change', () => { const t = $('.view.home .top', app), f = t && $('.search', t); if (smallScreen.matches) f?.remove(); else if (t && !f) t.insertAdjacentHTML('beforeend', searchHTML()); });
 const letters = t => [...t].map(x => `<i><b>${x === ' ' ? '&nbsp;' : esc(x)}</b></i>`).join('');
 
 // The shadow under a card of the fan, painted once for its size. As a box-shadow it would be blurred again for every frame a card moves in space.
@@ -286,7 +284,7 @@ let space;
 function measure([across, down] = [app.clientWidth, app.clientHeight]) {
   const w = H.w = across, h = H.h = down, big = w >= 860, pad = big ? w * .034 : 20;
   const size = big ? Math.min(h * .235, w * .14) : w >= 560 ? h * .165 : h * .15;
-  H.cw = big ? Math.max(90, Math.min(h * .325, w * .185, (h - 272 - size * .54) / 1.65)) : Math.min(h * .31, w * .49);
+  H.cw = big ? Math.max(90, Math.min(h * .325, w * .185, (h - (h > 700 ? 298 : 248) - size * .54) / 1.65)) : Math.min(h * .31, w * .49);
   if (big) H.view.style.setProperty('--fan-y', Math.min(h * .35, 70 + H.cw * .7).toFixed(1) + 'px'); else H.view.style.removeProperty('--fan-y');
   H.gap = H.cw * (big ? .82 : w >= 560 ? .6 : .36); H.drop = H.cw * .055;
   survey(H.sets.map(s => nameOf(s.b)));
@@ -714,11 +712,11 @@ export const look = {
         <div class="deep"><div class="sway"><div class="fan">${fanOf(b).map((c, j, all) => `<div class="fc" style="--j:${j};z-index:${9 - Math.abs(j - (all.length >> 1))}"><div class="fl" style="--foil-clip:${c.clip}"${j === all.length >> 1 ? ` data-foil="${c.foil}" data-frame="${frameOf(c)}"` : ''}><img crossorigin="anonymous" data-src="${esc(c.img)}" alt="">${j === all.length >> 1 ? shine : ''}<i class="lit"></i><i class="run"></i></div></div>`).join('')}</div></div></div>
         <div class="figs">${figures(b)}</div>
       </div>`).join('')}</div>
-      <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>')}</div><a class="my" href="collection" aria-label="My collection"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="9" height="12.500" rx="1.600"/><path d="M7.500 2.500h7.400a1.600 1.600 0 0 1 1.600 1.600v9.400M5.900 10.800l1.500 1.600 2.800-3.300"/></svg><span>My collection</span></a>${searchHere()}</header>
+      <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>')}</div></header>
       <div class="reel">${list.map(b => `<div class="slide"><button data-open="${esc(b.key)}" aria-label="${esc(`Open ${nameOf(b)}: ${brief(b)}`)}"></button></div>`).join('')}</div>
       <button class="go prev" data-by="-1" aria-label="Previous binder">${arrow(-1)}</button><button class="go next" data-by="1" aria-label="Next binder">${arrow(1)}</button>
       <nav class="index" aria-label="Popular binders" style="--n:${list.length}">${list.map((b, i) => `<button data-go="${i}">${pinned(b) ? `${pinIcon}<span class="sr">Pinned: </span>` : ''}${esc(nameOf(b))}</button>`).join('')}</nav>
-      <button class="more" data-more>${smallScreen.matches ? 'All binders' : 'Every Pokémon, set, trainer and artist'} ${down}</button>${offerTour(have.any())}</section>${browseHTML()}`;
+      <button class="more" data-more><span class="full">Every Pokémon, set, trainer and artist</span><span class="brief">All binders</span> ${down}</button>${offerTour(have.any())}</section>${browseHTML()}`;
   },
 
   homeReady(view) {
