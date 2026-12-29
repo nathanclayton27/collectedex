@@ -24,7 +24,7 @@ export function refine(c, seed, W, H, { band = 3, trust = 1, reach = band * 2 + 
   const level = new Int32Array(n + 2), at = new Int32Array(n + 2), q = new Int32Array(n + 2), E = 1e-5;
   const wave = () => { level.fill(-1); level[S] = 0; let a = 0, b = 0; q[b++] = S; while (a < b) { const u = q[a++]; for (let e = head[u]; e >= 0; e = next[e]) if (cap[e] > E && level[to[e]] < 0) { level[to[e]] = level[u] + 1; q[b++] = to[e]; } } return level[Z] >= 0; };
   const path = []; while (wave()) { at.set(head); let u = S; path.length = 0; for (;;) { if (u === Z) { let f = 1e9; for (const e of path) f = Math.min(f, cap[e]); let cut = path.length; for (let k = path.length - 1; k >= 0; k--) { const e = path[k]; cap[e] -= f; cap[e ^ 1] += f; if (cap[e] <= E) cut = k; } u = cut ? to[path[cut - 1]] : S; path.length = cut; continue; }
-      let e = at[u]; while (e >= 0 && !(cap[e] > E && level[to[e]] === level[u] + 1)) e = next[e]; at[u] = e; if (e >= 0) { path.push(e); u = to[e]; } else { if (u === S) break; level[u] = -1; const p = path.pop(); u = path.length ? to[path[path.length - 1]] : S; at[u] = next[at[u]]; } } }
+      let e = at[u]; while (e >= 0 && !(cap[e] > E && level[to[e]] === level[u] + 1)) e = next[e]; at[u] = e; if (e >= 0) { path.push(e); u = to[e]; } else { if (u === S) break; level[u] = -1; path.pop(); u = path.length ? to[path[path.length - 1]] : S; at[u] = next[at[u]]; } } }
   for (let k = 0; k < n; k++) out[list[k]] = level[k] >= 0 ? 1 : 0; return out;
 }
 // Little pieces go: inside smaller than `few` points, holes smaller than `hole`.

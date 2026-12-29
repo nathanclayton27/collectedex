@@ -1,5 +1,5 @@
 // The button for the size of a page, and its menu: the common sizes, more of them, and one's own.
-import { $, $$, app, esc, S } from './base.js';
+import { $, $$, app, S } from './base.js';
 
 const COMMON = [[2, 2], [3, 3], [4, 3]], MORE = [[1, 1], [1, 2], [2, 3], [3, 2], [4, 2], [4, 4], [5, 4]];
 // One digit each way, but not more than fits a page: readable cards, and no strips.

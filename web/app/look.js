@@ -6,7 +6,7 @@ import { rel } from '../shops.js';
 import { browseHTML, browseReady } from './browse.js';
 import { binderOf, choose, fillPins, front, index, load, orderPins, owned, pinned, sparesOf, titleOf, worth, years } from './data.js';
 import { joinedButton } from './joined.js';
-import { cardsOn, faceOf, filterRow, home, legendRow, part, pinIcon, pinSwitch, searchHTML, say, shops, sides, underShops, turning, viewSwitch, farButton } from './engine.js';
+import { cardsOn, faceOf, filterRow, home, legendRow, part, pinIcon, pinSwitch, say, shops, sides, underShops, turning, viewSwitch, farButton } from './engine.js';
 import { sizeSwitch } from './sizes.js';
 import { covers } from './bend.js';
 import { foilOn, Glass } from './later.js';
@@ -53,7 +53,6 @@ const arrow = d => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" 
 
 // ── type that fits ── The display face has a width axis: a name gets as wide as its line allows.
 const STOPS = [50, 75, 100, 125, 150], widths = new Map();
-let faceReady = false;
 // Any number of names in one layout. What was measured before the real face arrived is forgotten when it does (see the end of this file).
 function survey(texts) {
   const todo = [...new Set(texts)].filter(t => !widths.has(t)); if (!todo.length) return;
@@ -439,7 +438,7 @@ async function prepare(b) {
 }
 let resting;
 for (const ev of ['pointerover', 'pointerdown']) app.addEventListener(ev, e => {
-  const key = e.target.closest?.('.tile, .hits [data-open]')?.dataset.open; clearTimeout(resting);
+  const key = e.target.closest?.('.tile')?.dataset.open; clearTimeout(resting);
   if (key && !S.busy) resting = setTimeout(() => prepare(binderOf(key)), ev === 'pointerdown' ? 0 : 90);
 }, { passive: true });
 
@@ -604,7 +603,7 @@ function live(big) {
 }
 // Everything else on the page flies apart from where the card was; on the way back it falls into place again.
 function scatter(rect, skip, back) {
-  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, list = $$('.spread .pocket, .plate > *, .hits button', app).filter(p => p !== skip && p.offsetParent);
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, list = $$('.spread .pocket, .plate > *', app).filter(p => p !== skip && p.offsetParent);
   return list.map((p, i) => {
     const r = p.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy, len = Math.hypot(dx, dy) || 1, go = 150 + 60000 / (len + 90);
     const gone = { transform: `translate(${(dx / len * go).toFixed(1)}px,${(dy / len * go).toFixed(1)}px) perspective(800px) translateZ(240px) rotate3d(${(-dy / len).toFixed(2)},${(dx / len).toFixed(2)},.2,${back ? 40 : 64}deg)`, opacity: 0 }, rest = { transform: 'none', opacity: 1 };
@@ -705,7 +704,7 @@ export const look = {
   nudge, pull,
   // What the first screen needs, so it can open complete: the five cards in front, or the first page of a binder.
   firstPictures(b) { const list = b ? b.cards?.slice(0, S.cols * S.rows * (sides() === 2 ? 1 : 1)) ?? [] : fanOf(front()[clamp(history.state?.place?.at || 0, 0, front().length - 1)]); return Promise.all(list.filter(c => c.img).map(c => picture(c.img))); },
-  keepPlace: () => H ? back = { browse: app.scrollTop > H.h * .3, top: Math.round(app.scrollTop), at: clamp(H.goal || Math.max(H.at, 0) || 0, 0, H.sets.length - 1), q: $('#q', H.view)?.value || undefined } : back,
+  keepPlace: () => H ? back = { browse: app.scrollTop > H.h * .3, top: Math.round(app.scrollTop), at: clamp(H.goal || Math.max(H.at, 0) || 0, 0, H.sets.length - 1) } : back,
   setPlace(p) { back = p ?? null; },
   forget() { if (back) back.q = undefined; },
   // A page is complete: the lamp bursts once. A binder is: a few times.
@@ -753,7 +752,7 @@ export const look = {
     // Scrolling down leads to everything else; the scene behind stays where it is and dims.
     const sunk = () => { const y = app.scrollTop / Math.max(1, me.h); bd.el.style.setProperty('--sunk', clamp(y * 1.25).toFixed(3)); view.classList.toggle('below', y > 1.02); if (!me.low !== !(y > .97)) { me.low = y > .97; settle(); } view.classList.toggle('deep', y > 2.2); };
     me.off = () => { app.removeEventListener('scroll', sunk); me.pins?.(); }; app.addEventListener('scroll', sunk, { passive: true }); sunk();
-    view.addEventListener('click', e => { const g = e.target.closest('[data-go]'), by = e.target.closest('[data-by]'); if (g) { const q = $('#q', view); if (q?.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); } go(+g.dataset.go); } else if (by) go(me.goal + +by.dataset.by); else if (e.target.closest('[data-more]')) $('.browse', view).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); else if (e.target.closest('[data-up]')) { app.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); $('.more', view).focus({ preventScroll: true }); } });
+    view.addEventListener('click', e => { const g = e.target.closest('[data-go]'), by = e.target.closest('[data-by]'); if (g) go(+g.dataset.go); else if (by) go(me.goal + +by.dataset.by); else if (e.target.closest('[data-more]')) $('.browse', view).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); else if (e.target.closest('[data-up]')) { app.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); $('.more', view).focus({ preventScroll: true }); } });
     if (!calm.matches) {
       let on = false;
       const step = () => {
@@ -773,7 +772,6 @@ export const look = {
     const ahead = () => { if (H !== me) return; if (me.raf || me.run || performance.now() - (me.moved ?? 0) < 900) setTimeout(ahead, 400); else (window.requestIdleCallback ?? setTimeout)(() => Glass.prepare(), { timeout: 3000 }); }; setTimeout(ahead, 1200);
     fillAll(me, start);
     if (below) comeBack(view);
-    if (back?.q && $('#q', view)) { const q = $('#q', view); q.value = back.q; q.dispatchEvent(new Event('input', { bubbles: true })); }
     if (document.activeElement === document.body) (back && S.b && $$('.browse [data-open]', view).find(x => x.dataset.open === S.b.key) || app).focus({ preventScroll: true });
   },
 
@@ -958,7 +956,7 @@ export const look = {
 
 // The names are measured again with the real face once it has arrived.
 (document.fonts?.load('650 100px Anybody') ?? Promise.resolve()).catch(() => {}).then(() => {
-  faceReady = true; widths.clear();
+  widths.clear();
   if (H) { measure(); layout(); for (const e of $$('.index [aria-current=true], .tabs [aria-selected=true], .chips [aria-pressed=true]', app)) lead(e, false); }
   if (!app.firstChild) return;
   if (S.view === 'binder') for (const h of $$('.plate h2', app)) h.outerHTML = plateName(S.b);

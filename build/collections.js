@@ -19,7 +19,7 @@ const E = 'Eras and series', S = 'Subsets', K = 'Sought-after cards', P = 'Promo
 export const GROUPS = [E, S, K, 'Groups of Pokémon', 'Legendary Pokémon', O, T, P];
 
 // TCGplayer's numbers for its sets
-const CELEBRATION_30 = 24722, EXPEDITION = 1375, AQUAPOLIS = 1397, SKYRIDGE = 1372, COSMIC_ECLIPSE = 2534, CHARACTERS = new Set([3020, 3068, 3172, 17674]);
+const CELEBRATION_30 = 24722, AQUAPOLIS = 1397, SKYRIDGE = 1372, COSMIC_ECLIPSE = 2534, CHARACTERS = new Set([3020, 3068, 3172, 17674]);
 // From Team Rocket Returns to Power Keepers, every reverse holo has the set's logo in the picture.
 const LOGO = new Set([1428, 1404, 1410, 1398, 1429, 1378, 1379, 1395, 1411, 1383]);
 

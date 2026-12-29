@@ -1,7 +1,7 @@
 // The binder's pages in 3D: clear sheets that bend as they turn, and foil on every card that answers to one light.
 // It draws only the open pages, on a canvas between the backdrop and the page's own elements, which stay on top as click targets.
 // One unit is one pixel, and the camera looks the way CSS perspective does, so both line up exactly.
-import { $, $$, app, calm, clamp, dlg, inPocket, limit, mix, phone, picture, S, store } from './base.js';
+import { $, $$, app, calm, clamp, dlg, inPocket, limit, phone, picture, S, store } from './base.js';
 import { bendAt, covers } from './bend.js';
 import { beside } from './beside.js';
 import { byId } from './data.js';
@@ -173,7 +173,7 @@ function complete() { // cards whose pattern is there by now get it, one pattern
 }
 // The programs for sheets, dashes and symbols, kept the same way.
 async function keep() {
-  const mine = rings = rings3d(T, share.light), put = (name, m) => side.build(name, m, fine => { if (!fine) throw Error('no 3D here'); made.set(name, m); }); put('rings', mine.group);
+  const mine = rings = rings3d(T, share.light, t => gl.initTexture(t)), put = (name, m) => side.build(name, m, fine => { if (!fine) throw Error('no 3D here'); made.set(name, m); }); put('rings', mine.group);
   for (const [name, frag] of Object.entries({ SHEET, DASH, FLAT, CAST, LAID })) put(name, new T.Mesh(quad(4), material(frag, {}))); put('plain', new T.Mesh(quad(12), material(CARD, { defines: { FX: 0 } }))); await side.settled(); if (mine === rings) root.add(mine.group);
 }
 // A page's cards as an empty pocket over it shows them: blurred, half as large as on the screen. One picture for the left page and one for the right.

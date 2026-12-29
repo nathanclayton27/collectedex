@@ -1,6 +1,6 @@
 // The foil room (/foils): one foil at a time on a real card, in one's own light, and all of them by year in a row. The words, years and numbers come from data/foils.json (build/foilrooms.js, site/foilrooms.json).
 // The address says which one: /foils#cosmos. What's on the page without this script is the same foils as text.
-import { $, $$, calm, clamp, esc, mix, ownSwipe, picture, play, rest } from './app/base.js';
+import { $, $$, calm, clamp, esc, mix, ownSwipe, play, rest } from './app/base.js';
 import { foilOf } from './foil.js';
 import { andYears, cardsText } from './foilrooms.js';
 import { address, inked, large, marked } from './pictures.js';

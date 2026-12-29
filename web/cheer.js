@@ -1,5 +1,5 @@
 // The moment a page is full: the card that was missing drops into its pocket, foil light runs over the whole page, and it says what's complete. Loaded when it happens for the first time.
-import { $, app, calm } from './app/base.js';
+import { $, calm } from './app/base.js';
 
 let css; const ready = () => css ??= new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./cheer.css', import.meta.url).href; l.onload = ok; l.onerror = () => { css = null; l.remove(); ok(); }; document.body.append(l); });
 const make = (cls, r, host) => { const e = document.createElement('div'); e.className = cls; Object.assign(e.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` }); host.append(e); return e; };

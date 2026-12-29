@@ -37,7 +37,6 @@ import { findColors, yearsPage } from './years.js';
 import { lastChanged, mark } from './changed.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const DAY = 24 * 3_600_000;
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const json = p => JSON.parse(read(p));
 const escape = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -285,8 +284,8 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     const now = measure({ pockets, shelves, index, facts });
     write('api/health.json', judge({ now, dir, before, accept, notes: [...remarks({ prices, dir, now, rarities: raritiesOf(pockets), seen: json('site/foils.json').rarities }), ...past.notes], asOf, log }));
     // Marks from before a card's printing was known (addresses.js).
-    const { once, moved } = rememberPrintings({ dir, pockets }), names = 'const NAMED = {};', list = light('moved.js', read('web/moved.js')); if (!list.includes(names)) throw new Error('web/moved.js has no place for the cards that have a printing now');
-    write('api/once.json', once); write('web/moved.js', list.replace(names, () => `const NAMED = ${JSON.stringify(moved)};`));
+    const { once, moved } = rememberPrintings({ dir, pockets }), names = 'const NAMED = {};', renames = 'const SETS = {};', list = light('moved.js', read('web/moved.js')); if (!list.includes(names) || !list.includes(renames)) throw new Error('web/moved.js has no place for the cards that have a printing now, or for the sets that have another name');
+    write('api/once.json', once); write('web/moved.js', list.replace(names, () => `const NAMED = ${JSON.stringify(moved)};`).replace(renames, () => `const SETS = ${JSON.stringify(Object.fromEntries(sets.flatMap(s => (s.was ?? []).map(old => [old, s.slug]))))};`));
     write('data/compare.json', { asOf, ...compareRows({ pokemon: index.pokemon, pockets, sets, kinds, artists, trainers, collections }) });
     write('data/all.json', { asOf, ...everyCard(sets, pockets) }); write('data/where.json', productSets(sets));
     // What TCGplayer calls its sets, for lists from other apps (web/importer.js).

@@ -1,7 +1,7 @@
 // The display case: up to seven of someone's own cards, one after the other on a stage (casestage.js), with a name and a link that holds all of it (caselink.js).
 // #case=… is somebody's link and shows only the stage. #friend shows one's own case the same way, #choose has the cards to choose from open.
 import { have, lost, SESSION, store } from './pages.js';
-import { $, $$, calm, clamp, copyText, esc, ownSwipe, picture } from './app/base.js';
+import { $, $$, clamp, copyText, esc, ownSwipe, picture } from './app/base.js';
 import { fewCards } from './app/data.js';
 import { fromLink, keep, kept, linkOf, MOST, moved, tame } from './caselink.js';
 import { spoken, stage } from './casestage.js';

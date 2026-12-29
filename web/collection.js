@@ -1,6 +1,6 @@
 // "My collection": what someone has, what it's worth and how far each binder is, plus the settings, a copy to keep and a link to share.
 import { shortMoney } from './calc.js';
-import { daysOf, getJson, have, lost, putSince, SESSION, since as days, store, wish } from './pages.js';
+import { daysOf, getJson, have, lost, putSince, read, SESSION, since as days, store, wish } from './pages.js';
 import { forgets, keep } from './keep.js';
 import { address, marked } from './pictures.js';
 import { matchList, readList, textOf } from './importer.js';
@@ -16,7 +16,7 @@ import { badge as waits } from './pending.js';
 // The page is one screen of tiles (bento.js), and it's told here what's in them: part('value', …).
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], count = n => n.toLocaleString('en-US'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: v < 100 ? 2 : 0 }), some = (n, one, more = one + 's') => `${count(n)} ${n === 1 ? one : more}`;
-const read = (k, d) => { try { return JSON.parse(store.get('binder-' + k)) ?? d; } catch { return d; } }, write = (k, v) => store.set('binder-' + k, JSON.stringify(v));
+const write = (k, v) => store.set('binder-' + k, JSON.stringify(v));
 const files = new Map(), file = url => { if (!files.has(url)) files.set(url, getJson(url).catch(e => { files.delete(url); throw e; })); return files.get(url); };
 const show = (id, on) => { document.getElementById(id).hidden = !on; };
 waits($('#spare .big')); // how many trades are pending

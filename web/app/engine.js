@@ -5,8 +5,8 @@ import { have, wish as wants } from '../pages.js';
 import { nowOf } from '../moved.js';
 import { CONDITIONS, rel, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
-import { $, $$, app, calm, clamp, copyText, count, dlg, esc, flicked, icon, limit, mix, offerTour, ownSwipe, phone, picture, play, S, signs, slim, spring, store, tell, usd, total, whole } from './base.js';
-import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, loadTitles, narrow, owned, pin, pinned, pinsAgain, search, setPrizes, slotPages, sparesIn, sparesOf, symbolOf, tagOn, titleOf, titlesReady, worth } from './data.js';
+import { $, $$, app, calm, clamp, copyText, count, dlg, esc, flicked, icon, limit, mix, offerTour, ownSwipe, phone, picture, S, signs, slim, spring, store, tell, usd, total } from './base.js';
+import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, narrow, owned, pin, pinned, pinsAgain, setPrizes, slotPages, sparesIn, sparesOf, symbolOf, tagOn, titleOf, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, holdCard, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
 import { hiddenOpen, isHidden, openHidden, refreshHidden, shutHidden, tileOf } from './hidden.js';
@@ -379,7 +379,7 @@ function filled(cards, whole) {
 }
 async function moment() {
   const d = due; due = null; if (!d || S.b !== d.b || S.view !== 'binder' || dlg.open) return;
-  const seen = $$('.page[data-p]', app).filter(p => d.pages.includes(+p.dataset.p) || d.whole), n = d.pages.map(i => i + 1), still = calm.matches || store.get('3d', true) === false;
+  const seen = $$('.page[data-p]', app).filter(p => d.pages.includes(+p.dataset.p) || d.whole), still = calm.matches || store.get('3d', true) === false;
   if (d.whole && (still || !seen.length || S.mode === 'list')) return celebrate(); if (!seen.length) return;
   const here = seen.map(p => +p.dataset.p + 1).sort((x, y) => x - y), words = d.whole ? `${titleOf(S.b)} is complete` : here.length > 1 ? `Pages ${here[0]} and ${here.at(-1)} are complete` : `Page ${here[0]} is complete`;
   if (still) return say(words);
@@ -462,48 +462,6 @@ export async function goHome(popped) {
   const show = () => { S.view = 'home'; draw(); S.busy = true; if (!popped) { const over = !!history.state?.paper; if (over) history.replaceState({}, ''); route(over); } return $('.view', app); };
   cheers?.hush(); if (!calm.matches) await safely(look.exit({ b: S.b, show })); else show();
   S.busy = false;
-}
-
-// ── search ──
-// The open results have an entry of their own in the history (search: true), so Back closes them instead of leaving, and Back from a binder opened there finds them again.
-function searching(on) {
-  clearTimeout(searching.t); const open = !!history.state?.search; if (S.view !== 'home') return;
-  if (on) searching.t = setTimeout(() => { if (S.view === 'home' && history.state?.search) history.replaceState({ ...history.state, place: look.keepPlace() }, ''); }, 300); // for a reload
-  if (on === open) return;
-  if (on) { history.replaceState({ ...history.state, place: { ...look.keepPlace(), q: '' } }, ''); history.pushState({ search: true }, ''); }
-  else searching.t = setTimeout(() => { if (S.view === 'home' && history.state?.search && !$('#q', app)?.value) { ignore++; history.back(); } }, 600); // emptied by hand
-}
-function endSearch() { const q = $('#q', app); if (q) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.blur(); } }
-const FEW = 12;
-export const searchHTML = () => '<form class="search" role="search"><label class="sr" for="q">Search Pokémon, sets, trainers, artists and kinds of card</label><input id="q" type="search" autocomplete="off" placeholder="Charizard, Delta Reign, Misty…"><div class="hits" hidden></div></form>';
-// The index of card titles comes when the search is first used, and adds to what's shown.
-const withTitles = q => { if (!titlesReady()) loadTitles().then(() => { if (q.isConnected && q.value) q.dispatchEvent(new Event('input', { bubbles: true })); }).catch(console.warn); };
-app.addEventListener('focusin', e => { if (e.target.id === 'q') withTitles(e.target); });
-app.addEventListener('input', e => {
-  if (e.target.id !== 'q') return; withTitles(e.target);
-  const box = $('.hits', app), typed = e.target.value, foreign = /\b(japan|jpn|jap\b|korea|chinese|german|french|ital|span)/i.test(typed) || /[\u0400-\u04ff\u3040-\u9fff\uac00-\ud7af]/.test(typed), r = search(typed) ?? (foreign ? { list: [] } : null);
-  // The wheel moves along the results; at their end it scrolls the page again.
-  box.onwheel = w => { if (Math.abs(w.deltaY) <= Math.abs(w.deltaX)) return; const was = box.scrollLeft; box.scrollLeft += w.deltaMode ? w.deltaY * 40 : w.deltaY; if (Math.abs(box.scrollLeft - was) > .5) w.preventDefault(); };
-  clearTimeout(box.later); searching(!!r); if (!r) { box.hidden = true; box.innerHTML = ''; return; }
-  const n = r.list.length, head = `<p>${foreign ? 'Only English cards are here. ' : ''}${!n ? `${foreign ? '' : 'Nothing found. '}Try a Pokémon, a set, an artist, or a card such as Rare Candy.` : r.close ? 'Did you mean one of these?' : counted(r.list)}</p>`, made = l => l.map(({ b, kind, name, n, card, set, own }) => own ? `<button type="button" class="own" data-open="${esc(b.key)}"><span class="noimg"></span><b>${esc(b.name)}</b><small>${esc(b.type)} · ${own.toLocaleString('en-US')} card${own === 1 ? '' : 's'}</small></button>` : card ? `<button type="button" class="one" data-open="${esc(b.key)}" data-in="${esc(set.slug)}" data-no="${esc(card.no)}"><span class="noimg"></span><b>${signs(name)}</b><small>${esc(set.name)}${card.no ? ` <span>· ${esc(card.no)}</span>` : ''}</small></button>` : `<button type="button" data-open="${esc(b.key)}"${kind ? ` data-kind="${esc(kind.slug)}"` : ''}>${b.src ? `<img crossorigin="anonymous" src="${esc(look.thumb(b))}" alt="">` : '<span class="noimg"></span>'}<b>${esc(name ?? b.name)}</b><small>${esc(b.type)} · ${n ? `${n.toLocaleString('en-US')} card${n === 1 ? '' : 's'}` : `${worth({ ...b, now: null }).n.toLocaleString('en-US')} ${worth({ ...b, now: null }).n === 1 ? worth(b).what.replace(/s$/, '') : worth(b).what}`}</small>${n ? '' : `<em>${total(worth({ ...b, now: null }).total)} <span>${worth({ ...b, now: null }).part ?? ''}</span></em>`}</button>`).join('');
-  // The first ones at once; the others once the typing stops, or as soon as someone moves along the row. Sixty of them for every letter are too much for a phone.
-  const now = head + made(r.list.slice(0, FEW)), rest = () => { clearTimeout(box.later); if (box.rest !== rest) return; box.rest = null; box.insertAdjacentHTML('beforeend', made(r.list.slice(FEW, 60))); fillCards(box); };
-  box.rest = r.list.length > FEW ? rest : null; box.onscroll = () => { box.moved = box.scrollLeft > 0; box.rest?.(); }; if (box.rest) box.later = setTimeout(rest, 260);
-  box.innerHTML = now; box.hidden = false; if (box.moved) { box.scrollLeft = 0; box.moved = false; } // asking where it is costs a layout
-  fillCards(box); tell(() => $('.hits p', app)?.textContent ?? '', 900);
-});
-const counted = list => { const c = list.filter(x => x.card).length, b = list.length - c, s = (n, w) => n ? `${n} ${w}${n > 1 ? 's' : ''}` : ''; return [s(b, 'binder'), s(c, 'card')].filter(Boolean).join(' and '); };
-// The search index has no pictures or prices of single cards: they come from the cards' own binder, once the typing stops.
-function fillCards(box) {
-  // One's own lists show their dearest card.
-  clearTimeout(fillCards.own); fillCards.own = setTimeout(() => { for (const el of $$('.own:not(.told)', box)) { el.classList.add('told'); const b = binderOf(el.dataset.open); load(b).then(() => { const c = b.all.filter(c => c.img).sort((x, y) => (y.price ?? 0) - (x.price ?? 0))[0]; if (!c || !el.isConnected) return; const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => $('.noimg', el)?.replaceWith(i); i.src = c.img; }).catch(console.warn); } }, 220);
-  clearTimeout(fillCards.t); const all = $$('.one:not(.told)', box); if (!all.length) return;
-  fillCards.t = setTimeout(() => all.forEach(async el => {
-    const b = binderOf(el.dataset.open); try { await load(b); } catch { return; }
-    const c = cardIn(b, el.dataset.in, el.dataset.no, $('#q', app)?.value); if (!c || !el.isConnected) return; const s = c.nr && $('small span', el); if (s) s.textContent = `· ${c.nr}`; if (c.variant) $('small', el)?.insertAdjacentHTML('beforeend', ` <span>· ${esc(c.variant)}</span>`);
-    el.classList.add('told'); if (c.img) { const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => $('.noimg', el)?.replaceWith(i); i.src = c.img; }
-    if (c.price != null) el.insertAdjacentHTML('beforeend', `<em>${usd(c.price)}</em>`);
-  }), 220);
 }
 
 // ── the opened card ──
@@ -701,7 +659,7 @@ document.addEventListener('click', e => {
   // On a page that's still turning: it lands, and the card that is there then opens.
   else if (turning && at('.book')) { if (landNow()) { const p = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pocket[data-card]'); if (p) openCard(p.dataset.card, p); } }
   else if (el = at('[data-card]')) openCard(el.dataset.card, el);
-  else if (el = at('[data-open]')) { e.preventDefault(); openBinder(el.dataset.open, el, el.dataset.kind ? { kind: el.dataset.kind, line: false, form: '' } : undefined, el.dataset.in && [el.dataset.in, el.dataset.no, $('#q', app)?.value]); }
+  else if (el = at('[data-open]')) { e.preventDefault(); openBinder(el.dataset.open, el, el.dataset.kind ? { kind: el.dataset.kind, line: false, form: '' } : undefined, el.dataset.in && [el.dataset.in, el.dataset.no]); }
   else if (at('[data-keep]')) { const b = S.b, id = newId(); if (keepMade({ id, name: b.name, size: b.size, slots: b.slots }) === false) say('There’s no room left in this browser.'); else { pin({ key: `made=${id}`, filter: {} }, true); location.href = `plan?b=${id}`; } }
   else if (at('[data-pin]')) { const on = !pinned(S.b); if (on) S.b.filter.size = sizeName(S.cols, S.rows); const saved = pin(S.b, on); refresh(); say(!saved ? 'This browser isn’t saving your pins. They’ll be gone when you close this page.' : on ? 'Pinned to the front page.' : 'Unpinned.'); }
   else if (at('[data-home]')) { if (performance.now() - closed > 500) goHome(); }
@@ -710,7 +668,7 @@ document.addEventListener('click', e => {
 });
 const filterBy = (k, v) => redraw(async () => { const b = S.b, was = { ...b.filter }; b.filter[k] = v; if (k === 'by') S.sort = { by: 'date', dir: 1 }; S.spread = 0; try { await load(b); } catch (e) { console.error(e); b.filter = was; say('The cards didn’t load. Please try again.'); } });
 document.addEventListener('change', e => { const el = e.target.closest('select[data-filter]'); if (el) filterBy(el.dataset.filter, el.value); });
-document.addEventListener('submit', e => { e.preventDefault(); if (e.target.matches('.search')) $('.hits:not([hidden]) button', e.target)?.click(); });
+document.addEventListener('submit', e => e.preventDefault());
 document.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const arrow = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -718,7 +676,7 @@ document.addEventListener('keydown', e => {
   if (dlg.open && e.key === 'Escape' && (overCard() || more)) { e.preventDefault(); if (overCard()) unjoin(); else pullUp(false); return; }
   if (dlg.open) { if (arrow && !overCard()) { e.preventDefault(); stepCard(arrow); } return; }
   if (hiddenOpen()) return;
-  if (e.key === 'Escape' && !e.target.closest?.('#seek') && (e.target.closest?.('.hits') || (e.target === app || e.target === document.body) && $('.hits:not([hidden])', app))) { e.preventDefault(); const q = $('#q', app); q.value = ''; q.focus(); q.dispatchEvent(new Event('input', { bubbles: true })); return; }
+
   if (e.target.id === 'q' && e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; e.target.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.matches?.('input,select')) return;
   if (S.view === 'binder') { if (arrow && !S.far) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else if (panelNow()) setPanel(null); else goHome(); } }
@@ -736,7 +694,7 @@ function agree() {
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
-addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = deep(history.state); if (overCard() && !history.state?.joined) { const mine = closeOver(); if (history.state?.card) { if (mine) turnTo(mine, 1); return; } } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop();
+addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } ours = deep(history.state); if (overCard() && !history.state?.joined) { const mine = closeOver(); if (history.state?.card) { if (mine) turnTo(mine, 1); return; } } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop();
   // Forward, to a card that was closed: its entry leads nowhere now, so it's left again. Else Back would do nothing the next time.
   if (ours && S.view === 'binder' && !S.busy && !dlg.open && keyFrom(query()) === S.b.key) { goBack(ours); return; }
   agree(); });
@@ -765,7 +723,7 @@ export function fromAccount(changed) {
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.src.includes('#v=')) return; const src = i.src; picture(src).then(x => { if (x && i.src === src && x.src !== src) i.src = x.src; }); }, true);
 // A picture that isn't there: the pocket shows the card's name instead.
 const blank = name => { const s = document.createElement('span'); s.className = 'noimg'; s.textContent = name; return s; };
-app.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const t = e.target.closest?.('.tile, .hits button, .list tr'); if (t && e.target.tagName === 'IMG') { e.target.replaceWith(blank($('b', t)?.textContent ?? '')); return; } const p = e.target.closest?.('.pocket'); if (!p) return; if (!p.dataset.card) { e.target.remove(); return; } const c = byId.get(p.dataset.card); c.failed = Date.now(); p.outerHTML = pocket(c); }, true);
+app.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const t = e.target.closest?.('.tile, .list tr'); if (t && e.target.tagName === 'IMG') { e.target.replaceWith(blank($('b', t)?.textContent ?? '')); return; } const p = e.target.closest?.('.pocket'); if (!p) return; if (!p.dataset.card) { e.target.remove(); return; } const c = byId.get(p.dataset.card); c.failed = Date.now(); p.outerHTML = pocket(c); }, true);
 app.addEventListener('error', e => { if (e.target.matches?.('.plate .logo')) e.target.remove(); }, true);
 ownSwipe(dlg); dlg.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const face = e.target.closest?.('.big .face'), c = byId.get(S.card); if (!face || !c || e.target.tagName !== 'IMG') return; if (e.target.previousElementSibling) { e.target.remove(); return; } face.closest('.big').dataset.foil = 0; e.target.outerHTML = `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>The picture isn’t loading right now.</span>`; }, true);
 addEventListener('beforeprint', () => $('.list .rows', app)?.whole?.());

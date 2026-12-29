@@ -15,7 +15,7 @@
 //   apart          true: not from a pack, so a promo or a version with a stamp, a shop or an event in its label
 // Promos, prereleases and stamped cards don't follow the holos of their set, and those of one year have two or three different foils. So each needs a row with evidence. One without gets the row 'unproven' and a foil without a pattern.
 const numbers = list => { const s = new Set(); for (const x of list.split(' ')) { const [a, b = a] = x.split('-').map(Number); for (let i = a; i <= b; i++) s.add(i); } return s; };
-const EX = /\b(EX|V)\b/, BASIC = ['basic-energy'], NOT_V = /^(?!.*\b(V|VMAX|VSTAR|GX)\b)/;
+const BASIC = ['basic-energy'], NOT_V = /^(?!.*\b(V|VMAX|VSTAR|GX)\b)/;
 const NOW = { from: 202303, print: 'holo' }, SV_EX = / ex\b/, NOT_EX = /^(?!.* ex\b)/, NOT_BW = /^(?!.*(Black White|Classic Collection))/;
 const INTERNATIONALS = /(North America|Latin America|Europe|Oceania)( International)? Championship/i;
 const PRIZE = /^(?!.*prerelease).*(league|championship|champion|\bplace\b|winner|finalist|staff|\btop \d|professor|player reward)/i;

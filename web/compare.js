@@ -1,6 +1,7 @@
 // The comparison page: any binders side by side. It starts with all of them. Every chart shows its ten longest bars; the rest is drawn only when asked for.
 import { shortMoney } from './calc.js';
-import { getJson, lost, store } from './pages.js';
+import { getJson, lost, read, store } from './pages.js';
+import { keyNow } from './moved.js';
 import { pathOf } from './share.js';
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {} // the scripts fit together (compare.html)
 
@@ -8,14 +9,13 @@ const $ = id => document.getElementById(id), count = n => n.toLocaleString('en-U
 const el = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
 const TOP = 10, STEP = 100;
 const TYPES = { all: 'All binders', p: 'Pokémon', set: 'Sets', t: 'Trainers', artist: 'Artists', kind: 'Kinds of card', c: 'Collections', mine: 'My pins' }, ONE = { p: 'Pokémon', set: 'Set', t: 'Trainer', artist: 'Artist', kind: 'Kind of card', c: 'Collection' };
-const read = (k, d) => { try { return JSON.parse(store.get('binder-' + k)) ?? d; } catch { return d; } };
 
 // ── what's compared ── in the address, so it can be shared: ?of=set, ?pick=p=charizard,set=151, &one
 const state = { of: 'all', pick: [], one: read('prints', true) === false };
 let rows = [], byKey = new Map();
 const pins = () => { const l = read('pins', []); return (Array.isArray(l) ? l : []).map(p => p?.key).filter(k => byKey.has(k)); };
 function fromAddress() {
-  const q = new URLSearchParams(location.search); state.of = TYPES[q.get('of')] ? q.get('of') : 'all'; state.pick = [...new Set((q.get('pick') ?? '').split(','))].filter(k => byKey.has(k)); if (q.has('one')) state.one = true;
+  const q = new URLSearchParams(location.search); state.of = TYPES[q.get('of')] ? q.get('of') : 'all'; state.pick = [...new Set((q.get('pick') ?? '').split(',').map(keyNow))].filter(k => byKey.has(k)); if (q.has('one')) state.one = true;
 }
 function toAddress() {
   const q = [state.pick.length ? 'pick=' + state.pick.map(encodeURI).join(',') : state.of !== 'all' && 'of=' + state.of, state.one && 'one'].filter(Boolean).join('&');

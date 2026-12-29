@@ -2,7 +2,7 @@
 // On My collection it's the page's own section that comes up here and goes back when it's closed.
 import { badge } from './app/symbols.js';
 import { numbers } from './numbers.js';
-import { getJson, have, store, wish } from './pages.js';
+import { getJson, have, read, store, wish } from './pages.js';
 
 const HTML = `<section id="numbers" class="card">
  <h2>Add cards by number</h2>
@@ -20,7 +20,6 @@ const HTML = `<section id="numbers" class="card">
 </section>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: v < 100 ? 2 : 0 }), some = (n, one, more = one + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? one : more}`;
 const files = new Map(), file = url => { if (!files.has(url)) files.set(url, getJson(url).catch(e => { files.delete(url); throw e; })); return files.get(url); };
-const read = (k, d) => { try { return JSON.parse(store.get('binder-' + k)) ?? d; } catch { return d; } };
 // Whatever else is on the page hears of it the way it hears of another tab (watch in pages.js).
 const tell = () => { for (const key of ['binder-have', 'binder-wish', 'binder-copies']) dispatchEvent(new StorageEvent('storage', { key })); };
 let box, own, sheet, spot = null, styles;

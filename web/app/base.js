@@ -1,5 +1,5 @@
 // Small things every part of the app uses: finding elements, text, money, saved settings, motion, and the shared state.
-import { kept } from '../pages.js';
+import { fits, kept } from '../pages.js';
 import { other } from '../pictures.js';
 import { alarm, coming, LATE, lateAfter } from '../late.js';
 
@@ -36,7 +36,7 @@ export const wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms))
 
 // Browsers can refuse localStorage; the page still works, it just forgets.
 export const store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem('binder-' + k)) ?? d; } catch { return d; } },
+  get(k, d) { try { return fits(JSON.parse(localStorage.getItem('binder-' + k)), d); } catch { return d; } },
   set(k, v) { const key = 'binder-' + k, t = JSON.stringify(v); try { if (localStorage.getItem(key) === t) return true; localStorage.setItem(key, t); } catch { return false; } kept(key); return true; }, // whether it was saved
 };
 

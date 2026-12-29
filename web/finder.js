@@ -68,7 +68,7 @@ const either = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} or
 // What stands for each answer: the opened card (start) if the answer is true for it, else the first of those that are left. at: which card, zoom and look: how close, strong: with more foil than there is, so that one sees where it is. also: a second piece of the card beside the first one, both half as wide, for two stamps far from each other. null: a stamp nobody has shown us, so there's no picture
 export const pictures = (step, left, cards, start) => step.a.map(a => {
   // A logo in the foil itself is pale, and more foil than there is would wash it out
-  const l = a[1].filter(x => left.includes(x)), at = l.find(x => cards[x].id === start) ?? l[0], c = cards[at], near = NEAR[step.k], w = a[2]?.[2]; if (c.lacking && !c.lacking.st && !/holo/i.test(c.variant)) return null;
+  const l = a[1].filter(x => left.includes(x)), at = l.find(x => cards[x].id === start) ?? l[0], c = cards[at], near = NEAR[step.k]; if (c.lacking && !c.lacking.st && !/holo/i.test(c.variant)) return null;
   const close = ([x, y, w]) => ({ strong: step.k !== 'code' && !/leaguefoil/.test(c.img), zoom: w > 1 ? 1 / w : w ? Math.max(1.01, 1 / w) : near, look: [x, y] });
   return { at, near: !near ? { strong: true } : close(a[2] ?? [.5, .5]), also: a[2]?.length > 3 ? close(a[2].slice(3)) : null };
 });

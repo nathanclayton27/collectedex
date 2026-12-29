@@ -25,7 +25,7 @@ function fit(el) {
 // arrived(i): another card is in the middle now, for whoever shows the small ones beside it.
 export function stage(el, arrived = () => {}) {
   const ring = $('.ring', el), l = light(el), title = $('.who', el), sub = $('.where', el), back = $('.wash', el), dots = $('.dots', el), told = $('.told', el), arrows = [$('.go.back', el), $('.go.on', el)], pace = pacer(Math.min(devicePixelRatio || 1, 2));
-  let list = [], pos = 0, to = 0, v = 0, w = 0, h = 0, cw = 0, ch = 0, top = 0, ratio = 0, shown = '', drag = null, seen = false, going = 0, last = 0, moved = false;
+  let list = [], pos = 0, to = 0, v = 0, w = 0, h = 0, cw = 0, ch = 0, top = 0, ratio = 0, shown = '', drag = null, seen = false, going = 0, last = 0;
   const at = () => clamp(Math.round(to), 0, Math.max(0, list.length - 1)), go = i => { to = clamp(i, 0, list.length - 1); wake(); };
   function wake() { if (!going && seen && !document.hidden && list.length) { last = performance.now(); going = requestAnimationFrame(step); } }
   function measure() {

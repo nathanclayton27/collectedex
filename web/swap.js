@@ -1,7 +1,7 @@
 // The trade table: two binders with everybody's spares, and the table between them. What's taken out of one lies on the table and leaves an empty pocket.
 // A trade that's set up is pending: its cards wait on a page of their own in the binder they're from, and only “We traded” brings them into the other one.
 // It draws and moves; whose cards they are, addresses and what's saved are in trade.js, which lends it: setUp(), confirm(), undo(), drop(), change(), fresh(), changed(), message(), link(), wear(id, k), say(text).
-import { $, $$, calm, clamp, count, esc, icon as sign, picture, play, usd } from './app/base.js';
+import { $, $$, calm, clamp, count, esc, picture, play, usd } from './app/base.js';
 import { drawing, symbolsOf } from './app/symbols.js';
 import { sift } from './caselink.js';
 import { arrange, condition, CONDITIONS, exact, listed, MOST, RICH, Table, whose } from './swaps.js';
@@ -10,7 +10,7 @@ import { Book, swipes } from './swapbook.js';
 const I = (d, more = '') => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${more}><path d="${d}"/></svg>`;
 export const icon = { heart: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 20.500S3.500 15.300 3.500 9.300A4.600 4.600 0 0 1 12 6.900a4.600 4.600 0 0 1 8.500 2.400c0 6-8.500 11.200-8.500 11.200z"/></svg>', tick: I('M5 12.500l4.500 4.500L19 7.500') };
 const clock = I('M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 7.500V12l3 2');
-const SIDES = ['me', 'sam'], other = s => s === 'me' ? 'sam' : 'me', money = n => n == null ? 'No price' : usd(n), wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms)), coarse = matchMedia('(pointer:coarse)');
+const SIDES = ['me', 'sam'], money = n => n == null ? 'No price' : usd(n), wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms)), coarse = matchMedia('(pointer:coarse)');
 export const titled = c => [c.name, c.no].filter(Boolean).join(' '), about = c => [c.set, c.variant].filter(Boolean).join(', ');
 const pic = c => c.img ? `<img crossorigin="anonymous" src="${esc(c.img.split('#')[0])}"${c.img.includes('#') ? ` data-v="${esc(c.img)}"` : ''} alt="" draggable="false" data-name="${esc(c.name)}">` : nopic(c.name), nopic = name => `<span class="nopic">${esc(name)}</span>`;
 export function pictures(box) { for (const i of $$('img[data-v]', box)) { const src = i.dataset.v; delete i.dataset.v; picture(src).then(p => { if (p && i.isConnected) i.src = p.src; }); } }
@@ -20,7 +20,7 @@ function run(el, to, now) { if (now) el.now = to; const from = el.now ?? 0, t0 =
 
 export function table(stage, api) {
   const T = new Table(), E = Object.fromEntries(SIDES.map(s => [s, $(`.shelf.${s}`, stage)])), air = $('.air', stage), mid = $('.mid', stage), end = $('.end', mid), said = $('.between p', stage), purse = $('.money input', stage), go = $('.go', stage), panel = $('#held'), show = $('#shown');
-  let mode = 'alone', who = '', again = false, all = { me: [], sam: [] }, lists = { me: [], sam: [] }, find = { me: '', sam: '' }, only = { me: false, sam: false }, came = { me: null, sam: null }, busy = false, seq = 0, side = 'sam', loading = true;
+  let mode = 'alone', who = '', again = false, all = { me: [], sam: [] }, lists = { me: [], sam: [] }, find = { me: '', sam: '' }, only = { me: false, sam: false }, came = { me: null, sam: null }, busy = false, seq = 0, loading = true;
   const still = () => mode === 'done' || mode === 'set', broad = matchMedia('(min-width:900px)'), wide = () => broad.matches /* the same line trade.css draws, also with a scroll bar */, They = () => who || 'They', their = () => who ? whose(who) : 'their', Their = () => who ? whose(who) : 'Their', them = () => who || 'them', s1 = t => who ? `${t}s` : t; // "Sam takes", "They take"
 
   // ── the pages ── On the last one, after a swap, what's new. For a trade from someone's link there's one page for each: where the cards on the table come from.
@@ -172,7 +172,7 @@ export function table(stage, api) {
     const long = whose(who).length > 14, t = $('[data-tab=sam]', stage); t.textContent = who && !long ? `${Their()} binder` : 'Their binder'; t.setAttribute('aria-label', `${Their()} binder`); go.textContent = mode === 'offer' ? 'Add to my pending trades' : again ? 'Set it up again' : 'Set up this trade';
     const m = T.money, x = $('.sum', stage); x.hidden = mode !== 'offer' || !m; x.textContent = upon(m); $('.money', stage).hidden = mode === 'offer'; $('.or', stage).hidden = mode !== 'offer'; $('.hint', stage).textContent = `Nothing changes until you’ve traded in person${wide() || mode === 'offer' ? ' and said so here' : ''}.${mode === 'offer' ? ` ${who ? `${who} confirms` : 'They confirm'} for themselves.` : ''}`;
   }
-  function tab(s) { side = s; stage.dataset.side = s; for (const b of $$('.tabs button', stage)) b.setAttribute('aria-pressed', b.dataset.tab === s); fit(); }
+  function tab(s) { stage.dataset.side = s; for (const b of $$('.tabs button', stage)) b.setAttribute('aria-pressed', b.dataset.tab === s); fit(); }
   const reset = () => { for (const s of SIDES) { find[s] = ''; only[s] = false; $('input', E[s]).value = ''; $('.wishes', E[s]).setAttribute('aria-pressed', false); } };
   // Both binders as large as fits.
   let last = ''; function fit(quiet) {

@@ -1,6 +1,6 @@
 // What the app and the comparison page share: saved settings and the cards someone has.
 
-import { nowOf } from './moved.js';
+import { nowOf, renamed } from './moved.js';
 
 export const SESSION = 'binder-account'; // where the browser keeps that someone is signed in (sync.js)
 // Says that something in this browser changed, for the account if someone has one (account.js).
@@ -15,6 +15,11 @@ export const store = {
   held: key => held.has(key),
   bare() { try { return localStorage.getItem('binder-have') === null; } catch { return true; } }, // whether no cards were ever saved here
 };
+// A setting as it was kept, or d. Another version of the site or somebody's own tinkering may have left something else there: a list is only taken for a list, an object for an object.
+export const fits = (v, d) => v == null || d && typeof d === 'object' && (typeof v !== 'object' || Array.isArray(v) !== Array.isArray(d)) ? d : v;
+export const read = (k, d) => { try { return fits(JSON.parse(store.get('binder-' + k)), d); } catch { return d; } };
+
+for (const key of ['binder-pins', 'binder-last', 'binder-finds']) { const was = store.get(key), now = renamed(was); if (now !== was) store.set(key, now); }
 
 export const getJson = async (url, ms = 30_000) => {
   const res = await fetch(url, { signal: AbortSignal.timeout(ms) });

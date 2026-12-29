@@ -2,10 +2,10 @@
 // Numbers that are here already come at once: here(). What they're worth and which are the best needs today's prices, so it's kept until the cards or the day change: worth().
 import { copies, spares } from './copies.js';
 import { made } from './made.js';
-import { getJson, have, store, wish } from './pages.js';
+import { getJson, have, read, wish } from './pages.js';
 import { address, large } from './pictures.js';
 
-const KEY = 'binder-hand', nf = n => n.toLocaleString('en-US'), read = (k, d) => { try { return JSON.parse(store.get('binder-' + k)) ?? d; } catch { return d; } };
+const KEY = 'binder-hand', nf = n => n.toLocaleString('en-US');
 export const some = (n, one, more = one + 's') => `${nf(n)} ${n === 1 ? one : more}`;
 export const usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: v < 100 ? 2 : 0 }); // as on My collection
 // A short sign for a list of cards: another one as soon as a card comes or goes. Their order doesn't matter.

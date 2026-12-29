@@ -4,7 +4,7 @@ import { $, $$, app, clamp, count, dlg, esc, find, limit, picture, S, store } fr
 import { byId, owned, titleOf } from './app/data.js';
 import { Glass } from './app/glass.js';
 import { only } from './app/look.js';
-import { CARD, PAPER, sheets } from './sheets.js';
+import { CARD, sheets } from './sheets.js';
 
 const LOOKS = { color: 'Color', gray: 'Grayscale', faded: 'Faded', number: 'Big number', text: 'Text only' }, KEEP = { place: 'In place', close: 'No gaps', all: 'All cards' }, SIZES = { letter: 'Letter', a4: 'A4', tabloid: '11 × 17', a3: 'A3' };
 const MOST = 60, [W, H] = CARD, FACE = "Anybody,'Arial Black',sans-serif", TEXT = "'Hanken Grotesk',Arial,sans-serif";

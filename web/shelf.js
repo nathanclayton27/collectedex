@@ -72,7 +72,7 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
     fixed = mine.length > own.length ? list.filter(s => s.key.startsWith('made=')).length : Infinity; return mine.length > 0;
   }
   let kit = null; // cover.js, once someone has reached for a binder
-  const picOf = c => c.big ?? c.img, find = async src => (await base.picture(src))?.src, shades = new Map();
+  const picOf = c => c.big ?? c.img, shades = new Map();
   function colorOf(i, c) { if (!shades.has(c.img)) { let two = null; try { const { l, t, r, b } = framed(c), k = Object.assign(document.createElement('canvas'), { width: 16, height: 12 }), x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(i, l * i.naturalWidth, t * i.naturalHeight, (r - l) * i.naturalWidth, (b - t) * i.naturalHeight, 0, 0, 16, 12); two = shade(x.getImageData(0, 0, 16, 12).data); } catch {} shades.set(c.img, two); } return shades.get(c.img); }
 
   async function draw() {
@@ -102,13 +102,12 @@ export async function shelf(box, { read, write, esc, pins, spare, prints }) {
   // One picture: every board shows it whole, each spine its own part.
   async function picture(rows, id, y) {
     const c = data.byId.get(id) ?? (await kept(id)) ?? list.map(s => s.card).sort((a, b) => wide(b) - wide(a) || (b.price ?? 0) - (a.price ?? 0))[0], pic = c && await base.picture(picOf(c)), src = pic?.src; if (!src) return; const two = colorOf(pic, c); if (two) { board.style.setProperty('--c1', two[0]); board.style.setProperty('--d1', two[1]); }
-    const lines = [...board.querySelectorAll('.board')], view = framed(c); shown = c; peek(src, view, rows[0], y);
+    const lines = [...board.querySelectorAll('.board')], view = framed(c); peek(src, view, rows[0], y);
     rows.forEach((r, n) => {
       const wide = r.reduce((a, s) => a + s.w + GAP, -GAP), tall = Math.max(...r.map(s => s.h)), a = strip(view, wide, tall, y); let x = 0;
       r.forEach((s, i) => { const e = lines[n]?.children[i]; if (!e) return; for (const q of e.querySelectorAll('.art')) Object.assign(q.style, { backgroundImage: `url("${src}")`, backgroundSize: `${a.w}px`, backgroundPosition: `${a.x - x}px ${a.y - (tall - s.h)}px` }); e.classList.add('on'); s.right = view.r * a.w; kit?.art(e); x += s.w + GAP; });
     });
   }
-  let shown = null;
   // The same small, in full color, over the cards to choose from.
   function peek(src, view, row, y) {
     const e = document.querySelector('#pickart .peek'), W = e.clientWidth || 600, wide = row.reduce((a, s) => a + s.w + GAP, -GAP), tall = Math.max(...row.map(s => s.h)), k = Math.min(W / wide, 150 / tall), a = strip(view, wide * k, tall * k, y); let x = 0; slide.value = (y ?? a.at) * 100;

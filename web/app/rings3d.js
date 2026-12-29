@@ -26,8 +26,8 @@ const PAINT = `
   }`;
 const FIXED = Object.entries({ EYE, FOOT, SIN, COS }).map(([k, v]) => `#define ${k} ${v.toFixed(5)}\n`).join('');
 
-// light: the lamp's place, glass.js moves it.
-export function rings3d(T, light) {
+// light: the lamp's place, glass.js moves it. send(texture): puts a picture on the graphics card ahead of time.
+export function rings3d(T, light, send) {
   const map = Object.assign(new T.Texture(), { generateMipmaps: false, minFilter: T.LinearFilter, flipY: false, premultiplyAlpha: true }), v = n => ({ value: n }), both = { light, map: v(map), spot: v(new T.Vector4()), cut: v(new T.Vector4()), R: v(1), off: v(0), pageH: v(1), side: v(1), rise: v(0), hand: v(1) }, group = new T.Group();
   const mesh = (parts, order, half) => {
     const a = [], b = [], index = []; for (const [q, what] of parts) { const n = a.length / 2; a.push(-1, -1, 1, -1, 1, 1, -1, 1); for (let i = 0; i < 4; i++) b.push(q, what); index.push(n, n + 1, n + 2, n, n + 2, n + 3); }
@@ -44,7 +44,7 @@ export function rings3d(T, light) {
       const cw = Math.ceil(s.side * 2 * ratio) + 2, ch = Math.ceil((s.h + s.rise * 2) * ratio) + 2, i = new Image(), k = [ratio / cw / 4, ratio / ch];
       Object.entries({ R: s.R, off: s.off, pageH: s.h, side: s.side, rise: s.rise }).forEach(([n, x]) => { both[n].value = x; }); both.spot.value.set(part[0] / cw / 4 + s.side * k[0], part[1] / ch + (s.h / 2 + s.rise) * k[1], ...k);
       i.src = address(sheet(s, ratio, cw, ch, part));
-      me.ready = i.decode().then(() => { if (me.key !== key) return; const c = document.createElement('canvas'); c.width = cw * 4; c.height = ch; c.getContext('2d').drawImage(i, 0, 0); map.dispose(); map.image = c; map.needsUpdate = true; gl.initTexture(map); }).catch(e => console.warn('Rings:', e?.message ?? e));
+      me.ready = i.decode().then(() => { if (me.key !== key) return; const c = document.createElement('canvas'); c.width = cw * 4; c.height = ch; c.getContext('2d').drawImage(i, 0, 0); map.dispose(); map.image = c; map.needsUpdate = true; send(map); }).catch(e => console.warn('Rings:', e?.message ?? e));
     },
     // Where a page's upper left corner is in the picture's last column. right: which side it lies on.
     spot(right) { const { s } = me, [x, y, u, v] = both.spot.value.toArray(); return new T.Vector4(.75 + x + (right ? s.gap : -s.gap - s.w) * u, y - s.h / 2 * v, u, v); },

@@ -1,5 +1,5 @@
 // The drawings of all stamps, name → [width, height, drawing(words)], made after photos of real cards. stamps.js puts them on the scans; build/stamps.js says which card gets which.
-const SANS = "'Helvetica Neue',Helvetica,Arial,Roboto,sans-serif", SERIF = "Georgia,'Times New Roman',serif";
+const SANS = "'Helvetica Neue',Helvetica,Arial,Roboto,sans-serif";
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 // Words as wide as they should be, whatever font a device has. o: more attributes
 const word = (t, x, y, size, w, fill, o = '') => `<text x="${x}" y="${y}" font-size="${size}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${fill}" ${/font-family/.test(o) ? '' : `font-family="${SANS}" `}${/font-weight/.test(o) ? '' : 'font-weight="700" '}${o}>${esc(t)}</text>`;

@@ -86,3 +86,8 @@ import { light } from '../build/build.js';
 test('scripts go out without their comment lines, and are the same otherwise', () => {
   assert.equal(light('a.js', '// one\nconst a = 1; // two\n  // three\nconst u = `https://x`;\n'), 'const a = 1; // two\nconst u = `https://x`;\n'); assert.equal(light('a.css', '// x\n'), '// x\n');
 });
+
+test('a kept setting that isn’t what it should be isn’t taken', async () => {
+  const { fits } = await import('../web/pages.js'); for (const v of [5, 'x', true, {}, null]) assert.deepEqual(fits(v, [1]), [1]); for (const v of [5, 'x', true, [], null]) assert.deepEqual(fits(v, { a: 1 }), { a: 1 });
+  assert.deepEqual(fits(['x'], []), ['x']); assert.deepEqual(fits({ b: 2 }, {}), { b: 2 }); assert.equal(fits('3x3', 3), '3x3'); assert.equal(fits(false, true), false); assert.deepEqual(fits({ key: 'p=mew' }, null), { key: 'p=mew' }); assert.equal(fits(null, 'mp'), 'mp');
+});

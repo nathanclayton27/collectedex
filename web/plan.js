@@ -1,7 +1,7 @@
 // The page where someone puts a binder of their own together. One pocket is always the next one: a card that's tapped goes there. Cards can be dragged too, also from page to page.
 // What's in the binder is kept after every change (made.js); the site then opens it like any other binder.
 import { have, lost, SESSION, store, wish } from './pages.js';
-import { $, $$, calm, clamp, copyText, count, esc, limit, ownSwipe, picture, total, usd } from './app/base.js';
+import { $, $$, calm, clamp, copyText, count, esc, ownSwipe, picture, total, usd } from './app/base.js';
 import { byId, index, load, loadIndex, binderOf, pin } from './app/data.js';
 import { cardsOf, findCards } from './findcards.js';
 import { addPage, dropMade, dropPage, empty, keepMade, linkOf, madeOne, MOST, movePage, nameless, newId, perPage, pour, put, resize, staysApart, whole } from './made.js';
