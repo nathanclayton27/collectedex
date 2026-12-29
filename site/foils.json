@@ -147,12 +147,13 @@
    },
    {
     "title": "Basic Energy, Cracked Ice",
-    "look": "Not seen; named Cracked Ice in the lists.",
-    "where": "whole card, the ball with the symbol is flat",
-    "sure": "label",
+    "look": "Splinters with sharp corners, .03 to .15 card widths, light green and white against dark ones.",
+    "where": "the picture; border, bars, the white field with the name and the ball are flat (the letters in the bar on top shine too, which we don’t draw)",
+    "sure": "scan",
     "sources": [
      {
-      "shows": "the name of the version, or a grading company’s label"
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-sve-en15-basic-darkness-energy-shatter-ice-holo",
+      "shows": "a scan of Darkness Energy 15"
      }
     ]
    },
@@ -278,7 +279,7 @@
    {
     "title": "Basic Energy, Cosmos",
     "look": "Two different foils on the same cards. \"HD\": perfectly round smooth discs in many sizes up to .07 card widths, fine even dust, hardly ever a spiral, no stars. \"Pixel\": coarser grains, small stars and blocky discs, many spirals. Those of 151 exist with both.",
-    "where": "whole card, the ball with the symbol is flat",
+    "where": "the picture; the ball with the symbol, the border, the bars and the white field with the name are flat (the letters in the bar on top shine too, which we don’t draw). Seen on the Energy of 151 and of Prize Packs; those of the Professor Program and with the 30th Celebration’s stamp nobody has shown",
     "sure": "photo",
     "sources": [
      {
@@ -288,6 +289,30 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/b/4/b432a55cacce568e40f8192dad65da776d32131b.jpeg",
       "shows": "the same card with pixel cosmos"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/c/9/c9a23974e740087a39a177e928e3a489eba1d6bc.jpeg",
+      "shows": "Grass Energy: border, bar and white field flat, ENERGY sparkles"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/a/3/a3d74657fd8b4ba91260f4f344f375d77107bafe.jpeg",
+      "shows": "Psychic Energy: the same"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/9/19a0585c723fb32499474760e5ca69ac5c880959.jpeg",
+      "shows": "Grass Energy, flat on a table: discs end at the edge of the ball"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/1/d143a65c754d7c0da78546eaea2f79a14e6bbecb.jpeg",
+      "shows": "all eight in a binder"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-sve-en05-basic-psychic-energy-prize-pack-league-promo-cosmo-holo",
+      "shows": "a scan of Psychic Energy 5 from Prize Packs"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-brilliant-stars-en05-psychic-energy-prize-pack-league-promo-cosmo-holo",
+      "shows": "a scan of Psychic Energy from Prize Packs, older design: only the picture"
      }
     ]
    },
@@ -378,13 +403,17 @@
   "label-mirage": [
    {
     "title": "Versions whose name says which foil they have",
-    "look": "As the pattern of that name on other cards",
-    "where": "As on other cards of their set",
-    "sure": "label",
+    "look": "Mirage: smooth foil, soft level rainbow, in the gray border too.",
+    "where": "picture and gray border; the Pokémon is flat",
+    "sure": "scan",
     "sources": [
      {
       "url": "https://www.tcgplayer.com",
       "shows": "the name of the version"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-base-set-052-198-quaxly-holo",
+      "shows": "a scan of Quaxly 52"
      }
     ]
    }
@@ -716,7 +745,7 @@
    {
     "title": "Basic Energy, Cosmos",
     "look": "Two different foils on the same cards. \"HD\": perfectly round smooth discs in many sizes up to .07 card widths, fine even dust, hardly ever a spiral, no stars. \"Pixel\": coarser grains, small stars and blocky discs, many spirals. Those of 151 exist with both.",
-    "where": "whole card, the ball with the symbol is flat",
+    "where": "the picture; the ball with the symbol, the border, the bars and the white field with the name are flat (the letters in the bar on top shine too, which we don’t draw). Seen on the Energy of 151 and of Prize Packs; those of the Professor Program and with the 30th Celebration’s stamp nobody has shown",
     "sure": "photo",
     "sources": [
      {
@@ -767,9 +796,15 @@
   "sv-energy-tinsel": [
    {
     "title": "Basic Energy, reverse (Black Bolt and White Flare)",
-    "look": "Not seen; the lists say so.",
-    "where": "whole card",
-    "sure": "none"
+    "look": "Tinsel: level lines of different thickness.",
+    "where": "the picture; border, bars, the white field with the name and the ball are flat (the letters in the bar on top shine too, which we don’t draw)",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-sve-en18-basic-fire-energy-tinsel-holo",
+      "shows": "a scan of Fire Energy 18"
+     }
+    ]
    }
   ],
   "tcg-classic": [
@@ -1187,13 +1222,17 @@
   "paradox": [
    {
     "title": "Reverse holos of Ancient and Future Pokémon and cards without tiles",
-    "look": "Not seen.",
+    "look": "Plain mirror in the color of the print, without the tiles: broad soft light and dark, hardly any rainbow.",
     "where": "all but the picture and the border",
-    "sure": "text",
+    "sure": "photo",
     "sources": [
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/Holofoil_(TCG)",
       "shows": "text, as quoted in foilfx/blake.txt: Ancient and Future cards plain"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2024/04/12/pokemon-tcg-scarlet-violet-temporal-forces-the-coolest-cards-we-pulled",
+      "shows": "picture 1, 17 and 37: Great Tusk 97, Iron Hands 61 and Great Tusk 96, reverse"
      }
     ]
    },
@@ -1207,13 +1246,19 @@
   "reverse-me": [
    {
     "title": "Basic Energy, reverse, Mega Evolution",
-    "look": "Not seen by itself; drawn like the other reverse holos of its time, plain mirror.",
-    "where": "whole card",
-    "sure": "none"
+    "look": "Smooth foil without any pattern.",
+    "where": "the picture; border, bars, the white field with the name and the ball are flat (the letters in the bar on top shine too, which we don’t draw)",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-mega-evolution-mee-en02-basic-fire-energy-holo",
+      "shows": "a scan of Fire Energy 2, Mega Evolution"
+     }
+    ]
    },
    {
     "title": "Reverse holos since Mega Evolution",
-    "look": "Plain mirror without any shapes: the printed color turns metallic, bright in broad level bands and nearly black elsewhere, with very little rainbow.",
+    "look": "Plain mirror without any shapes, a little matte like fine leather: the printed color turns metallic, bright in broad level bands and nearly black elsewhere, and where it is brightest a soft pool of blue and violet.",
     "where": "all but the picture, the silver bar and the border",
     "sure": "photo",
     "sources": [
@@ -1232,6 +1277,10 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/2/c/2cf1a076906385588b9a673d8e1b87e8f50fcd48.jpeg",
       "shows": "the same, tilted"
+     },
+     {
+      "url": "https://bleedingcool.com/games/what-has-changed-in-the-new-pokemon-tcg-mega-evolution-era",
+      "shows": "Ralts 58, reverse, lit"
      }
     ]
    },
@@ -1420,6 +1469,18 @@
     ]
    },
    {
+    "title": "Iono 185, Paldea Evolved, of the Regional Championships",
+    "look": "The reverse holo of the set.",
+    "where": "all but the picture",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sv-paldea-evolved-185-193-iono-regional-league-promo-staff",
+      "shows": "a scan of Iono 185, Regional Championships, STAFF: the tiles of the set"
+     }
+    ]
+   },
+   {
     "title": "League, championship and Professor Program cards",
     "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. From 2015 to 2016 on they mostly look like the reverse holo of their set, but some have cosmos.",
     "where": "all but the picture",
@@ -1429,7 +1490,7 @@
   "reverse-swsh": [
    {
     "title": "Reverse holos, Sword & Shield to Crown Zenith",
-    "look": "Columns of tiles with a roof, 8 to a card (.124 wide, .1625 high, every other column .067 lower), each with the type’s symbol (.07), on Trainers a Poké Ball. The arrangement is the same on every card. Each tile has its own brightness; under a lamp soft green, orange and blue over several tiles. Thin darker outlines.",
+    "look": "Columns of tiles with a roof, 8 to a card (.124 wide, .1625 high, every other column .067 lower), each with the type’s symbol (.07). The arrangement is the same on every card. Each tile has its own brightness; under a lamp soft green, orange and blue over several tiles. Thin darker outlines.",
     "where": "all but the picture; flat: yellow border, picture, evolution badge and the two silver bars",
     "sure": "photo",
     "sources": [
@@ -1444,6 +1505,34 @@
      {
       "url": "https://www.elitefourum.com/t/42003/4",
       "shows": "Stoutland, Evolving Skies, reverse holo under a lamp: soft green, orange and blue"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2023/01/19/pokemon-tcg-sword-shield-crown-zenith-the-coolest-cards-we-pulled",
+      "shows": "picture 20: Scizor 86, reverse"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holo Trainers, Sword & Shield to Crown Zenith",
+    "look": "The same tiles, .027 lower; in each a disc of .078 card widths with a Poké Ball left light in it, on some tiles turned by 45 degrees.",
+    "where": "below the picture; flat: everything above and beside it and the colored bar with the rule. The bar of a Pokémon Tool is drawn flat too, nobody has shown one",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/f/8/f83d14658671eea50de0052c5a3e373faa935447.jpeg",
+      "shows": "Professor Laventon 162, reverse, with the stamp of the Professor Program (elitefourum.com, topic 46115)"
+     }
+    ]
+   },
+   {
+    "title": "Reverse holo Special Energy, Sword & Shield to Crown Zenith",
+    "look": "The same tiles, .051 higher; in each a disc of .078 card widths with the star of Colorless left light in it.",
+    "where": "only the field with the text; the picture, the name and the bars are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sword-shield-base-186-202-aurora-energy-reverse-holo",
+      "shows": "a scan of Aurora Energy 186, reverse"
      }
     ]
    },
@@ -1456,6 +1545,18 @@
      {
       "url": "https://www.elitefourum.com/t/46115",
       "shows": "a photo of the card: the same tiles as in the set"
+     }
+    ]
+   },
+   {
+    "title": "Dedenne 78, Darkness Ablaze, “Thank You”",
+    "look": "The reverse holo of the set.",
+    "where": "all but the picture",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-darkness-ablaze-078-189-dedenne-league-promo-thank-you-stamp",
+      "shows": "a scan of Dedenne 78, “Thank You”: the roofed tiles of the set"
      }
     ]
    },
@@ -1988,7 +2089,7 @@
   "radiant": [
    {
     "title": "Radiant Pokémon",
-    "look": "On the card: broad bands crossing at right angles that make large diamonds, each evenly bright, of grain as fine as dust, silver with orange, violet and blue. On the Pokémon: curved ridges .013 apart in strong rainbow, and the bands go on across it",
+    "look": "On the card: broad bands crossing at right angles that make large diamonds, each evenly bright, of rough grain, silver with orange, violet and blue. On the Pokémon: curved ridges, about 150 to a card’s width, in strong rainbow, and the bands go on across it",
     "where": "name bar and text, and the Pokémon; flat: background of the picture, yellow border",
     "sure": "photo",
     "sources": [
@@ -2022,12 +2123,16 @@
   "celebrations": [
    {
     "title": "Celebrations, main set",
-    "look": "\"A truly pattern-free foil\": one smooth soft rainbow, no lines. Bleeding Cool says so in the review and card by card",
+    "look": "One smooth soft rainbow without any pattern or lines. In plain light it’s just dark and clear.",
     "where": "picture; flat: the Pokémon, stamp",
-    "sure": "text",
+    "sure": "photo",
     "sources": [
      {
       "shows": "descriptions by collectors"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2021/10/07/pokemon-trading-card-game-celebrations-unboxing-and-the-coolest-cards-we-pulled",
+      "shows": "picture 24: Palkia 4: no pattern"
      }
     ]
    }
@@ -2035,12 +2140,17 @@
   "swsh-gold-flat": [
    {
     "title": "Golden Pikachu V and Poké Ball",
-    "look": "\"Yellow rather than gold\", not textured, \"instead of sparkling, they reflect rainbow light\" (bleedingcool)",
+    "look": "Smooth yellow gold without any pattern or glitter; “instead of sparkling, they reflect rainbow light” (bleedingcool).",
     "where": "whole card",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
      {
-      "shows": "descriptions by collectors"
+      "url": "https://magicmadhouse.co.uk/pokemon-sword-shield-promo-swsh146-poke-ball",
+      "shows": "a scan of Poké Ball SWSH146"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sword-shield-promo-swsh145-pikachu-v",
+      "shows": "a scan of Pikachu V SWSH145"
      }
     ]
    }
@@ -2196,12 +2306,13 @@
   "pikachu-160": [
    {
     "title": "Pikachu 160 of Crown Zenith",
-    "look": "Like the gallery cards without V, but textured, the only one (bleedingcool)",
+    "look": "A fine even texture over the whole picture, which bleedingcool describes too; on the scan it’s too small to see its shape. Drawn with the ridges of the full arts of its time.",
     "where": "whole card",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
      {
-      "shows": "descriptions by collectors"
+      "url": "https://magicmadhouse.co.uk/pokemon-crown-zenith-160-159-pikachu-secret-rare",
+      "shows": "a scan of the card"
      }
     ]
    }
@@ -2215,7 +2326,7 @@
    },
    {
     "title": "Futuristic Rares and the red, green and blue Mew",
-    "look": "Everything is engraved with fine lines, about 135 to a card’s width: rings around the energy symbols, straight lines in changing directions in patches elsewhere, the Pokémon too; on the red, green and blue Mew they run outward from the middle. Under it silvery pale rainbow, level at the border, and fine glitter.",
+    "look": "Everything is engraved with fine lines, about 190 to a card’s width, in small patches of .06 card widths, each in its own direction: level, upright or slanting. Around the energy symbols they form rings, on Mew a fine mesh; on the red, green and blue Mew they run outward from the middle (we don’t draw these three). Under it silvery pale rainbow, level at the border, and fine sparks.",
     "where": "whole card",
     "sure": "photo",
     "sources": [
@@ -2248,6 +2359,14 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/3/8/a/38a6ecb2c770b6dc23e019130da1ecde6de8b420.jpeg",
       "shows": "Pikachu ex 247 of Surging Sparks and 179 of Prismatic Evolutions (top row)"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sv-obsidian-flames-228-197-charizard-ex-secret-rare",
+      "shows": "a scan of Charizard ex 228, English"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-phantasmal-flames-130094-mega-charizard-x-ex-mega-hyper-rare",
+      "shows": "a scan of Mega Charizard X ex 130, Mega Hyper Rare: ridges engraved along its drawing, rough grain on the sun (we draw the same waves on all)"
      }
     ]
    }
@@ -2255,7 +2374,7 @@
   "pikachu-30": [
    {
     "title": "The 30 Pikachu of the 30th Celebration",
-    "look": "Two layers. In the foil fine glitter of small flakes (.01 card widths) in all colors, brightest in patches. On top of the ink, over the whole card and over Pikachu, fireworks: rings of short radial dashes, .4 across, overlapping, seen where the light glares.",
+    "look": "Two layers. In the foil glitter of small flakes (.01 card widths) close together, in strong colors. On top of the ink, over the whole card and over Pikachu, fireworks: seven rings of short radial dashes, .4 across, overlapping, green, yellow and orange, each dash on its own.",
     "where": "picture, border and the Pikachu head with the 30 behind the text; Pikachu is flat under the fireworks",
     "sure": "photo",
     "sources": [
@@ -2274,6 +2393,10 @@
      {
       "url": "https://www.josephwriteranderson.com/blog/pokemon-30th-celebration-pikachu-collection-card-list",
       "shows": "text: each with a special “fireworks” foil pattern across the entire card"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2026/10/07/pokemon-tcg-30th-celebration-the-coolest-cards-we-pulled",
+      "shows": "picture 30, 34 and 37: Pikachu 52, 43 and 48, by lamp light"
      }
     ]
    }
@@ -2281,9 +2404,9 @@
   "ace-spec": [
    {
     "title": "ACE SPEC",
-    "look": "Broad diagonal bands crossing each other, diamonds of about .15 card widths, irregular; the bands consist of fine upright lines and are paler than the print. In the picture upright rainbow on top.",
-    "where": "whole card",
-    "sure": "scan",
+    "look": "Diagonal bands cross each other and leave diamonds of about .15 card widths between them. The bands are made of fine level lines, 143 to a card’s width, each stretch in one strong color, blue and turquoise to yellow. Hardly anything of it shows in the text box.",
+    "where": "whole card; the item in the picture is flat, which we don’t draw",
+    "sure": "photo",
     "sources": [
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/4/d45900d7614de73bf1f435f8c8578f8feb275611.png",
@@ -2296,6 +2419,10 @@
      {
       "url": "https://comicbook.com/gaming/news/pokemon-tcg-debuts-new-foil-treatment-for-ace-spec-cards",
       "shows": "text: a new full-card holofoil treatment"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2024/04/12/pokemon-tcg-scarlet-violet-temporal-forces-the-coolest-cards-we-pulled",
+      "shows": "picture 15: Maximum Belt 154, English: the lines are level. On the Japanese official picture they are upright"
      }
     ]
    },
@@ -2327,7 +2454,7 @@
   "illustration": [
    {
     "title": "Illustration Rares and illustrated promos",
-    "look": "Smooth, no texture. Narrow bands of sheen, about .13 card widths apart, rising to the right at 45 degrees, blue at one end and green to yellow at the other, only where the light is.",
+    "look": "Smooth, no texture. Narrow stripes of light, .02 to .05 card widths wide, at odd distances, rising to the right at 49 degrees. One rainbow runs over the card from left to right, from blue to red, about once over the width, so each stripe has its own color and changes it on its way up.",
     "where": "picture without the border (gray print); the Pokémon in front is flat, small ones and the background are foil",
     "sure": "photo",
     "sources": [
@@ -2338,6 +2465,18 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/0/4/4/044eb7726bebb9459fa8d6e496f7cf823de716c3.jpeg",
       "shows": "Pikachu 173 of 151 (middle left): gray border like a plain card’s"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2026/10/07/pokemon-tcg-30th-celebration-the-coolest-cards-we-pulled",
+      "shows": "picture 20, 6 and 22: Nidorina, promo 101, Drifloon 136 and Galarian Meowth 141, by lamp light"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2026/07/22/pokemon-tcg-mega-evolution-pitch-black-the-coolest-cards-we-pulled",
+      "shows": "picture 13 and 5: Primarina 88 and Goldeen 87, in plain light"
+     },
+     {
+      "url": "https://www.wargamer.com/pokemon-trading-card-game/ascended-heroes-review",
+      "shows": "Budew 221 of Ascended Heroes"
      }
     ]
    },
@@ -2350,20 +2489,36 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/9/b/1/9b1f5a098829573abf89aca7fd09b98477a2433e.jpeg",
       "shows": "Pikachu 131 (middle)"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2024/01/29/pokemon-tcg-scarlet-violet-paldean-fates-the-coolest-cards-we-pulled",
+      "shows": "picture 36: Greavard, promo 70, with the same foil"
      }
     ]
    }
   ],
   "sv-full-art": [
    {
-    "title": "Ultra Rares (full art), Scarlet & Violet",
-    "look": "Fine smooth grooves like a fingerprint over the background (about 135 to a card’s width), and broad bands of rainbow sheen rising to the right; no glitter. Border dark away from the light.",
-    "where": "background and border; the Pokémon is flat but for its outline. Supporters: not seen",
+    "title": "Ultra Rares (full art), Scarlet & Violet, and Trainer Ultra Rares since Mega Evolution",
+    "look": "Fine smooth grooves like a fingerprint (150 to 265 to a card’s width), and broad bands of rainbow sheen that rise to the right at about 49 degrees; no glitter. Border dark away from the light, silver on Trainers.",
+    "where": "background and border; the Pokémon is flat but for its outline",
     "sure": "photo",
     "sources": [
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/1/f/0/1f0e5832cd083a3239a062b1dd313c7f4b5a67f4.jpeg",
       "shows": "Absol ex 214"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2026/07/22/pokemon-tcg-mega-evolution-pitch-black-the-coolest-cards-we-pulled",
+      "shows": "picture 3 and 9: Trainers Tremendous Bomb 113 and Dark Bell 106, grooves in the silver border"
+     },
+     {
+      "url": "https://bleedingcool.com/games/what-has-changed-in-the-new-pokemon-tcg-mega-evolution-era",
+      "shows": "Premium Power Pro 174, Trainer: fine grooves, pale rainbow in the white outlines"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sv-paldea-evolved-254-193-iono-full-art",
+      "shows": "a scan of Iono 254: slanting bands in the silver border"
      }
     ]
    },
@@ -2404,26 +2559,60 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/0/5/4/0547688f07752eff39ff9e4bd08604dd6d1ee88c.jpeg",
       "shows": "Pikachu ex 276 and 277 of Ascended Heroes (top row)"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2026/07/22/pokemon-tcg-mega-evolution-pitch-black-the-coolest-cards-we-pulled",
+      "shows": "picture 1: Mega Zeraora ex 114, grooves on the black, in plain light"
      }
     ]
    },
    {
     "title": "Shiny Ultra Rares, Paldean Fates",
-    "look": "Not seen.",
-    "where": "whole card",
-    "sure": "none"
+    "look": "As the Ultra Rares of their time, Tera Pokémon too: fine grooves and soft bands that rise to the right, on bare silver foil. The silver ground is grayer in the hand than on our picture.",
+    "where": "background and border; the Pokémon shines less",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://gameinformer.com/gallery/2024/01/29/pokemon-tcg-scarlet-violet-paldean-fates-the-coolest-cards-we-pulled",
+      "shows": "picture 27: Espathra ex 214"
+     }
+    ]
    },
    {
     "title": "Mega Attack Rares, Ascended Heroes",
-    "look": "Only seen dark, in a slab: no clear foil visible.",
+    "look": "Engraved all over, the silver border too: short fine strokes, each patch in its own direction, silvery.",
     "where": "whole card",
-    "sure": "none"
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-me-ascended-heroes-269217-mega-gengar-ex-mega-attack-rare",
+      "shows": "a scan of Mega Gengar ex 269"
+     }
+    ]
    },
    {
-    "title": "Full-art promos of Pokémon ex",
-    "look": "Not seen.",
-    "where": "background and border",
-    "sure": "none"
+    "title": "Shiny full-art promos of January and February 2024: Great Tusk ex 72, Iron Treads ex 73, Charizard ex 74, Meowscarada ex 78, Skeledirge ex 81, Quaquaval ex 84",
+    "look": "As the Shiny Ultra Rares of the same weeks: fine grooves, soft bands that rise to the right.",
+    "where": "background and border; the Pokémon shines less",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://gameinformer.com/gallery/2024/01/29/pokemon-tcg-scarlet-violet-paldean-fates-the-coolest-cards-we-pulled",
+      "shows": "picture 35: Great Tusk ex 72"
+     }
+    ]
+   },
+   {
+    "title": "Other full-art promos of Pokémon ex",
+    "look": "A fine texture over the whole card, like the Special Illustration Rares.",
+    "where": "whole card",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-promo-svp053-mew-ex-full-art",
+      "shows": "a scan of Mew ex, promo 53"
+     }
+    ]
    }
   ],
   "tera-ex": [
@@ -2452,6 +2641,10 @@
      {
       "url": "https://www.pocketmonsters.net/forum/thread/10909 (The Pokémon Company, \"Scarlet & Violet Revamps Pokémon TCG Card Aesthetic\")",
       "shows": "text: \"Double rare cards … a star-like sheen\", \"Tera Pokémon ex … a unique foil across the card and a textured appearance\", parallel foil \"reminiscent of the tile designs of Paldea\""
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2024/01/29/pokemon-tcg-scarlet-violet-paldean-fates-the-coolest-cards-we-pulled",
+      "shows": "picture 31: Charizard ex 54, English: glitter over all of the card, level rainbow"
      }
     ]
    },
@@ -2533,7 +2726,7 @@
   "double-rare-ex": [
    {
     "title": "Double Rares and promos: other Pokémon ex",
-    "look": "Bands of sheen rising to the right, .06 card widths wide and .15 apart, each in one color, going from blue to green across the card. On top of the ink, over all of the card and over the Pokémon, many small stars: bursts with eight points, stars with four, thin asterisks, .03 to .06 wide, each in one strong color; about a third light up at a time, in patches. Away from the light the text box is grayish brown.",
+    "look": "Stripes of light .02 to .05 card widths wide, rising to the right at 49 degrees, at odd distances over the whole card. On top of the ink, over the Pokémon too, many small stars: bursts with eight points, stars with four, a few large ones up to .09 wide. In plain light hardly one shows; by a lamp those around the light flash all at once, a pool of about half the card’s width, single ones elsewhere. Stripes and stars share one rainbow that runs from blue on the left to red on the right, 1.2 times over the width, the same from top to bottom.",
     "where": "stars: whole card. Sheen: background, text box, name bar and border; not the Pokémon",
     "sure": "photo",
     "sources": [
@@ -2560,6 +2753,14 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/1/e/1ef4b8e18445cb8f67f9a636aa07815320e0b9ff.jpeg",
       "shows": "the star foil alone, on three promos of a tin"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2026/10/07/pokemon-tcg-30th-celebration-the-coolest-cards-we-pulled",
+      "shows": "picture 9, 14 and 25: Jirachi ex 102, Salamence ex 109 and Pikachu ex 53, by lamp light: the best pictures of it"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2024/04/12/pokemon-tcg-scarlet-violet-temporal-forces-the-coolest-cards-we-pulled",
+      "shows": "picture 30 and 31: Torterra ex 12 and Iron Boulder ex 99, in plain light: stripes, no stars"
      }
     ]
    },
@@ -2682,12 +2883,16 @@
      {
       "url": "https://bleedingcool.com/wp-content/uploads/2019/02/Screen-Shot-2022-02-22-at-3.33.00-PM.jpg",
       "shows": "Brilliant Stars: VMAX, full-art V, full-art Trainer, rainbow Trainer (glitter), four Trainer Gallery cards without texture"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2021/10/07/pokemon-trading-card-game-celebrations-unboxing-and-the-coolest-cards-we-pulled",
+      "shows": "picture 11: Pikachu VMAX SWSH62: bands over fine ridges, Pikachu too"
      }
     ]
    },
    {
     "title": "Pokémon VSTAR",
-    "look": "The same bands and ridges behind it, strong color; the silver border is foil",
+    "look": "The same bands over crinkled grain, strong color; the silver border is foil",
     "where": "whole card; flat: the Pokémon",
     "sure": "photo",
     "sources": [
@@ -2972,7 +3177,7 @@
   "alt-art": [
    {
     "title": "Full-art and alternate V",
-    "look": "Bands over fine ridges that follow the drawing; strongest on the silver border and in the fine silver outlines, weaker on the Pokémon",
+    "look": "Bands over fine wavy ridges, about 150 to a card’s width; strongest on the silver border and in the fine silver outlines, weaker on the Pokémon",
     "where": "whole card",
     "sure": "photo",
     "sources": [
@@ -3004,12 +3209,17 @@
   "textured-rares": [
    {
     "title": "Black White Rares",
-    "look": "Not seen. The company writes of \"unique foil and texture treatments\" after the first full arts of Black & White.",
+    "look": "Fine engraved lines that follow the drawing, black, white and bright silver, hardly any rainbow; the border is bright metal.",
     "where": "whole card",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
      {
-      "shows": "text"
+      "url": "https://magicmadhouse.co.uk/pokemon-sv-black-bolt-172086-zekrom-ex-black-white-rare",
+      "shows": "a scan of Zekrom ex 172"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sv-white-flare-173086-reshiram-ex-black-white-rare",
+      "shows": "a scan of Reshiram ex 173"
      }
     ]
    }
@@ -3053,12 +3263,13 @@
    },
    {
     "title": "Textured Energy of Crown Zenith",
-    "look": "Textured, with the type’s symbol in the ridges when light hits it (bleedingcool)",
-    "where": "whole card",
-    "sure": "text",
+    "look": "Broad bands that rise to the right at about 49 degrees, over a fine level texture like cloth. That the type’s symbol shows in the ridges, as bleedingcool wrote, can’t be seen on the scan.",
+    "where": "the picture; border, bars, the white field with the name and the ball are flat (the letters in the bar on top shine too, which we don’t draw)",
+    "sure": "scan",
     "sources": [
      {
-      "shows": "descriptions by collectors"
+      "url": "https://magicmadhouse.co.uk/pokemon-crown-zenith-158-159-darkness-energy",
+      "shows": "a scan of Darkness Energy 158"
      }
     ]
    },
@@ -3099,9 +3310,9 @@
   "black-white-flare": [
    {
     "title": "Holo Rares, Black Bolt and White Flare",
-    "look": "Not seen on a photo. Named: tinsel as on Black & White’s holos, and the gray border has it too.",
+    "look": "Tinsel: level lines of different thickness in the picture, and in the gray border.",
     "where": "picture and border; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)",
@@ -3110,6 +3321,10 @@
      {
       "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
       "shows": "text: \"New Tinsel\", darker than the old one, its lines vary in thickness"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sv-black-bolt-063086-klinklang-tinsel-holo",
+      "shows": "a scan of Klinklang 63, Black Bolt: level lines, the border foil, Klinklang flat"
      }
     ]
    }
@@ -3219,7 +3434,7 @@
   "ex-v": [
    {
     "title": "Pokémon-V",
-    "look": "Smooth foil with bands that rise to the right, .03 to .12 wide at odd distances, white and blue in the middle, yellow to red at the edges, finely brushed. Dark between them",
+    "look": "Smooth foil with bands that rise to the right at about 50 degrees, .03 to .12 wide at odd distances, white in the middle, with colored, sandy edges. Dark between them",
     "where": "whole card, the black border too, though it shows little there; flat: the Pokémon, except its eyes",
     "sure": "photo",
     "sources": [
@@ -3238,6 +3453,14 @@
      {
       "url": "https://www.elitefourum.com/t/38603/1",
       "shows": "Charizard V with the Play! Pokémon stamp: the same foil as without"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2021/10/07/pokemon-trading-card-game-celebrations-unboxing-and-the-coolest-cards-we-pulled",
+      "shows": "picture 5 and 10: Surfing Pikachu V 8 and Lance’s Charizard V SWSH133"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2023/01/19/pokemon-tcg-sword-shield-crown-zenith-the-coolest-cards-we-pulled",
+      "shows": "picture 28: Regieleki V SWSH280"
      }
     ]
    },
@@ -3379,13 +3602,19 @@
   "holo-sv": [
    {
     "title": "Basic Energy, holo",
-    "look": "Not seen lit; the holo of the time.",
-    "where": "whole card, the ball with the symbol is flat",
-    "sure": "none"
+    "look": "Smooth foil without a pattern; not seen lit, so drawn with the level bands of the holos of its time.",
+    "where": "the picture; border, bars, the white field with the name and the ball are flat (the letters in the bar on top shine too, which we don’t draw)",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-sve-en10-basic-fire-energy-clear-reverse-holo",
+      "shows": "a scan of Fire Energy 10"
+     }
+    ]
    },
    {
     "title": "Holo Rares since Scarlet & Violet",
-    "look": "Smooth foil, finely brushed upright. Level bands, each through the whole rainbow: from top to bottom pink, red, orange, yellow, green, then blue, and dark between; one band about every .6 card widths.",
+    "look": "Level bands at odd distances, one or two broad ones and some narrow, clear between them; each goes through a part of the rainbow, which one shifts from left to right. The edges are frayed by fine upright brushing.",
     "where": "picture and gray border (it is foil); the Pokémon is flat",
     "sure": "photo",
     "sources": [
@@ -3404,6 +3633,14 @@
      {
       "url": "https://www.pocketmonsters.net/forum/thread/10909 (The Pokémon Company, \"Scarlet & Violet Revamps Pokémon TCG Card Aesthetic\")",
       "shows": "text: \"Double rare cards … a star-like sheen\", \"Tera Pokémon ex … a unique foil across the card and a textured appearance\", parallel foil \"reminiscent of the tile designs of Paldea\""
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2024/01/29/pokemon-tcg-scarlet-violet-paldean-fates-the-coolest-cards-we-pulled",
+      "shows": "picture 6 and 22: Exeggutor 24 and Houndstone 43"
+     },
+     {
+      "url": "https://gameinformer.com/gallery/2024/04/12/pokemon-tcg-scarlet-violet-temporal-forces-the-coolest-cards-we-pulled",
+      "shows": "picture 36, 20, 5 and 12: Feraligatr 41, Melmetal 117, Miraidon 121 and Iron Valiant 80"
      }
     ]
    }
@@ -4070,9 +4307,9 @@
   "promos-line": [
    {
     "title": "Sword & Shield promos from prereleases and the first three",
-    "look": "Line, as the holos of their time.",
+    "look": "Line, as the holos of their time: fine upright lines, rainbow in the picture.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
      {
       "url": "https://pokumon.com/promo_set/swsh/",
@@ -4081,14 +4318,32 @@
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/SWSH_Black_Star_Promos_(TCG)",
       "shows": "Line for Grookey, Scorbunny and Sobble, SWSH1 to 3"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sword-shield-promo-swsh023-luxray-staff",
+      "shows": "a scan of Luxray SWSH23, STAFF: upright lines in the picture"
      }
     ]
    },
    {
     "title": "Prereleases of Battle Styles and Chilling Reign, SWSH88 to 91 and 112 to 115",
-    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list.",
+    "look": "Line, the same as on the other prereleases.",
     "where": "picture; the Pokémon is flat",
-    "sure": "none"
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sword-shield-promo-swsh114-cresselia-staff",
+      "shows": "a scan of Cresselia SWSH114, STAFF: upright lines"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sword-shield-promo-swsh089-octillery",
+      "shows": "a scan of Octillery SWSH89: upright lines"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sword-shield-promo-swsh091-bronzong",
+      "shows": "a scan of Bronzong SWSH91: upright lines"
+     }
+    ]
    }
   ],
   "swsh-promos-smooth": [
@@ -4126,21 +4381,35 @@
   "promos-mirage": [
    {
     "title": "Sprigatito, Fuecoco and Quaxly, promos 1 to 3",
-    "look": "Mirage.",
+    "look": "Mirage: smooth foil, soft level rainbow, in the gray border too.",
     "where": "picture and gray border; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/SVP_Black_Star_Promos_(TCG)",
       "shows": "Mirage for all three"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-promo-svp001-sprigatito",
+      "shows": "a scan of Sprigatito, promo 1"
      }
     ]
    },
    {
     "title": "Promos from prereleases since 2023",
-    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. Pokumon says “Mirror” for eight of them (6, 19, 20, 37, 39, 57, 58 and 89), its word for foil without a pattern; Pidove’s table of the promos with cosmos has none of them.",
+    "look": "Smooth foil without a pattern, soft level rainbow, in the gray border too: the holo of the time. Pokumon says “Mirror” for eight of them (6, 19, 20, 37, 39, 57, 58 and 89), its word for foil without a pattern.",
     "where": "picture and gray border; the Pokémon is flat",
-    "sure": "none"
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-promo-svp008-revavroom-staff",
+      "shows": "a scan of Revavroom, promo 8, STAFF"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-promo-svp184-hops-snorlax-staff",
+      "shows": "a scan of Hop’s Snorlax, promo 184, STAFF"
+     }
+    ]
    }
   ],
   "promos-2003-2010": [
@@ -4358,13 +4627,17 @@
   "trick-or-trade-2022": [
    {
     "title": "Trick or Trade 2022",
-    "look": "Line.",
+    "look": "Line: fine upright lines in the picture.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
      {
       "url": "https://pokumon.com/card/trick-or-trade-gengar-057-198-line-holo-pikachu-jack-o-lantern-stamp-trick-or-trade-booster-bundle-exclusive-special-print/",
       "shows": "Gengar 57: “Line Holo”, with a photo; Mewtwo 56 the same"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-darkness-ablaze-081-189-mimikyu-pikachu-pumpkin-holo-stamp",
+      "shows": "a scan of Mimikyu 81 with the pumpkin"
      }
     ]
    }
@@ -4372,9 +4645,9 @@
   "prize-pack": [
    {
     "title": "Prize Packs from the third series on",
-    "look": "Cosmos on ordinary cards. Cards that are foil all over keep the foil they have in the set.",
-    "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "look": "Cosmos on ordinary cards, in the silver border too. Cards that are foil all over keep the foil they have in the set.",
+    "where": "picture and gray border; the Pokémon is flat, on Trainers the item too (which we don’t draw)",
+    "sure": "scan",
     "sources": [
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/Play!_Pok%C3%A9mon_Prize_Pack_Series_Three_(TCG)",
@@ -4387,6 +4660,10 @@
      {
       "url": "https://www.elitefourum.com/t/38603",
       "shows": "the official card lists of all Prize Packs, linked in the first post: which cards were in which"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sv-journey-together-153159-ns-pp-up-prize-pack-league-promo-cosmo-holo",
+      "shows": "a scan of N’s PP Up 153: cosmos in picture and border, the item flat"
      }
     ]
    }
@@ -4394,13 +4671,29 @@
   "prize-pack-first": [
    {
     "title": "Snorlax 131, Level Ball 129 and Inteleon 43 of the first two Prize Packs",
-    "look": "Line, as in the sets.",
-    "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "look": "Line, as in the sets: fine upright lines.",
+    "where": "picture; the Pokémon and the item are flat",
+    "sure": "scan",
     "sources": [
      {
       "url": "https://pokumon.com",
       "shows": "“Line” for each of the three"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-battle-styles-129-163-level-ball-prize-pack-league-promo-holo",
+      "shows": "a scan of Level Ball 129: upright lines beside the ball, none on it"
+     }
+    ]
+   },
+   {
+    "title": "Special Energy of the first two Prize Packs: Aurora, Capture, Twin, Impact and five others",
+    "look": "Line: fine upright lines, silver, blue and lilac.",
+    "where": "only the field with the text; the picture, the name and the bars are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sword-shield-base-186-202-aurora-energy-prize-pack-league-promo-holo",
+      "shows": "a scan of Aurora Energy 186"
      }
     ]
    },
@@ -4560,6 +4853,10 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/4/1/841d88c0fd97fabc9c3af2d4be00fb4fdcf562b8.jpeg",
       "shows": "Volbeat 3 and a stack of others, unlit"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-30th-celebration-076128-xerneas-holo",
+      "shows": "a scan of Xerneas 76: smooth, soft rainbow in the border"
      }
     ]
    }
@@ -4668,6 +4965,48 @@
     "look": "Drawn like the others. The logo is on every picture of it, but nobody has shown a photo of the foil.",
     "where": "all but the picture",
     "sure": "none"
+   }
+  ],
+  "energy-swsh": [
+   {
+    "title": "Reverse holo basic Energy, Sword & Shield",
+    "look": "Smooth foil without tiles or symbols: a plain mirror in the color of the print.",
+    "where": "the picture; border, bars, the white field with the name and the ball are flat (the letters in the bar on top shine too, which we don’t draw)",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-champions-path-en2-fire-energy-reverse-holo",
+      "shows": "a scan of Fire Energy, Champion’s Path"
+     }
+    ]
+   }
+  ],
+  "general-mills-2021": [
+   {
+    "title": "General Mills promos of 2021, Sword & Shield",
+    "look": "Little badges with eight corners, .03 to .04 card widths, with rings and a square in them, bars and leaves beside them and many small scraps between, pale pink, lilac and white on darker foil.",
+    "where": "picture; the Pokémon and the stamp are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sword-shield-promo-swsh039-pikachu-general-mills-confetti-foil-25th-anniversary-promo",
+      "shows": "a scan of Pikachu SWSH39 from the cereal boxes"
+     }
+    ]
+   }
+  ],
+  "sv-promos-glitter": [
+   {
+    "title": "Sprigatito 191 and Fuecoco 192 with the logo of Pokémon Horizons",
+    "look": "Fine even glitter, light and dark grains side by side, .002 to .004 card widths, without a rainbow under the scanner. The shop calls both Sparkle Holo.",
+    "where": "picture and gray border; the Pokémon and their Trainers are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-promo-svp191-sprigatito-sparkle-holo-horizons-stamp",
+      "shows": "a scan of Sprigatito 191; Fuecoco 192 has the same name there"
+     }
+    ]
    }
   ]
  }

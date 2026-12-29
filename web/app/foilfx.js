@@ -74,7 +74,7 @@ export function foilFx(c) {
   if (key === 'tiles' && c.tags?.includes('special-energy')) { a[0] = 8; a[1] = 1; } // special Energy has the mosaic of Colorless, lower down and only behind the text
   if (key === 'chains' && c.tags?.includes('basic-energy')) a[1] = 1;
   if ((key === 'chevron' || key === 'tiles') && a[0] < 0) a[0] = 11;
-  if (key === 'chevron') a[1] = c.sp?.length ? 1 : 0; // a Pokémon card, with its two silver bars
+  if (key === 'chevron') { a[1] = c.sp?.length ? 1 : c.tags?.includes('special-energy') ? 2 : c.tags?.includes('tool') ? .5 : 0; if (a[1] === 2) a[0] = 8; } // 1 a Pokémon card, with its two silver bars, 0 a Trainer, .5 a Pokémon Tool, which has a bar more, 2 special Energy
   if (key === 'parallel') {
     const which = [[/Master/, 12], [/Love/, 15], [/Quick/, 16], [/Friend/, 17], [/Dusk/, 18], [/Rocket/, 13], [/Energy|Symbol/, a[0] < 0 ? 11 : a[0]], [/./, 11]].find(([re]) => re.test(v))[1];
     a[0] = which; a[1] = /^(Black Bolt|White Flare)$|Energies$/.test(set) ? 0 : /^Prismatic/.test(set) ? 2 : 1;
@@ -84,8 +84,11 @@ export function foilFx(c) {
   if (key === 'gilt') a[1] = /^Mega Hyper/.test(c.rarity ?? c.type) ? 1 : 0; // gold all over with the Pokémon only faintly in it
   if (key === 'slant') a[1] = c.area?.kind === 'full' ? 1 : 0; // over a whole picture it darkens less
   if (/^(tiles|chains|plain|parallel)$/.test(key) && c.d >= 202303 && c.sp?.length) a[2] = c.tags?.includes('darkness-type') ? 3 : 2; // has the silver bar under the picture; 3: and white letters
-  if (key === 'grooves') a[1] = c.d < 202509 && (c.rarity ?? c.type) === 'Ultra Rare' && !c.tera ? 0 : 1; // sheen along the diagonal; later, and on Special Illustration Rares, level and with glitter
-  if (key === 'etched') a[1] = c.d >= 201104 && c.d < 201612 ? 1 : c.d >= 202002 && c.d < 202303 ? 2 : 0;
+  if (key === 'grooves') a[1] = (c.rarity ?? c.type) === 'Shiny Ultra Rare' || c.d > 202312 && c.d < 202403 && c.tags?.includes('shiny') ? 0 : (c.rarity ?? c.type) === 'Black White Rare' ? 1.25 : (c.rarity ?? c.type) !== 'Ultra Rare' || c.tera ? 1 : c.d < 202509 || !c.sp?.length ? 0 : 2; // grooves of a fingerprint; strokes on Special Illustration Rares and Tera Pokémon; woven since Mega Evolution
+  if (key === 'dust') a[1] = c.tags?.includes('rainbow') || /Rainbow|Amazing/.test(c.rarity ?? '') || c.tags?.includes('amazing') ? 0 : 1; // the glitter has colors of its own on shiny and secret V and VMAX; on rainbow and Amazing Rares it's silver
+  if (key === 'future') a[1] = /RGB/.test(c.rarity ?? '') ? 1 : 0; // the three Mew look smoother (photo of the red one)
+  if (key === 'tera') a[1] = /^Mega /.test(c.name) ? 1 : / ex\b/.test(c.name) || set !== 'Scarlet & Violet Promos' ? 0 : 2; // 2: the grain of 1, only in the foil (Sprigatito 191)
+  if (key === 'etched') a[1] = c.d >= 201104 && c.d < 201612 ? 1 : c.d >= 202002 && c.d < 202303 && !c.tags?.includes('gx') ? c.tags?.includes('gallery') ? 5 : c.tags?.includes('vstar') ? 4 : c.tags?.includes('vmax') || / Energy\b/.test(c.name) ? 3 : 2 : 0; // since 2020 (photos): ridges in waves on full arts, 3 straight and finer ones on Pokémon VMAX, 4 only grain on VSTAR, 5 faint ones in the galleries
   const s = rev && STAMPS[set];
   if (s) {
     const [n, l, t, r, b] = s, box = c.area?.box, dx = box ? box[2] - PICTURE[0] : 0, dy = box ? box[3] - PICTURE[1] : 0;
@@ -222,14 +225,32 @@ export const FOILFX = `
   vec3 fxDeep(vec3 c, float k){ vec3 s = c / max(max(c.r, max(c.g, c.b)), .01); return mix(vec3(1.), s * s, k); }
   // Rainbow streaks at odd distances from the light, as on mirror foil.
   vec3 fxBeams(float x, float w){ float i = floor(x), r = fxH(vec2(i, 3.1)), k = (fract(x) - .32 - .36 * r) / (w * (.55 + .7 * r)), b = max(0., 1. - k * k); return fxSpec(.38 + .42 * k) * b * (.35 + .65 * fxH(vec2(i, 7.7))); }
-  // Sheen in bands side by side, each in one color that shifts from band to band. x: how far along, in card widths; a band every pitch, w wide; hue: the color at 0, drift: how fast it changes.
-  vec3 fxSlats(float x, float pitch, float w, float hue, float drift){ float i = floor(x / pitch), r = fxH(vec2(i, 5.3)), k = (fract(x / pitch) - .5 - (r - .5) * .34) * pitch * 2. / w, b = max(0., 1. - k * k); return mix(fxSpec(hue + drift * x + .13 * k), vec3(1.), .16) * b * (.30 + .70 * fxH(vec2(i, 2.9))); }
   // Level sheen: the whole rainbow from blue down to green once every pitch, brightest from red to green, finely brushed upright.
   vec3 fxLevels(vec2 u, vec2 H, float pitch){ float x = (.025 * sin(u.x * 5. + 1.) - H.y) / pitch + .72, t = fract(x), b = smoothstep(.34, .54, t) * (1. - smoothstep(.74, .98, t)) + .34 * smoothstep(.98, 1.06, t + step(t, .3)) * (1. - smoothstep(1.06, 1.26, t + step(t, .3))), hair = mix(fxNoise(vec2(u.x * 170., u.y * 9.)), .5, clamp(170. / fxW * 1.6 - .3, 0., 1.)); return mix(fxSpec(.50 + t), vec3(1.), .14) * (.05 + .95 * b) * (.76 + .48 * hair); }
-  // Fine glitter: of many grains a few flash at a time. fine: how many side by side on a card. Where a grain is smaller than a pixel they melt together.
-  vec3 fxDust(vec2 u, vec2 H, float fine){ vec2 g = u * fine, id = floor(g); float a = fxH(id + 1.3), b = fxH(id + 6.1), far = clamp(fine / fxW * 1.9 - .5, 0., 1.), d = length(fract(g) - .5 - (vec2(b, fxH(id + 9.7)) - .5) * .4); return mix(vec3(1.), fxSpec(b * 3. + a), .55) * mix(fxDown(.50, .20, d) * fxLit(a * 9. + dot(H, vec2(b, a) * 5. - 2.5), .34), .09, far); }
-  // Fine smooth grooves, like the lines of a finger. 0 to 1.
-  float fxGroove(vec2 u, float fine){ return mix(.5 + .5 * cos(6.2832 * fine * (u.x * .34 + u.y * .80 + .055 * sin(u.x * 6.1 - u.y * 2.3 + fxa.w * 40.) + .040 * sin(u.x * 3.7 + u.y * 8.9 + fxa.w * 90.))), .5, clamp(fine / fxW * 1.9 - .35, 0., 1.)); }
+  // As fxH, for fine grids: on those its own numbers make little rings.
+  float fxSand(vec2 i){ return fxH(vec2(fxH(i + 1.3) * 17.7, fxH(i.yx + 5.9) * 31.3)); }
+  // Bands of light, white in the middle, blue on one side and orange on the other, dark between them. x: how far along, a band for every 1; w: half as wide.
+  vec3 fxGleam(float x, float w){ float i = floor(x), r = fxH(vec2(i, 3.1)), k = (fract(x) - .36 - .28 * r) / (w * (.62 + .60 * r)), b = max(0., 1. - k * k); return mix(fxSpec(k < 0. ? .50 - .15 * k : .15 - .12 * k), vec3(1.), .06 + .58 * exp(-k * k * 11.)) * b * (.45 + .55 * fxH(vec2(i, 7.7))); }
+  // Grooves like those of a fingerprint, 265 to a card's width, in waves .155 long: Ultra Rares of Scarlet & Violet (photo of Absol ex 214, Obsidian Flames). x: the groove, 0 to 1, y: which way it leans there, -1 to 1.
+  vec2 fxPrint(vec2 u){ float a = u.x * 40.5 + 3.4 * fxNoise(u * vec2(1.7, 2.9) + fxa.w * 9.), k = (u.y + .026 * sin(a) + .012 * fxNoise(u * 6. + 4.)) * 265.; return vec2(mix(smoothstep(-.80, .30, cos(6.2832 * k)), .68, clamp(330. / fxW * 1.9 - .35, 0., 1.)), cos(a)); }
+  // Short strokes, .0035 wide and .008 long, that flow over the card like hair; each lights up on its own, few of them brightly. l: how much light there is, 0 to 1. Special Illustration Rares and Tera Pokémon (photos of Mega Absol ex 180, Sylveon ex, Eevee ex 75, Vespiquen ex 212)
+  float fxStrokes(vec2 u, vec2 H, float l){
+    float fine = min(300., fxW * .42), k = (u.y * .83 + u.x * .40 + .10 * fxNoise(u * 4.3 + fxa.w * 9.) + .030 * fxNoise(u * 15.)) * fine, i = floor(k), t = (u.x * .83 - u.y * .40) * fine * .38 + fxH(vec2(i, 1.7)) * 9., j = floor(t), r = fxSand(vec2(j, i)), b = fxH(vec2(i * .37, r * 41.)), e = (fract(t) - .5) / (.34 + .22 * b), f = (fract(k) - .5) / (.36 + .14 * r), g = fxLit(b * 3. + r + dot(H, vec2(r, b) * 3. - 1.5), .95);
+    return max(0., 1. - e * e) * max(0., 1. - f * f) * (.16 + .84 * smoothstep(.05, .95, g)) * (.35 + .65 * l) * (.50 + .8 * r);
+  }
+  // Glitter woven like cloth: small soft grains, some longer to the side and some longer downward, about 330 to a card's width, so it's a fine shimmer and never a pattern of squares. Where a grain is smaller than the screen can show, only their average. x: the level ones, y: the upright ones. Mega Evolution Pokémon ex (photos of Mega Absol ex 86 and 161)
+  vec2 fxCloth(vec2 u, vec2 H, vec2 l){
+    vec2 g = mat2(.985, .174, -.174, .985) * u * 460. + 1.3 * sin(u.yx * 61.), n = vec2(fxNoise(g * vec2(.66, 1.)), fxNoise(g.yx * vec2(.66, 1.) + 37.3));
+    return l * mix(vec2(.42), .14 + .62 * smoothstep(.12, .98, n), clamp(fxW / 460. * .60 - .55, 0., 1.));
+  }
+  // Narrow bands of light that rise to the right at odd distances, clear between them; each goes through a few colors, and which ones shifts across the card. Illustration Rares and Shiny Rares (photos of Budew 221, Pikachu 131 and promo 88)
+  float fxHue(vec2 H){ return .36 + 1.2 * H.x; }
+  vec3 fxStreaks(vec2 u, vec2 H){
+    float s = fxNoise(mat2(.94, .34, -.34, .94) * u * 430.), far = clamp(430. / fxW * 1.9 - .5, 0., 1.), x = dot(H, vec2(.755, .656)) + .012 * (mix(s, .5, far) - .5), grain = mix(.72 + .56 * s, 1., far); vec3 o = vec3(0.);
+    for (int j = 0; j < 2; j++) { float k = float(j), g = x * (k < .5 ? 4.3 : 7.9) + 40.2 + k * 7.3, i = floor(g), r = fxH(vec2(i, 3.1 + k)), q = fxH(vec2(i, 7.7 + k)), w = mix(.07, .20, r * r), c = (fract(g) - .26 - .48 * q) / w, l = max(0., 1. - c * c);
+      o = max(o, mix(fxSpec(fxHue(H) + (r - .5) * .26 - (.05 + .13 * q) * c), vec3(1.), .05 + .15 * exp(-c * c * 7.)) * l * (k < .5 ? .55 + .50 * q : .90 * smoothstep(.40, .80, q))); }
+    return o * grain;
+  }
   // 1 on the border of a card.
   float fxEdge(vec2 u){ return step(min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y)), .038); }
   // The silver bar with number, height and weight under a Pokémon's picture and the tag at the top left are printed flat. fxa.z: 2 when there is one.
@@ -268,24 +289,26 @@ export const FOILFX = `
   // Upright lines, 118 to a card, dark between them (photos of Cresselia and Beedrill from Chilling Reign): a few neighbors light up together, a few stay dim, and each goes through all colors, blue on top, red below.
   vec3 fxUpright(vec2 u, vec2 H){
     float x = u.x * 118., i = floor(x), f = fract(x), a = fxH(vec2(i, 1.7)), v = i / 118., k = clamp(118. / fxW * 1.8 - .5, 0., 1.);
-    float few = smoothstep(.40, .56, fxNoise(vec2(v * 26., H.x * 1.5 + 7.)) + (a - .5) * .30), t = fract(H.y * 1.25 - H.x * 2.2 + (fxNoise(vec2(v * 9., 4.)) - .5) * 1.0 + (a - .5) * .07 + .35), s = t / .80, seen = smoothstep(0., .12, s) * fxDown(1., .86, s), wide = .45 + .55 * exp(-H.x * H.x * 3.2);
+    float few = smoothstep(.40, .56, fxNoise(vec2(v * 32., H.x * 1.5 + 7.)) + (a - .5) * .30), t = fract(H.y * 1.25 - H.x * 2.2 + (fxNoise(vec2(v * 9., 4.)) - .5) * 1.0 + (a - .5) * .07 + .35), s = t / .80, seen = smoothstep(0., .12, s) * fxDown(1., .86, s), wide = .45 + .55 * exp(-H.x * H.x * 3.2);
     float bar = mix(smoothstep(0., .14, f) * fxDown(.84, .66, f) * (.74 + .52 * fxH(vec2(i, floor(u.y * 210.)))), .64, k);
-    return fxSpec(s * .74) * seen * mix(.10, 1., few) * wide * bar * 1.45 + .05 * bar;
+    return fxSpec(s * .74) * seen * mix(.05, 1., few) * wide * bar * 1.5 + .05 * bar;
   }
-  // Bands of light that rise to the right, broad and narrow ones at odd distances, white to blue in the middle and with warm edges; finely brushed. On Pokémon-V and everything textured from 2020 to 2023.
+  // Foil as rough as sandpaper: grains without order, n to a card's width, each with a bright side and a dark one. x: which side, -1 to 1; y: which way a grain faces, 0 to 1. Glitter of Sword & Shield (photos of Pikachu VMAX 188, Charizard V 79, Arceus VSTAR GG70, Celebi 9)
+  vec2 fxRough(vec2 u, float n){ vec2 p = fxTurn(.5) * u * n; float a = fxNoise(p), k = 1. - clamp(n / fxW * 1.9 - .5, 0., 1.); return vec2((a - fxNoise(p + vec2(.60, .52))) * 1.6 * k, mix(.5, fxNoise(p * .71 + 31.7), k)); }
+  // Bands of light that rise to the right, broad and narrow ones at odd distances, blue in the middle and with warm edges, sandy: their edges fray into fine grain (photos of Celebi V and Pikachu V). On Pokémon-V and everything textured from 2020 to 2023.
   vec3 fxRise(vec2 u, vec2 H){
-    float x = dot(H, vec2(.72, .69)), y = dot(H, vec2(.69, -.72)), b = fxH(floor(vec2(dot(u, vec2(.72, .69)) * 230., dot(u, vec2(.69, -.72)) * 70.)));
+    float b = mix(fxNoise(u * vec2(210., 250.)), .5, clamp(230. / fxW * 2.2 - .4, 0., 1.)), x = dot(H, vec2(.755, .656)) + .012 * (b - .5), y = dot(H, vec2(.656, -.755));
     vec3 o = vec3(0.);
     for (int j = 0; j < 2; j++) {
       float k = float(j), g = x * (k < .5 ? 3.6 : 8.3) + 40.35 + k * 7.3, i = floor(g), r = fxH(vec2(i, 3.1 + k)), q = fxH(vec2(i, 7.7 + k)), w = mix(.09, .20, r), c = (fract(g) - .30 - .40 * q) / w, l = exp(-c * c);
-      o += mix(vec3(1.), fxSpec(.55 + .22 * c + (r - .5) * .55 + y * .45), .62 + .30 * min(1., abs(c))) * l * (k < .5 ? .45 + .55 * q : .85 * smoothstep(.35, .8, q));
+      o += mix(vec3(1.), fxSpec(.55 + .22 * c + (r - .5) * .55 + y * .45), .76 + .20 * min(1., abs(c))) * l * (k < .5 ? .45 + .55 * q : .85 * smoothstep(.35, .8, q));
     }
     o *= .35 + .65 * exp(-x * x * 2.2);
-    return o * (.80 + .34 * b);
+    return o * (.72 + .52 * b);
   }
-  // Ridges like those of a fingerprint, .0056 card widths apart, that flow over the whole card: 0 between them, 1 on top.
-  float fxRidges(vec2 u){
-    float k = (u.y * .80 + u.x * .38 + .27 * fxNoise(u * 3.1 + fxa.w * 9.) + .035 * fxNoise(u * 10. + 4.)) * 178.; return mix(.5 + .5 * cos(6.2832 * k), .5, clamp(178. / fxW * 2.6 - .3, 0., 1.));
+  // Ridges like those of a fingerprint, n to a card's width, that fall gently to the right over the whole card, straight or in waves: 0 between them, 1 on top.
+  float fxRidges(vec2 u, float n, float wave){
+    float k = (u.y * .90 - u.x * .30 + wave * fxNoise(u * 2.9 + fxa.w * 9.) + .16 * wave * fxNoise(u * 9. + 4.)) * n; return mix(smoothstep(-.75, .75, cos(6.2832 * k)), .5, clamp(n / fxW * 2.6 - .3, 0., 1.));
   }
   // Short scratches lying across the card, bright silver with a little color. A broad part of them lights up at a time.
   vec3 fxTinsel(vec2 u, vec2 H){
@@ -303,13 +326,17 @@ export const FOILFX = `
   // The golden border of the 30th Celebration's reprints; on the e-Reader card it reaches far in on the left and at the bottom.
   float fxRim(vec2 u){ return fxa.x > .5 ? max(max(step(u.x, .122), step(.953, u.x)), max(step(u.y, .0475), step(1.264, u.y))) : step(min(min(u.x, 1. - u.x), min(u.y, 1.3968 - u.y)), .040); }
 ${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = '0.', last = '', rest = .85 }], i) => `  #${i ? 'el' : ''}if FX == ${i + 1} // ${key}
-  const float GRIT = ${grit.toFixed(2)}, TINT = ${tint.toFixed(2)}, WORDS = ${words.toFixed(1)};
+  #define GRIT ${typeof grit === 'number' ? grit.toFixed(2) : `(${grit})`}
+  #define TINT ${typeof tint === 'number' ? tint.toFixed(2) : `(${tint})`}
+  const float WORDS = ${words.toFixed(1)};
   float fxOver(){ return ${over}; }
   float fxRest(){ return ${typeof rest === 'number' ? rest.toFixed(2) : rest}; }
   vec4 fxFoil(vec2 u, vec2 H){ vec3 F = vec3(0.); float tone = 1.;${draw}return vec4(F, tone); }
   void fxLast(vec3 c, vec2 u, vec3 F, inout vec3 lit, inout float m){${last}}
 `).join('')}  #else // no foil
-  const float GRIT = 0., TINT = .5, WORDS = 0.; float fxOver(){ return 0.; } float fxRest(){ return 1.; } vec4 fxFoil(vec2 u, vec2 H){ return vec4(0., 0., 0., 1.); } void fxLast(vec3 c, vec2 u, vec3 F, inout vec3 lit, inout float m){}
+  #define GRIT 0.
+  #define TINT .5
+  const float WORDS = 0.; float fxOver(){ return 0.; } float fxRest(){ return 1.; } vec4 fxFoil(vec2 u, vec2 H){ return vec4(0., 0., 0., 1.); } void fxLast(vec3 c, vec2 u, vec3 F, inout vec3 lit, inout float m){}
   #endif
   vec3 fxDodge(vec3 c, vec3 f){ return min(vec3(1.), c / max(vec3(.07), 1. - f)); }
 

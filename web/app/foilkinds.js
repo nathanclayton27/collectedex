@@ -37,10 +37,12 @@ export const KINDS = [
   ['label-sheen', 'sheen', { version: /sheen/i }],
   ['label-mirror', 'mirror', { version: /mirror/i }],
   ['collector-chest-stars', 'stars', { version: /sparkle/i, from: 202303 }], // Meowscarada, Skeledirge and Quaquaval of the Fall 2023 Collector Chest: the star foil of ex cards
+  ['general-mills-2021', 'badges', { version: /general mills/i, from: 202001 }],
   ['label-sequin', 'sequin', { version: /sequin|general mills/i }],
   ['label-cosmos', 'cosmos', { version: /^Pixel holo$/i }], // Kyogre of Crown Zenith: cosmos of coarse grains, as on Prize Packs
   // ── single cards and small sets ──
   ['swsh-promos-cosmos', 'cosmos', { set: /^Sword & Shield Promos$/, no: numbers('10-13 26-29 31-34 39-42 46-48 51-54 58-60 70-75 79-82 92-95 116-120 126-129 132 136-138 144 172-175 177 189-192 209-212 231-234 244-247 273-279') }],
+  ['sv-promos-glitter', 'tera', { set: /^Scarlet & Violet Promos$/, no: numbers('191 192') }], // Sprigatito and Fuecoco with the logo of Horizons: fine glitter (scan)
   ['sv-promos-cosmos', 'cosmos', { set: /^Scarlet & Violet Promos$/, no: numbers('9-12 23-26 40-43 46-48 61-64 93-96 99 119-122 137-140 149 155-158 167-172 185-188 199-202') }],
   ['me-promos-cosmos', 'cosmos', { set: /^Mega Evolution Promos$/, no: numbers('5-8 18-21 68 69 78 79 86 87 94-98 115 116') }],
   ['pop8-ice', 'ice', { set: /^POP Series 8$/, no: numbers('6-8 12 13 16') }],
@@ -122,11 +124,12 @@ export const KINDS = [
   ['league-logo', 'plain', { print: 'reverse', from: 202303, version: /^League promo|^Pokémon Day 2026$/i }], // the Play! Pokémon logo is in the foil behind the text (web/stamps.js draws it), and nothing else
   ['championship-logo', 'mirror', { print: 'reverse', from: 201702, before: 202303, pokemon: false, version: INTERNATIONALS }], ['championship-logo', 'plain', { print: 'reverse', from: 202303, before: 202503, pokemon: false, version: INTERNATIONALS }], // the same on the Trainers of the International Championships (photos of 14), also on Choice Band 121A and Pokémon Communication 152A, whose lists say 2021 and 2020
   ['professor-cosmos', 'cosmos', { print: 'reverse', version: /professor|\b(top \d|finalist|champion|staff)\b/i, among: among({ 'Twilight Masquerade': '146', 'Prismatic Evolutions': '109', 'Perfect Order': '84' }) }], // the set's tiles or nothing is printed on it
-  ['paradox', 'mirror', { print: 'reverse', is: 'paradox' }], // Ancient and Future cards have rock layers and pixels printed there, and no symbols in the foil
+  ['paradox', 'plain', { print: 'reverse', is: 'paradox' }], // Ancient and Future cards have rock layers and pixels printed there, and no symbols in the foil
   ['reverse-me', 'plain', { print: 'reverse', from: 202509 }],
   ['reverse-sv-late', 'tiles', { print: 'reverse', from: 202409 }],
   ['reverse-shrouded', 'chains', { print: 'reverse', from: 202408 }],
   ['reverse-sv', 'tiles', { print: 'reverse', from: 202303 }],
+  ['energy-swsh', 'plain', { print: 'reverse', from: 202002, tag: BASIC }], // no arrows on them (scan of Champion's Path)
   ['reverse-swsh', 'chevron', { print: 'reverse', from: 202002 }],
   ['reverse-sm', 'bigsign', { print: 'reverse', from: 201612 }],
   ['reverse-evolutions', 'mirror', { print: 'reverse', from: 201611 }],
@@ -149,7 +152,7 @@ export const KINDS = [
   ['celebrations', 'rainbow', { ...SWSH, set: /^Celebrations$/, part: 'window' }],
   ['swsh-gold-flat', 'sheen', { ...SWSH, set: /^Sword & Shield Promos$/, no: numbers('145 146') }],
   ['swsh-gold', 'golddust', { ...SWSH, part: 'full', tag: ['gold'] }],
-  ['celebrations-metal', 'gold', { ...SWSH, set: /^Miscellaneous Cards & Products$/, version: /metal/i }],
+  ['celebrations-metal', 'metal', { ...SWSH, set: /^Miscellaneous Cards & Products$/, version: /metal/i }],
   ['shining-fates-v', 'dust', { ...SWSH, set: /: Shiny Vault$/, part: 'full' }],
   ['shining-fates', 'rays', { ...SWSH, set: /: Shiny Vault$/ }],
   ['swsh-secret', 'dust', { ...SWSH, part: 'full', rarity: /^Secret Rare$/, without: ['gold', 'rainbow'], name: /\bV(MAX)?\b/ }],
@@ -183,7 +186,7 @@ export const KINDS = [
   ['shiny-full', 'etched', { part: 'full', tag: ['shiny'], from: 201908, before: 202303 }],
   ['gold-border-shiny', 'etched', { part: 'full', rarity: /^Secret Rare$/, from: 201211, before: 201401 }],
   ['alt-art', 'etched', { from: 201104, tag: ['alt-art'], part: 'full' }],
-  ['textured-rares', 'etched', { from: 201104, rarity: /Black White|RGB|Futuristic|Mega Attack|Shiny Ultra|ACE SPEC/ }],
+  ['textured-rares', 'grooves', { from: 201104, rarity: /Black White|RGB|Futuristic|Mega Attack|Shiny Ultra|ACE SPEC/ }],
   ['full-art', 'etched', { from: 201202, tag: ['full-art'], without: ['illustration-rare'] }],
   // ── the other holos ──
   ['deck-ice', 'ice', { ...PICTURE, version: /deck exclusive/i, among: among({ 'Call of Legends': '34', 'Emerging Powers': '40 62', 'Boundaries Crossed': '100 102', 'Plasma Storm': '62 94', 'Plasma Freeze': '11 23' }) }],

@@ -76,6 +76,9 @@ const FULL = /^(Illustration|Special Illustration|Hyper|Mega Hyper|Double|Rainbo
 // The same by name. V came with Sword & Shield, and "ex" is one of them since Scarlet & Violet.
 const whole = ({ name, d }) => (d >= 201104 && /\b(EX|BREAK)\b/.test(name)) || (d >= 201612 && /\bGX\b/.test(name)) || (d >= 201911 && /\bV(MAX|STAR|-UNION)?\b(?! Guard)/.test(name))
   || (d >= 202303 && / ex\b/.test(name)) || (d >= 201002 && d < 201104 && /\blegend\b(?! box)/i.test(name));
+// Trainers and Special Energy of Sword & Shield, reverse: no foil above the picture or beside it, and on Energy none in the bar with the number either (photo of Professor Laventon 162, elitefourum.com, topic 46115; scan of Aurora Energy 186). Those of the great
+// championships have another foil, and nobody has shown whether its name is flat too.
+const LOWER = { t: [0, 0, 100, 52.2], s: [0, 0, 100, 64.7] }, ABOVE = ({ d, variant = '' }) => d >= 202002 && d < 202303 && !/(America|Oceania|Europe|International|World)/.test(variant);
 const ENERGY = /(^| )Energy( [A-Z]{2,4})?( Prism Star)?( \S*\d\S*)*$/; // not "Energy Switch"
 const BASIC_ENERGY = /^(Basic )?(Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy) Energy\b/;
 
@@ -99,12 +102,17 @@ const AMAZING = [5, 5.5, 95, 53]; // the splash of colour that runs over the fra
 const PRISM = { p: [11.1, 11.9, 88.9, 43.6], t: [10.7, 15.1, 88.7, 45.4], s: [8.3, 15.3, 91.1, 57.6] };
 const RULE = [6.8, 43.6, 93, 50.6], DIAMOND = [27, 50.9, 72.9, 96.7]; // measured on Pokémon of Lost Thunder; on Trainers they sit as much lower as the picture ends lower
 const fitted = (box, from, to) => box.map((v, i) => { const a = i % 2; return to[a] + (v - from[a]) * (to[a + 2] - to[a]) / (from[a + 2] - from[a]); });
+// Basic Energy since Sword & Shield: foil only in the picture; the border, both bars, the white field with the name and the ball are flat. So on all ten that somebody has shown: 151 (photos of all eight, elitefourum.com, topic 43848), and on
+// magicmadhouse.co.uk Prize Packs in both designs, Champion's Path, Crown Zenith 158, Shrouded Fable, White Flare, Cracked Ice, and the plain ones of 2024 and 2025. The others are taken to be alike. The letters in the bar on top shine too; only the
+// hexagons of Shrouded Fable draw them (foilart.js, chains, which finds the parts by itself). Golden and futuristic ones are foil all over.
+const ENERGY_NOW = ({ name, set, d, type, variant = '' }) => d >= 202002 && BASIC_ENERGY.test(name) && (type === 'Common' || set === 'Crown Zenith' && type === 'Ultra Rare') && !(set === 'Scarlet & Violet Energies' && /reverse/i.test(variant) && / [1-8]$/.test(name)), ENERGY_BOX = name => /^Basic /.test(name) ? [3.9, 13.6, 96, 92.5] : [3.9, 6.8, 95.8, 93]; // since 2023, before
+
 const ALL = [0, 0, 1, 1], SHAPES = ['window', 'frame', 'reverse', 'full', 'inner'];
 const share = list => list.map(x => +(x / 100).toFixed(4));
 
 // Is the Pokémon foil, or what's around it? Seen on scans and photos of real cards, and told by collectors (elitefourum.com: threads 16005 and 58382 for the reverse holos
 // of 2004 to 2007, 39762 for δ, 48038 for δ Gold Stars; bleedingcool.com's Holographic History for the others). Kinds nobody has shown stay as they are: all of it shines.
-const BALL = [.2, .3, .8, .76], LOW = [.15, .4, .85, .9]; // around the ball on basic Energy: since Sun & Moon in the middle, before that further down
+const BALL = [.2, .3, .8, .76], LOW = [.15, .4, .85, .9], DOWN = [.2, .4, .8, .86]; // around the ball on basic Energy: since Sun & Moon in the middle, before that further down, and so again on the reverse ones of Black Bolt and White Flare
 // Until 2011 there was a Special Darkness and Metal Energy too, with a text.
 const SPECIAL_DM = ({ name, d, type }) => d < 201104 && /Darkness|Metal/.test(name) && /Uncommon|Rare/.test(type);
 function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], tera, pid }, how, kind, own) {
@@ -115,7 +123,7 @@ function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], 
   if (d >= 202303 && !tera && sp?.length && (/^(Illustration|Special Illustration|Ultra) Rare$/.test(type) || (type === 'Promo' && full))) return { subject: 'plain', at: ALL }; // photos of Absol 214, Mega Absol 180 and Pikachu 88: only what's around them is foil. Most have no outline yet
   // Energy: the ball with its symbol is printed flat, only what's around it is foil. Photos: the League's of 2009, Unseen Forces, 151; scans: Emerald; the others by analogy. On those of 2009 to 2011 and of
   // the EX series the pattern itself leaves it out (foilfx.js). Gold and textured ones are foil all over.
-  if (BASIC_ENERGY.test(name) && !SPECIAL_DM({ name, d, type })) return how === 'h' && (d < 200900 || d >= 201200) && /^(Common|Promo|Classic Collection)$/.test(type) ? { subject: 'plain', at: d >= 201612 && set !== 'Trading Card Game Classic' ? BALL : LOW } : undefined;
+  if (BASIC_ENERGY.test(name) && !SPECIAL_DM({ name, d, type })) return ENERGY_NOW({ name, set, d, type, variant }) ? { subject: 'plain', at: set === 'Scarlet & Violet Energies' && / (1[7-9]|2[0-4])$/.test(name) ? DOWN : BALL } : how === 'h' && (d < 200900 || d >= 201200) && /^(Common|Promo|Classic Collection)$/.test(type) ? { subject: 'plain', at: d >= 201612 && set !== 'Trading Card Game Classic' ? BALL : LOW } : undefined;
   if (type === 'Radiant Rare' || (/^Radiant /.test(name) && d >= 202205 && d < 202303)) return { subject: 'foil' }; // and the text around the picture is foil too
   if (d >= 201710 && /^Shining /.test(name) && /^(Shining Legends|SM )/.test(set)) return { subject: 'foil' };
   if (/^Neo Destiny$/.test(set) && type === 'Secret Rare') return { subject: 'foil' }; // not yet in Neo Revelation
@@ -125,6 +133,7 @@ function subjectOf({ name, set = '', d, type = '', variant = '', sp, tags = [], 
   if (sp?.length === 0 && d >= 202001 && d < 202303 && kind === 'window' && !ENERGY.test(name)) return { subject: 'plain' }; // photos of Professor's Research and Boss's Orders from Brilliant Stars
   if (sp?.length === 0 && d >= 201001 && !reprint && !(how === 'h' && /^(window|frame)$/.test(kind) && ENERGY.test(name))) return; // Trainers of later times: no photo
   if (/^Jirachi XY67A/i.test(name) || (set === 'Cosmic Eclipse' && type === 'Secret Rare' && !whole({ name, d }))) return { subject: 'plain', at: ALL }; // scans of both: the figures are flat, also Pikachu's and Red's
+  if (/metal/i.test(variant) && set === 'Miscellaneous Cards & Products') return { subject: 'plain', at: [.10, .11, .90, .56] }; // gilded metal: the Pokémon is painted on
   if (/\bBREAK\b/.test(name)) return { subject: 'plain', at: ALL };
   if ((/^XY Promos$/.test(set) && own === 'inner' && !/\bXY(39|46|60)\b/.test(name) && !whole({ name, d })) || (/^Double Crisis$/.test(set) && /\bEX\b/.test(name))) return { subject: 'plain', at: ALL }; // the picture fills the card, and so does the Pokémon (scans of Mew XY110 and Dialga XY77)
   if (own === 'inner' && how === 'h' && d >= 201502 && d < 201509 && /^(Holo Rare|Rare|Promo)$/.test(type)) return { subject: 'plain', at: [.03, .1, .97, .56] }; // Ancient Traits: the picture goes on behind the text
@@ -150,7 +159,7 @@ const foilBorder = d => (d >= 200205 && d < 200209) || (d >= 200306 && d < 20040
 function shapeOf(card, how, key) {
   const { name, set, d, type } = card;
   if (/^Victory Cup\b/.test(name)) return 'reverse'; // foil everywhere but in the picture (photo of a graded BW30)
-  if (BASIC_ENERGY.test(name) && !SPECIAL_DM(card)) return key === 'sv' || (how === 'r' && foilBorder(d)) ? 'full' : 'inner';
+  if (BASIC_ENERGY.test(name) && !SPECIAL_DM(card)) return ENERGY_NOW(card) ? 'window' : key === 'sv' || (how === 'r' && foilBorder(d)) ? 'full' : 'inner';
   if (how === 'r') {
     if (d < 200406 || d >= 200705) return 'reverse';
     return type === 'Holo Rare' && /δ/.test(name) ? 'frame' : 'window'; // from Hidden Legends to Power Keepers the foil is in the picture
@@ -160,7 +169,7 @@ function shapeOf(card, how, key) {
   if (type === 'Secret Rare' && d >= 201104 && d < 201611 && !(card.sp?.length === 0) && !whole(card)) return d < 201211 ? 'window' : d < 201401 ? 'full' : 'frame'; // shiny Pokémon, since Boundaries Crossed with a gold border, and grooved all over (scan of Charizard 136)
   if (d >= 201002 && d < 201104 && /\blegend\b(?! box)/i.test(name)) return 'inner'; // LEGEND cards: picture and text are foil, the golden border isn't (photos of both halves of Lugia)
   if (d === 201311 && /\bRC\d/.test(name)) return 'full'; // the Radiant Collection of Legendary Treasures: also the yellow border (photos of Growlithe RC4 and Pikachu RC7)
-  if (/metal/i.test(card.variant ?? '') && card.set === 'Miscellaneous Cards & Products') return 'inner'; // the border is smooth metal
+  if (/metal/i.test(card.variant ?? '') && card.set === 'Miscellaneous Cards & Products') return 'full'; // all of gilded metal, the border polished (photo of Charizard)
   // Trainer and Galarian Gallery without V, Pikachu 5 of Celebrations, Pikachu 160 of Crown Zenith: the yellow border is flat (photos of a dozen)
   if (d >= 202001 && d < 202303 && how === 'h' && card.sp?.length > 0 && !whole(card) && !card.tags?.includes('gold') && (/^(Ultra|Secret) Rare$/.test(type) || (type === 'Promo' && card.tags?.includes('full-art')))) return 'inner';
   if (d >= 202303 && type === 'Illustration Rare') return 'inner'; // their gray border is printed, the foil is in the picture (photos of Pikachu 173 of 151 and promo 88)
@@ -168,6 +177,7 @@ function shapeOf(card, how, key) {
   if (type === 'Shiny Holo Rare' && card.sp?.length === 0) return 'full'; // Hidden Fates' full-art Supporters
   if (type === 'Radiant Rare' || (/^Radiant /.test(name) && d >= 202205 && d < 202303) || key === 'crystal' || /\bRC\d/.test(name)) return 'inner';
   if (key === 'sv') return 'frame'; // the silver border is foil
+  if (how === 'h' && d >= 202002 && card.sp?.length === 0 && ENERGY.test(name) && /^Play! Pok/.test(card.variant ?? '') && !/cosmos/i.test(card.variant)) return 'reverse'; // Special Energy of the first two Prize Packs: only the field with the text (scan of Aurora Energy 186)
   if (/ LV\.? ?X\b/i.test(name) || /^(Prime|Rare Ace)$/.test(type)) return 'frame';
   if (d >= 200411 && d < 200703 && (type === 'Gold Star' || (type === 'Ultra Rare' && / Star\b/.test(name)))) return 'inner'; // Gold Stars: foil under the text too, the border is plain yellow (scans of Raikou, Rayquaza and Latias; photos of Charizard, elitefourum.com, topic 48038)
   if (d >= 200306 && d < 200705 && (/ ex\b/.test(name) || type === 'EX' || (/δ/.test(name) && type === 'Holo Rare'))) return 'frame';
@@ -182,9 +192,9 @@ export function foilOf(card) {
   const part = card.sp?.length > 0 || !ENERGY.test(card.name) ? card.sp?.length === 0 ? 't' : 'p' : 's';
   // The border is foil too on full cards, and on reverse cards before 2004.
   const bare = shape === 'full' || (shape === 'reverse' && foilBorder(card.d)); // since 2023 a reverse holo's border is gray print, not foil (photos from Paldea Evolved to Ascended Heroes, and The Pokémon Company's own animation)
-  const foil = { kind: shape === 'inner' ? 'full' : shape, box: share(box.length ? box : card.type === 'Amazing Rare' ? AMAZING : card.type === 'Prism Rare' ? fitted(PRISM[part], LAYOUTS.sm.e, layout.e) : shape === 'reverse' && part === 'p' && FRAMED[key] || layout[part]), edge: bare ? ALL : share(key === 'ecard' && how === 'r' ? LAYOUTS.crystal.e : layout.e) }; // e-Reader reverse holos: foil up to the yellow frame, like crystal cards
+  const foil = { kind: shape === 'inner' ? 'full' : shape, box: share(box.length ? box : ENERGY_NOW(card) ? ENERGY_BOX(card.name) : card.type === 'Amazing Rare' ? AMAZING : card.type === 'Prism Rare' ? fitted(PRISM[part], LAYOUTS.sm.e, layout.e) : shape === 'reverse' && (part === 'p' ? FRAMED[key] : key === 'swsh' && ABOVE(card) && LOWER[part]) || layout[part]), edge: bare ? ALL : share(key === 'ecard' && how === 'r' ? LAYOUTS.crystal.e : layout.e) }; // e-Reader reverse holos: foil up to the yellow frame, like crystal cards
   if (/ LV\.? ?X\b/i.test(card.name) && shape === 'frame' && key === 'dp') foil.gem = share(LEVELUP);
-  foil.how = how;
+  foil.how = how; if (part === 's' && foil.kind === 'reverse' && key === 'swsh' && ABOVE(card)) foil.edge[3] = .930;
   if (card.paradox && shape === 'frame') foil.half = 1; // Ancient and Future cards: the rock layers and pixels in the right half behind the text are printed on bare foil (photos of Koraidon 119, Scream Tail 77 and the Ancient Booster Energy Capsule)
   if (/\bLEGEND\b(?! box)/i.test(card.name) && card.d >= 201002 && card.d < 201104) foil.edge[UPPER(card) ? 2 : 0] = UPPER(card) ? 1 : 0; // no border where the two halves meet
   // Reverse holos with an Ancient Trait: only the name's bar and the bottom quarter are foil (Bulbapedia, Holofoil). The picture goes on behind the text there.
