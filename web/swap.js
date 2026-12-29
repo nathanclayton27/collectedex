@@ -21,7 +21,7 @@ function run(el, to, now) { if (now) el.now = to; const from = el.now ?? 0, t0 =
 export function table(stage, api) {
   const T = new Table(), E = Object.fromEntries(SIDES.map(s => [s, $(`.shelf.${s}`, stage)])), air = $('.air', stage), mid = $('.mid', stage), end = $('.end', mid), said = $('.between p', stage), purse = $('.money input', stage), go = $('.go', stage), panel = $('#held'), show = $('#shown');
   let mode = 'alone', who = '', again = false, all = { me: [], sam: [] }, lists = { me: [], sam: [] }, find = { me: '', sam: '' }, only = { me: false, sam: false }, came = { me: null, sam: null }, busy = false, seq = 0, side = 'sam', loading = true;
-  const still = () => mode === 'done' || mode === 'set', wide = () => stage.clientWidth >= 900, They = () => who || 'They', their = () => who ? whose(who) : 'their', Their = () => who ? whose(who) : 'Their', them = () => who || 'them', s1 = t => who ? `${t}s` : t; // "Sam takes", "They take"
+  const still = () => mode === 'done' || mode === 'set', broad = matchMedia('(min-width:900px)'), wide = () => broad.matches /* the same line trade.css draws, also with a scroll bar */, They = () => who || 'They', their = () => who ? whose(who) : 'their', Their = () => who ? whose(who) : 'Their', them = () => who || 'them', s1 = t => who ? `${t}s` : t; // "Sam takes", "They take"
 
   // ── the pages ── On the last one, after a swap, what's new. For a trade from someone's link there's one page for each: where the cards on the table come from.
   const pages = s => mode === 'offer' ? 1 : came[s] ? Math.ceil(lists[s].length / 9) + 1 : Math.max(1, Math.ceil(lists[s].length / 9)), free = n => '<div class="pk"></div>'.repeat(Math.max(0, n));

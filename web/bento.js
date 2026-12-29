@@ -1,10 +1,12 @@
 // "My collection" on a phone: one screen of tiles, and each of them opens into a page of its own. The pages are made of the sections that are there anyway (collection.html): which of them show is said by data-room on <html> (bento.css).
 // Every page has an address (#shelf, #settings …), so Back, a reload and a link work. collection.js tells what's in the tiles: part('value', …).
 import { large } from './pictures.js';
+import { badge } from './pending.js';
 const html = document.documentElement, $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], phone = matchMedia('(max-width:559px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
 const NAMES = { worth: 'What they’re worth', numbers: 'Add cards', near: 'Closest to complete', shelf: 'Shelf', wished: 'Wish list', spare: 'Trades', settings: 'Settings', share: 'Share', bring: 'From another app', safe: 'Back up' };
 const above = r => ({ bring: 'settings', safe: 'settings' })[r] ?? 'home', roomOf = globalThis.roomOf, board = $('#bento'), bar = $('#inroom'), whole = document.title;
 const tile = k => $(`[data-k="${k}"]`, board), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), nf = n => n.toLocaleString('en-US'), some = (n, one, more = one + 's') => `${nf(n)} ${n === 1 ? one : more}`;
+badge($('b', tile('spare'))); // how many trades are pending
 
 // ── from tile to page and back ──
 let now = roomOf(location.hash), aim = now, opened = {}; const from = new Map(); // from: which tile or button a page was opened with

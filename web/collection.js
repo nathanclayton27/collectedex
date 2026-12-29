@@ -10,6 +10,7 @@ import { numbers } from './numbers.js';
 import { badge } from './app/symbols.js';
 import { addMade, made } from './made.js';
 import { copies, copiesOf, forget, putCopies, remember, spares } from './copies.js';
+import { badge as waits } from './pending.js';
 
 // On a phone the page is one screen of tiles (bento.js). It's told what's in them.
 const phone = matchMedia('(max-width:559px)'); let bento; const told = new Map();
@@ -21,6 +22,7 @@ const usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD',
 const read = (k, d) => { try { return JSON.parse(store.get('binder-' + k)) ?? d; } catch { return d; } }, write = (k, v) => store.set('binder-' + k, JSON.stringify(v));
 const files = new Map(), file = url => { if (!files.has(url)) files.set(url, getJson(url).catch(e => { files.delete(url); throw e; })); return files.get(url); };
 const show = (id, on) => { document.getElementById(id).hidden = !on; };
+waits($('#spare .big')); // how many trades are pending
 
 // ── the figures ──
 let someone; // who's signed in
