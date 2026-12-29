@@ -188,9 +188,9 @@ test('Base Set: every print is in the table, with its shadow and its cheeks', ()
 });
 
 test('Trainers and Energies have no type: nothing is said about type symbols', () => {
-  const trainer = { sp: [], tags: ['trainer'] }, energy = { sp: [], tags: [] }, pokemon = { sp: [1], tags: [] }; let types = 0;
-  for (const x of new Set([...Object.keys(rooms.tells).filter(x => x !== 'rays'), 'symbols', 'bigsign', 'chevron', 'tiles', 'energies'])) { types += /type/.test(lookOf(x, rooms, pokemon) ?? ''); for (const p of [trainer, energy]) assert.doesNotMatch((lookOf(x, rooms, p) ?? '').replace('symbols of every type', ''), /\btype|of its|around the/, x); }
-  assert.ok(types >= 3); assert.match(lookOf('symbols', rooms, trainer), /Poké Balls/); assert.doesNotMatch(lookOf('symbols', rooms, energy), /Poké Ball/, 'what special Energies have there nobody has shown');
+  const trainer = { sp: [], tags: ['trainer'] }, energy = { sp: [], tags: [] }, special = { sp: [], tags: ['special-energy'] }, pokemon = { sp: [1], tags: [] }; let types = 0;
+  for (const x of new Set([...Object.keys(rooms.tells).filter(x => x !== 'rays'), 'symbols', 'bigsign', 'chevron', 'tiles', 'energies'])) { types += /type/.test(lookOf(x, rooms, pokemon) ?? ''); for (const p of [trainer, energy, special]) assert.doesNotMatch((lookOf(x, rooms, p) ?? '').replace('symbols of every type', ''), /\btype|of its|around the/, x); }
+  assert.ok(types >= 3); assert.match(lookOf('symbols', rooms, trainer), /Poké Balls/); assert.doesNotMatch(lookOf('symbols', rooms, energy), /Poké Ball/); for (const x of ['symbols', 'bigsign']) assert.match(lookOf(x, rooms, special), /[Cc]oins? with a star/);
 });
 
 test('at the end: what to compare, a word about doubtful versions, and no label of ours on the pictures', () => {

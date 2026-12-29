@@ -47,8 +47,11 @@ export const KINDS = [
   ['me-promos-cosmos', 'cosmos', { set: /^Mega Evolution Promos$/, no: numbers('5-8 18-21 68 69 78 79 86 87 94-98 115 116') }],
   ['pop8-ice', 'ice', { set: /^POP Series 8$/, no: numbers('6-8 12 13 16') }],
   ['pop9-rotom', 'ice', { print: 'holo', set: /^POP Series 9$/, no: numbers('5') }], // the others of that series have cosmos
-  ['dragon-vault-blister', 'column', { set: /^Dragon Vault$/, version: /blister/i }], // the six that have the set's logo. The ones from the packs have tinsel
+  ['label-cosmos', 'cosmos', { set: /^Dragon Vault$/, version: /blister/i, name: /^Dragonite\b/ }], // from XY's boxes and blisters of 2014, without a logo (scan)
+  ['dragon-vault-blister', 'column', { set: /^Dragon Vault$/, version: /blister/i }], // the five that have the set's logo. The ones from the packs have tinsel
+  ['secret-pikachu-meowth', 'upright', { set: /^(Black & White|Noble Victories)$/, rarity: /^Secret Rare$/ }], // turned around: the Pokémon is foil, what's behind it isn't. And on Pikachu's card the Lightning sign behind the text, on Meowth's all the silver
   ['first-full-art', 'column', { rarity: /^Ultra Rare$/, from: 201104, before: 201202 }], // not grooved yet
+  ['first-full-art', 'column', { print: 'holo', among: among({ [BLACK_WHITE]: '43' }) }], // Landorus: smooth (scan)
   ['stamped-energy', 'crosshatch', { set: /^(Call of Legends|Black & White)$/, tag: BASIC, version: /Play! Pok/ }],
   ['mcdonalds-first', 'mosaic', { set: /^McDonald's Promos 201[12]$/ }],
   ['radiant-collection', 'flakes', { set: /^Legendary Treasures: Radiant/ }], // a third smaller than the confetti of later promos
@@ -70,20 +73,21 @@ export const KINDS = [
   ['promos-tinsel', 'tinsel', { ...PICTURE, among: among({ [BLACK_WHITE]: '1-5 20-22 32 40 48 51 53 60 75 80 84' }) }],
   ['promos-ice', 'ice', { ...PICTURE, among: among({ [BLACK_WHITE]: '70-72', 'HGSS Promos': '16 17 24 25' }) }],
   ['promos-mirror', 'mirror', { print: 'reverse', among: among({ [BLACK_WHITE]: '41 42 52 100' }) }], // foil around the picture
-  ['promos-sheen', 'sheen', { ...PICTURE, among: among({ 'XY Promos': '1-4 10 13 31 32 36-38 68 94 127-130 144-147 153 156 202-210' }) }],
+  ['promos-sheen', 'sheen', { ...PICTURE, among: among({ 'XY Promos': '1-4 10 13 21 31 32 36-39 46 60 68 94 127-130 144-147 153 156 202-210' }) }],
   ['promos-sheen', 'sheen', { ...PICTURE, among: among({ 'SM Promos': '170 198-200' }), version: /stamp/i }], ['promos-sheen', 'sheen', { ...PICTURE, among: among({ 'SM Promos': '190' }), version: /^(?!.*stamp)/i }],
-  ['promos-web', 'web', { ...PICTURE, among: among({ 'SM Promos': '1-3 10-13 18-21 46-49 72-75 83 94-97 115-118 129-132 149-152 158-161 179-182 190 202-205 218-221' }) }],
+  ['promos-web', 'web', { ...PICTURE, among: among({ 'SM Promos': '1-3 10-13 18-21 46-49 72-75 83 94-97 115-118 127-132 149-152 158-161 179-182 190 202-205 218-221' }) }],
   ['promos-cosmos', 'cosmos', { print: 'holo', name: /^(?!.*\b(EX|GX|BREAK)\b)/, among: among({
-    [BLACK_WHITE]: '6-13 17-19 23-27 33 34 44 49 56-59 64 66 67 76 79 86-94 97 98', // XY49, 57 to 59, 92 and 93 have it all over the card
+    [BLACK_WHITE]: '6-13 17-19 23-27 33 34 44 49 56-59 64 66 67 76 79 85-94 97 98', // XY49, 57 to 59, 92 and 93 have it all over the card
     'XY Promos': '5 6 11 12 14-16 22-24 26 40 47-52 56-59 64 65 67 88-90 92 93 95 96 100 101 109 131 132 137-143 152 160-165 178 179 184 187-197',
-    'SM Promos': '6-9 15 22-31 40-45 51-55 61 64 65 76 77 81 85-89 92 93 98 99 105-107 119 120 123 124 135 136 140 142-145 153 154 157 162-165 170 177 183-185 198-200 206-209 214 215 222-227 234 235',
+    'SM Promos': '6-9 15 22-31 40-45 51-55 61 64 65 76 77 81 85-89 92 93 98 99 105-107 119 120 123 124 135 136 140 142-145 153 154 157 162-165 170 177 183-185 194 198-200 206-209 214 215 222-227 234 235 243',
   }) }],
+  ['promos-cosmos', 'cosmos', { ...PICTURE, pokemon: true, set: /^Alternate Art Promos$/, from: 201801, before: 202002 }], // new pictures of cards of Sun & Moon, from blisters and small boxes
   ['promos-line', 'line', { ...PICTURE, among: among({ [SWORD]: '1-3 6-9 22-25 35-38 66-69 88-91 112-115 122-125 168-171 185-188 205-208 240-243 269-272' }) }],
   ['full-art', 'etched', { print: 'holo', among: among({ [SWORD]: '260' }) }], // Charizard V, which the lists don't call full art
   ['swsh-promos-smooth', 'sheen', { ...PICTURE, among: among({ [SWORD]: '220-222' }) }], // the starters of Pokémon GO. With cosmos in blisters, which their label says
   ['sv-promos-shiny', 'slant', { ...PICTURE, among: among({ 'Scarlet & Violet Promos': '69-71 76 77 79 80 82 83' }) }], // shiny Pokémon on silver, like the Shiny Rares of Paldean Fates
   ['promos-mirage', 'mirage', { ...PICTURE, among: among({ 'Scarlet & Violet Promos': '1-3 5-8 19-22 36-39 57-60 89-92 115-118 133-136 151-154 181-184', 'Mega Evolution Promos': '1-4 14-17 64-67 74-77 82-85 111-114' }) }],
-  ['unproven', 'sheen', { among: among({ [BLACK_WHITE]: '43', 'HGSS Promos': '14' }) }], // Landorus has a full picture, glossy says one list and textured the other. Lapras is in no list
+  ['unproven', 'sheen', { among: among({ 'HGSS Promos': '14' }) }], // Lapras is in no list
   ['promos-2003-2010', 'cosmos', { print: 'holo', set: /^(Nintendo|Diamond & Pearl|HGSS|Pikachu World Collection) Promos$/ }],
   // ── versions of set cards from prereleases, leagues, shops and boxes, one by one ──
   ['stamped-cosmos', 'cosmos', { ...PICTURE, apart: true, among: among({ 'Ruby & Sapphire': '93 94', Sandstorm: '1 93', Dragon: '15 19 98-100', 'POP Series 1': '3', 'HeartGold SoulSilver': '28', Undaunted: '17', 'Darkness Ablaze': '156', 'Vivid Voltage': '131', 'Battle Styles': '82' }), version: /^(?!.*(EB Games|Play! Pok))/i }], ['stamped-cosmos', 'cosmos', { id: [125567] }], // the last is the League's Rainbow Energy (photo)
@@ -170,21 +174,23 @@ export const KINDS = [
   ['tera-ex', 'tera', { ...NOW, part: 'full', name: SV_EX, is: 'tera', notId: [610383], rarity: NOT_BW }], ['mega-ex', 'tera', { ...NOW, part: 'full', name: /^Mega .* ex\b/, rarity: NOT_BW }], // Pikachu ex 28 of Prismatic Evolutions isn't a Tera card, though the lists say so
   ['double-rare-ex', 'stars', { ...NOW, part: 'full', name: SV_EX, rarity: NOT_BW }],
   // all years
-  ['secret-item-2012', 'etched', { set: /^Dark Explorers$/, no: numbers('111') }], // Pokémon Catcher: only what it shows is golden, and the whole card is grooved
+  ['secret-item-2012', 'carved', { set: /^Dark Explorers$/, no: numbers('111') }], // Pokémon Catcher: only what it shows is golden, and the whole card is grooved
   ['gold', 'gold', { tag: ['gold'] }], ['gold', 'gold', { rarity: /Hyper Rare|^Gold$/ }],
   ['rainbow', 'prism', { tag: ['rainbow'] }], ['rainbow', 'prism', { rarity: /Rainbow/ }],
   ['vmax', 'etched', { tag: ['vmax', 'vstar'] }],
-  // full art of 2014 to 2019: grooves all over, and on them the light of its time
+  // full art of 2012 to 2019: grooves all over, and on them the light of its time
+  ['bw-full-art', 'carved', { print: 'holo', from: 201202, before: 201401, tag: ['full-art'] }], // the same grooves as in XY (scans of Professor Juniper 116 and Articuno EX 132)
   ['radiant-collection-2016', 'upright', { ...XYSM, set: /Radiant Collection$/, part: 'full' }],
-  ['xy-smooth-ex', 'upright', { ...XYSM, set: /^XY Promos$/, no: numbers('121-126') }], // full art, but smooth: Pikachu EX beside its jumbo in a photo
-  ['xy-picture-promos', 'upright', { ...XYSM, set: /^Alternate Art Promos$/, code: /^XY67A/i, partNot: 'reverse' }], ['xy-picture-promos', 'upright', { ...XYSM, set: /^XY Promos$/, part: 'full', name: /^(?!.*\b(EX|BREAK)\b)/, noNot: numbers('39 46 60') }], // smooth, within a flat border
+  ['xy-smooth-ex', 'upright', { ...XYSM, set: /^XY Promos$/, no: numbers('121-124') }], // full art, but smooth: Pikachu EX beside its jumbo in a photo, and a scan of Venusaur EX XY123. Mew EX XY126 has grooves (scan), so Mewtwo EX XY125 from the same box, too
+  ['xy-picture-promos', 'upright', { ...XYSM, set: /^Alternate Art Promos$/, code: /^XY67A/i, partNot: 'reverse' }], ['xy-picture-promos', 'upright', { ...XYSM, set: /^XY Promos$/, part: 'full', name: /^(?!.*\b(EX|BREAK)\b)/ }], // smooth, within a flat border
   ['cosmic-eclipse-trainers', 'web', { ...XYSM, set: /^Cosmic Eclipse$/, rarity: /^Secret Rare$/, part: 'full' }], // Pokémon with their Trainers, within a flat yellow border
   ['hidden-fates-vault', 'carved', { ...XYSM, set: /: Shiny Vault$/, partNot: 'reverse' }], ['xy-sm-full-art', 'carved', { ...XYSM, part: 'full', tag: ['shiny'], from: 201908 }],
-  ['xy-sm-full-art', 'carved', { ...XYSM, part: 'full', tag: ['full-art'] }], ['xy-sm-full-art', 'carved', { ...XYSM, part: 'full', tag: ['alt-art'], subject: undefined }],
+  ['xy-sm-full-art', 'carved', { ...XYSM, part: 'full', tag: ['full-art'] }], ['xy-sm-full-art', 'carved', { ...XYSM, part: 'full', tag: ['alt-art'], subject: undefined }], ['xy-sm-full-art', 'carved', { part: 'full', set: /^Alternate Art Promos$/, from: 202001, name: /\bGX\b/ }], // three GX of Sun & Moon that came out later
   ['xy-sm-full-art', 'carved', { ...XYSM, from: 201502, part: 'full', rarity: /^Secret Rare$/, name: /\bEX\b/ }], // the secret Megas of 2014 are as smooth as the regular ones
+  ['xy-sm-full-art', 'carved', { ...XYSM, part: 'full', among: among({ 'SM Promos': '191 233' }) }], // Mewtwo & Mew GX: grooves also on the two (scan). Eevee GX of the box with two special cards: grooves like worms all over the background (scan). Pikachu GX SM232 from the same series is smooth (photo)
   ['shining-legends-2017', 'carved', { ...XYSM, subject: 'foil', partNot: 'reverse' }],
   ['shiny-full', 'etched', { part: 'full', tag: ['shiny'], from: 201908, before: 202303 }],
-  ['gold-border-shiny', 'etched', { part: 'full', rarity: /^Secret Rare$/, from: 201211, before: 201401 }],
+  ['gold-border-shiny', 'carved', { part: 'full', rarity: /^Secret Rare$/, from: 201211, before: 201401 }],
   ['alt-art', 'etched', { from: 201104, tag: ['alt-art'], part: 'full' }],
   ['textured-rares', 'grooves', { from: 201104, rarity: /Black White|RGB|Futuristic|Mega Attack|Shiny Ultra|ACE SPEC/ }],
   ['full-art', 'etched', { from: 201202, tag: ['full-art'], without: ['illustration-rare'] }],
@@ -210,6 +216,7 @@ export const KINDS = [
   ['holo-sm', 'web', { from: 201612 }],
   ['holo-evolutions', 'starlight', { from: 201611 }],
   ['holo-xy', 'sheen', { from: 201402 }],
+  ['shiny-yellow-border', 'upright', { set: /^(Next Destinies|Dark Explorers|Dragons Exalted)$/, rarity: /^Secret Rare$/ }], // smooth foil with thin ridges behind the Pokémon, and the sign of its type behind the text
   ['holo-bw', 'tinsel', { from: 201104 }],
   ['holo-cosmos', 'cosmos', { from: 200002 }],
   ['holo-first', 'starlight', {}],

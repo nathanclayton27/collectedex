@@ -10,7 +10,7 @@ const VERTEX = 'attribute vec2 a; varying vec2 vUv; void main(){ vUv = a * .5 + 
 const canvas = document.createElement('canvas'); [canvas.width, canvas.height] = SIDE;
 let gl = null, two = false, quick = null, none = null, blank = null, programs = new Map(), open = new Set(), now = null, cards = new Map(), asked = false;
 
-const texture = (unit, put, soft) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); put(); if (soft) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [['MIN_FILTER', soft ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); return t; };
+const texture = (unit, put, soft, wrap = gl.CLAMP_TO_EDGE) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); put(); if (soft) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [['MIN_FILTER', soft ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', wrap], ['WRAP_T', wrap]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); return t; };
 const upright = on => gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, on), dot = (unit, format, bytes) => texture(unit, () => gl.texImage2D(gl.TEXTURE_2D, 0, format, 1, 1, 0, format, gl.UNSIGNED_BYTE, new Uint8Array(bytes)));
 function begin() {
   asked = true; const o = { alpha: true, antialias: false, powerPreference: 'low-power' }; two = !!(gl = canvas.getContext('webgl2', o)); gl ??= canvas.getContext('webgl', o); if (!gl) return;
@@ -49,7 +49,7 @@ function send(k) {
 }
 // The signs, or the mosaic of the card's type: each is sent once.
 const sheets = new Map();
-function sheetOf(c) { const s = signSheet(c); if (!sheets.has(s)) { upright(true); sheets.set(s, texture(1, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s), true)); upright(false); } return sheets.get(s); }
+function sheetOf(c) { const s = signSheet(c); if (!sheets.has(s)) { upright(true); sheets.set(s, texture(1, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s), true, s.repeats ? gl.REPEAT : undefined)); upright(false); } return sheets.get(s); }
 const bind = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
 // A card without a picture: its name on a dark one.
 function words(g, c, W, H) {

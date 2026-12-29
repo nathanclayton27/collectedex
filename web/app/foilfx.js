@@ -1,18 +1,20 @@
 // What a card's foil looks like: its pattern, and the set's logo stamped on reverse holos from 2004 to 2007. Where the foil lies is in ../foil.js.
 //
 //   patternOf(card) → a key of PATTERNS
-//   foilFx(card)    → { key, n, a: [sign, layout, 1, seed], stamp: { url, box, color } or null, mark: [x, y, size, sign] or null, gild }
+//   foilFx(card)    → { key, n, a: [sign, layout, 1, seed], stamp: { url, box, color } or null, mark: [x, y, size, sign] or null, sign -1 or -2: one of its own (largeSign), gild }
 //   FOILFX          the shader part: vec3 foiled(vec3 color, vec2 p, vec2 size, vec2 at, float m). It reads the card's picture too: uniform sampler2D map has to stand before it
 //   maskOf(card)    → a promise for the outline of what's in the picture, { w, h, data }, or null
-//   signSheet(card, size)   a canvas for the shader's `signs`: the energy symbols and balls, or for Scarlet & Violet's reverse holos the mosaic of the card's type (mosaic.js), or the balls and symbols of special sets (balls.js)
+//   signSheet(card, size)   a canvas for the shader's `signs`: the energy symbols and balls, or the reverse holo sheet of the card's type: from 2011 to 2019 its signs (typesheet.js), for Scarlet & Violet its mosaic (mosaic.js), or the balls and symbols of special sets (balls.js)
 //   foilView()      the same foil on a canvas of its own, for one opened card
 //
 // Real foil doesn't move: the pattern stands still on the card, and the angle decides which parts light up, and in which color.
 
 import { ballSheet } from './balls.js';
+import { cosmosSheet, layOf, starSheet, starsOf } from './cosmos.js'; const PIECE = v => v === 1 ? 'round' : v < 0 || v > 3 ? 'fine' : 'old';
 import { ART } from './foilart.js';
 import { isReverse, kindOf } from './foilkinds.js';
 import { mosaicSheet } from './mosaic.js';
+import { DRAWN, typeSheet } from './typesheet.js';
 
 // Number in the shader → [key, name], in the order of foilart.js.
 export const PATTERNS = [['none', ''], ...Object.entries(ART).map(([key, { name }]) => [key, name])];
@@ -53,15 +55,24 @@ export function foilFx(c) {
   if (key === 'confetti') a[1] = set === 'Trading Card Game Classic' ? 1 : 0;
   if (key === 'sheen' && c.area?.kind === 'full') a[1] = /\bEX\b/.test(c.name) ? 1 : /\bV\b/.test(c.name) || (c.d >= 202001 && c.d < 202303) ? (/\bV(MAX|STAR)?\b/.test(c.name) ? 2 : 3) : 0;
   if ((key === 'crosshatch' || key === 'mirror') && c.d < 201401 && c.tags?.includes('basic-energy')) a[1] = 1; // the ball and the bar with the name are flat
+  else if (key === 'mirror' && c.d >= 201502 && c.d < 201702) a[1] = set === 'Evolutions' ? 3 : 2;
+  // Reverse holo Trainers and special Energy of 2007 to 2011: which bars are printed on white (fxHead)
+  else if ((key === 'crosshatch' || key === 'mirror') && rev && c.d >= 200705 && c.d <= 201104 && c.sp?.length === 0) a[1] = c.tags?.includes('special-energy') ? (c.d < 201002 ? 5 : 6) : c.tags?.includes('trainer') ? (c.d < 201002 ? 4 : c.d < 201104 ? 7 : 8) : 0;
   if (key === 'sheen' && a[1] === 1) a[2] = !/\bEX\b/.test(c.name) || /^Double Crisis$/.test(set) ? 1 : /^(M|Mega|Primal) /.test(c.name) ? 3 : 2; // the fields that are flat there; Double Crisis has its text on the picture
   if (key === 'upright') a[1] = /Radiant Collection$/.test(set) ? 1 : 0;
-  if (key === 'carved') a[1] = c.area?.subject === 'foil' ? 3 : /Shiny Vault$/.test(set) && c.rarity !== 'Secret Rare' && c.sp?.length ? 2 : c.d < 201612 || (/Alternate Art/.test(set) && /\bEX\b|\bXY\d/.test(c.name)) ? 1 : 0;
+  if (key === 'upright' && c.rarity === 'Secret Rare' && c.d < 201211) a[1] = c.area?.through ? 2 : c.area?.kind === 'full' ? 3 : 0;
+  // The secret Pokémon of 2011 to 2013 have the sign of their type behind the text: smooth on Pikachu 115, ribbed on the shiny ones (photos and scans of Pikachu 115, Emboar 100 and Charizard 136). Not on Meowth 102.
+  if (c.rarity === 'Secret Rare' && c.d >= 201104 && c.d < 201401 && c.sp?.length && a[0] >= 0 && (key === 'carved' || (key === 'upright' && a[1] < 3))) out.mark = [.493, 1.03, .0292, key === 'carved' || a[1] ? -2 : -1];
+  if (key === 'carved') a[1] = c.area?.through ? 4 : c.area?.subject === 'foil' ? 3 : /Shiny Vault$/.test(set) && c.rarity !== 'Secret Rare' && c.sp?.length ? 2 : c.d < 201612 || (/Alternate Art/.test(set) && /\bEX\b|\bXY\d/.test(c.name)) ? 1 : 0;
   if (key === 'web' && set === 'Cosmic Eclipse' && c.rarity === 'Secret Rare') a[1] = 1;
+  if (key === 'web' && c.rarity === 'Prism Rare') a[1] = 2;
   if (key === 'gold') a[1] = c.d < 201402 || c.d > 201912 ? 0 : c.d < 201612 ? 1 : 2;
   if (key === 'bigsign' && a[0] < 0) { const own = SIGNS.indexOf((/^(\w+) Energy/.exec(c.name ?? '')?.[1] ?? '').toLowerCase()); a[0] = own >= 0 && own < 11 ? own : 11; } // basic Energy: its own sign; Trainers: the ball
   if (key === 'balls') a[1] = set === 'Unseen Forces' ? 1 : 0;
-  // Which cosmos: 1 the round one since Legendary Treasures' blisters of November 2013 (elitefourum.com, topics 12952 and 44165), -1 the one of little squares since fall 2023 (topics 49697 and 60145): all cards of the sets since then, and promos by their product number. On holos made for the e-Reader the code's lines in the border are foil: 2 left and below, 3 only below (scans).
-  if (key === 'cosmos') a[1] = +c.pid >= 515000 || (c.d >= 202303 && !/ (Promos|Energies)$/.test(set)) ? -1 : c.d >= 201311 ? 1 : rev || c.area?.kind === 'reverse' ? 0 : /^(Expedition|Aquapolis|Skyridge)/.test(set) ? 2 : /^(Sandstorm|Dragon)$/.test(set) || (set === 'Nintendo Promos' && c.d < 200410) ? 3 : 0;
+  // Which cosmos: 0 the old one, 4 the finer one since Arceus and HeartGold & SoulSilver (no scan of those shows the old piece any more; elitefourum.com, topic 44165, posts 10 and 18), 1 the round one since Legendary Treasures' blisters of November 2013 (topics 12952 and 44165), -1 the finer one again, now on bare foil, since 2023 (topics 49697 and 60145, with a table of all cards: 24 of 2023 exist with both foils, Espathra 10, Paldean Wooper 41 and Rotom 70 only with the round one) and in the Prize Packs with older cards that came after it. On holos made for the e-Reader the code's lines in the border are foil: 2 left and below, 3 only below (scans).
+  if (key === 'cosmos') a[1] = (c.d >= 202303 && !/^(491185|497061|512049)$/.test(c.pid)) || (+c.pid >= 515000 && /Play! Pok|Pixel/.test(c.variant)) ? -1 : c.d >= 201311 ? 1 : c.d >= 200911 ? 4 : rev || c.area?.kind === 'reverse' ? 0 : /^(Expedition|Aquapolis|Skyridge)/.test(set) ? 2 : /^(Sandstorm|Dragon)$/.test(set) || (set === 'Nintendo Promos' && c.d < 200410) ? 3 : 0;
+  if (key === 'cosmos') { const o = layOf(c, a[3], PIECE(a[1])); out.lay = o.lay; if (o.mirrored) a[3] += 1; } // where the foil lies on the card
+  if (key === 'starlight') { if (c.d > 201000) a[1] = 9; else { const o = starsOf(c, a[3]); out.lay = o.lay; a[1] = o.way; a[3] = o.skew; } } // 9: Evolutions, whose foil only looks like the old one
   if (key === 'rainbow' && /^(Expedition|Aquapolis|Skyridge)/.test(set)) a[1] = 2; // on their reverse holos too, as photos of Expedition show
   if (key === 'rainbow' && set === 'Neo Destiny') a[1] = 1;
   // The ball with the symbol on the holo Energy of Emerald, Holon Phantoms and Power Keepers is flat (scans): how big it is.
@@ -69,7 +80,8 @@ export function foilFx(c) {
   if (key === 'firework') a[1] = c.sp?.length === 0 ? 0 : 1; // the yellow frame around a Pokémon's picture stays flat
   // Gold Stars and crystal cards are foil under the text too, but weaker there: the box is printed more thickly (scans of Raikou, Rayquaza, Lugia and Charizard).
   if (/^(cosmos|rainbow)$/.test(key) && c.area?.kind === 'full' && c.area.subject && c.d >= 200301 && c.d < 200703 && c.sp?.length !== 0) a[2] = .28;
-  if (key === 'symbols') { a[1] = c.d >= 201702 ? 1 : 0; if (a[0] < 0) a[0] = 11; }
+  if (key === 'symbols' && a[0] < 0) a[0] = 11;
+  if ((key === 'symbols' || key === 'bigsign') && c.tags?.includes('special-energy')) { a[0] = 8; a[1] = key === 'symbols' && /^Double /.test(c.name) ? 2 : 1; if (key === 'bigsign' && c.area?.edge) a[2] = .922 / (c.area.edge[2] - c.area.edge[0]); } // special Energy: coins with the star of Colorless. 2: two signs at the top right; a[2]: how much of the border the picture shows
   if (key === 'chevron' && a[0] < 0) a[0] = SIGNS.indexOf(/^(\w+) Energy\b/.exec(c.name)?.[1].toLowerCase()); // basic Energy has its own type in the tiles
   if (key === 'tiles' && c.tags?.includes('special-energy')) { a[0] = 8; a[1] = 1; } // special Energy has the mosaic of Colorless, lower down and only behind the text
   if (key === 'chains' && c.tags?.includes('basic-energy')) a[1] = 1;
@@ -113,6 +125,7 @@ const SIGN = {
   darkness: 'M9.3 6.1C6.3 7 4.2 9.7 4.2 12.9C4.2 16.8 7.7 19.7 12 19.7S19.8 16.8 19.8 12.9C19.8 9.7 17.7 7 14.7 6.1A3.4 3.4 0 1 1 9.3 6.1z',
   metal: 'M6 6.2H8.9L9.8 8H7L5.8 10.4L7.1 12.9H4.8L3.6 10.4zM18 6.2H15.1L14.2 8H17L18.2 10.4L16.9 12.9H19.2L20.4 10.4zM9.1 16.8L8 18.4L9.3 21H14.7L16 18.4L15 16.8L13.6 19H10.4zM8.2 10.1H15.9L12 17z',
   colorless: 'M12 3.8Q12.7 8 13.6 9.5Q16.5 9.6 19.7 8.3Q17 10.6 15.9 12.7Q17 15 19.7 17.2Q16.5 15.9 13.6 16Q12.7 17.5 12 21.7Q11.3 17.5 10.4 16Q7.5 15.9 4.3 17.2Q7 15 8.1 12.7Q7 10.6 4.3 8.3Q7.5 9.6 10.4 9.5Q11.3 8 12 3.8z',
+  fairy: 'M11.75 4.6C12.2 6.9 13.4 7.8 16.7 7.9C13.9 9 12.6 11.4 11.75 15.5C10.9 11.4 9.6 9 6.8 7.9C10.1 7.8 11.3 6.9 11.75 4.6zM6.2 6.3C2.6 8.6 1.9 14 5 17.3C6.8 19.3 9 20.6 11.5 21.2C11.6 17.8 10.4 16.2 8 14.8C5 13.1 4 10.2 6.2 6.3zM17.3 6.3C20.9 8.6 21.6 14 18.5 17.3C16.7 19.3 14.5 20.6 12 21.2C11.9 17.8 13.1 16.2 15.5 14.8C18.5 13.1 19.5 10.2 17.3 6.3z',
   dragon: 'M17.5 8.8C15.5 6 13.2 5 10.6 5C6.7 5 4.1 7.8 4.1 11.4C4.1 16.2 8.8 20.5 14 20.5C16.7 20.5 18.7 19.2 19.4 17.2L10 9C10.3 11 10.8 13 11.5 15.1C9.3 13.8 7.9 11.8 7.9 9.9C7.9 7.8 9.6 6.5 12 6.5C14.2 6.5 16 7.2 17.5 8.8zM12.9 13.6L15.9 15.9L13.4 15.6z',
 };
 const CELL = 128, ACROSS = 8, DOWN = 4;
@@ -128,7 +141,6 @@ function drawings(g) {
   const BARS = 'M1.2 10.9H7.66A4.7 4.7 0 0 1 16.34 10.9H22.8L23 12H15.43A3.5 3.5 0 0 0 8.57 12H1zM1 13.4H8.57A3.5 3.5 0 0 0 15.43 13.4H23L22.8 14.5H16.34A4.7 4.7 0 0 1 7.66 14.5H1.2zM9.9 12.7a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0z', BALL = 'M1.2 10.9H7.66A4.7 4.7 0 0 1 16.34 10.9H22.8L23 12H15.43A3.5 3.5 0 0 0 8.57 12H1zM1 13.4H8.57A3.5 3.5 0 0 0 15.43 13.4H23L22.8 14.5H16.34A4.7 4.7 0 0 1 7.66 14.5H1.2zM9.9 12.7a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0zM2.6 15.8H6.98A5.9 5.9 0 0 0 17.02 15.8H21.4A9.9 9.9 0 0 1 2.6 15.8z';
   return {
     ...Object.fromEntries(Object.entries(SIGN).map(([k, d]) => [k, () => real(d)])),
-    fairy() { fill('M12 9C9.500 2 2.500 2.500 2.500 8c0 4 4 5.500 7.500 5C7 15 5.500 18.500 7.500 22c2.700-1.200 4.200-4 4.500-7.500.3 3.500 1.800 6.300 4.500 7.500 2-3.500.5-7-2.500-9 3.500.5 7.500-1 7.500-5 0-5.500-7-6-9.500 1z'); fill(disc(12, 11.5, 1.5), 0); },
     ball() { ball(); }, master() { ball('M9.600 7V3.900l2.400 2 2.400-2V7'); fill(disc(6.300, 7, 1.700)); fill(disc(17.700, 7, 1.700)); },
     R() { disc12('M2.4 3.8H15C19 3.8 21.4 6.5 21.4 10C21.4 13 20.3 15 18.5 16L21.3 22.2H15.8L12.7 17H8.1V22.2H2.4zM8.1 8.9V11.9H13.6A1.5 1.5 0 0 0 13.6 8.9z'); },
     burst() { for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832 + .17 * (i % 3), r = [10.5, 7, 8.8][i % 3], s = 2.200; line(`M${12 + Math.sin(a) * s} ${12 - Math.cos(a) * s}L${12 + Math.sin(a) * r} ${12 - Math.cos(a) * r}`, .8); } fill(disc(12, 12, 1.4)); },
@@ -137,9 +149,20 @@ function drawings(g) {
     quick() { disc12(BARS, 'M7.8 3.8L9.6 6.2L12 4.5L14.3 6.2L16.2 3.8L19.8 6.6L17.6 8.6L18.8 9.6H17.02A5.9 5.9 0 0 0 6.98 9.6L4.2 6.6zM5.2 15.8L6.4 16.8L4.2 18.8L7.8 21.6L9.6 19.3L12 21L14.3 19.3L16.2 21.6L19.8 18.8L17.6 16.8L18.8 15.8H17.02A5.9 5.9 0 0 1 6.98 15.8z'); }, dusk() { disc12(BARS + 'M10.75 12.7a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0z', 'M6.6 9.8A5.47 5.47 0 0 1 17.4 9.8H17A5.9 5.9 0 0 0 7 9.8zM6.6 15.6A5.47 5.47 0 0 0 17.4 15.6H17A5.9 5.9 0 0 1 7 15.6zM8.7 3.5Q12 2.2 15.3 3.5Q12 4.9 8.7 3.5zM8.7 22Q12 20.5 15.3 22Q12 23.3 8.7 22zM2.7 9.8H4.7L3.6 7.4zM19.3 9.8H21.3L20.4 7.4zM2.7 15.8H4.7L3.8 18.1zM19.3 15.8H21.2L20.2 18z'); },
   };
 }
+// One sign alone, as it was drawn from 2011 to 2019, for the large ones behind the text. Its box of 24 fills the canvas; blurred a little, like the sheet.
+const large = new Map();
+function largeSign(type) {
+  if (large.has(type)) return large.get(type);
+  const c = document.createElement('canvas'), W = c.width = c.height = 512, g = c.getContext('2d'), p = new Path2D(DRAWN[type] ?? SIGN[type]); g.fillStyle = '#000'; g.fillRect(0, 0, W, W); g.setTransform(W / 24, 0, 0, W / 24, 0, 0); g.fillStyle = '#fff'; g.fill(p, 'evenodd'); g.globalCompositeOperation = 'lighten'; g.lineJoin = 'round';
+  for (const [w, v] of [[.30, 51], [.18, 89]]) { g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = w; g.stroke(p); } // the edge outside, falling from half
+  large.set(type, c); return c;
+}
 export function signSheet(c, W) {
   const x = c && foilFx(c), [n, kind] = x?.a ?? []; if (x?.key === 'tiles') return mosaicSheet(SIGNS[n], SIGN[SIGNS[n]], W);
+  if (x?.key === 'symbols' || x?.key === 'bigsign') return typeSheet(x.key === 'symbols' ? 'stickers' : 'large', kind ? 'coin' : SIGNS[n], SIGN[SIGNS[n]], W);
+  if (x?.key === 'cosmos') return cosmosSheet(PIECE(kind), W); if (x?.key === 'starlight' && kind < 9) return starSheet(W);
   if (x?.key === 'parallel') return ballSheet(kind, kind === 1 ? SIGNS[n] : n === 20 ? 'Master Ball' : 'Poké Ball', g => { if (n < 11) g.scale(1 / 1.15, 1 / 1.15); g.translate(-12, -12); drawings(g)[SIGNS[n]](); }, W);
+  if (x?.mark?.[3] < 0) return largeSign(SIGNS[n]);
   if (sheet) return sheet;
   sheet = document.createElement('canvas'); sheet.width = CELL * ACROSS; sheet.height = CELL * DOWN;
   const g = sheet.getContext('2d', { willReadFrequently: true }), DRAW = drawings(g); g.fillStyle = '#000'; g.fillRect(0, 0, sheet.width, sheet.height);
@@ -178,13 +201,13 @@ export function maskOf(c) {
   return outlines.get(pid);
 }
 // How it counts in the shader. The big flakes of cracked ice and confetti show through a little.
-export const maskedAs = c => c.area.subject === 'foil' ? 2 : ART[patternOf(c)]?.through ?? 1.04;
+export const maskedAs = c => c.area.subject === 'foil' ? 2 : c.area.through ?? ART[patternOf(c)]?.through ?? 1.04;
 
 // ── the shader ── u: a point of the card, in card widths from its top left. H: from there to the light, also in card widths, flattened far away.
 // Each pattern gives the light it sends back (rgb) and its own tone when nothing shines on it (a, 1 for none).
 export const FOILFX = `
   #ifdef GEM
-  uniform vec4 gem;
+  uniform vec4 gem, gem2;
   #endif
   #ifdef LOUD
   uniform vec2 loud; // as at the end of foiled
@@ -192,16 +215,21 @@ export const FOILFX = `
   #else
   #define fxSay 0.
   #endif
-  uniform float gild, stampColor, masked; uniform vec4 fxa, stampBox, mark; uniform sampler2D signs, stamp;
+  uniform float gild, stampColor, masked; uniform vec4 fxa, stampBox, mark, lay; uniform sampler2D signs, stamp;
   float fxSilver = 1.; // where the silver of loud lies on a dark card (parallel): only on the ball
   vec3 fxTop = vec3(0.); // light of what's pressed on top of the ink: that shines everywhere, also where the print is solid
   float fxHalf = 0.; // how much of the bare foil in the right half of Ancient and Future cards is here (foilAt)
   float fxK = 1., fxW; // screen pixels to one of the card's, for soft edges; the card's width in screen pixels
   float fxH(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float fxDown(float a, float b, float x){ return 1. - smoothstep(b, a, x); }
+  // Cards for the e-Reader: the lines in the yellow border are bare foil (x; left: also those on the left), and the e in the corner is foil under blue ink (y). z: how much the ink takes from the light there, which bare foil doesn't have. (photos of nine reverse holos of Expedition and of Flareon H7)
+  vec3 fxCode(vec3 c, vec2 u, float left){ float ink = max(c.r, max(c.g, c.b)), words = max(smoothstep(.62, .72, u.y), fxDown(.16, .11, u.y)), dark = max(fxDown(.70, .54, c.g), smoothstep(.45, .62, c.b));
+    left *= step(.018, u.x) * step(u.x, .112) * step(.03, u.y) * (1. - step(.335, u.y) * step(u.y, .79)) * step(u.y, 1.262); float below = step(1.325, u.y) * step(.45, u.x) * step(u.x, .985) * step(u.y, 1.387), e = step(.008, u.x) * step(u.x, .172) * step(1.277, u.y) * step(u.y, 1.372);
+    return vec3(max(left, below) * dark, e * dark, mix(.55 + .45 * smoothstep(.16, .50, ink), .12 + .72 * smoothstep(.32, .80, ink), words)); }
   vec3 fxSpec(float t){ vec3 k = clamp(abs(fract(t + vec3(0., .667, .333)) * 6. - 3.) - 1., 0., 1.); return k * .9 + .1; }
   float fxLit(float x, float w){ return smoothstep(1. - w, 1., abs(fract(x) * 2. - 1.)); }
   float fxNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(fxH(i), fxH(i + vec2(1., 0.)), f.x), mix(fxH(i + vec2(0., 1.)), fxH(i + 1.), f.x), f.y); }
+  float fxTri(vec2 p, vec2 a, vec2 b, vec2 c){ vec2 x = normalize(b - a), y = normalize(c - b), z = normalize(a - c); return min(min(x.x * (p.y - a.y) - x.y * (p.x - a.x), y.x * (p.y - b.y) - y.y * (p.x - b.x)), z.x * (p.y - c.y) - z.y * (p.x - c.x)); } // how far inside a triangle (corners the way a clock goes, y down)
   mat2 fxTurn(float a){ float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
   // One sign of the sheet; q runs from -.5 to .5 over it, px is its width in pixels.
   float fxSign(vec2 q, float i, float px){
@@ -222,6 +250,14 @@ export const FOILFX = `
   // On basic Energy: the ball in the middle and the bar above it, but not its letters. The white rays let less through.
   float fxBall(vec3 c, vec2 u){ float lo = min(c.r, min(c.g, c.b)); return max(fxDown(.245, .239, length(u - vec2(.5, .868))), max(step(u.y, .128) * smoothstep(.45, .72, lo), .55 * smoothstep(.70, .95, lo))); }
   // Ink on metal: light goes through it twice, so colors get deeper where it shines, not grayer.
+  // Trainers and special Energy, reverse holo: the bars that aren't foil. fxa.y 4: Trainers of Diamond & Pearl to Arceus, the field with the word TRAINER, but not its letters. 5: special Energy of that time, the whole bar at the top but the word ENERGY. 6: special Energy of HeartGold & SoulSilver,
+  // the bar from the slant on, and the one at the bottom. 7: Trainers of that time, the bar from the slant on. 8: Trainers of Black & White, the bar from the slant on, the name and the rule at the bottom. (scans of Energy Search 117, Roseanne's Research, Cynthia's Feelings, Darkness Energy 119, 99 and 86, Double Colorless Energy 103, Energy Switch 91 and 94, crystalcommerce.com)
+  float fxHead(vec3 c, vec2 u){ if (fxa.y < 3.5) return 0.; float l = dot(c, vec3(.3, .59, .11)), bar = step(.036, u.y) * fxDown(.133, .129, u.y);
+    if (fxa.y < 4.5) { float e = .645 - .080 * smoothstep(.055, .134, u.y); return bar * fxDown(e + .003, e - .003, u.x) * (1. - .45 * fxDown(.030, .018, abs(u.y - .091)) * smoothstep(.055, .080, u.x) * fxDown(.540, .400, u.x)); }
+    if (fxa.y < 5.5) return bar * (1. - step(u.x, .455) * fxDown(.80, .62, l));
+    if (fxa.y < 6.5) { float e = .590 - .140 * smoothstep(.045, .128, u.y); return max(bar * smoothstep(e - .003, e + .003, u.x), smoothstep(1.281, 1.285, u.y) * step(u.y, 1.352)); }
+    if (fxa.y < 7.5) { float e = .618 - .105 * smoothstep(.050, .124, u.y); return step(.040, u.y) * fxDown(.127, .123, u.y) * smoothstep(e - .003, e + .003, u.x); }
+    vec2 q = abs(u - vec2(.5, .180)) - vec2(.435, .038), r = abs(u - vec2(.5, 1.245)) - vec2(.430, .055); float e = .690 - .125 * smoothstep(.045, .120, u.y), tab = step(.040, u.y) * fxDown(.133, .129, u.y) * smoothstep(e - .003, e + .003, u.x); return max(tab, max(fxDown(.002, -.002, max(q.x, q.y)), fxDown(.002, -.002, max(r.x, r.y)))); }
   vec3 fxDeep(vec3 c, float k){ vec3 s = c / max(max(c.r, max(c.g, c.b)), .01); return mix(vec3(1.), s * s, k); }
   // Rainbow streaks at odd distances from the light, as on mirror foil.
   vec3 fxBeams(float x, float w){ float i = floor(x), r = fxH(vec2(i, 3.1)), k = (fract(x) - .32 - .36 * r) / (w * (.55 + .7 * r)), b = max(0., 1. - k * k); return fxSpec(.38 + .42 * k) * b * (.35 + .65 * fxH(vec2(i, 7.7))); }
@@ -257,6 +293,8 @@ export const FOILFX = `
   float fxBar(vec2 u){ return fxa.z < 1.5 ? 0. : max(fxDown(.0225, .0205, abs(u.y - .6815)) * fxDown(.964, .960, u.x + max(0., u.y - .672) * 1.1) * fxDown(-.044, -.047, -u.x - max(0., u.y - .690) * .8), fxDown(.196, .190, u.x + (u.y - .042) * .8) * fxDown(.0245, .0225, abs(u.y - .064))); }
   // White letters are opaque ink: they stay white also where nothing shines.
   vec3 fxLetters(vec3 c, vec3 lit, vec2 u){ return mix(lit, max(lit, c), smoothstep(.90, .98, min(c.r, min(c.g, c.b))) * max(smoothstep(.70, .74, u.y), fxDown(.15, .12, u.y))); }
+  // Opaque ink on a dull or dark ground: white letters, the energy symbols.
+  float fxInk(vec3 c){ float lo = min(c.r, min(c.g, c.b)), hi = max(c.r, max(c.g, c.b)); return max(smoothstep(.55, .78, lo), smoothstep(.40, .55, hi - lo)); }
   // The same streaks paler, with a white middle, as they are on mirror foil in the hand.
   vec3 fxSoft(float x, float w){ vec3 b = fxBeams(x, w); return mix(b, vec3(max(b.r, max(b.g, b.b))), .30); }
   // Dots of one size of grid: each has its own angle, so each lights up at its own moment.
@@ -271,12 +309,19 @@ export const FOILFX = `
     float l = max(0., 1. - d * d), zone = .22 + .78 * fxLit(dot(H, vec2(.55, .30)) * .9 + .35 * fxNoise(u * 2.3 + 17.) - .08, .95);
     l = 1. - d * d * d * d; l *= step(abs(d), 1.); return fxSpec(.03 + s * .76) * l * zone * (.80 + .60 * rag) + .20 * vec3(max(0., 1. - d * d * 3.)) * zone * zone;
   }
-  // Grooves of full art cards, about 100 to a card's width. x: the groove (0 to 1), y: which way it leans there. kind: 0 with facets like splinters, as behind the Pokémon on full art GX, 1 with zigzags, as on rainbow rares, 2 bows alone.
+  // Grooves of full art cards, 150 to a card's width (.0055 to .008 apart on scans of eleven cards of 2014 to 2019). x: the groove (0 to 1), y: which way it leans there. They run in bows; kind 1: some in zigzags, as on rainbow rares. On the frame they slant. kind -1: with small waves, as on the ground of Professor Juniper 116 and Gyarados 114.
   vec2 fxCarve(vec2 u, float kind){
-    float n = fxNoise(u * 2.3 + fxa.w * 9.), n2 = fxNoise(u * 5.1 + 7.), rim = step(min(min(u.x, 1. - u.x), min(u.y, 1.397 - u.y)), .038), far = clamp(104. / fxW * 2.6 - .35, 0., 1.), zig = step(.5, kind) * step(kind, 1.5), z = zig * step(.52, n) * .010 * abs(fract(u.x * 21. + n * 3.) * 2. - 1.);
-    vec2 f = u / .19 + .22 * vec2(fxNoise(u * 4.), fxNoise(u * 4. + 9.)), id = floor(f), g = fract(f); id.x += step(g.x, g.y) * 17.; float c = fxH(id + 2.) * 3.1416, facet = step(kind, .5) * step(.45, n2) * (1. - rim);
-    float k = rim > .5 ? (u.x * .64 + u.y * .77) * 104. : facet > .5 ? dot(u, vec2(cos(c), sin(c))) * 104. : (u.x * .38 + u.y * .92 + .36 * n + .06 * n2 + z) * 104.;
-    return vec2(mix(.5 + .5 * cos(6.2832 * k), .5, far), rim > .5 ? .4 : facet > .5 ? c * .55 : n * 1.6 + z * 30.);
+    float n = fxNoise(u * 2.3 + fxa.w * 9.), n2 = fxNoise(u * 5.1 + 7.), rim = step(min(min(u.x, 1. - u.x), min(u.y, 1.397 - u.y)), .038), far = clamp(150. / fxW * 2.6 - .35, 0., 1.), z = max(kind, 0.) * step(.60, n) * .006 * abs(fract(u.x * 30. + n * 3.) * 2. - 1.);
+    float k = rim > .5 ? (u.x * .64 + u.y * .77) * 150. : (u.x * .38 + u.y * .92 + .36 * n + .09 * n2 + z) * 150. + min(kind, 0.) * .26 * sin(u.x * 150. + n * 6.);
+    return vec2(mix(.5 + .5 * cos(6.2832 * k), .5, far), rim > .5 ? .4 : n * 1.6 + n2 * .5 + z * 40.);
+  }
+  // Soft fields of light beside each other, the whole rainbow within a bit more than half a card (scans of Articuno 132 and Professor Juniper 116), none of them white. way: across them.
+  vec3 fxFields(vec2 u, vec2 H, vec2 way){ float s = dot(H, way), n = fxNoise(u * vec2(1.7, 1.1) + fxa.w * 9. + 3.); return fxSpec(s * (fxa.y > 3.5 ? 1.15 : 1.65) + .26 * n + fxa.w) * (.34 + .66 * fxLit(s * .85 + .30 * n + .10, 1.)); }
+  // Splinters between straight lines of three directions, .055 to .15 card widths across: which one this is, and how far its nearest edge is, in card widths.
+  vec3 fxSplinter(vec2 v, out float edge){
+    vec3 a = vec3(dot(v, vec2(.93, .37)) * 18.9, dot(v, vec2(-.28, .96)) * 16.7, dot(v, vec2(.76, -.65)) * 13.9) + vec3(.3, .7, .1), i = floor(a), q = floor(a + .5), d = abs(a - q);
+    i -= 1. - step(.40, vec3(fxH(vec2(i.x, 1.7)), fxH(vec2(i.y, 4.1)), fxH(vec2(i.z, 8.3)))); // four in ten lines are left out, so the pieces differ in size
+    d += step(vec3(fxH(vec2(q.x, 1.7)), fxH(vec2(q.y, 4.1)), fxH(vec2(q.z, 8.3))), vec3(.40)); d /= vec3(18.9, 16.7, 13.9); edge = min(d.x, min(d.y, d.z)); return i;
   }
   // Narrow beams, each in a color of its own.
   vec3 fxRays(float x, float w){ vec3 b = fxBeams(x, w); return max(b.r, max(b.g, b.b)) * mix(vec3(1.), fxSpec(fxH(vec2(floor(x), 5.3)) + fxa.w * 3. + (fract(x) - .5) * .9), .72); }
@@ -359,7 +404,7 @@ ${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = 
     // Black ink hides the foil, so letters stay dark; in the picture some light gets through.
     float words = WORDS > .5 ? 1. : max(smoothstep(.62, .72, u.y), fxDown(.16, .11, u.y)), ink = max(c.r, max(c.g, c.b));
     #ifdef GEM
-    vec2 in1 = step(gem.xy, p / size) * step(p / size, gem.zw); words *= 1. - in1.x * in1.y; // the letters there are light, the ground is foil under black
+    vec2 in1 = step(gem.xy, p / size) * step(p / size, gem.zw); words *= 1. - in1.x * in1.y * step(gem2.z, 1.5); // the letters there are light, the ground is foil under black
     #endif
     #ifdef HALF
     words *= 1. - .85 * fxHalf * step(.11, u.y); // not on the HP
@@ -378,7 +423,9 @@ ${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = 
     { vec3 T = min(fxTop * pool, vec3(.95)); float t = max(T.r, max(T.g, T.b)); c = (1. - (1. - c) * (1. - T)) * (1. - (t - T) * white * .45); }
     #ifdef FXMORE
     float gold = fxLit(h.x * .35 + h.y * .3 + u.x * .9, 1.);
-    if (mark.z > .001) { float s = fxSign((u - mark.xy) / mark.z, mark.w, mark.z * fxW); c = mix(c, fxDodge(c * .46, F * .9 + vec3(.04 + .30 * gold) * mix(vec3(1.), fxSpec(H.y + H.x), .4) * close), s * .88); } // bare foil under the text: darker than the paper, with the pattern in it (photos of Primeape, Pidgeot and Medicham)
+    if (mark.z > .001) { if (mark.w < 0.) { // printed thinly over the foil, a sixth darker than the paper: smooth, or with wavy upright ribs (photos of Pikachu 115 and Emboar 100)
+        vec2 q = (u - mark.xy) / mark.z * vec2(1., .948) / 24.; float ribbed = step(mark.w, -1.5), s = smoothstep(.12, .62, texture2D(signs, vec2(.5 + q.x, .4708 - q.y)).r) * step(max(abs(q.x), abs(q.y)), .5) * (1. - .85 * smoothstep(.72, .88, min(c.r, min(c.g, c.b)))), far = clamp(105. / fxW * 2.6 - .35, 0., 1.), rib = ribbed > .5 ? mix(.5 + .5 * cos(6.2832 * (u.x + .0045 * abs(fract(u.y / .024) * 2. - 1.)) / .0095), .5, far) : .5, near = exp(-dot(h, h) * 12.); c = mix(c, fxDodge(c * (.77 + (.02 + .06 * near) * (rib - .5)), F * (ribbed > .5 ? .20 + .22 * near * rib : .55) + .36 * near * pow(rib, 5.) * ribbed * vec3(1., .74, .45)), s * .94); }
+      else { float s = fxSign((u - mark.xy) / mark.z, mark.w, mark.z * fxW); c = mix(c, fxDodge(c * .46, F * .9 + vec3(.04 + .30 * gold) * mix(vec3(1.), fxSpec(H.y + H.x), .4) * close), s * .88); } } // bare foil under the text: darker than the paper, with the pattern in it (photos of Primeape, Pidgeot and Medicham)
     if (gild > .5 && u.y > .036 && u.y < .108 && u.x > .045 && u.x < .875) { float l = dot(c, vec3(.3, .59, .11)); c = mix(c, vec3(.93, .80, .28) * (.62 + .62 * gold * close) + .12 * gold, gild > 1.5 && (gild < 2.5 || u.x > .64) ? smoothstep(.70, .84, l) : fxDown(.52, .30, l)); }
     if (stampBox.z > .001) { vec2 q = (p / size - stampBox.xy) / (stampBox.zw - stampBox.xy); vec4 s = texture2D(stamp, vec2(q.x, 1. - q.y)); s.a *= step(abs(q.x - .5), .5) * step(abs(q.y - .5), .5); float l = dot(s.rgb, vec3(.3, .59, .11)), b2 = fxLit(l * .6 + h.x * .5 + h.y * .4, 1.);
       vec3 ink = mix(vec3(smoothstep(.12, .70, l) * .50), s.rgb * (stampColor > 1.5 ? .86 : .62), min(stampColor, 1.)); c = mix(c, fxDodge(ink, (F * (stampColor < .5 ? .70 : .62) + .22 * b2 * close) * (stampColor > 1.5 ? .22 : 1.)), s.a); }
@@ -393,9 +440,6 @@ export const AREA = `
   vec3 inked(vec4 t, vec3 lit){ return mix(lit, t.rgb, .92 * (1. - smoothstep(.984, .998, t.a)) * step(.9, t.a)); }
   #ifdef BADGE
   uniform vec3 disc; // the round badge with the stage before: its middle and radius
-  #endif
-  #ifdef GEM
-  uniform vec4 gem2;
   #endif
   #ifdef THIRTY
   uniform vec2 thirty; // the middle of the stamp: a head and two ears
@@ -428,7 +472,8 @@ export const AREA = `
     #endif
     #ifdef GEM // Prism Star: the rule under the picture is foil too, and a diamond behind the text, but not the star in it, nor the bar with weakness and retreat
     vec2 g = abs(p - gem2.xy) / gem2.zw, t = g * vec2(1.96, 1.52); float star = min(min(t.x + t.y * 3.1, t.y + t.x * 3.1), 1.45 * (max(t.x, t.y) + 2.3 * abs(t.x - t.y)));
-    m = max(m, within(p, gem, s)); m = max(m, fxDown(1.01, .98, g.x + g.y) * smoothstep(.98, 1.04, star) * (1. - within(p, vec4(0., gem2.y + gem2.w * .53, 1., gem2.y + gem2.w * .68), s)));
+    float lean = gem2.z > 2.5 ? gem2.w : 0.; if (lean > 0.) m *= 1. - smoothstep(area.w - .07, area.w, p.y); // Ancient Traits: the picture fades out behind the attacks
+    m = max(m, within(p, gem, s) * (lean > 0. ? smoothstep(-s, s, p.x - gem.x - lean * (gem.w - p.y) / (gem.w - gem.y)) : 1.)); m = max(m, fxDown(1.01, .98, g.x + g.y) * smoothstep(.98, 1.04, star) * (1. - within(p, vec4(0., gem2.y + gem2.w * .53, 1., gem2.y + gem2.w * .68), s)));
     #endif
     // The subject, from the card's outline (see maskOf). masked: 0 none, 1 it isn't foil, up to 1.5 when some of the pattern shows through the white under it, 2 only it is foil.
     if (masked > .5) { vec2 q = (p - maskAt.xy) / (maskAt.zw - maskAt.xy); float low = maskAt.x < .001 && (maskAt.w > .56 || (maskAt.w > .49 && maskAt.w < .50)) && maskAt.w < .9 ? 1.25 : 1.; if (min(q.x, q.y) > 0. && q.x < 1. && q.y < low) { float k = smoothstep(.28, .72, texture2D(mask, vec2(q.x, min(q.y, .99))).r) * (low > 1. ? 1. - smoothstep(.95, 1.25, q.y) : 1.); m *= masked < 1.995 ? 1. - k * (2. - masked) : k; } }
@@ -454,7 +499,7 @@ export const GLOSS = `
 export function foilUniforms(c) {
   const a = c.area, b = a.badge, f = foilFx(c), none = [0, 0, 0, 0], thirty = f.n ? stampOf(c) : null;
   return { kind: { none: 0, window: 1, frame: 2, reverse: 3, full: 4 }[a.kind], area: a.box, edge: a.edge, corner: b ? [b.x, b.y, b.at === 'top' ? 1 : 2, b.top ?? 0] : a.round ? [...a.round, 3, 0] : none, strip: b?.strip ?? 0, ...(b?.disc && { disc: b.disc }), masked: 0, maskAt: a.at ?? [0, 0, 1, 1],
-    fx: f.n, fxa: f.a, gild: f.gild, mark: f.mark ?? none, stampBox: f.stamp?.box ?? none, stampColor: f.stamp?.color ?? 0, stampUrl: f.stamp?.url ?? null, ...(a.gem && { gem: a.gem.slice(0, 4), gem2: a.gem.length > 4 ? a.gem.slice(4) : [-9, -9, 1, 1] }), ...(thirty && { thirty }), defines: { FX: f.n, ...((f.stamp || f.mark || f.gild) && { FXMORE: 1 }), ...(a.gem && { GEM: 1 }), ...(a.half && { HALF: 1 }), ...(b?.disc && { BADGE: 1 }), ...(thirty && { THIRTY: 1 }) } };
+    fx: f.n, fxa: f.a, ...(f.lay && { lay: f.lay }), gild: f.gild, mark: f.mark ?? none, stampBox: f.stamp?.box ?? none, stampColor: f.stamp?.color ?? 0, stampUrl: f.stamp?.url ?? null, ...(a.gem && { gem: a.gem.slice(0, 4), gem2: a.gem.length > 4 ? a.gem.slice(4) : [-9, -9, 1, 1] }), ...(thirty && { thirty }), defines: { FX: f.n, ...((f.stamp || f.mark || f.gild) && { FXMORE: 1 }), ...(a.gem && { GEM: 1 }), ...(a.half && { HALF: 1 }), ...(b?.disc && { BADGE: 1 }), ...(thirty && { THIRTY: 1 }) } };
 }
 
 // ── one card on a canvas of its own ── For the opened card, over its picture. null without WebGL: then the foil made with CSS stays.
@@ -478,7 +523,7 @@ export function foilView() {
   const place = k => { if (!now.at.has(k)) now.at.set(k, gl.getUniformLocation(now.prog, k)); return now.at.get(k); }, put = (k, v) => Array.isArray(v) ? gl[`uniform${v.length}fv`](place(k), v) : gl.uniform1f(place(k), v);
   const texture = unit => { const t = gl.createTexture(); return image => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     if (image) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    const mips = !!image && (!!two || !(image.width % 512 || image.height % 512)); if (mips) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [['MIN_FILTER', mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); }; };
+    const mips = !!image && (!!two || !(image.width % 512 || image.height % 512)); if (mips) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [['MIN_FILTER', mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', image?.repeats ? gl.REPEAT : gl.CLAMP_TO_EDGE], ['WRAP_T', image?.repeats ? gl.REPEAT : gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); }; };
   const map = texture(0), signs = texture(1), stamp = texture(2), outline = gl.createTexture(); let sheet = null; stamp(null);
   gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, outline); for (const [k, v] of [['MIN_FILTER', gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 1, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array(1));
   return {

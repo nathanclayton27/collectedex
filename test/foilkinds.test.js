@@ -30,8 +30,10 @@ const PROVEN = [
   // photos of those very cards at TCGplayer (28 December 2026): smooth foil in Steam Siege's two Trainers, though its Pokémon have signs; dots over the tiles on Friends in Paldea, none on Professor's Research beside it
   ['mirror', 'Steam Siege', 201608, 'League Cup · Reverse Holo', '103/114'], ['mirror', 'Steam Siege', 201608, 'Regional Championships · Staff · Reverse Holo', '104/114'], ['symbols', 'Steam Siege', 201608, 'Pokémon League · 1st Place · Reverse Holo', '15/114'], ['cosmos', 'Prismatic Evolutions', 202501, 'Professor Program stamp · Reverse Holo', '109/131'], ['tiles', 'Prismatic Evolutions', 202501, 'Professor Program stamp · Reverse Holo', '122/131'],
   ['cosmos', 'Rebel Clash', 202005, 'Rebel Clash stamp · Cosmos holo', '91/192'], ['cosmos', 'Rebel Clash', 202005, 'League promo · Cosmos holo', '87/192'], ['cosmos', 'Sword & Shield Base Set', 202002, 'League promo · Cosmos holo', '61/202'], ['cosmos', 'Battle Styles', 202103, 'EB Games exclusive · Cosmos holo', '82/163'],
+  // scans of December 2026: Bronzong XY21, whose splinters are printed, Alolan Sandslash SM127, Regigigas SM243, Eevee 101A
+  ['sheen', 'XY Promos', 201411, 'Staff', 'XY21'], ['web', 'SM Promos', 201807, 'Holo', 'SM127 SM128'], ['cosmos', 'SM Promos', 201912, '', 'SM194 SM243'], ['cosmos', 'Alternate Art Promos', 201811, 'Alternate art promo', '101A/149'],
   // nobody has shown these, or two sources disagree
-  ['sheen', 'XY Promos', 201411, 'Staff', 'XY21'], ['sheen', 'SM Promos', 201701, '', 'SM4 SM127'], ['mirage', 'Paldea Evolved', 202306, 'GameStop exclusive', '105/193'],
+  ['sheen', 'SM Promos', 201701, '', 'SM4'], ['mirage', 'Paldea Evolved', 202306, 'GameStop exclusive', '105/193'],
 ];
 const made = (set, d, no, variant, more) => { const r = /reverse/i.test(variant), c = { id: r ? '1-r' : '1-h', pid: 1, name: 'Eevee ' + no, no, set, d, type: /Promos$/.test(set) ? 'Promo' : 'Rare', variant, sp: [133], tags: [r ? 'reverse-holo' : 'holo'], ...more }; return kindOf(whole(c)); };
 test('promos and stamped cards have the foil that sources name, not that of their set', () => { for (const [pattern, set, d, variant, list] of PROVEN) for (const no of list.split(' ')) assert.equal(made(set, d, no, variant)?.[1], pattern, `${set} ${no} ${variant}`); });

@@ -72,7 +72,7 @@ test('what photos of cards from 2007 to 2013 show', () => {
   const is = (c, want) => assert.equal(patternOf(c), want, [c.set, c.name, c.variant].join(' '));
   is(card('Dragon Vault', 201210, 'Holo Rare', 'Blister exclusive', { name: 'Rayquaza 11' }), 'column'); is(card('Dragon Vault', 201210, 'Holo Rare', '', { name: 'Dratini 2' }), 'tinsel');
   is(card('Call of Legends', 201102, 'Common', 'Play! Pokémon stamp', { name: 'Fire Energy 89', tags: ['basic-energy'] }), 'crosshatch'); is(card('Call of Legends', 201102, 'Common', 'Holo', { name: 'Fire Energy 89', tags: ['basic-energy'] }), 'mirror');
-  is(card('Plasma Storm', 201302, 'Secret Rare', '', { name: 'Charizard 136', area: { kind: 'full' } }), 'etched');
+  is(card('Plasma Storm', 201302, 'Secret Rare', '', { name: 'Charizard 136', area: { kind: 'full' } }), 'carved');
   is(card('Black and White Promos', 201109, 'Promo', 'Battle Road Spring 2012', { name: 'Victory Cup BW30', area: { kind: 'reverse' } }), 'crosshatch');
   is(card('Legendary Treasures: Radiant Collection', 201311, 'Uncommon', '', { name: 'Pikachu RC7', area: { kind: 'full' } }), 'flakes');
   is(card('Black & White', 201104, 'Ultra Rare', '', { name: 'Zekrom 114', tags: ['full-art'], area: { kind: 'full' } }), 'column'); // the first full arts are smooth
@@ -86,9 +86,15 @@ test('special prints of 2014 to 2019, as Bulbapedia’s set lists name them', ()
     [card('SM Promos', 201905, 'Promo', '', { no: 'SM190', ...window }), 'sheen'], [card('SM Promos', 201908, 'Promo', 'Stamped', { no: 'SM190', ...window }), 'web'], [card('SM Promos', 201710, 'Promo', '', { no: 'SM76', ...window }), 'cosmos'],
   ]) assert.equal(patternOf(c), want, `${c.set} ${c.no ?? ''} ${c.variant || c.rarity}`);
 });
-test('cosmos of little squares since fall 2023, round before, and of squares until 2013', async () => {
+test('cosmos of little squares since 2023, round before, and of squares until 2013', async () => {
   const { foilUniforms, AREA } = await import('../web/app/foilfx.js'), { foilOf } = await import('../web/foil.js'), look = o => { const c = { id: o.pid + '-h', name: 'Koraidon 119', set: 'Temporal Forces', d: 202403, type: 'Rare', rarity: 'Rare', variant: 'GameStop exclusive · Cosmos holo', sp: [1007], tags: ['holo'], ...o }; return foilUniforms({ ...c, area: foilOf(c) }); };
   const k = look({ pid: 543954, paradox: 1 }); assert.equal(k.fxa[1], -1); assert.equal(k.defines.HALF, 1, 'Ancient: foil in the right half too'); assert.equal(k.kind, 2, 'picture and border'); assert.equal(k.defines.BADGE, undefined, 'a Basic has no badge'); assert.equal(look({ pid: 543954, id: '543954-r', paradox: 1 }).kind, 2, 'also where TCGplayer says Reverse Holofoil');
-  assert.equal(look({ pid: 502000, d: 202303, set: 'Scarlet & Violet Promos', name: 'Mimikyu 4', type: 'Promo', rarity: 'Promo' }).fxa[1], 1, 'early promos have the round one'); assert.equal(look({ pid: 234699, d: 202005, set: 'Rebel Clash', name: 'Flapple 22', stage: 'Stage 1' }).fxa[1], 1); assert.equal(look({ pid: 90000, d: 200209, set: 'Expedition', name: 'Mew 19', variant: '', type: 'Holo Rare', rarity: 'Holo Rare' }).fxa[1], 2);
+  assert.equal(look({ pid: 491186, d: 202304, set: 'Scarlet & Violet Promos', name: 'Arcanine 11', type: 'Promo', rarity: 'Promo' }).fxa[1], -1, 'exists with both; little squares are the usual ones'); assert.equal(look({ pid: 491185, d: 202304, set: 'Scarlet & Violet Promos', name: 'Espathra 10', type: 'Promo', rarity: 'Promo' }).fxa[1], 1, 'only with the round one'); assert.equal(look({ pid: 234699, d: 202005, set: 'Rebel Clash', name: 'Flapple 22', stage: 'Stage 1' }).fxa[1], 1); assert.equal(look({ pid: 90000, d: 200209, set: 'Expedition', name: 'Mew 19', variant: '', type: 'Holo Rare', rarity: 'Holo Rare' }).fxa[1], 2);
   const s = look({ pid: 565448, d: 202311, set: 'Paradox Rift', name: 'Vanilluxe 45', stage: 'Stage 2' }); assert.equal(s.defines.BADGE, 1); assert.equal(s.disc.length, 3); assert.match(AREA, /vec3 inked/, 'stamps lie on top of the foil');
+});
+
+test('reverse holo Trainers and special Energy of 2007 to 2011: which bars are flat', () => {
+  const at = (set, d, tags, more = {}) => { const x = foilFx({ pid: 1, id: '1-r', set, d, name: 'Energy Switch', rarity: 'Uncommon', variant: 'Reverse Holo', sp: [], tags, area: { kind: 'reverse' }, ...more }); assert.equal(x.key, 'mirror'); return x.a[1]; };
+  assert.equal(at('Diamond & Pearl', 200705, ['trainer']), 4); assert.equal(at('Rising Rivals', 200905, ['special-energy']), 5); assert.equal(at('HeartGold SoulSilver', 201002, ['special-energy']), 6); assert.equal(at('Call of Legends', 201102, ['trainer']), 7); assert.equal(at('Black & White', 201104, ['trainer']), 8);
+  assert.equal(at('Diamond & Pearl', 200705, ['basic-energy']), 1, 'the ball and the bar'); assert.equal(at('Diamond & Pearl', 200705, [], { name: 'Lucario 6', sp: [448] }), 0);
 });

@@ -360,11 +360,27 @@
     "title": "Set cards with cosmos, stamped gifts, Toys R Us from Evolutions on, tins",
     "look": "Cosmos.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2022/01/EN_S762Cosmos-HolofoilSpecial-Print.jpg",
+      "shows": "scan of Raichu 41, Burning Shadows, from a Team Up blister: round discs and dust"
+     },
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
       "shows": "the foil of each special print, by card, as the set lists name it"
+     }
+    ]
+   },
+   {
+    "title": "Dragonite 5, Dragon Vault, without the set’s logo",
+    "look": "Cosmos on dark ground: smooth discs of .03 to .05 card widths and small round specks. Not the smooth foil of the five others from the blister.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/5_20_cosmos_cohwwm-734x1024.jpg",
+      "shows": "scan of the card, named cosmos there"
      }
     ]
    }
@@ -378,6 +394,18 @@
     "sources": [
      {
       "shows": "the name of the version, or a grading company’s label"
+     }
+    ]
+   },
+   {
+    "title": "Solgaleo 87, Ultra Prism, with water web",
+    "look": "Water web.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2022/01/EN_S743Ripple-HolofoilSpecial-Print.jpg",
+      "shows": "scan of the card, called “Ripple Holofoil” there"
      }
     ]
    }
@@ -633,7 +661,7 @@
   ],
   "dragon-vault-blister": [
    {
-    "title": "Dragon Vault, the six with the set's logo",
+    "title": "Dragon Vault, the five with the set’s logo",
     "look": "Plain foil with an upright rainbow, as on Pokémon-EX. No scratches.",
     "where": "picture; Pokémon and logo flat",
     "sure": "photo",
@@ -651,14 +679,22 @@
   ],
   "first-full-art": [
    {
-    "title": "First full arts, Black & White to Noble Victories",
+    "title": "First full arts, Black & White to Noble Victories, and Landorus BW43",
     "look": "Smooth, no grooves in the English ones. One upright column of light, .15 to .25 card widths wide, white in the middle with a rainbow at both sides.",
     "where": "whole card",
     "sure": "photo",
     "sources": [
      {
+      "url": "https://insights.collexy.com/wp-content/uploads/2024/12/BW43_dcon9q-1-734x1024.jpg",
+      "shows": "scan of Landorus BW43: smooth, a rainbow upright beside the figure"
+     },
+     {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/8/9/89e830b6e406e9bdcc8bd5de63cd5afe073ae0c8.jpeg",
       "shows": "Zekrom 114, English on the right (elitefourum.com 57483): smooth foil, one upright column of light over the whole card, border too"
+     },
+     {
+      "url": "https://images.finncdn.no/dynamic/1280w/item/478091891/a92d820d-4fe0-4fd9-8540-ac342fb877bb",
+      "shows": "Reshiram 113 in the hand: one upright column of light, smooth, Reshiram shines too"
      }
     ]
    }
@@ -901,7 +937,7 @@
    },
    {
     "title": "McDonald's, 2014 to 2019",
-    "look": "Angular scraps .012 to .02 wide close together, dull gray, every third or fourth bright in its own color.",
+    "look": "Blocky flakes edge to edge like a mosaic, .015 to .022 wide, most of them upright. Most are dull and only a little brighter or darker than each other; every fourth to fifth lights up, neighbors in related colors (blue and violet on one side, green and yellow on the other), and the print shows through it.",
     "where": "picture; the Pokémon is flat",
     "sure": "photo",
     "sources": [
@@ -934,8 +970,14 @@
    {
     "title": "Basic Energy: foil ones of Call of Legends, reverse holos of Diamond & Pearl, HeartGold SoulSilver, Black & White",
     "look": "Mirror foil like the set's reverse holos.",
-    "where": "assumed: like the League's Energy, all but ball, bar and border",
-    "sure": "none"
+    "where": "all but ball, bar and border; seen on Call of Legends, assumed for the others",
+    "sure": "none",
+    "sources": [
+     {
+      "url": "https://crystalcommerce-assets.cdn.crystalcommerce.com/photos/680537/fighting-energy.jpg",
+      "shows": "scan of Fighting Energy 93, Call of Legends: field and the letters of the bar dark like foil, bar and border as printed"
+     }
+    ]
    }
   ],
   "ex-legendary-trios": [
@@ -943,10 +985,14 @@
     "title": "Pokémon-ex with cracked ice",
     "look": "Cracked ice: pieces with straight edges in all colors.",
     "where": "border and picture; the Pokémon is flat",
-    "sure": "scan",
+    "sure": "photo",
     "sources": [
      {
       "shows": "Articuno ex"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/28177",
+      "shows": "Articuno ex 114 and Zapdos ex 116 with cracked ice beside the same cards with cosmos"
      }
     ]
    }
@@ -954,12 +1000,19 @@
   "base-machamp": [
    {
     "title": "Holo Rares of Base Set, Jungle and Fossil",
-    "look": "Sharp silver stars with eight points (a long cross, a short diagonal one), .045 to .075 of the card from tip to tip, about ten in a picture, and some with four points and a hole. Between them soft patches of fine lines, .02 to .06 long: upright on one sheet, level on the next, the other way fainter. Mostly silver, a little color. Tilted, stars and patches light up one after the other.",
+    "look": "One piece, .42 by .42 card widths, printed again and again: a large star with eight points (.08 from tip to tip), three smaller ones (.055 to .07), one with four points and a hole, and a dot. Between them soft streaks of fine lines, one set level and one upright; a scan shows only one of the two. The piece lies on the cards in eight ways, turned or mirrored: Fossil mostly upright, Jungle and Legendary Collection turned and mirrored. Silver, with a little color when it catches the light.",
     "where": "picture; the Pokémon is flat",
-    "sure": "scan",
+    "sure": "photo",
     "sources": [
      {
       "shows": "Charizard, upright streaks, stars of both kinds; Machamp, level streaks"
+     },
+     {
+      "shows": "90 of our 95 scans, laid over each other: the six shapes agree to .003 card widths"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/30830",
+      "shows": "three printings of Zapdos 15, Fossil: a star in orange, blue dots of streaks; on 1st Edition cards the corner at the top left has no foil"
      }
     ]
    }
@@ -1038,10 +1091,14 @@
   "ao69-championship": [
    {
     "title": "Ace Trainer and Double Colorless Energy for championships, 2015 to 2017",
-    "look": "Plain mirror foil without signs.",
-    "where": "all but the picture",
-    "sure": "text",
+    "look": "Plain mirror foil without signs: several narrow upright streaks, white in the middle.",
+    "where": "all but the picture; also the bars above it and the colored one with the rule",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/69_98_intern1_sarfg8-2-736x1024.jpg",
+      "shows": "scan of Ace Trainer 69 of an International Challenge: streaks through the bars, the text box and the bar at the foot"
+     },
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
       "shows": "the foil of each special print, by card, as the set lists name it"
@@ -1078,10 +1135,22 @@
   "xy-sm-decks": [
    {
     "title": "Theme deck holos",
-    "look": "Cracked ice: large splinters.",
+    "look": "Cracked ice: large splinters with straight edges, each with its own light.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/37_106_cracked_ice_dcslj1-735x1024.jpg",
+      "shows": "scan of Heliolisk 37, Flashfire, from a theme deck: splinters in the picture"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2022/01/EN_S855Cracked-IceSpecial-Print.jpg",
+      "shows": "scan of Entei 47"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2022/01/EN_S743Cracked-IceSpecial-Print.jpg",
+      "shows": "scan of Solgaleo 87, named “Cracked Ice” there"
+     },
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
       "shows": "the foil of each special print, by card, as the set lists name it"
@@ -1096,10 +1165,18 @@
   "xy-sm-gifts": [
    {
     "title": "Set cards with cosmos, stamped gifts, Toys R Us from Evolutions on, tins",
-    "look": "Cosmos.",
+    "look": "Cosmos, the round one: large discs of .06 to .07 card widths, smaller ones and dust.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "photo",
     "sources": [
+     {
+      "url": "http://i.imgur.com/8jbH7xA.jpg",
+      "shows": "Charmander 9, Evolutions, from Toys R Us, in the hand: large round discs in the picture"
+     },
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/8/c/d/8cd93111698cf3e9000493f207e7df4ea42e04fe.jpeg",
+      "shows": "Charizard 14, Team Up, from a library’s club box, in the hand: the same"
+     },
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
       "shows": "the foil of each special print, by card, as the set lists name it"
@@ -1146,8 +1223,16 @@
     "title": "League, city, regional and national prints, XY to Phantom Forces",
     "look": "Fine lines crossing at right angles.",
     "where": "all but the picture",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/08/EN_S545Second-PlaceSpecial-Print.jpg",
+      "shows": "scan of Avalugg 31, 2nd place, Flashfire: fine lines crossing at right angles"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/56_146_1st_voo5vp-734x1024.jpg",
+      "shows": "scan of Pumpkaboo 56, 1st place, XY"
+     },
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
       "shows": "the foil of each special print, by card, as the set lists name it"
@@ -1163,6 +1248,10 @@
     "sure": "text",
     "sources": [
      {
+      "url": "https://pokumon.com/card/fearow-xy57-english-promo/",
+      "shows": "the other way round: scans of the holo promos have foil only in the picture, not in the bar and below"
+     },
+     {
       "url": "https://bulbapedia.bulbagarden.net/wiki/Holofoil",
       "shows": "description in words"
      }
@@ -1172,10 +1261,18 @@
   "team-plasma": [
    {
     "title": "Reverse holos of Team Plasma cards",
-    "look": "By Bulbapedia plain mirror, without symbols. The crosshatch copy of Leafeon 11 shows the blue border and the shield as flat print over foil.",
-    "where": "all but the picture; blue border flat",
-    "sure": "text",
+    "look": "Plain mirror foil, no signs: broad upright bands of rainbow, blue at the sides, yellow in the middle.",
+    "where": "all but the picture; the shield behind the text and the slots beside the picture too; the blue border is flat",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/19101-octillery-1-730x1024.jpg",
+      "shows": "scan of Octillery 19, Plasma Blast: a broad rainbow, no signs, also over the shield; flat blue border"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/33_135_rev_mtr1ei.jpg",
+      "shows": "scan of Sharpedo 33, Plasma Storm: the same"
+     },
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/6/b/6b4ed782745b5fcf9e818cb27e62d29c7a5301af.jpeg",
       "shows": "Leafeon 11, State Championships staff, graded (elitefourum.com 51707): bundles of falling and rising lines, yellow, white, green, blue"
@@ -1185,18 +1282,14 @@
   ],
   "double-crisis": [
    {
-    "title": "Reverse holos of Evolutions and Double Crisis",
-    "look": "Mirror foil without signs: gray and dark, with upright bands of silver and full rainbow lines.",
+    "title": "Reverse holos of Double Crisis",
+    "look": "Mirror foil without signs: several narrow upright streaks.",
     "where": "all but the picture; the border is flat",
-    "sure": "photo",
+    "sure": "scan",
     "sources": [
      {
-      "url": "https://efour.b-cdn.net/uploads/default/6de542019b8875f2f2dfd66f9803f92892426b14",
-      "shows": "evo pikachu35 prints"
-     },
-     {
-      "url": "https://efour.b-cdn.net/uploads/default/original/3X/c/9/c90e76ee6791fcafc8d1a6d9f8b315ce8b456c9e.jpeg",
-      "shows": "smrev evo charmander binder"
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/12_34_rev_nmtcrx-743x1024.jpg",
+      "shows": "scan of Team Magma’s Aron 12, Double Crisis: upright streaks, no signs"
      },
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/Holofoil",
@@ -1570,8 +1663,8 @@
   "reverse-sm": [
    {
     "title": "Reverse holos, Sun & Moon to Cosmic Eclipse",
-    "look": "Smooth foil with soft bands of light rising to the right (about 50°). On it one large type sign as a thin outline, 1.1 to 1.3 card widths high, its middle near .37 across and .95 widths down, so only its lower half shows under the picture. Around it slanting rows of small solid signs, .09 to .12 widths each, every .127 across and .108 down; darker than the ground, or flashing when the ground does not. Trainers and Special Energy: Poké Balls.",
-    "where": "all but the picture; the yellow border, the stage label and the bars with number, weakness and retreat are flat",
+    "look": "One very large sign of the type as an outline .01 wide, its middle near .3 across and 1.0 widths down, 1 to 1.3 widths high, so only its lower half shows under the picture. Around it, never inside, slanting rows of small solid signs, .08 to .13 widths each, about .12 apart across and .11 to .13 down; every type has its own places, the same on all its cards. Darker than the ground, or light when the ground is not. A narrow streak of light rises to the right (50 to 60°) and goes through all colors along its length. Trainers have Poké Balls: a large one below left, small ones to the right.",
+    "where": "all but the picture; the yellow border, the stage label and the bars with number, weakness and retreat are flat. On Trainers the two bars above the picture are flat, too, and so is the thin frame around the picture; the stripes beside it and the orange bar with the rule are foil",
     "sure": "photo",
     "sources": [
      {
@@ -1589,6 +1682,62 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/c/9/c90e76ee6791fcafc8d1a6d9f8b315ce8b456c9e.jpeg",
       "shows": "smrev evo charmander binder"
+     },
+     {
+      "url": "https://magicmadhouse.co.uk/pokemon-sm-cosmic-eclipse-026-236-slugma-reverse-holo",
+      "shows": "the shop's own scans of Cosmic Eclipse reverse holos, as the ones below"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/232868/3091638/WNX0cWOKhHwxQlpMMfjJxfd12__67846.1766384927.jpg",
+      "shows": "Cosmic Eclipse Oddish 2, Grass"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/232890/3091660/E283q4h8wimgsef7VwRpu9ZM6__55686.1766384977.jpg",
+      "shows": "Slugma 26, Fire"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/232942/3087535/va866eQUVBqXVbzg3v3oGDCi4__95110.1766337680.jpg",
+      "shows": "Gallade 82, Psychic"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/232966/3087559/p9eWyOHzyxtTKHQKLVBNNXzZ0__07231.1766337736.jpg",
+      "shows": "Trapinch 107, Fighting"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/232990/3087583/YKYNWtohxZ7tHvUlsQB1A981w__61669.1766337792.jpg",
+      "shows": "Absol 133, Darkness"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/232996/3087589/pArHFvpXAnEzndUeTeKn0mR8T__86204.1766337805.jpg",
+      "shows": "Steelix 139, Metal"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/233002/3087595/MpwcPeUKZcTMhbkCYcVEV61oG__19937.1766337819.jpg",
+      "shows": "Azurill 146, Fairy"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/233012/3091682/tiUZPdraRepmXK6X7eKHIClW0__84020.1766385027.jpg",
+      "shows": "Drampa 159, Dragon"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/233029/3096595/XNfq4OVDD0POuYcEIpRyvvevb__02291.1766423162.jpg",
+      "shows": "Rufflet 177, Colorless"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/233059/3096625/8M8NL6dtoagxwRZVXiczg19EM__08931.1766423234.jpg",
+      "shows": "Will 208, a Trainer"
+     }
+    ]
+   },
+   {
+    "title": "Special Energy as reverse holos, 2017 to 2019",
+    "look": "Coins with a star of six points: a very large one below left, .61 card widths wide, small ones .11 wide to its right. In the bar with the name only streaks of light.",
+    "where": "the box with the text, the bar with the name and the sign at the top right; the bar with “Energy”, the picture and the strip with the number are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/233060/3096626/AyQlAXF9kn6nm8blcVZQMeHu4__56468.1766423237.jpg",
+      "shows": "Cosmic Eclipse Draw Energy 209, reverse holo"
      }
     ]
    },
@@ -1600,34 +1749,44 @@
    },
    {
     "title": "League, championship and Professor Program cards",
-    "look": "Drawn like the foil of its set. Nobody has shown or named it, so it has no name on the site and stands in no list. From 2015 to 2016 on they mostly look like the reverse holo of their set, but some have cosmos.",
+    "look": "The reverse holo of the set with a stamp.",
     "where": "all but the picture",
-    "sure": "none"
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2022/01/EN_S762Second-PlaceSpecial-Print.jpg",
+      "shows": "scan of Raichu 41, 2nd place in a League Challenge: the large lightning bolt and the rows of small ones, as on the reverse holo of Burning Shadows"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Sun_%26_Moon_(TCG)",
+      "shows": "and the pages of the other sets: “Reverse Holo” for each of these prints, without another pattern’s name"
+     }
+    ]
    }
   ],
   "reverse-evolutions": [
    {
-    "title": "Ace Trainer and Double Colorless Energy for championships, 2015 to 2017",
+    "title": "Double Colorless Energy for championships, 2016 to 2017",
     "look": "Plain mirror foil without signs.",
     "where": "all but the picture",
     "sure": "text",
     "sources": [
      {
-      "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
-      "shows": "the foil of each special print, by card, as the set lists name it"
-     },
-     {
       "url": "https://www.elitefourum.com/t/20835",
-      "shows": "reverse holo with a stamp; \"the International stamped cards are glossy as compared to the other three which resemble a normal reverse Evolutions DCE\""
+      "shows": "reverse holo with a stamp; “the International stamped cards are glossy as compared to the other three which resemble a normal reverse Evolutions DCE”"
      }
     ]
    },
    {
-    "title": "Reverse holos of Evolutions and Double Crisis",
-    "look": "Mirror foil without signs: gray and dark, with upright bands of silver and full rainbow lines.",
-    "where": "all but the picture; the border is flat",
+    "title": "Reverse holos of Evolutions",
+    "look": "Mirror foil without signs: three to five narrow upright streaks, white in the middle, colored at the sides.",
+    "where": "all but the picture, its golden frame and the golden bar under it; the border is flat",
     "sure": "photo",
     "sources": [
+     {
+      "url": "http://i.imgur.com/8jbH7xA.jpg",
+      "shows": "Charmander 9, a reverse holo in Italian, in the hand: narrow streaks; golden frame and bar flat"
+     },
      {
       "url": "https://efour.b-cdn.net/uploads/default/6de542019b8875f2f2dfd66f9803f92892426b14",
       "shows": "evo pikachu35 prints"
@@ -1646,8 +1805,8 @@
   "reverse-bw-xy": [
    {
     "title": "Reverse holos with type symbols, Emerging Powers to Legendary Treasures (and on to Steam Siege)",
-    "look": "Mirror foil with the outlined symbol of the type, like stickers over each other: one of .29 card widths left of the middle of the text, others of .18 and .12 around it. The outlines are dark, thin (.003 to .006) and turn light where a streak passes; the insides are a little darker. One or two streaks of rainbow, .1 wide, broken up.",
-    "where": "all but the picture; frame, bars, badge and border flat",
+    "look": "Mirror foil with the symbol of the card's type in all sizes, .09 to .4 card widths, like stickers on each other. Every type has one fixed layout, the same on all its cards; it lies up to .02 widths differently from card to card. Each sign has an outline .004 to .007 wide and solid parts inside (the drop's eye, the veins of the leaf, the pupil). They are darker than the ground and turn light where a streak passes. One or two upright streaks of rainbow, .1 wide. On Darkness and Dragon cards the lines are lighter than the ground. Trainers have Poké Balls, the lower half darker. What is under the name and beside the picture nobody has shown closely: there the layout just goes on.",
+    "where": "all but the picture; frame, bars, badge and border flat. On Trainers the gray frame around the picture is flat; the bar with TRAINER, the name’s bar, the stripes beside the picture and the colored bar with the rule are foil (Tierno 107, and Enhanced Hammer 94 and Frozen City 100 with other foils)",
     "sure": "photo",
     "sources": [
      {
@@ -1665,6 +1824,42 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/0/3/03c526233bdc05f06d362c919b99892444501908.jpeg",
       "shows": "Next Destinies Zapdos 41, reverse holo (elitefourum.com 44939), top left"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/161796/3107367/BSNPKEkotpJKHalfzXP6W74nD__23906.1766721295.jpg",
+      "shows": "Phantom Forces, reverse holo, scan: Leavanny 7, Grass"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/161824/3098436/xrjdK81XaNbcImUplwias3aDS__76653.1766445383.jpg",
+      "shows": "Munna 39, Psychic"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/161839/3098451/9aIyAijpQU2S74kS6mswKj7Vi__31721.1766445418.jpg",
+      "shows": "Mightyena 54, Darkness"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/161886/3092288/dzN13dd6V0yYLoDZXUPWyZm1R__15877.1766386805.jpg",
+      "shows": "Tierno 107, a Trainer: Poké Balls"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/161580/3095142/w4OVQCTCjPJpEn378IxgyHBD5__00672.1766414760.jpg",
+      "shows": "Furious Fists Raichu 28, Lightning"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/163574/3092976/3hlH4GhwdRmh0C6mwFBaPgwd7__32005.1766388626.jpg",
+      "shows": "Steam Siege Fletchling 94, Colorless"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/163559/3088152/cRXuEiPpjwzAFrKSJ30tWE2S8__18517.1766339473.jpg",
+      "shows": "Cobalion 74, Metal"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/163560/3088153/R3punGTykhdWuK9XrCYn2ntiL__02704.1766339475.jpg",
+      "shows": "Marill 76, Fairy: two crescents and a star with four points"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/163564/3088157/ZlkC2toHkvtgPhY2gyG5rLjYm__81908.1766339485.jpg",
+      "shows": "Druddigon 83, Dragon"
      }
     ]
    },
@@ -1672,8 +1867,20 @@
     "title": "League and championship prints, BREAKthrough to Steam Siege",
     "look": "The reverse holo of the set with a stamp.",
     "where": "all but the picture",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/40_122_1st_ggb6wn.jpg",
+      "shows": "scan of Greninja 40, 1st place, BREAKpoint: the signs of the set"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/63_124_1st_dzrjer.jpg",
+      "shows": "scan of Lucario 63, 1st place, Fates Collide: the same"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/104_122_reg_iopxdm-732x1024.jpg",
+      "shows": "scan of Misty’s Determination 104, Regional Championships: Poké Balls, as on the other reverse holos"
+     },
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/XY_(TCG) and the pages of the other sets",
       "shows": "the foil of each special print, by card, as the set lists name it"
@@ -1705,7 +1912,23 @@
     ]
    },
    {
-    "title": "Energy and double-sided Stadiums as reverse holos, 2014 to 2016",
+    "title": "Special Energy as reverse holos, 2012 to 2016",
+    "look": "Coins in all sizes, each with a star of six points, like the symbols on the other cards; darker close to the star. The largest in the middle of the text, .32 card widths.",
+    "where": "below the picture everything; above it only the word ENERGY, the signs at the right and the little bar “Special Energy”. The silver bar is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/161890/3092292/zTcHnFLMUN06yXBuUxgmC3jMP__40335.1766386814.jpg",
+      "shows": "Phantom Forces Double Colorless Energy 111, reverse holo"
+     },
+     {
+      "url": "https://cdn11.bigcommerce.com/s-b4ioc4fed9/images/stencil/1280x1280/products/161891/3092293/VlKfDciBUCQJj9udCsR5FOl9b__82052.1766386817.jpg",
+      "shows": "Phantom Forces Mystery Energy 112, reverse holo: the same coins"
+     }
+    ]
+   },
+   {
+    "title": "Basic Energy of Generations and double-sided Stadiums as reverse holos",
     "look": "No photo seen.",
     "where": "whole card up to the border (assumed)",
     "sure": "none"
@@ -1731,7 +1954,7 @@
    {
     "title": "Reverse holos, Diamond & Pearl to Black & White",
     "look": "Plain mirror without any pattern: soft upright bands of light and shadow, and close to the light one or two streaks in pale rainbow colors with a white middle.",
-    "where": "all but the picture; the frame around it, the bar under it, the illustrator's bar, Energy circles and the border are flat",
+    "where": "all but the picture; the frame around it, the bar under it, the illustrator’s bar, Energy circles and the border are flat. On Trainers of Diamond & Pearl to Arceus the field with the word TRAINER or SUPPORTER is flat, but not its letters; from HeartGold & SoulSilver on the bar at the top right of its slant; on Black & White also name and rules. On Special Energy the whole bar at the top but the word ENERGY, from HeartGold & SoulSilver on its right part and the bar at the foot",
     "sure": "photo",
     "sources": [
      {
@@ -1745,6 +1968,30 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/a/4/a47ba5ad2291ff5eee1e01b068c9a20a90dfb04f.jpeg",
       "shows": "Diamond & Pearl Munchlax 33, reverse holo with stamp (elitefourum.com 51304): a white card gets a pale rainbow; border and picture flat"
+     },
+     {
+      "url": "https://crystalcommerce-assets.cdn.crystalcommerce.com/photos/698259/1125266.jpg",
+      "shows": "Roseanne’s Research 125, Secret Wonders: name foil, the field SUPPORTER flat but its letters"
+     },
+     {
+      "url": "https://crystalcommerce-assets.cdn.crystalcommerce.com/photos/700549/1124548.jpg",
+      "shows": "Energy Search 117, Diamond & Pearl: the same"
+     },
+     {
+      "url": "https://crystalcommerce-assets.cdn.crystalcommerce.com/photos/698578/1126145.jpg",
+      "shows": "Darkness Energy 99, Rising Rivals: bar at the top flat but the word ENERGY"
+     },
+     {
+      "url": "https://crystalcommerce-assets.cdn.crystalcommerce.com/photos/700255/1067325.jpg",
+      "shows": "Double Colorless Energy 103, HeartGold SoulSilver: right part of the bar and bar at the foot flat"
+     },
+     {
+      "url": "https://crystalcommerce-assets.cdn.crystalcommerce.com/photos/700243/1067328.jpg",
+      "shows": "Energy Switch 91, HeartGold SoulSilver: bar flat right of the slant"
+     },
+     {
+      "url": "https://crystalcommerce-assets.cdn.crystalcommerce.com/photos/697912/1066316.jpg",
+      "shows": "Energy Switch 94, Black & White: name and rules flat too"
      }
     ]
    }
@@ -1906,7 +2153,7 @@
   "reverse-emerald-unseen": [
    {
     "title": "Reverse holos of Emerald",
-    "look": "Poké Balls from the front, .05 to .12 wide, and bursts of thin sparks between them, on dark foil with specks.",
+    "look": "Poké Balls from the front, .04 to .11 wide, none over another, and for every three of them a burst of some 15 thin rays, on dark foil with specks. Rim, belt and button light up at another angle than the two halves.",
     "where": "picture; the Pokémon is flat",
     "sure": "photo",
     "sources": [
@@ -1918,7 +2165,7 @@
    },
    {
     "title": "Reverse holos of Unseen Forces",
-    "look": "Round Poké Balls with shading, turned every way, .06 to .13 wide, in another color than the foil around them; tiny plus signs between them.",
+    "look": "Round Poké Balls with shading, turned a little every way, .035 to .12 wide, none over another; the lid in another color than the paler lower half; tiny plus signs between them.",
     "where": "picture; the Pokémon is flat; on Energy the ball is flat",
     "sure": "photo",
     "sources": [
@@ -1932,7 +2179,7 @@
   "reverse-deoxys": [
    {
     "title": "Reverse holos of Deoxys",
-    "look": "Squares of .0625 with eight blades, every other one bright, the others dark; wide fields of one strong color. Logo, golden name and HP on rares.",
+    "look": "Pinwheels, 16 to a card’s width: five bright blades around each middle, always the same five, the rest dark; wide fields light up together in one strong color. Logo, golden name and HP on rares.",
     "where": "picture; the Pokémon is flat",
     "sure": "photo",
     "sources": [
@@ -1946,7 +2193,7 @@
   "reverse-ex-energies": [
    {
     "title": "Reverse holos of Hidden Legends",
-    "look": "Energy symbols of one size (.07), .10 apart, every second row shifted by half; each column has its own two symbols and one color. The foil between them is dark. Rares have the symbol of their type as bare foil under the text (.27 wide).",
+    "look": "Energy symbols of one size (.07) in rows of nine, always in the same order and with the same gaps, again every .8 card widths; every second row starts .425 further on. All of a type light up together, in one color. The foil between them is dark. Rares have the symbol of their type as bare foil under the text (.27 wide).",
     "where": "picture, and the symbol under the text of rares; the Pokémon is flat",
     "sure": "photo",
     "sources": [
@@ -1958,7 +2205,7 @@
    },
    {
     "title": "Reverse holos of FireRed & LeafGreen",
-    "look": "Energy symbols of many sizes (.025 to .07) over the specks of cosmos, dark between them. Rares have the set’s emblem of bare foil under the text, two arcs, a disc and a bar, .53 wide.",
+    "look": "Energy symbols, upright, of many sizes (.017 to .07), made of little squares, with specks between them on dark foil. Rares have the set’s emblem of bare foil under the text, two arcs, a disc and a bar, .53 wide.",
     "where": "picture, and the emblem under the text of rares; the Pokémon is flat",
     "sure": "photo",
     "sources": [
@@ -1970,7 +2217,7 @@
    },
    {
     "title": "Reverse holos of Team Rocket Returns",
-    "look": "The same symbols over cosmos, the logo of the set (silver foil, on rares dark red foil), golden name and HP on rares.",
+    "look": "The same symbols and specks, the logo of the set (silver foil, on rares dark red foil), golden name and HP on rares.",
     "where": "picture; the Pokémon is flat",
     "sure": "photo",
     "sources": [
@@ -1989,7 +2236,7 @@
    {
     "title": "Reverse holos of Expedition, Aquapolis and Skyridge",
     "look": "Plain foil, no pattern: broad soft fields of all colors, two or three on a card, strong and metallic.",
-    "where": "the panel with name and text, and the slots in the border; the yellow border, the picture and its yellow frame are flat",
+    "where": "the panel with name and text, the slots in the border and the e in the corner, which is blue; the yellow border, the picture and its yellow frame are flat",
     "sure": "photo",
     "sources": [
      {
@@ -1999,6 +2246,14 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/0/f/0f5dd8802b54eed3371ce51f1b6cf76a476247ae.jpeg",
       "shows": "four more"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/39896",
+      "shows": "Poliwrath, Fearow, Diglett and six more in the hand: the slots shine in the color of the panel"
+     },
+     {
+      "url": "https://crystalcommerce-assets.cdn.crystalcommerce.com/photos/701244/1120756.jpg",
+      "shows": "Energy Switch 120, Aquapolis: Trainers the same"
      }
     ]
    },
@@ -2018,7 +2273,7 @@
   "reverse-legendary": [
    {
     "title": "Reverse holos of Legendary Collection",
-    "look": "Fireworks: bursts .33 to .40 card widths across, their middles about .40 apart across and .38 down, hardly overlapping. Some 36 rays fan out from each middle, up to .01 wide at the tips; enlarged, a ray is a chain of glints about .024 long. Bursts light up as a whole or in one half, much brighter than the grey silver between them; color runs down the card from orange over yellow and green to blue. Measured on Dratini.",
+    "look": "Fireworks: bursts .40 card widths apart across and .41 down, meeting each other, made of short bright dashes that point outward, close together, each with a brighter tip. Strong colors on silver, running down the card from orange over yellow and green to blue. Trainers and Energy the same.",
     "where": "all but the picture, also the border, which is silver instead of yellow; the picture, its yellow frame and the bar with length and weight are flat",
     "sure": "photo",
     "sources": [
@@ -2029,6 +2284,14 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/6/7/678135f1a160303fe0474bce00f5a01aa6a6d3db.jpeg",
       "shows": "blue card and silver border; single bursts can not be made out"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/55186",
+      "shows": "slabs of Dratini 72, Dark Dragonair 38, Omastar 58 and Dark Dragonite"
+     },
+     {
+      "url": "https://crystalcommerce-assets.cdn.crystalcommerce.com/photos/1204143/LegendaryCollection110RV.jpg",
+      "shows": "scan of Potion 110: all but the picture"
      }
     ]
    }
@@ -2836,13 +3099,13 @@
    },
    {
     "title": "Golden Items, Energy and Pokémon, Sun & Moon to Cosmic Eclipse, and Shiny Vault SV87 to SV94",
-    "look": "Deep amber gold, sandy glitter over all of it that flares near the light, fine grooves.",
+    "look": "Deep amber gold, sandy glitter over all of it that flares near the light, fine grooves. Seen on a golden Item of 2021; none of 2017 to 2019 has been shown close enough.",
     "where": "whole card",
-    "sure": "photo",
+    "sure": "text",
     "sources": [
      {
       "url": "https://bleedingcool.com/wp-content/uploads/2019/09/IMG_4705.jpeg",
-      "shows": "full face guard gold"
+      "shows": "Full Face Guard 231, Evolving Skies (2021), a later one"
      }
     ]
    }
@@ -2850,7 +3113,7 @@
   "rainbow": [
    {
     "title": "Rainbow rares",
-    "look": "The rainbow is printed on silver. Deep fine grooves, bows and zigzags about .0095 apart, silver where they face the light; coarse sparkle, most of it at the bottom.",
+    "look": "The rainbow is printed on silver. Fine grooves .0055 to .008 apart in bows, silver where they face the light; on some cards zigzags in parts of the drawing (the wings of Charizard 150), on others none (Gengar & Mimikyu 186). Fine sparkle, most of it at the bottom.",
     "where": "whole card",
     "sure": "photo",
     "sources": [
@@ -2968,6 +3231,10 @@
      {
       "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261014-73-front.jpg",
       "shows": "flareon ex rc6"
+     },
+     {
+      "url": "https://images.finncdn.no/dynamic/1280w/74/74837c65-b80b-4dda-b523-ffded8023b44",
+      "shows": "Gardevoir EX RC30 in the hand"
      }
     ]
    }
@@ -3065,7 +3332,7 @@
    },
    {
     "title": "Full art Pokémon-EX and Supporters, XY to Evolutions",
-    "look": "Fine grooves about .0095 apart over everything, in bows that follow the drawing, slanting on the frame. On them two to four narrow beams (.015 to .03) from top to bottom, each a rainbow. Black stays black.",
+    "look": "Fine grooves over everything, .0055 to .008 apart, in bows that follow the drawing, slanting on the frame; gentle, about a tenth brighter and darker than the print, hardly there on faces. On them two to four narrow beams (.015 to .03) from top to bottom, each a rainbow. Black stays black.",
     "where": "whole card, the Pokémon too",
     "sure": "photo",
     "sources": [
@@ -3088,6 +3355,10 @@
      {
       "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261009-40-front.jpg",
       "shows": "m rayquaza 105"
+     },
+     {
+      "url": "https://images.finncdn.no/dynamic/1280w/81/8139e914-72cc-4fd8-b65e-0085fc917c28",
+      "shows": "M Gyarados EX 115, BREAKpoint, in the hand: grooves about .007 apart, slanting in the border"
      }
     ]
    },
@@ -3099,7 +3370,7 @@
    },
    {
     "title": "Full art, alternate art and TAG TEAM, Sun & Moon to Cosmic Eclipse, Supporters and promos",
-    "look": "Fine grooves about .0095 apart: bows on the figures, facets like splinters behind them, slanting on the silver frame. On top the light of water web, broad and rising to the right. Colors stay strong, dark parts shine too.",
+    "look": "Fine grooves over everything, .0055 to .008 apart, slanting on the silver frame; gentle, about a tenth brighter and darker than the print. On figures they run in bows; behind them every card has its own: bows, small fans like leaves (Magikarp & Wailord), patches of short straight lines .05 to .08 wide (Mewtwo-GX 72). We draw the bows for all. On top the light of water web, broad and rising to the right. Colors stay strong, dark parts shine too.",
     "where": "whole card, the Pokémon too",
     "sure": "photo",
     "sources": [
@@ -3128,12 +3399,28 @@
       "shows": "rosa cec236"
      }
     ]
+   },
+   {
+    "title": "Promos with grooves: Mewtwo and Mew EX XY125 and XY126, Mewtwo & Mew GX SM191, Eevee GX SM233, and three GX with new pictures of 2020",
+    "look": "Grooves in bows, as on the full arts of their time. Mew EX has splinters between straight lines behind the Pokémon, and grooves only on it; Mewtwo EX comes from the same box and is drawn like it.",
+    "where": "whole card",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261018-78-front.jpg",
+      "shows": "scan of Mew EX XY126: grooves all over"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261014-70-front.jpg",
+      "shows": "scan of Mewtwo & Mew GX SM191: grooves all over"
+     }
+    ]
    }
   ],
   "shining-legends-2017": [
    {
     "title": "Shining Pokémon, Shining Legends and SM70, SM79, SM82",
-    "look": "The Pokémon itself is foil, with straight fine lines falling to the right, silver and pale rainbow.",
+    "look": "The Pokémon itself is foil, with straight fine grooves .0055 apart, silver and pale rainbow. They fall to the right on Mew; on Lugia they lie almost level on light parts and steep on shaded ones. We draw one direction.",
     "where": "only the Pokémon; background, border and text are flat",
     "sure": "photo",
     "sources": [
@@ -3152,24 +3439,21 @@
     ]
    }
   ],
-  "shiny-full": [
-   {
-    "title": "Shiny Pokémon and Pikachu 115 with a yellow border, Black & White to Dragons Exalted",
-    "look": "No photo found of one of these; tinsel as on the other holos is assumed.",
-    "where": "picture; Pokémon flat (assumed)",
-    "sure": "none"
-   }
-  ],
+  "shiny-full": [],
   "gold-border-shiny": [
    {
     "title": "Shiny Pokémon with a gold border, Boundaries Crossed to Plasma Blast",
-    "look": "Fine grooves over the whole card, golden metal border.",
+    "look": "Fine grooves over the whole card, as on the full arts of these years; golden metal border. Behind the text a large sign of the type, a sixth darker, with wavy ridges .0095 apart.",
     "where": "whole card",
     "sure": "scan",
     "sources": [
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/6/d/6df7d7e551c5d6197ada8d818de7fb26a4786c4b.jpeg",
       "shows": "scan of an English Charizard 136, Plasma Storm (elitefourum.com 39971): fine grooves all over, golden metal border"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/the-english-pokemon-card-rarity-guide/39762?page=6",
+      "shows": "text: from Boundaries Crossed on the shiny secret rares are textured all over"
      }
     ]
    }
@@ -3272,23 +3556,12 @@
       "shows": "a scan of Darkness Energy 158"
      }
     ]
-   },
-   {
-    "title": "Full-art Pokémon-EX and Supporters, Next Destinies to Legendary Treasures",
-    "look": "Fine grooves; close-ups found show XY's.",
-    "where": "whole card",
-    "sure": "text",
-    "sources": [
-     {
-      "shows": "descriptions by collectors"
-     }
-    ]
    }
   ],
   "deck-holos": [
    {
     "title": "Holos from theme decks, 2004 to 2010",
-    "look": "Old cosmos.",
+    "look": "Cosmos: the old piece until 2009, the finer one after.",
     "where": "picture; the Pokémon is flat",
     "sure": "text",
     "sources": [
@@ -3303,6 +3576,10 @@
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-platinum-era/",
       "shows": "cosmos for the deck holos"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/11788",
+      "shows": "collectors’ list of other printings: “Cosmo Holo” for the theme decks of HeartGold & SoulSilver"
      }
     ]
    }
@@ -3334,10 +3611,18 @@
     "title": "Shining Pokémon of Neo Destiny",
     "look": "Plain foil full of tiny sparks (.002 to .005), dark until it catches the light, then broad soft color.",
     "where": "only the Pokémon",
-    "sure": "scan",
+    "sure": "photo",
     "sources": [
      {
       "shows": "Charizard: fine sparks on it, the background is flat"
+     },
+     {
+      "url": "https://i.imgur.com/6bkz16C.jpg",
+      "shows": "Shining Charizard 107 in the hand, three photos"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/24594",
+      "shows": "Shining Raichu 111"
      }
     ]
    },
@@ -3368,12 +3653,15 @@
   "legendary-holos": [
    {
     "title": "Holo Rares of Legendary Collection",
-    "look": "The same starlight as Base Set, level streaks.",
+    "look": "One piece, .42 by .42 card widths, printed again and again: a large star with eight points (.08 from tip to tip), three smaller ones (.055 to .07), one with four points and a hole, and a dot. Between them soft streaks of fine lines, one set level and one upright; a scan shows only one of the two. The piece lies on the cards in eight ways, turned or mirrored: Fossil mostly upright, Jungle and Legendary Collection turned and mirrored. Silver, with a little color when it catches the light.",
     "where": "picture; the Pokémon is flat",
     "sure": "scan",
     "sources": [
      {
       "shows": "Charizard with stars and streaks"
+     },
+     {
+      "shows": "90 of our 95 scans, laid over each other: the six shapes agree to .003 card widths"
      }
     ]
    }
@@ -3494,25 +3782,22 @@
     ]
    },
    {
-    "title": "Regular Pokémon-EX",
-    "look": "By collectors (elitefourum.com 32973): from boosters with upright lines of light, from the battle decks (Keldeo, Rayquaza, Lugia …) with diagonal ones.",
-    "where": "whole card; Pokémon flat",
-    "sure": "text",
-    "sources": [
-     {
-      "shows": "descriptions by collectors"
-     }
-    ]
-   },
-   {
-    "title": "Holo rares with an Ancient Trait, and the prerelease promos of them",
-    "look": "The same falling bands, over the whole card inside the border.",
-    "where": "whole card up to the yellow border; the Pokémon is flat, the bottom quarter shines more softly",
+    "title": "Regular Pokémon-EX of Black & White",
+    "look": "Boosters: many upright beams side by side, smooth. The ones of the battle decks (Keldeo, Rayquaza) are said to be plainer (elitefourum.com 32973).",
+    "where": "border, background and frame; the Pokémon is flat",
     "sure": "photo",
     "sources": [
      {
-      "url": "https://bleedingcool.com/wp-content/uploads/2021/05/IMG_2862.jpeg",
-      "shows": "swellow ros72"
+      "url": "https://images.finncdn.no/dynamic/1280w/48/4826d9b6-00a1-4318-950a-2fed62432add",
+      "shows": "White Kyurem EX 103, Boundaries Crossed, in the hand: upright beams in background and border"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/5_99_rjo98z-729x1024.jpg",
+      "shows": "scan of Shaymin EX 5, Next Destinies"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/32973",
+      "shows": "text: regular EX of boosters and battle decks"
      }
     ]
    },
@@ -3542,9 +3827,15 @@
    },
    {
     "title": "Mega Evolutions and Primal Pokémon, regular",
-    "look": "No photo seen; as Pokémon-EX.",
-    "where": "as Pokémon-EX, and the gold rule across the card shines (assumed)",
-    "sure": "none"
+    "look": "As Pokémon-EX.",
+    "where": "as Pokémon-EX: background, border, name’s bar and the gold rules; the Mega, the large Japanese letters and what flies in front of it are flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/2-1-1-733x1024.jpg",
+      "shows": "scan of M Venusaur EX 2: background and frames dark as foil is on a scanner, the Mega and the letters bright"
+     }
+    ]
    },
    {
     "title": "Team Aqua's Kyogre and Team Magma's Groudon EX",
@@ -3739,21 +4030,43 @@
       "shows": "description in words"
      }
     ]
+   },
+   {
+    "title": "Holo rares with an Ancient Trait, Primal Clash to Ancient Origins",
+    "look": "The same falling bands as on the other holos of XY.",
+    "where": "only the picture: from under the black bar down to where it fades out behind the attacks (about .7 of the height), and its corner behind the HP; the Pokémon, the name’s bar, the black bar and everything below are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://bleedingcool.com/wp-content/uploads/2021/05/IMG_2862.jpeg",
+      "shows": "Swellow 72 in the hand: bright green streaks in the picture and in the corner behind the HP, none on the bars, the lower quarter pale"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/05/EN_60XY.jpg",
+      "shows": "scan of Gyarados XY60, the prerelease of Ancient Origins: colors only in the picture"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/05/EN_46XY.jpg",
+      "shows": "scan of Altaria XY46: the same"
+     }
+    ]
    }
   ],
   "holo-bw": [
    {
-    "title": "Shiny Pokémon and Pikachu 115 with a yellow border, Black & White to Dragons Exalted",
-    "look": "No photo found of one of these; tinsel as on the other holos is assumed.",
-    "where": "picture; Pokémon flat (assumed)",
-    "sure": "none"
-   },
-   {
     "title": "ACE SPEC",
-    "look": "Tinsel, as on the other holos of these years. No photo found.",
-    "where": "now picture and border",
-    "sure": "text",
+    "look": "Tinsel, as on the other holos of these years, in the picture and in the dark frame around the card.",
+    "where": "picture and dark frame; the thing in the picture, the blue bar and the text are flat",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/137_149_miiijp-730x1024.jpg",
+      "shows": "scan of Computer Search 137, Boundaries Crossed: level scratches in picture and frame"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/129_135_lfnp42-736x1024.jpg",
+      "shows": "scan of Scramble Switch 129, Plasma Storm: the same"
+     },
      {
       "url": "https://pokemasterstcg.com/article/70-english-pokemon-holo-patterns-explained",
       "shows": "text: \"The older ACE SPECs from the Black & White era used a Tinsel holo\""
@@ -3796,7 +4109,7 @@
    },
    {
     "title": "Holo Rares, Base Set 2 to Neo Destiny, with secret ones and prereleases",
-    "look": "Made of little squares (.003): many specks of .005, diamonds and small discs of .015 to .025, blocky discs of .03 to .045, stars with eight points of .04, now and then a planet of .05 to .07 with another color on each side, and a spiral galaxy of specks, .15 wide. It repeats every .8 card widths. Very bright on nearly black, neighbors in nearly the same color; about half light up at a time.",
+    "look": "One piece of 200 by 200 little squares (.0042 card widths each), printed again and again every .83 card widths, on some cards turned or mirrored: specks, diamonds, small discs, blocky discs of .03 to .045, stars with eight points of .04, planets of .05 to .07 and a spiral galaxy. Very bright on nearly black; about half light up at a time.",
     "where": "picture; the Pokémon is flat",
     "sure": "photo",
     "sources": [
@@ -3807,6 +4120,10 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/d/3/d3d175b860c2e0beda1ab5843734f2daf24cf366.jpeg",
       "shows": "bare foil"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/48804",
+      "shows": "Ancient Mew without its white layer: the bare foil; 791 of our own scans, February 2000 to August 2009, show the same piece, laid over each other square by square"
      }
     ]
    },
@@ -3834,8 +4151,8 @@
    },
    {
     "title": "Holo Rares of Expedition, Aquapolis and Skyridge",
-    "look": "Old cosmos.",
-    "where": "picture, and the slots in the yellow border (about 20 on the left, 12 below); the Pokémon and the rest are flat",
+    "look": "The same old cosmos; the e in the corner shines blue.",
+    "where": "picture, the slots in the yellow border (about 20 on the left, 12 below) and the e in the corner; the Pokémon and the rest are flat",
     "sure": "photo",
     "sources": [
      {
@@ -3859,23 +4176,31 @@
     "title": "Holo printings of POP Series 1 to 5",
     "look": "Old cosmos, says the list that names them; our pictures are of the plain printing.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "photo",
     "sources": [
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-ex-series-era/",
       "shows": "POP Series 1 to 4: cosmos for every holo; Series 5: for Ho-Oh, Lugia, Mew δ and Pikachu"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/58430",
+      "shows": "Armaldo ex 16 of POP Series 1 in the hand: cosmos"
      }
     ]
    },
    {
     "title": "Holo printings of promo Pokémon-ex: Armaldo, Tyranitar, Celebi and Ho-Oh of POP Series 1 to 3",
     "look": "Old cosmos; our pictures show the plain printing with a yellow border.",
-    "where": "assumed: border and picture, as on other Pokémon-ex",
-    "sure": "text",
+    "where": "border and picture, as on other Pokémon-ex; the border is dark silver away from the light",
+    "sure": "photo",
     "sources": [
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-ex-series-era/",
       "shows": "names them under cosmos"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/58430",
+      "shows": "Armaldo ex 16 of POP Series 1: bright dots on a dark silver border and in the picture"
      }
     ]
    },
@@ -3962,13 +4287,17 @@
    },
    {
     "title": "Pokémon Prime",
-    "look": "Cosmos on silver.",
+    "look": "Cosmos on silver. A finer piece than before, 1.76 inches wide instead of 2.09, with other shapes; everything on it is smaller. From HeartGold & SoulSilver on for sure, on Arceus likely.",
     "where": "picture and silver border up to the text field; spikes, text, bars and Pokémon flat; the name is gold",
     "sure": "photo",
     "sources": [
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/3X/a/f/af6cb55ffc1c08c68352659d37d00fc4ebbe775f.jpeg",
       "shows": "Umbreon 86 (Prime), PSA 10: broad silver border with cosmos, also behind Umbreon; spikes, text and Umbreon flat, name in gold"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/44165",
+      "shows": "names both kinds of squares and when each was used; photos of Umbreon 86, Entei HGSS20 and Lugia 15 show the finer one"
      }
     ]
    },
@@ -3996,13 +4325,17 @@
    },
    {
     "title": "Shiny Pokémon SL1 to SL11, Call of Legends",
-    "look": "Cosmos.",
+    "look": "Cosmos, the finer piece.",
     "where": "picture and silver border; text and Pokémon flat",
     "sure": "photo",
     "sources": [
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/b/7/3/b7383ac089db341975d007413c2df711f679e136.jpeg",
       "shows": "Rayquaza SL10, PSA 10 (elitefourum.com 62340): cosmos on the silver border and in the picture"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/44165",
+      "shows": "names both kinds of squares and when each was used; photos of Umbreon 86, Entei HGSS20 and Lugia 15 show the finer one"
      }
     ]
    },
@@ -4056,9 +4389,9 @@
    },
    {
     "title": "Holo Rares, promos, deck and blister holos, Diamond & Pearl to Call of Legends",
-    "look": "Specks (.003 to .008), dots and a few discs (.02 to .05 card widths) in pale rainbow colors. Up to 2013 they are drawn in small squares, so discs have stepped edges and specks are crosses; round ones came with Legendary Treasures and XY (elitefourum.com 12952).",
+    "look": "Cosmos of little squares: up to Supreme Victors (August 2009) the old piece, from HeartGold & SoulSilver on, probably from Arceus, a finer one, 1.76 inches wide instead of 2.09, with other shapes. Some cards of Secret Wonders and Majestic Dawn have too little white under the ink, so dots show through on text and Pokémon.",
     "where": "picture; Pokémon flat",
-    "sure": "scan",
+    "sure": "photo",
     "sources": [
      {
       "url": "https://assets.tcgdex.net/en/dp/dp1/6/high.webp",
@@ -4067,6 +4400,18 @@
      {
       "url": "https://efour.b-cdn.net/uploads/default/original/4X/c/2/f/c2f6889d21054a317f0c9abe5a0e0346373d7aa4.jpeg",
       "shows": "Majestic Dawn Articuno 1, holo, in the hand (elitefourum.com 65900): cosmos behind it, Pokémon and rest flat"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/58430",
+      "shows": "Venusaur 20 of Secret Wonders and Kabutops 6 of Majestic Dawn in the hand"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/36744",
+      "shows": "Lugia 15 of Call of Legends"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/44165",
+      "shows": "names both kinds of squares and when each was used; photos of Umbreon 86, Entei HGSS20 and Lugia 15 show the finer one"
      }
     ]
    }
@@ -4074,12 +4419,19 @@
   "holo-first": [
    {
     "title": "Holo Rares of Base Set, Jungle and Fossil",
-    "look": "Sharp silver stars with eight points (a long cross, a short diagonal one), .045 to .075 of the card from tip to tip, about ten in a picture, and some with four points and a hole. Between them soft patches of fine lines, .02 to .06 long: upright on one sheet, level on the next, the other way fainter. Mostly silver, a little color. Tilted, stars and patches light up one after the other.",
+    "look": "One piece, .42 by .42 card widths, printed again and again: a large star with eight points (.08 from tip to tip), three smaller ones (.055 to .07), one with four points and a hole, and a dot. Between them soft streaks of fine lines, one set level and one upright; a scan shows only one of the two. The piece lies on the cards in eight ways, turned or mirrored: Fossil mostly upright, Jungle and Legendary Collection turned and mirrored. Silver, with a little color when it catches the light.",
     "where": "picture; the Pokémon is flat",
-    "sure": "scan",
+    "sure": "photo",
     "sources": [
      {
       "shows": "Charizard, upright streaks, stars of both kinds; Machamp, level streaks"
+     },
+     {
+      "shows": "90 of our 95 scans, laid over each other: the six shapes agree to .003 card widths"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/30830",
+      "shows": "three printings of Zapdos 15, Fossil: a star in orange, blue dots of streaks; on 1st Edition cards the corner at the top left has no foil"
      }
     ]
    }
@@ -4089,8 +4441,16 @@
     "title": "Black & White promos from prereleases, boxes and tins",
     "look": "Tinsel, as the holos of their time.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2024/12/BW02_i2cjtt-726x1024.jpg",
+      "shows": "scan of Tepig BW2: level scratches as wide as the picture"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/05/EN_40BW.jpg",
+      "shows": "scan of Volcarona BW40, a prerelease: the same"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
       "shows": "names each: Snivy BW1 to Zekrom BW5, Serperior BW20 to Samurott BW22, Victini BW32, Druddigon BW80 and the prereleases BW40, 48, 51, 53, 75, 84 with their Staff cards"
@@ -4129,8 +4489,16 @@
     "title": "Thundurus BW41, Tornadus BW42 and Lillipup BW52",
     "look": "Smooth, no pattern.",
     "where": "all but the picture",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2024/12/BW41_w2nv9d-1-734x1024.jpg",
+      "shows": "scan of Thundurus BW41: smooth foil around the picture"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2024/12/BW52_jxjt5n.jpg",
+      "shows": "scan of Lillipup BW52: the same"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
       "shows": "reverse holo promos with the mirror pattern: these three"
@@ -4149,8 +4517,24 @@
     "title": "XY promos from prereleases, boxes and events",
     "look": "Falling bands.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/05/EN_68XY.jpg",
+      "shows": "scan of Chesnaught XY68: broad falling bands, no dots, no scratches"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/XY94-1-729x1024.jpg",
+      "shows": "scan of Trevenant XY94"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/XY144-1-723x1024.jpg",
+      "shows": "scan of XY144"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/XY21-1-724x1024.jpg",
+      "shows": "scan of Bronzong XY21: soft fields of color. The same page calls it cracked ice, but the splinters are printed: they are in the picture of the card without foil, too"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
       "shows": "names the fifteen of the prereleases; counts 58 promos with sheen: our 35 and the 23 with a full picture"
@@ -4188,11 +4572,27 @@
   ],
   "promos-web": [
    {
-    "title": "Sun & Moon promos: prereleases, the first three, Zorua SM83, Detective Pikachu SM190 with the stamp",
+    "title": "Sun & Moon promos: prereleases, the first three, Zorua SM83, Alolan Sandslash SM127 and Alolan Ninetales SM128, Detective Pikachu SM190 with the stamp",
     "look": "Water web, as the holos of their time.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://pokumon.com/card/alolan-sandslash-sm127-english-promo/",
+      "shows": "names the scan below “Trainer Kit Circle 30 (Water Web Holo)”"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/06/EN_73SM.jpg",
+      "shows": "scan of Salazzle SM73, a prerelease: a broad light rising to the right through all colors"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/06/EN_127HolofoilSM.jpg",
+      "shows": "scan of Alolan Sandslash SM127 from the Trainer Kit: ragged bands through all colors"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Alolan_Sandslash_(SM_Promo_127)",
+      "shows": "text: “Water Web Holofoil” for SM127 and SM128"
+     },
      {
       "url": "https://pokumon.com/holofoil/ripple/",
       "shows": "“Ripple”, Pokumon’s word for it, for a card or more of every one of the twelve prereleases: SM10, 21, 46, 73, 94, 95, 118, 129, 151, 180, 181, 204 and 219; also Rowlet SM1 and Zorua SM83. With photos of 1, 10, 46, 73, 74, 83 and 158"
@@ -4270,11 +4670,23 @@
     ]
    },
    {
-    "title": "All of them, one by one",
+    "title": "All others, one by one",
     "look": "Cosmos. Which promos have it can’t be told from the year: the same months have some with tinsel, sheen or water web.",
-    "where": "picture; the Pokémon is flat; XY49, 57 to 59, 92 and 93: whole card",
+    "where": "picture; the Pokémon is flat. XY49, 57 to 59, 92 and 93 have an Ancient Trait: down to where the picture fades out behind the attacks, and its corner behind the HP",
     "sure": "text",
     "sources": [
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/05/EN_57XY.jpg",
+      "shows": "scan of Fearow XY57: discs and dust in the picture, none on the bars and below"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/05/EN_49XY.jpg",
+      "shows": "scan of Regirock XY49: the same"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/05/EN_92XY.jpg",
+      "shows": "scan of Sableye XY92: the same"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
       "shows": "the Black & White promos with cosmos, by name"
@@ -4302,6 +4714,42 @@
     "look": "Drawn with cosmos, as other promos from boxes. Nobody has shown or named them or another card of their box, so they have no name on the site.",
     "where": "picture; the Pokémon is flat",
     "sure": "none"
+   },
+   {
+    "title": "New pictures of Sun & Moon cards (a yellow A by the number), from blisters and small boxes",
+    "look": "Cosmos, the round one.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/4X/0/6/a/06afd18a007893bca47b0e4c25c8221077b734a5.jpeg",
+      "shows": "scan of Eevee 101a in a collectors’ guide (elitefourum.com 62616): round discs and dust"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/62616",
+      "shows": "the same guide: “Cosmos Holo”"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Yellow_A_Alternate_cards_(TCG)",
+      "shows": "and the cards’ own pages: “Cosmos Holo” for Kirlia 92a, Porygon-Z 105a, Regigigas 84a, Charmander 18a and Alolan Sandshrew 19a. Alolan Vulpix 21a comes from the same blister as Porygon-Z. Not named: Tapu Koko SM30a, Alolan Exeggutor 2a, Altaria 40a, Sceptile 10a, from blisters like these"
+     }
+    ]
+   },
+   {
+    "title": "Regigigas SM243 and Detective Pikachu SM194",
+    "look": "Cosmos, the round one.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/06/EN_243SM.jpg",
+      "shows": "scan of Regigigas SM243: round discs, squares and dust"
+     },
+     {
+      "url": "https://pokumon.com/card/detective-pikachu-sm194-english-promo/",
+      "shows": "text: “Cosmos” for Detective Pikachu SM194; its scan doesn’t show the pattern"
+     }
+    ]
    }
   ],
   "promos-line": [
@@ -4476,8 +4924,12 @@
     "title": "Prereleases of Black & White: Darmanitan, Gigalith, Victini, Arcanine",
     "look": "Tinsel.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/BW48_Prerelease_b3uu0i-735x1024.jpg",
+      "shows": "scan of Altaria BW48, a prerelease of the same time: level scratches"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
       "shows": "names all four, with the stamp and with Staff"
@@ -4489,9 +4941,13 @@
    {
     "title": "Vivillon, Aegislash and Gengar Spirit Link; prereleases and League cards of Evolutions",
     "look": "Falling bands, also where the set has starlight.",
-    "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "where": "picture; the Pokémon is flat. On Trainers also the colored bar with the rule at the foot",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/95_119-sheen.jpg",
+      "shows": "scan of Gengar Spirit Link 95: bands in the picture and in the bar at the foot"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
       "shows": "names each"
@@ -4506,10 +4962,14 @@
   "stamped-web": [
    {
     "title": "Wimpod and Salandit, Charmander and Charmeleon from boxes of 2017",
-    "look": "Water web.",
+    "look": "Water web: ragged bands through all colors that rise to the right.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "photo",
     "sources": [
+     {
+      "url": "https://www.elitefourum.com/uploads/default/original/2X/e/e47d5ab42bc889b55c3bb780aeab82ffab3ba8a7.jpeg",
+      "shows": "Charmander 18, Burning Shadows, from a box of 2017, in the hand (elitefourum.com 34242): bright ragged bands in turquoise and blue in the picture"
+     },
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/Guardians_Rising_(TCG)",
       "shows": "Water Web for both"
@@ -4565,8 +5025,12 @@
     "title": "Kalos Starter Set, November 2013",
     "look": "Falling bands: the holo of the XY years, three months before the first set.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/5_39_holo_oiv0kn-738x1024.jpg",
+      "shows": "scan of Chesnaught 5: falling bands"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
       "shows": "sheen for its holos"
@@ -4578,9 +5042,21 @@
    {
     "title": "Trainers and Energy cards from decks of 2014 to 2016",
     "look": "Falling bands.",
-    "where": "picture; Energy cards: whole card",
-    "sure": "text",
+    "where": "picture and the colored bar with the rule at the foot; Energy cards: whole card",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/107a_122_ff8v94.jpg",
+      "shows": "scan of Professor Sycamore 107a"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/98a_122_holo_wrjkvx.jpg",
+      "shows": "scan of Delinquent 98a"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/92a_108_holo_e5rnii.jpg",
+      "shows": "scan of Trainers’ Mail 92a: the bar at the foot is foil, too"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
       "shows": "sheen: Trainers’ Mail, Delinquent, Professor Sycamore and Professor’s Letter from the Battle Arena Decks, and the nine “XY Energies”"
@@ -4709,8 +5185,20 @@
     "title": "League cards of 2012 to 2014 with smooth foil, and those of BREAKthrough",
     "look": "Smooth, no pattern, where others of their time have crosshatch or symbols.",
     "where": "all but the picture",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/94_108_PL_llkjga-1.jpg",
+      "shows": "scan of Enhanced Hammer 94 with the League’s stamp"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/34_39-PL.jpg",
+      "shows": "scan of Crushing Hammer 34, Kalos Starter Set, with the League’s stamp"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/08/EN_S631Second-PlaceSpecial-Print.jpg",
+      "shows": "scan of Marowak 78, 2nd place, BREAKthrough: smooth, several upright bands through all colors"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
       "shows": "Enhanced Hammer, Skyla, Escape Rope and Bianca with the League’s stamp: mirror"
@@ -4748,6 +5236,10 @@
     "where": "all but the picture",
     "sure": "text",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2025/01/100_116_crosshatch_wfugbl.jpg",
+      "shows": "the nearest one with a picture: scan of Frozen City 100, Plasma Freeze, a League print with crosshatch, also in the bars and in the text box"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
       "shows": "crosshatch for Plasma Energy 106, Plasma Freeze"
@@ -4788,8 +5280,12 @@
     "title": "Pansage, Pansear and Panpour, “Energy holo”",
     "look": "Type symbols, the reverse holo of the next sets.",
     "where": "all but the picture",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2024/12/21_114_rev_energy_tnhvb7.jpg",
+      "shows": "scan of Pansear 21: the signs of Fire around the picture"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
       "shows": "reverse holo with the Energy pattern for the three"
@@ -4800,10 +5296,14 @@
   "deck-ice": [
    {
     "title": "Deck holos of 2011 to 2013",
-    "look": "Cracked ice.",
+    "look": "Cracked ice: large splinters with straight edges.",
     "where": "picture; the Pokémon is flat",
-    "sure": "text",
+    "sure": "scan",
     "sources": [
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/08/EN_S490Cracked-IceSpecial-Print.jpg",
+      "shows": "scan of Glaceon 23, Plasma Freeze, from a theme deck"
+     },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-heartgold-soulsilver-era/",
       "shows": "Tangrowth 34, Call of Legends"
@@ -4869,7 +5369,7 @@
     "sure": "none"
    },
    {
-    "title": "Landorus BW43, Genesect BW99, Bronzong XY21, Pikachu SM4 and others",
+    "title": "Genesect BW99, Pikachu SM4 and others",
     "look": "Two sources say different things, or say there’s no foil at all.",
     "where": "picture; the Pokémon is flat",
     "sure": "none"
@@ -4924,18 +5424,22 @@
   ],
   "xy-smooth-ex": [
    {
-    "title": "Charizard, Blastoise, Venusaur, Pikachu, Mewtwo and Mew EX, XY121 to XY126",
+    "title": "Charizard, Blastoise, Venusaur and Pikachu EX, XY121 to XY124",
     "look": "Smooth: narrow upright bands of light, no grooves.",
     "where": "whole card",
     "sure": "photo",
     "sources": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261011-66-front.jpg",
+      "shows": "scan of Venusaur EX XY123: no grooves"
+     },
      {
       "url": "https://efour.b-cdn.net/uploads/default/190f1bfe2964112da2055ea8d445c35a8074ddaa",
       "shows": "Pikachu EX XY124 beside its jumbo: upright bands, no grooves"
      },
      {
       "url": "https://insights.collexy.com/database-insight-holofoil-overview-xy-era/",
-      "shows": "counts 72 smooth (“glossy”) XY promos, which only works out with these six, and names five with grooves, all with an “a” in the number"
+      "shows": "counts the smooth (“glossy”) XY promos"
      }
     ]
    }
@@ -5005,6 +5509,100 @@
      {
       "url": "https://magicmadhouse.co.uk/pokemon-scarlet-violet-promo-svp191-sprigatito-sparkle-holo-horizons-stamp",
       "shows": "a scan of Sprigatito 191; Fuecoco 192 has the same name there"
+     }
+    ]
+   }
+  ],
+  "secret-pikachu-meowth": [
+   {
+    "title": "Pikachu 115, Black & White",
+    "look": "Smooth foil. Upright beams about .04 card widths wide, each a whole rainbow, move with the angle. No scratches, no grooves. Behind the text a large sign of Lightning, a sixth darker.",
+    "where": "only Pikachu; sky, meadow, border and text are flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://images.finncdn.no/dynamic/1280w/item/428633106/0a026491-e38e-43c1-a128-cc8b0d8055dc",
+      "shows": "Pikachu 115 in the hand, seven angles: upright beams across Pikachu, none in the sky"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2024/12/115_114_iissmj-734x1024.jpg",
+      "shows": "scan of the same card"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "text: Pikachu 115 has the pattern “Refractor”, like no other card of its set"
+     }
+    ]
+   },
+   {
+    "title": "Meowth 102, Noble Victories",
+    "look": "Smooth foil, silver to gold, with one broad upright beam; the large coin behind the text is printed and stays as it is.",
+    "where": "everything inside the border, also Meowth, softer in the lower third",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://rotterdamcomics.com/cdn/shop/files/20240115-231822.jpg",
+      "shows": "Meowth 102 in the hand of a shop: smooth foil all over, also under the text"
+     },
+     {
+      "url": "https://rotterdamcomics.com/cdn/shop/files/20240115-231801.jpg",
+      "shows": "the same card, other angle"
+     }
+    ]
+   }
+  ],
+  "shiny-yellow-border": [
+   {
+    "title": "Shiny Pokémon with a yellow border, Next Destinies to Dragons Exalted",
+    "look": "Smooth foil with fine ridges in wavy level bows, .018 card widths apart, behind the Pokémon, and upright beams of rainbow over them. Behind the text a large sign of the type, a sixth darker, with ridges of its own .0095 apart.",
+    "where": "picture; the Pokémon is foil, too, but smooth. Everything else is flat but for the sign behind the text",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://efour.b-cdn.net/uploads/default/original/3X/4/5/45b85e44e1093df8bcd038d8ac8f1dad7725a335.jpeg",
+      "shows": "Emboar 100, Next Destinies, close in the hand: ridges in the picture, the sign of Fire behind the text"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2024/12/100_99_uehij5-728x1024.jpg",
+      "shows": "scan of the same card"
+     },
+     {
+      "url": "https://insights.collexy.com/wp-content/uploads/2024/12/10299-corrected-740x1024.jpg",
+      "shows": "scan of Zoroark 102: the sign of Darkness behind the text"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/16214",
+      "shows": "text: Emboar has a “ridged holo pattern”"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/the-english-pokemon-card-rarity-guide/39762?page=6",
+      "shows": "text: the ones with a yellow border are another foil than those from Boundaries Crossed on, which are textured all over"
+     }
+    ]
+   }
+  ],
+  "bw-full-art": [
+   {
+    "title": "Full-art Pokémon-EX and Supporters, Next Destinies to Legendary Treasures",
+    "look": "Fine grooves over everything, .0055 to .008 card widths apart, in bows, slanting on the silver frame; gentle, as on the full arts of XY. On them broad soft fields of color, the whole rainbow within a bit more than half a card.",
+    "where": "whole card, the Pokémon too",
+    "sure": "scan",
+    "sources": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261011-67-front.jpg",
+      "shows": "Articuno EX 132, Plasma Storm: grooves in bows, slanting on the frame"
+     },
+     {
+      "url": "https://cdn.shopify.com/s/files/1/0468/5299/7280/files/VP-20261018-92-front.jpg",
+      "shows": "Professor Juniper 116, Plasma Freeze: the same"
+     },
+     {
+      "url": "https://www.elitefourum.com/t/the-english-pokemon-card-rarity-guide/39762?page=6",
+      "shows": "text: the full arts of Next Destinies are the first textured cards in English"
+     },
+     {
+      "url": "https://insights.collexy.com/database-insight-holofoil-overview-black-white-era/",
+      "shows": "counts the textured cards of every set: as many as full arts and secret rares"
      }
     ]
    }

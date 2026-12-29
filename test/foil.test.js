@@ -149,7 +149,10 @@ test('hand-checked binders', { skip: !fs.existsSync(new URL('../data/binders.jso
 
 test('exceptions from site/foil.json', () => {
   const card = pocket('Kingdra 85|Primal Clash|201502|Holo Rare|r|Reverse Holo');
-  assert.equal(kind({ ...card, foil: 'inner', id: '1-h', variant: 'Holo' }), 'full');
+  assert.equal(kind({ ...card, set: 'Steam Siege', d: 201608, foil: 'inner', id: '1-h', variant: 'Holo' }), 'full');
+  // With an Ancient Trait only the picture of a holo is foil, down to where it fades out behind the attacks, and its corner behind the HP (scans of Gyarados XY60, Sableye XY92 and three more).
+  for (const [set, no] of [['Primal Clash', '85/160'], ['XY Promos', 'XY60'], ['XY Promos', 'XY92']]) { const h = foilOf({ ...card, set, no, foil: 'inner', id: '1-h', variant: 'Holo' }); assert.equal(h.kind, 'window', no); assert.ok(h.box[1] > .15 && h.box[3] < .76 && h.gem[0] > .6 && h.gem[3] < .12, no); }
+  assert.equal(kind({ ...card, set: 'XY Promos', no: 'XY110', foil: 'inner', id: '1-h', variant: 'Holo' }), 'full');
   // With an Ancient Trait the reverse holo has foil around the picture only: the name's bar and the bottom quarter (Bulbapedia, Holofoil).
   const trait = foilOf({ ...card, foil: 'inner' }); assert.equal(trait.kind, 'reverse'); assert.ok(trait.box[1] < .13 && trait.box[3] > .7 && trait.trait);
   assert.equal(kind({ ...card, foil: 'inner', id: '1-n', variant: 'Non-holo' }), 'none');

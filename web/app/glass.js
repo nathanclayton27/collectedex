@@ -150,7 +150,7 @@ function mark(keys) {
 const sheets = new Map(), logos = new Map(), fine = () => Math.min(screen.width, screen.height) < 700 ? 512 : 1024;
 function logo(url) { if (!url) return null; if (!logos.has(url)) { const t = new T.Texture(); logos.set(url, t); picture(url).then(i => { stale = 2; if (i) Object.assign(t, { image: i, minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true }); }); } return logos.get(url); }
 function foilOf(c) {
-  const s = signSheet(c, fine()); if (!sheets.has(s)) sheets.set(s, Object.assign(new T.CanvasTexture(s), { minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true })); const signs = sheets.get(s); // the signs, or the mosaic of the card's type
+  const s = signSheet(c, fine()); if (!sheets.has(s)) sheets.set(s, Object.assign(new T.CanvasTexture(s), { minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true, ...(s.repeats && { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping }) })); const signs = sheets.get(s); // the signs, the mosaic of the card's type, or the piece of cosmos foil, which repeats
   const { stampUrl, defines, ...u } = foilUniforms(c); for (const k in u) if (Array.isArray(u[k])) u[k] = v4(u[k]); return { ...u, signs, stamp: logo(stampUrl), mask: null, defines };
 }
 // The Pokémon that isn't foil though all around it is, or the other way round: its outline, as a small texture.
