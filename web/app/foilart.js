@@ -48,7 +48,7 @@ export const ART = {
     `, last: ` lit += F * .38 * (1. - lit) * fxDown(.80, .70, u.y); // stars are the brightest where the print is dark
     ` },
 
-  // specks, diamonds, discs, stars, chains, planets and spiral galaxies, made of little squares: the foil itself, square by square (cosmos.js). fxa.y 0: the old one, until 2009 (2 and 3: on cards for the e-Reader), 4: the finer
+  // specks, diamonds, discs, stars, chains, planets and spiral galaxies: the foil itself, shape by shape (cosmos.js). fxa.y 0: the old one, until 2009 (2 and 3: on cards for the e-Reader), 4: the finer
   // one until 2013, -1: the same since 2023, on a border that stays dark away from the light. In between (1) it's another foil: discs with clean edges, some of them large, no stars, and galaxies drawn as a line.
   // From an Ancient Mew without its white layer (elitefourum.com, topic 48804), 791 of our scans and photos of cards from 2023 with both kinds (topics 43848 and 44165)
   cosmos: { name: 'Cosmos', tint: .80, rest: 'fxa.y < -.5 ? .65 : .94', draw: `
@@ -121,7 +121,7 @@ export const ART = {
     ` },
 
   // energy symbols, bright and full of color on dark silver. Hidden Legends (fxa.y 1): nine in a row, always in the same order and with the same gaps between them, again every .8 card widths; every other row starts .425 further on.
-  // All symbols of one type light up together, in a color of their own (Claydol, Sealeo, Medicham and Shiftry). FireRed & LeafGreen and Team Rocket Returns: upright, of many sizes up to .07, made of little squares, with specks in between
+  // All symbols of one type light up together, in a color of their own (Claydol, Sealeo, Medicham and Shiftry). FireRed & LeafGreen and Team Rocket Returns: upright, of many sizes up to .07, with specks in between
   // (a scan of Togetic, Team Rocket Returns: 60 large ones, 76 medium and 130 small ones to a square of one card width). From photos of 12 cards (elitefourum.com, topics 58382 and 50653)
   energies: { name: 'Energy symbols', draw: `
       float rows = fxa.y, base = dot(H, vec2(.60, .45)), all = 0.; F = vec3(0.);
@@ -131,14 +131,14 @@ export const ART = {
         float b = fxH(vec2(at.y, 3.7)), c = fxH(vec2(at.y, 8.2)), d = dot(H, vec2(b, c) * 2.4 - 1.2), l = fxLit(b * 3. + d, .85); all = fxSign(vec2(x - at.x, (fract(y) - .5) * .099) / .098, at.y, .098 * fxW);
         F = all * (.24 + .85 * l) * mix(vec3(1.), fxSpec(base + d * .45 + c * .12), .93);
       } else {
-        const float P = .0775, Q = .0027; vec2 w = u + vec2(fxa.w * 3.1, fract(fxa.w * 17.3) * 2.3), v = fxW * Q > 2.2 ? (floor(w / Q) + .5) * Q : w; mat2 T = fxTurn(.31); vec2 g = T * v / P, id = floor(g); // each square of the grid holds a large one, or two smaller ones in opposite corners
+        const float P = .0775; vec2 w = u + vec2(fxa.w * 3.1, fract(fxa.w * 17.3) * 2.3); mat2 T = fxTurn(.31); vec2 g = T * w / P, id = floor(g); // each square of the grid holds a large one, or two smaller ones in opposite corners
         float a = fxH(id + 7.), b = fxH(id + 2.), c = fxH(id + 5.), large = step(a, .36), medium = step(a, .82) - large; vec2 side = vec2(step(.5, fract(b * 7.7)) * 2. - 1., step(.5, fract(c * 5.3)) * 2. - 1.);
         for (int i = 0; i < 2; i++) {
           float n = float(i), h = fract(b * 3.7 + c * 9.1 + n * .37), first = 1. - n, s = large > .5 ? .064 + .032 * b : medium * first > .5 ? .044 + .016 * h : .024 + .013 * h, kind = floor(fract(c * 13.7 + n * .43 + a * 3.) * 8.99); if (large * n > .5) break;
           vec2 o = large > .5 ? (vec2(b, c) - .5) * .04 : side * (first > .5 ? .22 : -.27) + (vec2(h, fract(h * 9.3)) - .5) * .08, q = ((fract(g) - .5 - o) * P) * T / s; float m = fxSign(q, kind, s * fxW), l = fxLit(a * 3. + n * .4 + dot(H, vec2(b, c) * 2.2 - 1.1), .80);
           F = max(F, m * (.22 + .85 * l) * mix(vec3(1.), fxSpec(base + (h - .5) * .14), .93)); all = max(all, m);
         }
-        vec2 e = w / .0215; id = floor(e); a = fxH(id + 1.); b = fxH(id + 4.); float px = .75 / fxW, R = .0014 + .0010 * b * b; vec2 d = (fract(e) - .5 - (vec2(b, fract(b * 7.3 + a)) - .5) * .7) * .0215; float m = step(a, .38) * fxDown(R + px, max(0., R - px), max(abs(d.x), abs(d.y))) * min(1., R / px); F = max(F, m * (.12 + .75 * fxLit(b * 5. + a * 3. + dot(H, vec2(1.2, -.8)), .7)) * mix(vec3(1.), fxSpec(base + b * .2), .5));
+        vec2 e = w / .0215; id = floor(e); a = fxH(id + 1.); b = fxH(id + 4.); float px = .75 / fxW, R = .0014 + .0010 * b * b; vec2 d = (fract(e) - .5 - (vec2(b, fract(b * 7.3 + a)) - .5) * .7) * .0215; float m = step(a, .38) * fxDown(R + px, max(0., R - px), length(d) * .9) * min(1., R / px); F = max(F, m * (.12 + .75 * fxLit(b * 5. + a * 3. + dot(H, vec2(1.2, -.8)), .7)) * mix(vec3(1.), fxSpec(base + b * .2), .5));
       }
       F = F * 1.2 + .08 * fxSpec(base); tone = mix(.58, 1., all);
     `, last: ` lit += F * .30 * (1. - lit) * fxDown(.80, .70, u.y);
@@ -219,7 +219,7 @@ export const ART = {
       float side = .06215 - abs(dx), line = max(fxDown(.0035 + px, max(.0015, .0035 - px), side), fxDown(.0050 + px, max(.002, .0050 - px), min(roof, .1625 - roof))) * clamp(1.5 - 2.6 * px / .005 * .25, .35, 1.), m; vec2 q = vec2(dx, roof + abs(dx) * .60 - .095);
       if (fxa.y > .75 && fxa.y < 1.5) m = fxSign(q / .080, fxa.x, .080 * fxW);
       else { float d = length(q), light; if (fxa.y > 1.5) light = fxSign(q / .066, fxa.x, .066 * fxW); else { q = fxTurn(t2 < .45 ? 0. : t < .5 ? .75 : -.75) * q; light = max(max(fxDown(.0022 + px, .0022 - px, abs(q.y)) * step(.0095, d), fxDown(.0021 + px, .0021 - px, abs(d - .0097))), fxDown(.0044 + px, .0044 - px, d)) * clamp(1.4 - 60. * px, .3, 1.); } m = fxDown(.0392 + px, .0392 - px, d) * (1. - .92 * light); }
-      float l = fxLit(t + H.x * (.5 + .5 * t2) + H.y * (.8 - .5 * t2), 1.), s = mix(t2, l, .6), grain = .90 + .20 * fxH(floor(vec2(u.x * 260., u.y * 110.))); // every tile leans its own way
+      float l = fxLit(t + H.x * (.5 + .5 * t2) + H.y * (.8 - .5 * t2), 1.), s = mix(t2, l, .6), grain = .90 + .20 * fxNoise(vec2(u.x * 320., u.y * 130.)); // every tile leans its own way
       F = (.05 + .30 * s) * grain * mix(vec3(1.), fxSpec(H.x * .75 + H.y * .95 + t * .22 + .1), .50) * (1. - .55 * m) * (1. - .45 * line); tone = mix(.70, 1.04, s) * mix(1., abs(fxa.y - 1.) < .1 ? .72 : .80, m) * mix(1., .80, line);
       float bars = step(abs(fxa.y - 1.), .1) * max(step(.055, u.x) * step(u.x, .945) * step(abs(u.y - .688), .020), step(.028, u.x) * step(u.x, .958) * step(abs(u.y - 1.222), .021)); F *= 1. - .9 * bars; tone = mix(tone, 1., bars);
     ` },
@@ -332,7 +332,7 @@ export const ART = {
   parallel: { name: 'Ball and symbol pattern', rest: 'fxa.y > 1.5 ? .765 : fxa.y > .5 ? .725 : .81', over: 'fxa.y < .5 ? .38 : 0.', last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); if (fxa.y > .5) m *= 1. - fxBar(u); else if (m < .39) m *= min(1., 9. * max(fxTop.r, fxTop.g));', draw: `
       if (fxa.y < .5) {
         float y = (u.y - .803) / .1967 + .5, row = floor(y), x = (u.x - .204) / .1985 + .5, col = floor(x), s = mod(col + row, 2.) > .5 ? .1938 : .1143, w = clamp(105. / (s * fxW), .08, .5); // the small ones are .59 as large
-        vec2 q = vec2(fract(x) - .5, .5 - fract(y)) * vec2(.1985, .1967) / s, T = texture2D(signs, .5 + clamp(q, -.5, .5)).rg * step(max(abs(q.x), abs(q.y)), .47); float line = smoothstep(.5 - w, .5 + w, T.r), top = smoothstep(.5 - w, .5 + w, T.g) * (1. - line) * mix(.30 + .60 * fxH(floor(u * 330.) + 3.), .60, clamp(330. / fxW * 1.6 - .4, 0., 1.));
+        vec2 q = vec2(fract(x) - .5, .5 - fract(y)) * vec2(.1985, .1967) / s, T = texture2D(signs, .5 + clamp(q, -.5, .5)).rg * step(max(abs(q.x), abs(q.y)), .47); float line = smoothstep(.5 - w, .5 + w, T.r), top = smoothstep(.5 - w, .5 + w, T.g) * (1. - line) * mix(.30 + .60 * fxNoise(u * 420.), .60, clamp(330. / fxW * 1.6 - .4, 0., 1.));
         float l = .34 + .66 * exp(-2.6 * dot(H, H)) * (.72 + .28 * fxLit(col * .37 + row * .21 + H.x * .6, 1.)), k = line + .55 * top * (1. - .75 * fxSay); vec3 hu = mix(vec3(1.), fxSpec(H.y * 1.1 + H.x * .7 + .06 * col), .42);
         F = vec3(.07) + (.10 + .16 * fxLit(H.y * .5 + H.x * .4 + .1, 1.)) * mix(vec3(1.), fxSpec(H.y * .8 + H.x * .5), .5) * (1. - k) + k * l * .95 * hu; fxTop = k * l * .34 * hu; tone = mix(.82, 1.12, k);
       } else if (fxa.y < 1.5) {
@@ -359,16 +359,16 @@ export const ART = {
         float r = length(u - vec2(.5, 1.02)), ball = u.y > .74 ? (fxDown(.255, .250, r) - fxDown(.105, .100, r) + fxDown(.060, .056, r)) * step(.02, abs(u.y - 1.02) + step(r, .10)) : 0., x = H.x + .006 * sin(u.y * 5.);
         F = ((fxRays(x * 3.3 + 40.4, .14) + .25 * fxRays(x * 7.9 + 3.3, .12)) * .95 + .06 * exp(-H.x * H.x * 5.)) * (.60 + .40 * line) + vec3(1., .82, .46) * (rim > .5 ? .20 : .04) * (.45 + .55 * line) + .13 * ball * fxLit(H.x * .6 + H.y * .5 + .1, 1.); tone = mix(.76, .90, line);
       } else if (fxa.y < .5) {
-      vec4 e = fxGrain(u, H); float dust = fxH(floor(u * min(300., fxW * .55)) + 5.); dust *= dust; dust *= dust;
+      vec4 e = fxGrain(u, H); float dust = fxDust(u, 330.);
       float l = max(e.r, max(e.g, e.b)); F = vec3(1., .80, .42) * (l * .80 + .10 + .26 * fxLit(dot(H, vec2(.5, .6)) + .1, .9) + .42 * dust) + .10 * e.rgb; tone = .86 + .10 * e.w;
       } else {
-      vec4 e = fxGrain(u, H); float dust = fxH(floor(u * min(300., fxW * .55)) + 5.); dust *= dust; dust *= dust; dust = mix(.16, dust, smoothstep(170., 460., fxW));
+      vec4 e = fxGrain(u, H); float dust = fxDust(u, 330.); dust = mix(.16, dust, smoothstep(170., 460., fxW));
       float l = max(e.r, max(e.g, e.b)), near = fxLit(dot(H, vec2(.5, .6)) + .1, .9), n = fxNoise(u * 7. + 3.); F = vec3(1., .76, .36) * (l * .34 + .03 + .12 * near + dust * (.34 + .62 * near) * (.6 + .8 * n)) + .10 * e.rgb; tone = .70 + .12 * e.w + .06 * near; }
     ` },
 
   // rainbow rare: the colors are printed on silver foil, and deep fine grooves run over all of it, in bows and zigzags. What moves is a silver light on the grooves, coarse sparkle, and a pale rainbow (photo of Charizard-GX, Burning Shadows 150)
   prism: { name: 'Rainbow rare', rest: 0.85, grit: .75, words: 1, tint: .35, draw: `
-      vec2 e = fxCarve(u, 1.); float dust = fxH(floor(u * min(420., fxW * .5)) + 5.); dust *= dust; dust *= dust; dust = mix(.16, dust, smoothstep(170., 460., fxW)); float lie = fxLit(e.y * 1.3 + dot(H, vec2(.62, .55)), .75), x = dot(H, vec2(.45, .62)) + e.y * .25;
+      vec2 e = fxCarve(u, 1.); float dust = fxDust(u, 440.); dust = mix(.16, dust, smoothstep(170., 460., fxW)); float lie = fxLit(e.y * 1.3 + dot(H, vec2(.62, .55)), .75), x = dot(H, vec2(.45, .62)) + e.y * .25;
       F = (.09 + .42 * lie * (.45 + .55 * e.x) + .08 * e.x) * mix(vec3(1.), fxSpec(x), .42) + dust * (.22 + .60 * fxLit(x * 1.2 + .1, .8)) * mix(vec3(1.), fxSpec(x + .2), .4); tone = mix(.79, .91, e.x);
     ` },
 
@@ -546,7 +546,7 @@ export const ART = {
       { float k = max(F.r, max(F.g, F.b)); lit = mix(lit, c * (.93 * (1. - k) + F * 1.45) + F * .26 * (1. - c), .80); } // ink on metal
     `, draw: `
       float x = H.x + .010 * sin(u.y * 4.7) - .03 * H.y; for (int k = 0; k < 3; k++) { float a = abs(k == 0 ? x : k == 1 ? (x - .47) * 1.7 : (x + .53) * 1.5) / .19; F += mix(vec3(1., .94, .78), fxSpec(.15 - .36 * min(a, 1.4)), smoothstep(.25, .85, a)) * exp(-a * a * 1.5) * (k == 0 ? .86 : .34); }
-      F = F * (.90 + .10 * fxH(floor(u * 210.))) + .03; tone = .93;
+      F = F * (.90 + .10 * fxNoise(u * 270.)) + .03; tone = .93;
     ` },
 
   // Reverse holos of 2017 to 2019: one very large sign of the type as an outline, a little left of the middle, and around it, never inside, slanting rows of small solid ones. signs is the sheet of the type (typesheet.js).

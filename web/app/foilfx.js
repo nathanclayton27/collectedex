@@ -232,6 +232,8 @@ export const FOILFX = `
   vec3 fxSpec(float t){ vec3 k = clamp(abs(fract(t + vec3(0., .667, .333)) * 6. - 3.) - 1., 0., 1.); return k * .9 + .1; }
   float fxLit(float x, float w){ return smoothstep(1. - w, 1., abs(fract(x) * 2. - 1.)); }
   float fxNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(fxH(i), fxH(i + vec2(1., 0.)), f.x), mix(fxH(i + vec2(0., 1.)), fxH(i + 1.), f.x), f.y); }
+  // Glitter: fine round glints, n to a card's width, most of them faint. On average .2, at any size.
+  float fxDust(vec2 u, float n){ n = min(n, fxW * .42); vec2 p = u * n; p.x += .5 * mod(floor(p.y), 2.); vec2 i = floor(p); float a = fxH(i + 5.), b = fxH(i + 2.3), px = .7 * n / fxW, e = length(p - i - .5 - (vec2(b, fract(b * 7.3 + a)) - .5) * .2); a *= a; return 1.8 * a * a * fxDown(.42 + px, max(0., .42 - px), e); }
   float fxTri(vec2 p, vec2 a, vec2 b, vec2 c){ vec2 x = normalize(b - a), y = normalize(c - b), z = normalize(a - c); return min(min(x.x * (p.y - a.y) - x.y * (p.x - a.x), y.x * (p.y - b.y) - y.y * (p.x - b.x)), z.x * (p.y - c.y) - z.y * (p.x - c.x)); } // how far inside a triangle (corners the way a clock goes, y down)
   mat2 fxTurn(float a){ float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
   // One sign of the sheet; q runs from -.5 to .5 over it, px is its width in pixels.

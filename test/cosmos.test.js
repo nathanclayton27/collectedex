@@ -1,14 +1,17 @@
 // The cosmos foil: the traced pieces and how they lie on each card (web/app/cosmos.js). The canvas is a stand-in that keeps what's put on it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-let put = null, discs = []; globalThis.document = { createElement: () => ({ getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData(p) { put = p.data; }, drawImage() {}, createLinearGradient: () => ({ addColorStop() {} }), beginPath() {}, fill() {}, arc(x, y, r) { discs.push([x, y, r]); } }) }) };
+let put = null, at = [0, 0], shape = null, shapes = [], discs = []; const tones = []; // what is filled: its kind, where, how large, its color
+globalThis.document = { createElement: () => ({ getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData(p) { put = p.data; }, drawImage() {}, createLinearGradient: () => ({ addColorStop(_, c) { tones.push(c); } }), createRadialGradient: () => ({ hollow: true, addColorStop() {} }),
+  setTransform(a, b, c, d, x, y) { at = [x, y]; }, beginPath() { shape = null; }, fill() { if (shape) shapes.push({ ...shape, at, tone: this.fillStyle }); }, lineTo(x, y) { shape ??= { kind: 'corners', l: [] }; shape.l.push([x, y]); }, ellipse(x, y, p, q, a) { shape = { kind: 'oval', p, q, a }; }, arc(x, y, r) { shape = { kind: 'disc', r }; discs.push([x, y, r]); } }) }) };
 const { cosmosSheet, layOf, starSheet, starsOf } = await import('../web/app/cosmos.js'), { foilFx } = await import('../web/app/foilfx.js'), N = 200;
 
-test('both pieces are whole: as many squares shine as on the scans and photos, in shapes of all sizes', () => {
-  for (const [piece, low, high] of [['old', .15, .19], ['fine', .11, .16]]) {
-    const c = cosmosSheet(piece), d = put, lit = []; for (let k = 0; k < N * N; k++) if (d[k * 4 + 3]) lit.push(k); assert.ok(lit.length / N / N > low && lit.length / N / N < high, `${piece} ${lit.length / N / N}`);
-    assert.ok(c.repeats && c.width === 1024 && c.height === 1024, 'a power of two, so old graphics chips can repeat it'); assert.ok(lit.every(k => d[k * 4] || d[k * 4 + 1]), 'each shines from some side'); assert.equal(cosmosSheet(piece), c, 'drawn once');
-    const sizes = new Map(); for (const k of lit) { const id = d[k * 4 + 2]; assert.ok(id > 0); sizes.set(id, (sizes.get(id) ?? 0) + 1); } assert.ok(sizes.size > 200);
+test('both pieces are whole: as much shines as on the scans and photos, fine specks and shapes of all sizes', () => {
+  for (const [piece, low, high, large, specks] of [['old', .11, .18, 250, 1300], ['fine', .08, .15, 120, 2000]]) {
+    shapes = []; const c = cosmosSheet(piece), W = 1024, area = s => s.kind === 'oval' ? Math.PI * s.p * s.q : s.kind === 'disc' ? Math.PI * s.r ** 2 : Math.abs(s.l.reduce((n, [x, y], i) => { const [a, b] = s.l[(i + 1) % s.l.length]; return n + x * b - a * y; }, 0)) / 2; assert.ok(c.repeats && c.width === W && c.height === W, 'a power of two, so old graphics chips can repeat it'); assert.equal(cosmosSheet(piece), c, 'drawn once');
+    const own = shapes.filter(s => s.at[0] >= 0 && s.at[0] < W && s.at[1] >= 0 && s.at[1] < W), ovals = own.filter(s => s.kind === 'oval'), rest = own.filter(s => s.kind !== 'oval'), lit = own.reduce((n, s) => n + area(s), 0) / W / W; assert.ok(rest.length > large && rest.length < 2 * large, `${piece}: ${rest.length} large ones`); assert.ok(ovals.length > specks && ovals.length < 1.4 * specks, `${piece}: ${ovals.length} specks`); assert.ok(lit > low && lit < high, `${piece}: ${lit} shines`);
+    for (const s of own) if (typeof s.tone === 'string') { const [r, g, b] = s.tone.match(/\d+/g).map(Number); assert.ok(r || g, 'each shines from some side'); assert.ok(b > 0 && b < 256, 'and has a number of its own'); }
+    assert.ok(ovals.every(s => s.p > s.q && s.p < 9), 'specks are small and longer than wide'); assert.ok(rest.every(s => Math.sqrt(area(s) / Math.PI) < W * .046)); assert.ok(rest.some(s => s.kind === 'corners' && s.l.length === 4), 'diamonds'); assert.ok(rest.some(s => s.kind === 'corners' && s.l.length > 20), 'bursts'); assert.equal(own.filter(s => s.tone.hollow).length, piece === 'old' ? 1 : 0, 'one planet');
   }
 });
 
@@ -26,7 +29,7 @@ test('which piece: old until August 2009, finer from Arceus to 2013 and since fa
   assert.equal(kind(691978, 'POP Series 1', 200409, { name: 'Rayquaza 3', no: '3', sp: [384], variant: 'Blister exclusive · 2006 · Cosmos holo' }), 0); assert.equal(kind(695469, 'Team Up', 201902, { variant: 'Library exclusive · Cosmos holo' }), 1); assert.equal(kind(703805, 'Silver Tempest', 202211, { variant: 'Play! Pokémon stamp · Cosmos holo' }), -1);
 });
 
-test('the smooth piece: discs without squares, most of them dust, none as large as the ones that lie on top', () => {
+test('the smooth piece: only discs, most of them dust, none as large as the ones that lie on top', () => {
   discs = []; const c = cosmosSheet('round'), wide = discs.map(([, , r]) => r * 2 / 1024 * .802), count = (a, b) => wide.filter(d => d >= a && d < b).length; assert.ok(c.repeats && c.width === 1024); assert.equal(cosmosSheet('round'), c);
   assert.ok(count(0, .0045) > 1800); assert.ok(count(.0045, .012) > 150 && count(.0045, .012) < 320); assert.ok(count(.012, .035) > 25 && count(.012, .035) < 90); assert.equal(count(.035, 1), 0); assert.ok(discs.every(([x, y, r]) => x > -r && y > -r && x < 1024 + r && y < 1024 + r));
 });
