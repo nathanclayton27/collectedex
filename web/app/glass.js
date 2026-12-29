@@ -314,7 +314,7 @@ export const Glass = {
     const me = ++call; bar();
     if (on) { pages.forEach(drop); pages = []; on = false; }
     if (!await ready() || me !== call) return;
-    const fine = () => me === call && S.view === 'binder' && S.mode === 'pages' && !S.far && !dlg.open && !turning && !!$('.book .spread', app);
+    const fine = () => me === call && S.view === 'binder' && S.mode === 'pages' && !S.far && !dlg.open && !turning && !!$('.book .spread', app) && !$('.book .spread .solo', app); // a first page that's alone is solid: it has nothing to show in 3D, and turns as a stiff sheet (look.js)
     if (!fine()) return;
     view = $('.view', app); measure();
     await Promise.race([Promise.all(pages.flatMap(g => g.cards.map(m => m.ready))), limit(900)]);

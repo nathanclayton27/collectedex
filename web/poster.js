@@ -135,8 +135,8 @@ const site = q => document.querySelector(`meta[name=${q}]`)?.content;
 // From SVG. Firefox draws it only with a size.
 const drawing = async svg => { const i = new Image(); i.src = address(svg); await i.decode(); return i; };
 let crest; const mark = () => crest ??= fetch(new URL('./icons/icon.svg', import.meta.url)).then(r => r.text()).then(t => drawing(t.replace('<svg ', '<svg width="200" height="200" '))).catch(() => { crest = null; return null; });
-// The open pages with cards on them, as [number from 1, cards]. A title page isn't one.
-function openPages() { const list = api.pages(), k = api.sides(), first = S.spread * k - (k === 2 ? 1 : 0); return Array.from({ length: k }, (_, i) => first + i).filter(i => list[i]?.some(Boolean)).map(i => [i + 1, list[i]]); }
+// The open pages with cards on them, as [number from 1, cards]. A title page isn't one: where it's alone, the page after it is meant.
+function openPages() { const list = api.pages(), k = api.sides(), first = Math.max(k === 1 ? 0 : -1, S.spread * k - 1); return Array.from({ length: k }, (_, i) => first + i).filter(i => list[i]?.some(Boolean)).map(i => [i + 1, list[i]]); }
 const chosen = open => open.length < 2 || side === 'both' ? open : [open[side === 'left' ? 0 : 1]];
 function scene() {
   const b = S.b, open = openPages(), on = chosen(open), every = b.whole ?? b.cards, list = !!b.ids && !b.slots, keeps = have.any(), cards = on.flatMap(([, l]) => l).filter(Boolean);

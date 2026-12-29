@@ -37,15 +37,18 @@ const cut = new WeakMap();
 export function pagesOf(b) { let p = cut.get(b.cards); if (p?.cols !== S.cols || p.rows !== S.rows) cut.set(b.cards, p = { cols: S.cols, rows: S.rows, list: b.slots && b.cards === b.every ? slotPages(b, S.cols, S.rows) : layout(b.cards, S.cols, S.rows) }); return p.list; }
 export const pageCount = b => Math.max(1, pagesOf(b).length);
 // The cards on a spread, and the spread a card is on.
-export function cardsOn(b, s) { const k = sides(), first = s * k - (k === 2 ? 1 : 0); return pagesOf(b).slice(Math.max(0, first), Math.max(0, first + k)).flat().filter(Boolean); }
-const spreadOf = (b, c) => Math.max(0, Math.floor((pagesOf(b).findIndex(p => p.includes(c)) + (sides() === 2 ? 1 : 0)) / sides()));
-// A spread starts with the title page on the left; a single page (phone) leaves it out.
+export function cardsOn(b, s) { const k = sides(), first = s * k - 1; return pagesOf(b).slice(Math.max(0, first), Math.max(0, first + k)).flat().filter(Boolean); }
+const spreadOf = (b, c) => Math.max(0, Math.floor((pagesOf(b).findIndex(p => p.includes(c)) + 1) / sides()));
+// The first page has the binder's name and figures. It lies beside the first cards, and where one page is shown at a time (phone) it comes before them.
 function leaves(b) {
   const list = Array.from({ length: pageCount(b) }, (_, i) => i);
-  if (sides() === 2) { list.unshift('title'); if (list.length % 2) list.push('end'); }
+  if (sides() === 1) return b.cards.length ? ['title', ...list] : ['title'];
+  list.unshift('title'); if (list.length % 2) list.push('end');
   return list;
 }
 export const spreads = b => leaves(b).length / sides();
+// Marking and the panels are about cards: they don't go back to a first page without any. After a filter, someone who was looking at cards goes on with cards.
+const least = () => sides() === 1 && (S.marking || S.paper || S.poster) && S.b.cards.length ? 1 : 0, top = () => sides() === 1 && S.spread ? 1 : 0;
 
 // Marks what's missing, for someone who keeps track: from their first tick on, in every binder.
 const lacks = c => have.any() && !owned(c);
@@ -65,7 +68,7 @@ function behind(b, p, i) {
   return p % 2 ? all[p - 2]?.[i] ?? all[p + 2]?.[i] : all[p + 2]?.[i];
 }
 function pageHTML(b, p) {
-  if (p === 'title') return `<div class="page title">${look.titlePage(b)}</div>`;
+  if (p === 'title') return `<div class="page title${sides() === 1 ? ' solo' : ''}"${sides() === 1 && b.lamp ? ` style="--paper:${b.lamp}"` : ''}>${look.titlePage(b)}</div>`;
   if (p === 'end') return `<div class="page end">${look.endPage(b)}</div>`;
   const list = pagesOf(b)[p] ?? [];
   return `<div class="page" data-p="${p}"><div class="grid">${Array.from({ length: S.cols * S.rows }, (_, i) => pocket(list[i], !list[i] && behind(b, p, i))).join('')}</div></div>`;
@@ -82,7 +85,7 @@ export let turning = null;
 let queued = 0;
 function beginTurn(dir, next = S.spread + dir) {
   const b = S.b, book = $('.book', app);
-  if (!book || S.mode === 'list' || S.busy || turning || next < 0 || next >= spreads(b)) return null;
+  if (!book || S.mode === 'list' || S.busy || turning || next < least() || next >= spreads(b)) return null;
   cheers?.hush(); const from = $('.spread', book), to = spreadEl(b, next);
   book.append(to);
   turning = { had: from.contains(document.activeElement), dir, next, from, to, t: 0, fx: look.turn({ book, from, to, dir, next, binder: b }) };
@@ -108,7 +111,7 @@ function finish(u, done) {
   u.t = done ? 1 : 0; u.fx.end(done); turning = null;
   if (!done) { u.to.remove(); return; }
   // Someone with a keyboard goes on from the first card of the new pages.
-  u.from.remove(); S.spread = u.next; keepSpread(); if (u.had) $('.pocket[data-card]', u.to)?.focus({ preventScroll: true });
+  u.from.remove(); S.spread = u.next; keepSpread(); if (u.had) ($('.pocket[data-card]', u.to) ?? $('.thread', app))?.focus({ preventScroll: true });
   if (!document.activeElement?.matches('.thread')) tell(() => $('[data-pages]', app)?.textContent ?? '');
 }
 // Someone swipes on while a page is still on its way: it lands at once, and the next one follows the finger.
@@ -127,7 +130,7 @@ export function turn(dir) {
 // ── the page bar ── Click it or drag along it: the page number follows at once, and the book turns to that page in one go.
 let goal = null, scrub = null;
 export function goTo(s) {
-  goal = clamp(s, 0, spreads(S.b) - 1); queued = 0;
+  goal = clamp(s, least(), spreads(S.b) - 1); queued = 0;
   if (S.busy) { const to = goal; goal = null; soon(() => S.view === 'binder' && goTo(to)); return; }
   if (turning) { drawPlace(); return; }
   if (goal === S.spread) { goal = null; drawPlace(); return; }
@@ -137,12 +140,12 @@ export function goTo(s) {
 function drawPlace() {
   const b = S.b, bar = $('.thread', app); if (!bar || !b) return;
   // While a page moves: where it's going after a click, or as far along as the hand has moved it.
-  const u = turning, all = spreads(b), on = scrub?.s ?? goal ?? (u ? u.waits ? clamp(u.next + queued, 0, all - 1) : mix(S.spread, u.next, clamp(u.t)) : S.spread), at = Math.round(on), k = sides(), n = pageCount(b), first = at * k + (k === 2 ? 0 : 1), nums = k === 2 ? [first, first + 1].filter(x => x >= 1 && x <= n) : [first];
-  const text = b.cards.length ? `Page${nums.length > 1 ? 's' : ''} ${nums.join('–')} of ${n}` : b.filter.own === 'no' && b.whole?.length ? 'Nothing is missing' : 'No cards here';
+  const u = turning, all = spreads(b), on = scrub?.s ?? goal ?? (u ? u.waits ? clamp(u.next + queued, 0, all - 1) : mix(S.spread, u.next, clamp(u.t)) : S.spread), at = Math.round(on), k = sides(), n = pageCount(b), first = at * k, nums = k === 2 ? [first, first + 1].filter(x => x >= 1 && x <= n) : [first];
+  const text = b.cards.length && k === 1 && !at ? phone.matches ? `Summary · ${count(n)} page${n > 1 ? 's' : ''}` : 'Summary' : b.cards.length ? `Page${nums.length > 1 ? 's' : ''} ${nums.join('–')} of ${n}` : b.filter.own === 'no' && b.whole?.length ? 'Nothing is missing' : 'No cards here';
   for (const el of $$('[data-pages]')) if (el.textContent !== text) el.textContent = text;
   const sum = !u && $('[data-worth]', app); if (sum) { const w = worth(S.b), n = have.any() ? S.b.cards.filter(owned).length : 0, more = sparesOf(S.b); sum.innerHTML = !b.cards.length ? (b.filter.own === 'no' && b.whole?.length ? `You have all ${b.whole.length.toLocaleString('en-US')} ${w.what}` : '') : `${w.n.toLocaleString('en-US')} ${w.n === 1 ? w.what.replace(/s$/, '') : w.what} · ${total(w.total)}${w.part ? ` <span class="part">${w.part}</span>` : ''}${more ? ` <span class="part">${more}</span>` : n ? `<span class="yours"> · you have ${n.toLocaleString('en-US')}</span>` : ''}`; }
   bar.hidden = all < 2; bar.style.setProperty('--n', all); bar.style.setProperty('--at', all > 1 ? (on / (all - 1)).toFixed(4) : 0); bar.classList.toggle('by-hand', !!u && !u.waits && !scrub && goal === null);
-  if (bar.now === at && bar.all === all) return; bar.now = at; bar.all = all; bar.closest('.foot')?.classList.toggle('at-start', !at);
+  if (bar.now === at && bar.all === all) return; bar.now = at; bar.all = all; bar.closest('.foot')?.classList.toggle('at-start', at === (k === 1 && all > 1 ? 1 : 0)); // the first page with cards
   for (const [a, v] of [['valuemin', 1], ['valuemax', all], ['valuenow', at + 1], ['valuetext', text]]) bar.setAttribute('aria-' + a, v);
 }
 function follow(e) {
@@ -181,6 +184,7 @@ function dragPages(book) {
     const mute = ev => { ev.stopPropagation(); ev.preventDefault(); };
     book.addEventListener('click', mute, true); setTimeout(() => book.removeEventListener('click', mute, true), 40);
     if (end) { end = false; look.pull(null); return; }
+    if (e.timeStamp - lastT > 90) v = 0; // it rested before it let go
     const fast = -v * (turning?.dir ?? 1); if (turning) endTurn(turning.t > .42 && fast > -.3 || fast > .45, clamp(fast * 3, -4, 6));
   };
   book.addEventListener('pointerup', up); book.addEventListener('pointercancel', up);
@@ -246,7 +250,7 @@ export const filterRow = b => Object.entries({ ...b.choices, ...(have.any() && !
   ? `<div class="views" role="group" aria-label="${FILTER[k]}">${list.map(([v, t]) => `<button data-filter="line" data-value="${v}" aria-pressed="${(b.filter.line ? '1' : '') === v}">${esc(t)}</button>`).join('')}</div>`
   : `<label class="pick"><span class="sr">${FILTER[k]}</span><select data-filter="${k}">${list.map(([v, t]) => `<option value="${esc(v)}"${(b.filter[k] || '') === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`).join('');
 // Only the symbols on the open pages are explained. The line keeps its height, so nothing jumps when it's empty.
-export const legendRow = () => S.marking ? markBar() : `<div class="under"><ul class="legend" aria-label="What the symbols mean"></ul>${offerTour(have.any())}<button class="pic-it low" data-poster aria-label="Picture of this page to post">${CAMERA}<span aria-hidden="true">Picture</span></button>${(S.b?.filter.own === 'no' || sides() === 1 && S.mode === 'pages') && !S.b.ids && S.b.cards?.length ? '<button type="button" class="left" data-wish-all></button>' : ''}${S.b?.hidden?.length ? `<button type="button" class="left" data-hidden aria-haspopup="dialog">${count(S.b.hidden.length)}<span> prize and staff card${S.b.hidden.length > 1 ? 's' : ''}</span> hidden</button>` : ''}</div>`;
+export const legendRow = () => S.marking ? markBar() : `<div class="under"><ul class="legend" aria-label="What the symbols mean"></ul>${offerTour(have.any())}<button class="pic-it low" data-poster aria-label="Picture of this page to post">${CAMERA}<span aria-hidden="true">Picture</span></button>${S.b?.filter.own === 'no' && !S.b.ids && S.b.cards?.length ? '<button type="button" class="left" data-wish-all></button>' : ''}${S.b?.hidden?.length ? `<button type="button" class="left" data-hidden aria-haspopup="dialog">${count(S.b.hidden.length)}<span> prize and staff card${S.b.hidden.length > 1 ? 's' : ''}</span> hidden</button>` : ''}</div>`;
 function drawLegend() {
   const el = $('.legend', app); if (!el || turning) return;
   const html = legend($$('.book .spread .pocket[data-card]:not(.paper)', app).map(p => byId.get(p.dataset.card)), S.prints);
@@ -285,7 +289,7 @@ export function draw() {
     const b = S.b; choose(b);
     v.classList.toggle('marking', !!S.marking); v.style.setProperty('--hero', b.hero); v.style.setProperty('--hero-dark', b.heroDark); v.innerHTML = look.binder(b);
     const book = $('.book', v); for (const [k, x] of [['--sides', sides()], ['--cols', S.cols], ['--rows', S.rows]]) for (const e of [v, book]) e.style.setProperty(k, x); /* on the view too: in a low window the name beside the page asks how wide that is */ sizeIcons(book);
-    S.spread = clamp(S.spread, 0, spreads(b) - 1); book.append(spreadEl(b, S.spread)); dragPages(book);
+    S.spread = clamp(S.spread, least(), spreads(b) - 1); book.append(spreadEl(b, S.spread)); dragPages(book);
     if (S.mode === 'list') { const el = document.createElement('section'); el.className = 'list'; el.setAttribute('aria-label', 'All cards'); el.innerHTML = listHTML(b); book.after(el); fillList(el, b); }
     look.binderReady(v, b); named(b);
   }
@@ -324,7 +328,7 @@ export function refresh() {
   if (S.view === 'binder') {
     drawPlace(); drawMarker();
     const row = $('.filters', app); if (row && have.any() && !b.ids && !$('[data-filter=own]', row) && !row.contains(document.activeElement)) row.innerHTML = filterRow(b);
-    for (const el of $$('[data-turn]')) { const off = !(S.spread + +el.dataset.turn >= 0 && S.spread + +el.dataset.turn < spreads(b)); if (off && el === document.activeElement) $('.thread', app)?.focus({ preventScroll: true }); el.disabled = off; }
+    for (const el of $$('[data-turn]')) { const off = !(S.spread + +el.dataset.turn >= least() && S.spread + +el.dataset.turn < spreads(b)); if (off && el === document.activeElement) $('.thread', app)?.focus({ preventScroll: true }); el.disabled = off; }
     if (S.mode === 'list') drawSums(b); else drawLegend();
     kit?.refreshOptions(); wishWords(b);
   }
@@ -340,7 +344,7 @@ async function showOptions() {
   history.pushState({ ...history.state, options: true }, ''); m.openOptions({ close: hideOptions, words: wishWords, setSize, prints: !(S.b.dex || S.b.slots), send: /^(mine|wish|made)=/.test(S.b.key) ? null : sendBinder, markAll: () => redraw(() => { S.marking = true; startMarking(); }).then(() => markMany('all')) });
 }
 function hideOptions(popped) { if (!kit?.closeOptions()) return Promise.resolve(); if (popped) { route(true); keepSpread(); return Promise.resolve(); } return stepBack(); }
-phone.addEventListener?.('change', () => { if (!phone.matches) hideOptions(); });
+phone.addEventListener?.('change', () => { if (S.view === 'binder') drawPlace(); if (!phone.matches) hideOptions(); });
 // A link to this binder, as it's shown now, without whose cards are missing.
 async function sendBinder() {
   const at = new URL(addressOf(S.b), document.baseURI), title = titleOf(S.b); at.searchParams.delete('own');
@@ -365,8 +369,10 @@ export async function setPanel(panel, popped) {
   await swap(() => { if (panelNow() === panel) return; if (panelNow()) leavePanel(); S.marking = false; document.body.classList.add(it.cls); across = null; it.mod.open({ pages: () => pagesOf(panel === 'paper' && S.b.full ? { cards: S.b.full } : S.b), sides, redraw: () => redraw(() => {}), say, show, close: () => setPanel(null), far: () => look.far(), settled: () => look.settled() }); keepSides(); });
   $(`#${panel} .shut`)?.focus({ preventScroll: true });
 }
+// From a first page without cards to the first ones (tour.js).
+export const toCards = () => sides() === 1 && !S.spread && spreads(S.b) > 1 ? redraw(() => { S.spread = 1; }) : null;
 // Another page, without turning to it: nobody sees the book meanwhile.
-const show = p => { const s = Math.floor((p + (sides() === 2 ? 1 : 0)) / sides()); if (s !== S.spread) { S.spread = s; $('.book .spread', app).replaceWith(spreadEl(S.b, s)); } };
+const show = p => { const s = Math.floor((p + 1) / sides()); if (s !== S.spread) { S.spread = s; $('.book .spread', app).replaceWith(spreadEl(S.b, s)); } };
 // The binder is narrower or wider now: it may show one page instead of two, but the same cards.
 function keepSides() { const k = sides(); if (k !== was) { was = k; S.spread = spreadOfFirst(first); } }
 // A card or its tick changed.
@@ -426,7 +432,6 @@ export async function fromAddress() {
   const [id] = nowOf([q.get('card')]), c = id && /^\d+(-\w+)?$/.test(id) && b.all.find(x => x.id === id);
   if (c && b.cards.includes(c)) S.spread = spreadOf(b, c); draw(); keepSpread();
   history.replaceState(history.state, '', addressOf(b)); // as this site writes it: else closing a card with Back draws the whole binder again
-  if (b.cut && slim.matches) say(b.about, 9000); // on a phone there's no first page with these words
   { if (c) setTimeout(() => S.view === 'binder' && S.b === b && !dlg.open && openCard(c.id, home(c.id)), 900); }
 }
 export function say(text, ms = 5000, above = false) { const host = dlg.open ? dlg : document.body; let el = $('#say'); if (!el) { el = document.createElement('p'); el.id = 'say'; } if (el.parentNode !== host) host.append(el); el.classList.toggle('above', above); el.textContent = text; tell(text); clearTimeout(say.t); say.t = setTimeout(() => el.remove(), ms); }
@@ -509,13 +514,14 @@ function fillCard(c) {
   dlg.scrollTop = 0; tilt($('.big', dlg)); if (thin) reach(); refresh();
   lazy(() => import('../past.js')).then(m => S.card === c.id && m.cardPast($('.past', dlg), c, index.home.asOf.slice(0, 10))).catch(e => console.warn(e)); // the line of its past prices
   const since = performance.now(); if (c.foil) lazy(() => import('../foilname.js')).then(m => S.card === c.id && m.foilName(c, $('.foil-name', dlg), () => S.card === c.id && $('.foil-name', dlg), since)).catch(e => console.warn(e)); // which foil it has, with a way to the foil room
+  offerFinder(c);
   // Artist, flavor text and today's listings come from a file of their own.
-  if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); offerFinder(c); } else if (!x && S.card === c.id) for (const li of $$('.bars .late', dlg)) li.style.visibility = 'hidden'; }); else offerFinder(c);
+  if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); offerFinder(c); } else if (!x && S.card === c.id) for (const li of $$('.bars .late', dlg)) li.style.visibility = 'hidden'; });
 }
 // "Which one is yours?", on cards whose versions can be told apart by looking (build/finder.js). It lies over the card like the whole picture, and has the same place in the history.
 const WHICH = '<button type="button" class="which-one" data-which aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 4.500h-3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6"/><path d="M8.500 3.500h10a1 1 0 0 1 1 1v6"/><circle cx="14.800" cy="14.800" r="4"/><path d="M17.800 17.800L21 21"/></svg>Which one is yours?</button>';
 let finder; const overCard = () => joinedOpen() || !!finder?.finding(), closeOver = () => { closeJoined(); return finder?.closeFinder(); };
-const offerFinder = c => { const el = $('.yours', dlg); if (el && c.facts?.which) el.innerHTML = WHICH; };
+const offerFinder = c => { const el = $('.yours', dlg); if (el && !el.firstChild && (c.ask || c.facts?.which)) el.innerHTML = WHICH; };
 async function findMine(el) { const c = byId.get(S.card); try { finder ??= await lazy(() => import('../finder.js'), true); if (await finder.openFinder(c, el, () => enter({ card: true, joined: true, ...(more && { more }), ...besides() }), { owned, mark, report }) === 'lost') say('That didn’t load. Please try again.'); } catch (e) { console.warn(e); say('That didn’t load. Please try again.'); } }
 // The place the card came from, if it's in view.
 export const home = id => hiddenOpen() ? tileOf(id) : [...$$('.pocket[data-card],.list [data-card]', app), ...$$('.fanned', app)].find(p => p.dataset.card === id && p.offsetParent);
@@ -638,13 +644,14 @@ document.addEventListener('click', e => {
   else if (el = at('[data-step]')) stepCard(+el.dataset.step);
   else if (at('button[data-paper]:not(.pocket)')) setPanel(S.paper ? null : 'paper');
   else if (at('button[data-poster]')) setPanel(S.poster ? null : 'poster');
+  else if (at('[data-summary]') || sides() === 1 && S.view === 'binder' && S.mode === 'pages' && at('.bar h1')) goTo(0);
   else if (at('[data-far]')) { if (turning) landNow(); setPanel('far'); }
   else if (at('[data-marking]')) setMarking(!S.marking);
   else if (el = at('[data-mark]')) markMany(el.dataset.mark);
   else if (S.marking && (el = at('.list tr.row')) && !at('a')) markOne(byId.get($('[data-tick]', el).dataset.tick), e.shiftKey);
   else if (S.marking && (el = at('.pocket[data-card]'))) { if (!e.detail) markOne(byId.get(el.dataset.card), e.shiftKey); } // a pointer has done it already
   else if (el = at('[data-version]')) { const l = versions(byId.get(S.card)), to = l.find(x => x.id === el.dataset.version); if (to) turnTo(to, l.indexOf(to) > l.findIndex(x => x.id === S.card) ? 1 : -1); }
-  else if (at('[data-tour]')) lazy(() => import('./tour.js'), true).then(t => t.start(openBinder)).catch(console.warn);
+  else if (at('[data-tour]')) lazy(() => import('./tour.js'), true).then(t => t.start(openBinder, toCards)).catch(console.warn);
   else if (el = at('[data-last]')) { const l = store.get('last', null); if (l?.key && binderOf(l.key)) openBinder(l.key, null, l.filter ?? {}, null, l.first); }
   else if (at('[data-send]')) sendCard(byId.get(S.card));
   else if (at('[data-wish-all]')) wishAll();
@@ -655,10 +662,10 @@ document.addEventListener('click', e => {
   else if (at('[data-have]')) { const c = byId.get(S.card), on = !owned(c); mark(c, on); look.got(dlg, on); }
   else if (el = at('[data-tick]')) { const c = byId.get(el.dataset.tick); mark(c, !owned(c)); }
   else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) { const panel = panelNow(); redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }).then(() => { if (panel) stepOut(); }); } }
-  else if (el = at('[data-prints]')) { const on = el.dataset.prints === '1'; if (on !== S.prints) redraw(() => { S.prints = on; store.set('prints', on); S.spread = 0; }); }
+  else if (el = at('[data-prints]')) { const on = el.dataset.prints === '1'; if (on !== S.prints) redraw(() => { S.prints = on; store.set('prints', on); S.spread = top(); }); }
   else if (el = at('[data-sort]')) redraw(() => { const by = el.dataset.sort, again = S.sort.by === by && !(by === 'date' && S.b.filter.by); S.sort = { by, dir: again ? -S.sort.dir : by === 'price' ? -1 : 1 }; S.b.filter.by = ''; });
-  else if (at('[data-frame]')) redraw(() => { S.b.filter.frame = !S.b.filter.frame; S.spread = 0; narrow(S.b); });
-  else if (el = at('button[data-filter=line]')) redraw(() => { S.b.filter.line = el.dataset.value === '1'; S.b.filter.form = ''; S.spread = 0; narrow(S.b); });
+  else if (at('[data-frame]')) redraw(() => { S.b.filter.frame = !S.b.filter.frame; S.spread = top(); narrow(S.b); });
+  else if (el = at('button[data-filter=line]')) redraw(() => { S.b.filter.line = el.dataset.value === '1'; S.b.filter.form = ''; S.spread = top(); narrow(S.b); });
   else if (el = at('button[data-filter]')) filterBy(el.dataset.filter, el.dataset.value);
   // On a page that's still turning: it lands, and the card that is there then opens.
   else if (turning && at('.book')) { if (landNow()) { const p = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pocket[data-card]'); if (p) openCard(p.dataset.card, p); } }
@@ -670,7 +677,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-turn]')) turn(+el.dataset.turn);
   else if (dlg.open && at('#card') && !at('.pane, .big, .reach, .more')) closeCard();
 });
-const filterBy = (k, v) => redraw(async () => { const b = S.b, was = { ...b.filter }; b.filter[k] = v; if (k === 'by') S.sort = { by: 'date', dir: 1 }; S.spread = 0; try { await load(b); } catch (e) { console.error(e); b.filter = was; say('The cards didn’t load. Please try again.'); } });
+const filterBy = (k, v) => redraw(async () => { const b = S.b, was = { ...b.filter }; b.filter[k] = v; if (k === 'by') S.sort = { by: 'date', dir: 1 }; S.spread = top(); try { await load(b); } catch (e) { console.error(e); b.filter = was; say('The cards didn’t load. Please try again.'); } });
 document.addEventListener('change', e => { const el = e.target.closest('select[data-filter]'); if (el) filterBy(el.dataset.filter, el.value); });
 document.addEventListener('submit', e => e.preventDefault());
 document.addEventListener('keydown', e => {
@@ -720,7 +727,7 @@ have.watch(cardsAgain); watchCopies(cardsAgain);
 // Something another device changed came from the account (account.js).
 export function fromAccount(changed) {
   if (changed.includes('pins')) pinsAgain();
-  if (changed.includes('settings')) { const on = store.get('prints', true) !== false, prizes = store.get('prizes', false) === true; S.cond = store.get('cond', 'mp'); if (prizes !== S.prizes) setPrizes(prizes); if (on !== S.prints) { if (S.view === 'binder') redraw(() => { S.prints = on; S.spread = 0; }); else S.prints = on; } }
+  if (changed.includes('settings')) { const on = store.get('prints', true) !== false, prizes = store.get('prizes', false) === true; S.cond = store.get('cond', 'mp'); if (prizes !== S.prizes) setPrizes(prizes); if (on !== S.prints) { if (S.view === 'binder') redraw(() => { S.prints = on; S.spread = top(); }); else S.prints = on; } }
   cardsAgain();
 }
 // The stamps of the versions on the pictures in the page, once the scan is there. Their second address comes from pictures.js, when one is missing or late.

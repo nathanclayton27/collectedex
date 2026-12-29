@@ -225,6 +225,8 @@ function backdrop() {
       is(t > .5 && b ? b : a);
     },
     soon(c) { if (c) sheet(c); },
+    // The leading color of a card's picture, as the lamp has it.
+    hue: async c => { if (!c) return null; const s = sheet(c); await picture(c.img); await 0; return s.lamp; },
     show(c, ms = 900) {
       paint(); if (!c) return;
       if (now === c && push.lastChild === sheets.get(c.id)) return;
@@ -426,7 +428,7 @@ function flight(layer, a, b, from, to, { delay = 0, ms = 560, lift = 60, turn = 
   const dx = from.left + from.width / 2 - to.left - to.width / 2, dy = from.top + from.height / 2 - to.top - to.height / 2, s = from.width / to.width, frames = [];
   for (let i = 0; i <= 16; i++) {
     const t = i / 16, e = 1 - (1 - t) ** 3 * (1 + 1.1 * t * (1 - t)), u = 1 - e, hop = Math.sin(Math.PI * Math.min(1, e));
-    frames.push({ transform: `translate(${(dx * u).toFixed(1)}px,${(dy * u - hop * lift).toFixed(1)}px) perspective(1000px) rotateZ(${((from.lean ?? 0) * u + hop * dx * .012).toFixed(2)}deg) rotateY(${(turn * (e * e * (3 - 2 * e))).toFixed(1)}deg) scale(${mix(s, 1, e).toFixed(4)})` });
+    frames.push({ transform: `translate(${(dx * u).toFixed(1)}px,${(dy * u - hop * lift).toFixed(1)}px) perspective(1000px) rotateZ(${((from.lean ?? 0) * u + (to.lean ?? 0) * e + hop * dx * .012).toFixed(2)}deg) rotateY(${(turn * (e * e * (3 - 2 * e))).toFixed(1)}deg) scale(${mix(s, 1, e).toFixed(4)})` });
   }
   return { el: f, done: f.animate(frames, { duration: ms, delay, fill: 'both', easing: 'linear' }).finished };
 }
@@ -533,7 +535,7 @@ function sheet({ book, from, to, dir, ready, along }) {
     const f = make(rear ? 'leaf-side rear' : 'leaf-side'), copy = page.cloneNode(true), gap = make('', '', 'i');
     f.append(...(rear ? [copy, gap] : [gap, copy]), make('shade'), make('sheen')); return f;
   };
-  leaf.append(side(right, false), left ? side(left, true) : make('leaf-side rear blank'));
+  leaf.append(side(right, false), left ? side(left, true) : make(`leaf-side rear blank${right.matches('.solo') ? ' solid' : ''}`)); if (right.matches('.solo')) leaf.style.setProperty('--paper', right.style.getPropertyValue('--paper') || '#7c86a0');
   const long = r.right - hinge, s = shape(r.width, r.height, two), slid = a => slide(s, a, [s.R * Math.cos(a), s.R * Math.sin(a)], true);
   // An empty pocket is a window onto the page below (through.js). Before the leaf is part of the page, so measuring costs nothing.
   const see = [[right, dir > 0 ? to : from, true], [left, dir > 0 ? from : to, false]].map(([page, on, r2], i) => page && through({ front: leaf.children[i], page, below: r2 ? on.lastElementChild : on.firstElementChild, right: r2, hinge, mid: r.top + r.height / 2, place: cardPlace, slid }));
@@ -634,13 +636,29 @@ function glide(big, rect, { back = false, k = 105, d = 16.5, turns = 0, hit } = 
 }
 
 const cardPlace = p => { const r = p.getBoundingClientRect(), [fw, fh] = inPocket(), width = Math.min(r.width * fw, r.height * fh * 63 / 88), height = width * 88 / 63; return { left: r.left + (r.width - width) / 2, top: r.top + (r.height - height) / 2, width, height }; };
+// The three on a first page: turned, so their place on the screen is measured without that.
+const fanPlace = p => { const r = p.getBoundingClientRect(), width = p.offsetWidth, height = p.offsetHeight; return { left: r.left + (r.width - width) / 2, top: r.top + (r.height - height) / 2, width, height, lean: +p.dataset.lean }; };
+const standing = () => { const l = $$('.spread .pocket[data-card] img', app).filter(i => i.offsetParent); return l.length ? l.map(i => ({ src: i.src, r: i.getBoundingClientRect() })) : $$('.spread .solo .fanned', app).filter(p => p.offsetParent && p.offsetWidth).map(p => ({ src: $('img', p).src, r: fanPlace(p) })); };
+// The best of the three on a first page that's alone has its foil there, too (in 3D, glass.js, all of them have it). The light wanders.
+async function glow() {
+  const all = $$('.spread .solo .fanned', app), p = all[all.length >> 1], c = p?.offsetWidth && !Glass.none && S.b?.cards?.find(x => x.id === p.dataset.card); if (!c || p.glows) return;
+  p.glows = true; const ok = await foilOn(p, c, p, picture); let x = .5, y = .4, was = 0;
+  const tick = t => {
+    if (!ok || calm.matches || rest.on || covered || turning || dlg.open || !p.isConnected) { p.glows = false; return; } // glow() goes on from here
+    if (t - was > 30) { const k = 1 - .9 ** (Math.min(100, t - was) / 16.7), tx = .5 + Math.sin(t / 1900) * .42, ty = .45 + Math.cos(t / 2700) * .3; was = t; x = mix(x, tx, k); y = mix(y, ty, k); p.style.setProperty('--mx', x.toFixed(3)); p.style.setProperty('--my', y.toFixed(3)); }
+    requestAnimationFrame(tick);
+  }; requestAnimationFrame(tick);
+}
+rest.with(on => { if (!on) glow(); });
 // The cards of the first page are dealt from `from`, each with its own face from the start and as soon as its picture is there.
 // spares: the cards that stood there before, as [{ card, src, x, y, w, lean }]. One that's on this page flies to its own pocket; the others go behind the book.
 async function dealOut(view, book, from, spares) {
-  const pockets = S.mode === 'list' ? [] : $$('.spread .pocket[data-card]', book).filter(p => $('img', p)), spots = pockets.map(cardPlace);
-  if (!pockets.length) return [];
+  const found = S.mode === 'list' ? [] : $$('.spread .pocket[data-card]', book).filter(p => $('img', p)), fan = S.mode === 'list' || found.length ? [] : $$('.spread .solo .fanned', book).filter(p => p.offsetWidth), pockets = found.length ? found : fan, spots = pockets.map(fan.length ? fanPlace : cardPlace);
+  if (!pockets.length) { if ($('.spread .solo', book) && S.mode !== 'list') spares.forEach((s, i) => tuck(view, book, s, s.w, i)); return []; }
   const layer = make('deal'), own = new Map(), rect = s => ({ left: s.x - s.w / 2, top: s.y - s.w * 44 / 63, width: s.w, height: s.w * 88 / 63, lean: s.lean }), srcOf = p => S.b.cards.find(c => c.id === p.dataset.card)?.img;
   view.append(layer);
+  // They slide in behind the figures, as far as they lie there: the edge comes up while they land.
+  if (fan.length) { const a = layer.getBoundingClientRect(), b = fan[0].parentElement.getBoundingClientRect(); layer.animate([{ clipPath: 'inset(0)' }, { clipPath: `inset(0 0 ${(a.bottom - b.bottom).toFixed(1)}px)` }], { duration: 600, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'both' }); }
   for (const s of spares) { const p = pockets.find(q => !own.has(q) && srcOf(q) === s.card); if (p) own.set(p, s); }
   spares.filter(s => ![...own.values()].includes(s)).forEach((s, i) => tuck(view, book, s, spots[0].width, i));
   return pockets.map(async (p, k) => {
@@ -676,7 +694,7 @@ async function enterFrom(b, tile, show) {
 }
 // Back to where the tile was.
 async function exitTo(b, show) {
-  const from = $$('.spread .pocket[data-card] img', app).filter(i => i.offsetParent).map(i => ({ src: i.src, r: i.getBoundingClientRect() }));
+  const from = standing();
   const view = show();
   const tile = $$('.browse [data-open]', view).find(t => t.dataset.open === b.key), img = tile?.querySelector('img'), layer = make('deal');
   bd.push(1.28, 1, 900);
@@ -684,7 +702,7 @@ async function exitTo(b, show) {
   const to = img?.getBoundingClientRect();
   if (!to?.width || !from.length) return;
   // The page fades in, but the card everything flies to stands there at once.
-  const still = make('flyer', `<img crossorigin="anonymous" src="${esc(img.src)}" alt="">`); layer.append(still); app.append(layer);
+  const still = make('flyer', `<img crossorigin="anonymous" src="${esc(img.src)}" alt="">`); layer.append(still); app.append(layer); Object.assign(layer.style, { top: app.scrollTop + 'px', bottom: 'auto', height: app.clientHeight + 'px' });
   const at = layer.getBoundingClientRect(); Object.assign(still.style, { left: to.left - at.left + 'px', top: to.top - at.top + 'px', width: to.width + 'px', height: to.height + 'px', zIndex: 0 });
   await Promise.all(from.map((c, k) => flight(layer, c.src, img.src, c.r, to, { delay: (from.length - 1 - k) * 12, ms: 400, lift: 24, turn: c.r.left > to.left ? -180 : 180, z: 40 - k }).done));
   layer.remove();
@@ -704,7 +722,7 @@ export const look = {
   // Where the front page stands: how far down, and which list is in front.
   nudge, pull,
   // What the first screen needs, so it can open complete: the five cards in front, or the first page of a binder.
-  firstPictures(b) { const list = b ? b.cards?.slice(0, S.cols * S.rows * (sides() === 2 ? 1 : 1)) ?? [] : fanOf(front()[clamp(history.state?.place?.at || 0, 0, front().length - 1)]); return Promise.all(list.filter(c => c.img).map(c => picture(c.img))); },
+  firstPictures(b) { const list = b ? (sides() === 1 && b.cards && !history.state?.first ? b.logo ? [] : trio(b) : b.cards?.slice(0, S.cols * S.rows)) ?? [] : fanOf(front()[clamp(history.state?.place?.at || 0, 0, front().length - 1)]); return Promise.all(list.filter(c => c.img).map(c => picture(c.img))); },
   keepPlace: () => H ? back = { browse: app.scrollTop > H.h * .3, top: Math.round(app.scrollTop), at: clamp(H.goal || Math.max(H.at, 0) || 0, 0, H.sets.length - 1) } : back,
   setPlace(p) { back = p ?? null; },
   forget() { if (back) back.q = undefined; },
@@ -776,7 +794,7 @@ export const look = {
     if (document.activeElement === document.body) (back && S.b && $$('.browse [data-open]', view).find(x => x.dataset.open === S.b.key) || app).focus({ preventScroll: true });
   },
 
-  binder: b => `<header class="bar"><button class="back" data-home aria-label="${siteName()}, all binders">${arrow(-1)}<span class="brand"><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</span></button><h1 tabindex="-1">${esc(titleOf(b))}</h1>${only(b) ? `<p class="only">${esc(only(b))}</p>` : ''}<p class="got" data-got></p><div class="tools">${pinSwitch()}${viewSwitch(b)}${sizeSwitch()}</div></header>
+  binder: b => `<header class="bar"><button class="back" data-home aria-label="${siteName()}, all binders">${arrow(-1)}<span class="brand"><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</span></button><h1 tabindex="-1">${esc(titleOf(b))}</h1><button type="button" class="to-summary" data-summary aria-label="Summary of ${esc(titleOf(b))}"></button>${only(b) ? `<p class="only">${esc(only(b))}</p>` : ''}<p class="got" data-got></p><div class="tools">${pinSwitch()}${viewSwitch(b)}${sizeSwitch()}</div></header>
     ${Object.keys(b.choices ?? {}).length ? `<div class="filters">${filterRow(b)}</div>` : ''}
     <button class="side prev" data-turn="-1" aria-label="Previous page">${arrow(-1)}</button><div class="book"></div><button class="side next" data-turn="1" aria-label="Next page">${arrow(1)}</button>
     <footer class="foot"><button type="button" class="dock-it${only(b) || b.filter.by || b.filter.frame ? ' some' : ''}" data-options aria-haspopup="dialog" aria-expanded="false" aria-label="Options">${dockIcon('M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5')}</button><span class="at"><span data-pages></span><span data-worth></span></span><div class="thread" role="slider" tabindex="0" aria-label="Page"><i></i></div><div class="views dock-views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button></div><button type="button" class="dock-it" data-marking aria-pressed="false" aria-label="Mark cards I have">${dockIcon('M3 12.500l4.200 4.200L15 8M12.500 16.200l.6.6L21 8')}</button>${legendRow(b)}${farButton(b)}</footer>`,
@@ -796,7 +814,7 @@ export const look = {
     if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(onlyThose(b))}</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
     return `<div class="plate">${plateName(b)}${onlyThose(b) ? `<p class="about">${esc(onlyThose(b))}</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}${fanned(b)}
       <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
-      <p${b.ids ? '' : ' class="mine"'}><span><span data-count="${what}"></span>${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price yet.` : ''}${sparesOf(b) ? `<br>Not in the total: ${sparesOf(b).replace('plus ', '')}.` : ''}</span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}</div>`;
+      <p${b.ids ? '' : ' class="mine"'}><span><span data-count="${what}"></span>${unpriced(b) ? `<span class="aside"><br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price yet.</span>` : ''}${sparesOf(b) ? `<span class="aside"><br>Not in the total: ${sparesOf(b).replace('plus ', '')}.</span>` : ''}</span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}</div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,
 
@@ -805,12 +823,13 @@ export const look = {
     for (const x of $$('.deal', app)) x.remove(); for (const x of $$('.due', app)) x.classList.remove('due'); // cards still on their way
     const next = cardsOn(o.binder, o.next).filter(c => c.img).map(c => picture(faceOf(c))), ready = Promise.all(Glass.on ? next : next.map(p => p.then(i => i?.decode()).catch(() => {})));
     letGo(); const a = lightOf(o.binder, S.spread), b = lightOf(o.binder, o.next);
+    const solo = !!$('.solo', o.from) || !!$('.solo', o.to); if (solo) Glass.hide();
     return (Glass.on ? Glass.turn : sheet)({ ...o, ready, along(t, over) { bd.mix(a, b, t); if (P) { P.sway = over ? 0 : -o.dir * Math.sin(t * Math.PI) * .32; P.sweep = over ? null : mix(lampX(S.spread), lampX(o.next), t); pose(); } } });
   },
   turnSpring: { k: 58, d: 13.8 },
   // After a binder has opened or a card has been put back.
   leaned: () => follow?.(),
-  settled() { if (covered || !dlg.open) { covered = false; settle(); } if (S.view === 'binder') Glass.show(); },
+  settled() { if (covered || !dlg.open) { covered = false; settle(); } if (S.view === 'binder') { Glass.show(); glow(); } },
   // All pages at once (allpages.js): the plain page lies under the 3D one, so it can get smaller at once.
   far() { letGo(); Glass.hide(); settle(); },
   // A turn has ended. If it began before the 3D pages were there, they take over now.
@@ -837,7 +856,7 @@ export const look = {
   async exit({ b, show }) {
     Glass.hide();
     if (back?.browse || !front().includes(b)) return exitTo(b, show);
-    const from = $$('.spread .pocket[data-card] img', app).filter(i => i.offsetParent).map(i => ({ src: i.src, r: i.getBoundingClientRect() }));
+    const from = standing();
     keepShut = true;
     const view = show(); keepShut = false;
     const s = H.sets[front().indexOf(b)], layer = make('deal'), pile = $('.fl', s.cards[s.cards.length >> 1]).getBoundingClientRect(), n = from.length;
@@ -929,8 +948,9 @@ export const look = {
     if (S.view === 'home' && H) for (const s of H.sets) if (pinned(s.b) && s.b.every) { choose(s.b); const f = figures(s.b); if (f !== s.said) { s.said = s.figs.innerHTML = f; s.tile.setAttribute('aria-label', `Open ${nameOf(s.b)}: ${brief(s.b)}`); } }
     if (S.view !== 'binder' || !S.b) return;
     const b = S.b;
-    $('.view', app)?.classList.toggle('titled', sides() === 2 && !S.spread && S.mode === 'pages'); // the first spread carries the name itself
-    if (turning) return;
+    $('.view', app)?.classList.toggle('titled', !S.spread && S.mode === 'pages'); // the first page carries the name itself
+    { const solo = $('.spread .solo', app); if (solo && !b.lamp) bd.hue(artOf(b)).then(x => { if (x) { b.lamp = x; if (solo.isConnected) solo.style.setProperty('--paper', x); } }); }
+    if (turning) return; if (!moving) glow();
     pose();
     const light = lightOf(b, S.spread); if (light) bd.show(light, 700);
     // The open pages first; the ones around them are fetched ahead once those are there.

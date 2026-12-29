@@ -32,10 +32,11 @@ function show(n) {
 export function stop() { if (!box) return; const b = box; box = null; removeEventListener('resize', place); removeEventListener('popstate', stop); b.close(); b.remove(); $('.bar h1', app)?.focus({ preventScroll: true }); }
 
 // open: how to get to a binder. Someone who's in one already is shown around right there.
-export async function start(open) {
+export async function start(open, toCards) {
   if (box) return; store.set('toured', true); for (const x of $$('.tourist', app)) x.hidden = true;
-  const there = () => S.view === 'binder' && S.mode !== 'list' && $('.book .spread .page', app) && !S.busy;
+  const there = () => S.view === 'binder' && S.mode !== 'list' && $('.book .spread .page', app) && !S.busy; // on a phone it opens on its first page, which has no pockets to show
   if (!there()) { store.set('mode', 'pages'); S.mode = 'pages'; await open('set=151'); for (let i = 0; i < 60 && !there(); i++) await limit(100); await limit(calm.matches ? 0 : 500); }
+  if (there()) await toCards();
   stops = STOPS.filter(s => { const r = s[0]()?.getBoundingClientRect(); return r?.width && r.bottom > 0 && r.top < innerHeight; }); if (!there() || !stops.length || box) return;
   box = document.createElement('dialog'); box.id = 'tour'; box.setAttribute('aria-labelledby', 'tour-t'); box.setAttribute('aria-describedby', 'tour-d'); box.innerHTML = '<i class="light"></i><section class="say"></section>'; document.body.append(box);
   box.addEventListener('close', stop); addEventListener('resize', place); addEventListener('popstate', stop);

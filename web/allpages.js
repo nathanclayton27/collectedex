@@ -30,7 +30,7 @@ function cell(c, n) {
 }
 const mini = p => { const [x, y] = placeOf(p, size), l = list[p] ?? []; return `<li class="mini${seek ? l.some((c, i) => on.has(p * per + i)) ? ' has' : '' : ''}${p === openPage() ? ' here' : ''}" data-p="${p}" aria-setsize="${list.length}" aria-posinset="${p + 1}" style="left:${x.toFixed(2)}px;top:${y - base}px"><h3>Page ${count(p + 1)}</h3><div class="g3">${Array.from({ length: per }, (_, i) => cell(l[i], p * per + i)).join('')}</div></li>`; };
 // The open page of the book: of two the left one, as long as that isn't the title page.
-const openPage = () => Math.max(0, api.sides() === 2 ? S.spread * 2 - 1 : S.spread);
+const openPage = () => Math.max(0, S.spread * api.sides() - 1);
 
 // Draws what's near the screen and takes away what's far from it, in the order of the pages, so the keyboard and a screen reader go through them like through a book.
 function draw(more = 0) {

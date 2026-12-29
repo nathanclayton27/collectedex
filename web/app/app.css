@@ -177,7 +177,7 @@ img{display:block;max-width:100%}
   .bar{grid-area:1/1/2/-1;justify-self:stretch;padding-inline:3.4cqw;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
     & h1{font:650 22px/1 var(--face);font-stretch:130%;transition:opacity .4s}
     & button{height:44px}}
-  .titled .bar h1{opacity:0}
+  .titled .bar h1{opacity:0} .to-summary{display:none}
   .back .brand{font:680 16px/1 var(--face);font-stretch:118%}
   .crest{display:inline-block;width:1.5em;height:1.5em;vertical-align:-.42em;margin-right:.45em}
   .back{display:flex;align-items:center;gap:12px;justify-self:start;
@@ -198,6 +198,10 @@ img{display:block;max-width:100%}
   .page{border-radius:7px;container-type:inline-size;overflow:visible;isolation:isolate;
     box-shadow:inset 0 0 0 1px rgb(255 255 255/.3),inset 0 1px 0 rgb(255 255 255/.45)}
   .page .grid{inset:3.2% 3% 3.2% 8%;--gap:2%}
+  /* A first page that's alone (engine.js) is solid: nothing shows through it while it turns. --paper: the leading color of the binder's best card. */
+  .page.solo::before,.leaf-side.solid{background-color:color-mix(in srgb,var(--paper,#7c86a0) 24%,#0a0c12)}
+  .page.solo::before{background-image:var(--shade,linear-gradient(#0000,#0000)),radial-gradient(circle at var(--at) 50%,rgb(255 255 255/.56) calc(var(--r) + .7px),#fff0 calc(var(--r) + 1.6px)),linear-gradient(90deg,rgb(255 255 255/.10) 7%,#fff0 calc(7% + 1px)),linear-gradient(112deg,rgb(255 255 255/.10),rgb(255 255 255/.015) 30%,rgb(255 255 255/.05) 62%,rgb(255 255 255/0))}
+  .page.solo .plate{inset:5% 6% 5% 12%;&::before{content:none}}
   /* The sheet itself, with real holes for the rings (their places and sizes are those in rings.js) and a milky strip that makes that edge stronger. A tile as high as 36% of the page puts them at 14, 50 and 86%. */
   .page::before{--r:min(10px,1.6cqw);--at:min(34px,5.2%);border-radius:7px;-webkit-mask:radial-gradient(circle at var(--at) 50%,#0000 calc(var(--r) - .5px),#000 calc(var(--r) + .5px)) 0 50%/100% 36%;mask:radial-gradient(circle at var(--at) 50%,#0000 calc(var(--r) - .5px),#000 calc(var(--r) + .5px)) 0 50%/100% 36%}
   .page::before{content:'';position:absolute;inset:0;z-index:-2;
@@ -719,11 +723,14 @@ body:has(.marker) #say{bottom:84px}
   & dl div{padding:1.6cqw 0!important}
 }}
 @container (max-width:290px){#app[data-look=art] .plate .about ~ dl div:first-child{display:none}#app[data-look=art] .plate .mine{flex-direction:column;align-items:flex-start;gap:5px;& .enter{align-self:flex-start}}}
+@container (max-width:240px){#app[data-look=art] .solo .plate{& :is(.aside,.logo),& .about ~ dl div:nth-child(2){display:none}}}
 @container (max-width:240px){#app[data-look=art] .plate{inset-block:4%;& dl div{padding-block:1px;&:first-child{display:none}}& .mine{gap:3px}}}
 /* no jump between pages with and without symbols */
 #app[data-look=art] .legend{min-height:32px}
 /* the row of popular binders fades out at both ends instead of cutting letters in half */
 @container app (min-width:1101px){#app[data-look=art] .index{margin-left:-16px;padding-left:16px;padding-right:30px;mask-image:linear-gradient(90deg,#0000,#000 16px calc(100% - 30px),#0000)}}
+/* one page at a time: a tap on the binder's name leads to its first page (on phones the button lies over it, phone.css) */
+@container app (max-width:859px){#app[data-look=art] .binder:not(.titled){& .bar h1{cursor:pointer}& .to-summary{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}&:has(.list) .to-summary{display:none}}}
 /* phones: two menus fit next to each other, and "Missing only" is one of them */
 @container app (max-width:559px){#app[data-look=art] .filters{gap:10px}#app[data-look=art] .filters select{max-width:45cqw;padding:0 26px 0 13px;background-position:right 10px center;font-size:15px;text-overflow:ellipsis}#app[data-look=art] .filters .pick:has([data-filter=own]){order:-1}}
 /* small phones: everything for marking fits on the screen (the line with the page position makes room, the page may get a little smaller) */
@@ -765,7 +772,7 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 #app[data-look=art] .plate:has(.trio) h2:has(span + span){zoom:.74}
 .fanned{--w:min(38cqw,78cqh);position:absolute;left:50%;top:max(5px,calc((100cqh - var(--w)*1.5)/2));width:var(--w);aspect-ratio:63/88;padding:0;border:0;background:none;cursor:pointer;z-index:calc(2 - var(--a));transform:translate(calc(-50% + var(--k)*66%),calc(var(--a)*7%)) rotate(calc(var(--k)*11deg))}
 .fanned img{display:block;width:100%;height:100%;object-fit:fill;border-radius:4.6%/3.3%;box-shadow:0 5px 16px rgb(0 0 0/.6)}
-.fanned:is(.lifted,.away) img{visibility:hidden}.glass .fanned img{opacity:0;box-shadow:none}
+.fanned:is(.lifted,.away) :is(img,.fxc){visibility:hidden}.fanned .fxc{animation:glow .7s both}@keyframes glow{from{opacity:0}}.glass .fanned img{opacity:0;box-shadow:none}
 @container trio (max-height:76px){.fanned{display:none}}
 /* "Show me around" (tour.js): the line that offers it, and the tour itself */
 .tourist{padding:0;border:0;background:none;color:rgb(255 255 255/.8);font:inherit;font-size:16px;line-height:44px;white-space:nowrap;cursor:pointer;& b{font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}&[hidden]{display:none}}
@@ -850,7 +857,7 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 }}
 @container app (max-height:520px) and (min-width:560px) and (max-width:659px){#app[data-look=art] .bar{gap:0 4px;& .views button{padding-inline:9px;font-size:14px}& .pin{width:34px}}#app[data-look=art] .foot .left{padding-block:7px;line-height:1.25}}
 @container app (max-height:430px) and (min-width:560px) and (max-width:1099px){#app[data-look=art] .binder .foot{& .left,& [data-wish-all]{display:none}}}
-@container app (max-height:430px) and (min-width:860px){#app[data-look=art] .plate a.enter{display:none}} /* "Add cards" in the bar does the same */
+@container app (max-height:430px){#app[data-look=art] .plate a.enter{display:none}} /* "Add cards" in the bar does the same */
 /* A phone held sideways has no room in its bar, but beside the page. */
 @container app (max-height:520px) and (min-width:560px) and (max-width:1099px){#app[data-look=art]{.far-in{display:none}.far-it{position:absolute;z-index:3;right:3cqw;top:calc(100cqh - 58px);display:flex;align-items:center;gap:9px;height:46px;padding:0 18px;border-radius:23px;background:#fff;color:#0a0c11;font-weight:650;font-size:16px;white-space:nowrap}}}
 @media (prefers-reduced-motion:reduce){#app .far-it{transition:none}}
