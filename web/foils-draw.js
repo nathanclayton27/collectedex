@@ -19,10 +19,10 @@ function program(defines, first) {
 }
 function texture(unit, put, soft) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); put(); if (soft) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [['MIN_FILTER', soft ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); return t; }
 const image = (unit, i) => { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); const t = texture(unit, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i), true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); return t; };
-let noStamp, noMask;
+let noStamp, noMask; const sheets = new Map(), sheetOf = c => { const s = signSheet(c); if (!sheets.has(s)) sheets.set(s, image(1, s)); return sheets.get(s); }; // the signs, or the mosaic of the card's type
 if (gl) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); image(1, signSheet());
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   noStamp = texture(2, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))); noMask = texture(3, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 1, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array(1)));
 }
 // news.with(): something has come that makes a card look different. foils(): whether this browser can draw them.
@@ -51,7 +51,7 @@ export function paint(canvas, c, { w, h, full = w, look = [.5, .5], x, y, first 
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } const g = canvas.getContext('2d');
   if (!p) { g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.save(); g.beginPath(); if (g.roundRect) g.roundRect(L, T, wide, tall, wide * .046); else g.rect(L, T, wide, tall); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(k.image, L, T, wide, tall); const s = g.createRadialGradient(L + x * r, T + y * r, 0, L + x * r, T + y * r, W); s.addColorStop(0, '#ffffff3d'); s.addColorStop(1, '#fff0'); g.fillStyle = s; g.fillRect(0, 0, W, H); g.restore(); return false; }
   if (now !== p) { gl.useProgram(p.prog); now = p; }
-  for (const [unit, t] of [[0, k.map], [2, k.stamp ?? noStamp], [3, k.mask ?? noMask]]) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
+  for (const [unit, t] of [[0, k.map], [1, sheetOf(c)], [2, k.stamp ?? noStamp], [3, k.mask ?? noMask]]) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
   const place = n => { if (!p.at.has(n)) p.at.set(n, gl.getUniformLocation(p.prog, n)); return p.at.get(n); }, put = (n, v) => Array.isArray(v) ? gl[`uniform${v.length}fv`](place(n), v) : gl.uniform1f(place(n), v);
   if (p.card !== `${c.id} ${k.again}`) { p.card = `${c.id} ${k.again}`; for (const n in k.u) put(n, k.u[n]); }
   gl.viewport(L, H - T - Math.round(tall), Math.round(wide), Math.round(tall)); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); put('size', [Math.round(wide), Math.round(tall)]); put('at', [x * r, y * r]); gl.drawArrays(gl.TRIANGLES, 0, 3);

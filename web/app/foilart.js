@@ -172,28 +172,22 @@ export const ART = {
       float bars = fxa.y * max(step(.055, u.x) * step(u.x, .945) * step(abs(u.y - .688), .020), step(.028, u.x) * step(u.x, .958) * step(abs(u.y - 1.222), .021)); F *= 1. - .9 * bars; tone = mix(tone, 1., bars); // the two silver bars of a Pokémon card are printed over it
     ` },
 
-  // pebbles with the type here and there, and a large one in a ring
-  tiles: { name: 'Pebble tiles', rest: 0.82, tint: .55, last: 'if (fxa.z > 2.5) lit = fxLetters(c, lit, u); m *= 1. - fxBar(u);', draw: `
-      vec2 q = u.y > .70 ? u : vec2(1. - u.x, u.y + .66); vec2 T = texture2D(signs, vec2((q.x - .03) / .94, .5 - (q.y - .70) / 1.34)).rg; float stone = T.r, light = T.g, px = 1. / fxW;
-      // the wheel: ten spokes, a ring with ten spikes
-      vec2 w = q - vec2(.719, .954); float r = length(w), an = atan(w.x, -w.y) * 1.59155, near = abs(fract(an + .5) - .5) / 1.59155 * r, wheel = fxDown(.189 + px, .189, r), spike = fxDown(px, -px, near - (.226 - r) * .62) * step(.18, r);
-      float in1 = fxDown(.156 + px, .156, r), core = fxDown(.088 + px, .088, r), spoke = fxDown(.009 + px, .009, near), ring = fxDown(.182 + px, .182, r) * (1. - in1);
-      stone = mix(stone, 1., max(wheel, spike)); light = mix(light, 1., max(wheel, spike)); stone = mix(stone, mix(1., .12, spoke), in1); light = mix(light, .50, in1); stone = mix(stone, .22, core); stone = max(stone, ring); light = max(light, ring);
-      // the card's type, in eleven places and in the wheel
-      vec3 S = vec3(.719, .954, .125); float D = length(q - S.xy) / S.z, E;
-      E = length(q - vec2(0.149, 0.797)) / 0.119; if (E < D) { D = E; S = vec3(0.149, 0.797, 0.119); }
-      E = length(q - vec2(0.299, 0.941)) / 0.147; if (E < D) { D = E; S = vec3(0.299, 0.941, 0.147); }
-      E = length(q - vec2(0.290, 0.719)) / 0.045; if (E < D) { D = E; S = vec3(0.290, 0.719, 0.045); }
-      E = length(q - vec2(0.437, 0.875)) / 0.048; if (E < D) { D = E; S = vec3(0.437, 0.875, 0.048); }
-      E = length(q - vec2(0.447, 1.120)) / 0.094; if (E < D) { D = E; S = vec3(0.447, 1.120, 0.094); }
-      E = length(q - vec2(0.907, 0.766)) / 0.078; if (E < D) { D = E; S = vec3(0.907, 0.766, 0.078); }
-      E = length(q - vec2(0.456, 0.738)) / 0.119; if (E < D) { D = E; S = vec3(0.456, 0.738, 0.119); }
-      E = length(q - vec2(0.231, 1.148)) / 0.135; if (E < D) { D = E; S = vec3(0.231, 1.148, 0.135); }
-      E = length(q - vec2(0.747, 1.186)) / 0.045; if (E < D) { D = E; S = vec3(0.747, 1.186, 0.045); }
-      E = length(q - vec2(0.180, 1.302)) / 0.081; if (E < D) { D = E; S = vec3(0.180, 1.302, 0.081); }
-      E = length(q - vec2(0.597, 1.333)) / 0.075; if (E < D) { D = E; S = vec3(0.597, 1.333, 0.075); }
-      vec2 k = (q - S.xy) / S.z; float around = fxSign(k * .80, fxa.x, S.z * fxW) * (1. - core), sign = fxSign(k, fxa.x, S.z * fxW); stone = mix(stone * (1. - around), 1., sign); light = mix(light, 1., sign);
-      float x = dot(H, vec2(.55, .80)), bare = 1. - stone * (.45 + .30 * light); F = (fxBeams(x * 1.9 + 40.55, .80) * .55 + .16 * fxLit(x * .8 + .2, 1.)) * (.42 + .58 * bare) + .02; tone = mix(.52, .72 + .34 * light, stone);
+  // The mosaic of Scarlet & Violet's reverse holos: signs is the sheet of the card's type here (mosaic.js). Under a scanner the joints are darker than the stones; where a lamp shines on it they get as bright and it dissolves.
+  tiles: { name: 'Pebble tiles', rest: 0.82, tint: .55, last: `
+      if (fxa.z > 2.5) lit = fxLetters(c, lit, u);
+      { // what isn't foil, as in the masks: outside of the frame with its round corners, and the picture with its frame. On a Pokémon the silver bars, the type at the top, weakness and retreat, what's white. Trainers have no foil at the top but in the letters of the bar, special Energy only there and behind the text.
+        float s = .8 / fxW, lo = min(c.r, min(c.g, c.b)), one = step(1.5, fxa.z), gray = 1. - step(.75, abs(fxa.x - 7.5)); vec2 q = vec2(u.x - .7375, u.y - 1.2224), b = abs(u - vec2(.4986, mix(.3642, .4161, one))) - vec2(.427, mix(.3643, .2851, one)), o = max(abs(u - vec2(.4988, .6987)) - vec2(.4433, .6425), 0.);
+        m *= fxDown(.018 + s, .018 - s, length(o)) * (1. - fxDown(s, -s, max(b.x, b.y)));
+        if (one > .5) {
+          float n = clamp(floor(q.x / .0395 + .5), 0., 3.), flat1 = max(fxDown(.0041 + s, .0041 - s, abs(abs(q.y) - .0259)), fxDown(s, -s, abs(q.y) - .026) * max(fxDown(.021 + s, .021 - s, abs(u.x + 1.3 * q.y - .580)), fxDown(.003 + s, .003 - s, abs(u.x - .287))));
+          flat1 = max(flat1, fxDown(.0165 + s, .0165 - s, length(q - vec2(n * .0395, 0.))) * (n < .5 ? 1. : (1. - gray) * smoothstep(.72, .85, lo / max(max(c.r, max(c.g, c.b)), .01)))); flat1 = max(flat1, fxDown(.0353 + s, .0353 - s, length(u - vec2(.9134, .0845))));
+          if (fxa.x < 8.5) flat1 = max(flat1, fxDown(.0165 + s, .0165 - s, length(q + vec2(.5648, 0.)))); m *= (1. - fxBar(u)) * (1. - flat1) * (1. - fxFlat(c, u) * (1. - gray));
+        } else m *= max(fxDown(.62, .46, lo) * step(max(abs(u.x - .5) - .45, abs(u.y - .066) - .028), 0.), fxa.y > .5 ? fxDown(s, -s, abs(u.y - 1.0995) - .1965) : step(.191, u.y));
+      }
+    `, draw: `
+      vec2 T = texture2D(signs, vec2(u.x, 1. - (u.y - .0955 * fxa.y) * .7159)).rg; float w = clamp(210. / fxW, .08, .5), stone = smoothstep(.5 - w, .5 + w, T.r), box = max(fxa.y, step(.057, u.x) * step(.70, u.y) * step(u.y, fxa.z < 1.5 ? 1.255 : 1.203));
+      float top = (1. - step(1.5, fxa.z)) * step(u.y, .1), bare = top > .5 ? .74 : mix(.78, T.g, stone) * mix(1.09, 1., box), x = dot(H, vec2(.55, .80)); // how much of the foil the ink leaves: it's a little thicker behind the text
+      F = (fxBeams(x * 1.9 + 40.55, .80) * .55 + .16 * fxLit(x * .8 + .2, 1.)) * bare * 1.08 * (1. - .5 * top) + .02; F = mix(F, vec3(max(F.r, max(F.g, F.b))), .3); tone = 1.11 - 1.72 * (bare - .3) * (bare - .3);
     ` },
 
   // like brushed metal: fine level scratches as wide as the picture, some of them bright for a while; the rainbow runs across it (photos of Snivy, Dratini, Dragonair and Salamence of Dragon Vault)
@@ -472,7 +466,7 @@ export const ART = {
       float bars = max(step(1.180, u.y) * step(u.y, 1.262), max(step(.648, u.y) * step(u.y, .716) * step(abs(u.x - .5), .420), step(u.y, .118) * step(u.x, .185))); m *= 1. - .93 * bars * step(fxa.x, 10.5) * smoothstep(.62, .80, min(c.r, min(c.g, c.b)));
     `, draw: `
       float bolt = step(2.5, fxa.x) * step(fxa.x, 3.5), S = mix(1.12, 1.32, bolt), rs = floor(fxa.x / 8. + .01), v = (u.y + .16 * u.x) / .108, row = floor(v), x = u.x / .127 + .47 * row, dx = (fract(x) - .5) * .127, dy = (fract(v) - .5) * .108 - .16 * dx, unit = mix(.126, .160, bolt);
-      vec2 q = clamp((u - mix(vec2(.33, .98), vec2(.375, .955), bolt)) / S, -.62, .62); float r = texture2D(signs, vec2((fxa.x - rs * 8. + .5 + q.x * .75) / 8., 1. - (rs + .5 + q.y * .75) / 8.)).r * step(max(abs(q.x), abs(q.y)), .60), soft = clamp(1.4 / fxW, .004, .06) * 7.;
+      vec2 q = clamp((u - mix(vec2(.33, .98), vec2(.375, .955), bolt)) / S, -.62, .62); float r = texture2D(signs, vec2((fxa.x - rs * 8. + .5 + q.x * .75) / 8., 1. - (rs + .5 + q.y * .75) / 4.)).r * step(max(abs(q.x), abs(q.y)), .60), soft = clamp(1.4 / fxW, .004, .06) * 7.;
       float outer = smoothstep(.34 - soft, .34 + soft, r), line = outer * (1. - smoothstep(.50 - soft, .50 + soft, r)), small = fxSign(vec2(dx / mix(1., 1.32, bolt), dy) / unit, fxa.x, unit * fxW) * (1. - smoothstep(.02, .10, r)), a = fxH(vec2(floor(x), row) + 5.), y = dot(H, vec2(.80, .60)) + .02 * fxNoise(u * 5.);
       vec3 B = fxBeams(y * 3.5 + 40.36, .34) + .45 * fxBeams(y * 8.3 + 12.2, .30); float wide = fxLit(y * .8 + .05, 1.), flash = fxLit(a * 2. + y * 1.9 + .3, .30);
       F = B * mix(.95, .35, max(small, line)) + .05 + .10 * wide * (1. - small) + small * flash * .55 * mix(vec3(1.), fxSpec(y * 1.4 + a * .3), .45); tone = mix(.80 + .12 * wide, .62 + .22 * flash, max(small, line)) * (1. - .22 * line);

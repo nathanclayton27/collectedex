@@ -4,13 +4,14 @@
 //   foilFx(card)    → { key, n, a: [sign, layout, 1, seed], stamp: { url, box, color } or null, mark: [x, y, size, sign] or null, gild }
 //   FOILFX          the shader part: vec3 foiled(vec3 color, vec2 p, vec2 size, vec2 at, float m)
 //   maskOf(card)    → a promise for the outline of what's in the picture, { w, h, data }, or null
-//   signSheet()     a canvas with the energy symbols and balls, for the shader's `signs`
+//   signSheet(card, size)   a canvas for the shader's `signs`: the energy symbols and balls, or for Scarlet & Violet's reverse holos the mosaic of the card's type (mosaic.js)
 //   foilView()      the same foil on a canvas of its own, for one opened card
 //
 // Real foil doesn't move: the pattern stands still on the card, and the angle decides which parts light up, and in which color.
 
 import { ART } from './foilart.js';
 import { isReverse, kindOf } from './foilkinds.js';
+import { mosaicSheet } from './mosaic.js';
 
 // Number in the shader → [key, name], in the order of foilart.js.
 export const PATTERNS = [['none', ''], ...Object.entries(ART).map(([key, { name }]) => [key, name])];
@@ -69,6 +70,7 @@ export function foilFx(c) {
   if (/^(cosmos|rainbow)$/.test(key) && c.area?.kind === 'full' && c.area.subject && c.d >= 200301 && c.d < 200703 && c.sp?.length !== 0) a[2] = .28;
   if (key === 'symbols') { a[1] = c.d >= 201702 ? 1 : 0; if (a[0] < 0) a[0] = 11; }
   if (key === 'chevron' && a[0] < 0) a[0] = SIGNS.indexOf(/^(\w+) Energy\b/.exec(c.name)?.[1].toLowerCase()); // basic Energy has its own type in the tiles
+  if (key === 'tiles' && c.tags?.includes('special-energy')) { a[0] = 8; a[1] = 1; } // special Energy has the mosaic of Colorless, lower down and only behind the text
   if ((key === 'chevron' || key === 'tiles') && a[0] < 0) a[0] = 11;
   if (key === 'chevron') a[1] = c.sp?.length ? 1 : 0; // a Pokémon card, with its two silver bars
   if (key === 'parallel') {
@@ -94,14 +96,26 @@ export function foilFx(c) {
   return out;
 }
 
-// ── the signs ── Drawn once, 1024 × 512 (and the mosaic below them), and blurred a little: the shader cuts the blur at half, so the edge stays sharp at any size.
-// The mosaic of Scarlet & Violet's reverse holos, read off The Pokémon Company's animation of Maushold: how light a stone is (0 to 9), then its corners, in thousandths of the part from .03, .70 to .97, 1.37 card widths.
-const STONES = '950,56 83,70 80,122 60,138 37,103|7110,19 187,23 180,70 150,103 120,89 113,61|9307,19 343,23 340,51 320,70 307,56|7357,19 393,28 373,56 353,42|7327,84 413,65 413,103 360,154 310,150|9490,98 563,98 580,154 527,159 483,136|6647,80 673,51 720,84 667,108 627,140|9267,187 347,168 340,243 293,285 273,243|9467,164 503,168 520,220 510,257 477,257 450,220|967,248 127,225 133,271 100,290 70,271|9147,234 207,253 233,299 227,332 173,318 143,281|837,290 87,299 67,355 37,351|8243,454 320,458 317,552 267,561 240,524|9120,552 157,552 150,599 110,599 103,575|9287,580 387,589 393,636 360,669 287,659|5167,571 220,552 247,561 233,636 173,617|9467,393 507,440 493,524 460,524 423,486 440,430|9523,608 577,608 580,655 553,655 527,645|6470,538 490,561 480,599 460,580|8453,688 477,692 470,730 450,720|9887,669 987,711 987,739 873,734|7940,514 987,538 987,599 950,589|7320,739 400,678 430,692 433,739|5667,739 727,683 737,739|9873,133 920,140 920,154 873,154|6927,178 987,168 987,262 933,271|5937,290 987,304 987,365 947,355|6540,178 593,159 567,220 533,215|5160,393 220,412 227,524 167,533|5333,281 427,309 413,374 373,430 333,402|540,440 100,449 107,524 47,533|6247,837 320,847 350,898 343,973 247,973 233,889|8363,823 467,786 460,879 400,893 347,861|9480,903 513,903 517,982 477,982|8207,804 247,814 220,879 200,870|540,758 153,762 167,823 107,870 40,842|7673,842 753,823 773,898 707,935|6807,814 893,795 900,870 827,898|7927,804 987,795 987,898 933,907|6560,804 640,795 647,870 580,889|6787,935 887,917 893,992 793,992';
+// ── the signs ── Drawn once, 1024 × 512, and blurred a little: the shader cuts the blur at half, so the edge stays sharp at any size.
+// The signs of the types, as paths in a box of 24, their middle at 12, 12.7: also those in the mosaic of Scarlet & Violet's reverse holos (mosaic.js).
+const SIGN = {
+  grass: 'M15 3.8C16.8 6.8 20 11 20 13.8C20 17 16.5 18.6 12.1 19.3V22.1H9.9L9.2 19.3C6 18.6 3.9 16.4 3.9 13.1C3.9 8.6 9 5.6 15 3.8zM13.7 5.9C12.9 7.2 12.2 8.3 11.7 9.5C10.8 8.9 9.6 8.7 8.2 9C9.4 9.1 10.4 9.5 11.3 10.4C10.9 11.2 10.7 11.9 10.5 12.6C9.4 11.6 7.9 11.3 6.2 11.7C7.8 11.9 9.2 12.5 10.2 13.8L10 15.3C8.6 14.4 7.1 14.3 5.6 14.9C7.2 15 8.8 15.5 10 16.6C10 17.8 10.2 19 10.6 20C11 19 11.1 18 11.1 16.9C13 15.8 15.2 15.2 17.6 15.1C15.4 14.3 13.1 14.5 11 15.6L11.1 13.3C13.2 12.2 15.5 11.9 17.9 12.2C15.7 11.2 13.5 11.3 11.3 12.2C11.5 11.4 11.7 10.8 12 10.1C13.5 9.4 15.2 9.1 17 9.2C15.4 8.7 13.9 8.7 12.4 9.2C12.9 8.1 13.3 7 13.7 5.9z',
+  fire: 'M11 4C13.3 4.6 14.9 7.6 15 12.4C16.5 12.3 18 11.3 18.6 9.6C20.1 11.8 19.4 14.2 16.2 16.1C18 15.9 19.6 15.2 20.6 14.1C20.3 18.8 16.6 22.2 12 22.2C7.6 22.2 4.2 19.2 3.8 15.4C4.6 16 5.4 16.5 6.2 16.9C3.9 13.4 4.5 10 7.6 7.9C6.4 10 6.6 11.8 7.8 13.2C7.4 10.2 8.8 8.7 10.2 7.7C11.4 6.8 11.7 5.5 11 4zM12.2 13.5C10.5 14 9.7 15.2 10.4 16.5C10.8 17.2 10.8 17.6 10.7 18C10.3 17.3 9.7 16.9 8.9 16.8C9.4 18 8.6 18.8 8.7 19.7C8.9 20.6 10.4 21 12 21C13.6 21 15 20.7 15.1 19.8C15.1 19 14.1 18.7 14.2 17.5C14.3 16.9 14.6 16.5 15 16.2C14.1 16.3 13.5 16.6 13 17.1C12.9 15.8 11.4 15.4 12.2 13.5z',
+  water: 'M18.9 6.5C13.5 6.7 9.8 8.3 7.2 10.4C5.2 12 4.1 14.2 4.1 16.2C4.1 19.5 7 21.3 11.5 21.3C15.3 21.3 17.8 19.4 17.8 16.8C17.8 13.4 14 12.6 14 9.7C14 8.2 15.7 7.1 18.9 6.5zM7.9 18.7C8 17.6 9.8 17.6 11 18.4C12 19 12.6 19.7 12.4 20.1C11 20.6 8 20.2 7.9 18.7z',
+  lightning: 'M13.7 3.7L11.7 10.6L18.3 8.7L10.7 21.8L13.1 12.8L5.6 15z',
+  psychic: 'M2.8 13C5.5 8.5 8.3 6 12 6S18.8 8.5 21.3 13C18.8 17.3 15.8 19.4 12 19.4S5.3 17.3 2.8 13zM4.6 13C6.6 16.2 9.1 17.7 12 17.7S17.4 16.2 19.4 13C18 10.8 16.3 9.2 14.2 8.2C15.5 9 16.4 10.8 16.4 12.6C16.4 15 14.6 16.9 12 16.9S7.4 15 7.4 12.6C7.4 10.9 8 9.3 9 8.2C7.4 9.3 6 10.9 4.6 13zM12 10.3C12.4 11.6 11.5 12.8 10.1 12.8A2 2 0 1 0 12 10.3z',
+  fighting: 'M5.2 6.1h2a.5.5 0 0 1 .5.5v4.8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5V6.6a.5.5 0 0 1 .5-.5zM9 5.1h2.1a.5.5 0 0 1 .5.5v5.8a.5.5 0 0 1-.5.5H9a.5.5 0 0 1-.5-.5V5.6a.5.5 0 0 1 .5-.5zM12.9 5.1H15a.5.5 0 0 1 .5.5v5.8a.5.5 0 0 1-.5.5h-2.1a.5.5 0 0 1-.5-.5V5.6a.5.5 0 0 1 .5-.5zM16.8 6.1h2a.5.5 0 0 1 .5.5v4.8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5V6.6a.5.5 0 0 1 .5-.5zM5.2 13.1H11.6a.5.5 0 0 1 .5.5V15.2C12.1 15.9 11.6 16.1 10.6 16.1C9.3 16.1 8.9 16.7 8.9 17.8C8.9 18.7 8.5 19.1 7.7 19.1H5.2a.5.5 0 0 1-.5-.5V13.6a.5.5 0 0 1 .5-.5zM13.7 13.1H18.8a.5.5 0 0 1 .5.5V18.6a.5.5 0 0 1-.5.5H16.6C16 19.1 15.8 19.5 15.8 20.3C15.8 21.1 15.5 21.4 14.8 21.4H9.2C8.7 21.4 8.6 21 8.7 20.4C8.8 19.9 9.2 19.8 9.5 19.5C10.3 18.8 9.9 17.9 10.4 17.3C10.9 16.8 11.5 17 12.2 16.7C12.9 16.4 13.2 16 13.2 15.2V13.6a.5.5 0 0 1 .5-.5z',
+  darkness: 'M9.3 6.1C6.3 7 4.2 9.7 4.2 12.9C4.2 16.8 7.7 19.7 12 19.7S19.8 16.8 19.8 12.9C19.8 9.7 17.7 7 14.7 6.1A3.4 3.4 0 1 1 9.3 6.1z',
+  metal: 'M6 6.2H8.9L9.8 8H7L5.8 10.4L7.1 12.9H4.8L3.6 10.4zM18 6.2H15.1L14.2 8H17L18.2 10.4L16.9 12.9H19.2L20.4 10.4zM9.1 16.8L8 18.4L9.3 21H14.7L16 18.4L15 16.8L13.6 19H10.4zM8.2 10.1H15.9L12 17z',
+  colorless: 'M12 3.8Q12.7 8 13.6 9.5Q16.5 9.6 19.7 8.3Q17 10.6 15.9 12.7Q17 15 19.7 17.2Q16.5 15.9 13.6 16Q12.7 17.5 12 21.7Q11.3 17.5 10.4 16Q7.5 15.9 4.3 17.2Q7 15 8.1 12.7Q7 10.6 4.3 8.3Q7.5 9.6 10.4 9.5Q11.3 8 12 3.8z',
+  dragon: 'M17.5 8.8C15.5 6 13.2 5 10.6 5C6.7 5 4.1 7.8 4.1 11.4C4.1 16.2 8.8 20.5 14 20.5C16.7 20.5 18.7 19.2 19.4 17.2L10 9C10.3 11 10.8 13 11.5 15.1C9.3 13.8 7.9 11.8 7.9 9.9C7.9 7.8 9.6 6.5 12 6.5C14.2 6.5 16 7.2 17.5 8.8zM12.9 13.6L15.9 15.9L13.4 15.6z',
+};
 const CELL = 128, ACROSS = 8, DOWN = 4;
 let sheet;
-export function signSheet() {
+export function signSheet(c, W) {
+  const x = c && foilFx(c); if (x?.key === 'tiles') { const type = SIGNS[x.a[0]]; return mosaicSheet(type, SIGN[type], W); }
   if (sheet) return sheet;
-  sheet = document.createElement('canvas'); sheet.width = CELL * ACROSS; sheet.height = CELL * DOWN * 2; // below the signs: the mosaic
+  sheet = document.createElement('canvas'); sheet.width = CELL * ACROSS; sheet.height = CELL * DOWN;
   const g = sheet.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, sheet.width, sheet.height); g.lineCap = g.lineJoin = 'round';
   const fill = (d, on = 1) => { g.fillStyle = on ? '#fff' : '#000'; g.fill(new Path2D(d), 'evenodd'); }, line = (d, w = 1.5, on = 1) => { g.strokeStyle = on ? '#fff' : '#000'; g.lineWidth = w; g.stroke(new Path2D(d)); };
   const disc = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`, star = (n, R, r, turn = 0) => 'M' + [...Array(n * 2)].map((_, i) => { const a = (i / n + turn) * Math.PI, k = i % 2 ? r : R; return `${(12 + Math.sin(a) * k).toFixed(2)} ${(12 - Math.cos(a) * k).toFixed(2)}`; }).join('L') + 'z';
@@ -110,16 +124,7 @@ export function signSheet() {
   const disc12 = (...paths) => { g.translate(0, -.7); for (const d of paths) fill(d); }, real = d => { g.translate(12, 12); g.scale(1.15, 1.15); g.translate(-12, -12.7); fill(d); };
   const BARS = 'M1.2 10.9H7.66A4.7 4.7 0 0 1 16.34 10.9H22.8L23 12H15.43A3.5 3.5 0 0 0 8.57 12H1zM1 13.4H8.57A3.5 3.5 0 0 0 15.43 13.4H23L22.8 14.5H16.34A4.7 4.7 0 0 1 7.66 14.5H1.2zM9.9 12.7a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0z', BALL = 'M1.2 10.9H7.66A4.7 4.7 0 0 1 16.34 10.9H22.8L23 12H15.43A3.5 3.5 0 0 0 8.57 12H1zM1 13.4H8.57A3.5 3.5 0 0 0 15.43 13.4H23L22.8 14.5H16.34A4.7 4.7 0 0 1 7.66 14.5H1.2zM9.9 12.7a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0zM2.6 15.8H6.98A5.9 5.9 0 0 0 17.02 15.8H21.4A9.9 9.9 0 0 1 2.6 15.8z';
   const DRAW = {
-    grass() { real('M15 3.8C16.8 6.8 20 11 20 13.8C20 17 16.5 18.6 12.1 19.3V22.1H9.9L9.2 19.3C6 18.6 3.9 16.4 3.9 13.1C3.9 8.6 9 5.6 15 3.8zM13.7 5.9C12.9 7.2 12.2 8.3 11.7 9.5C10.8 8.9 9.6 8.7 8.2 9C9.4 9.1 10.4 9.5 11.3 10.4C10.9 11.2 10.7 11.9 10.5 12.6C9.4 11.6 7.9 11.3 6.2 11.7C7.8 11.9 9.2 12.5 10.2 13.8L10 15.3C8.6 14.4 7.1 14.3 5.6 14.9C7.2 15 8.8 15.5 10 16.6C10 17.8 10.2 19 10.6 20C11 19 11.1 18 11.1 16.9C13 15.8 15.2 15.2 17.6 15.1C15.4 14.3 13.1 14.5 11 15.6L11.1 13.3C13.2 12.2 15.5 11.9 17.9 12.2C15.7 11.2 13.5 11.3 11.3 12.2C11.5 11.4 11.7 10.8 12 10.1C13.5 9.4 15.2 9.1 17 9.2C15.4 8.7 13.9 8.7 12.4 9.2C12.9 8.1 13.3 7 13.7 5.9z'); },
-    fire() { real('M11 4C13.3 4.6 14.9 7.6 15 12.4C16.5 12.3 18 11.3 18.6 9.6C20.1 11.8 19.4 14.2 16.2 16.1C18 15.9 19.6 15.2 20.6 14.1C20.3 18.8 16.6 22.2 12 22.2C7.6 22.2 4.2 19.2 3.8 15.4C4.6 16 5.4 16.5 6.2 16.9C3.9 13.4 4.5 10 7.6 7.9C6.4 10 6.6 11.8 7.8 13.2C7.4 10.2 8.8 8.7 10.2 7.7C11.4 6.8 11.7 5.5 11 4zM12.2 13.5C10.5 14 9.7 15.2 10.4 16.5C10.8 17.2 10.8 17.6 10.7 18C10.3 17.3 9.7 16.9 8.9 16.8C9.4 18 8.6 18.8 8.7 19.7C8.9 20.6 10.4 21 12 21C13.6 21 15 20.7 15.1 19.8C15.1 19 14.1 18.7 14.2 17.5C14.3 16.9 14.6 16.5 15 16.2C14.1 16.3 13.5 16.6 13 17.1C12.9 15.8 11.4 15.4 12.2 13.5z'); },
-    water() { real('M18.9 6.5C13.5 6.7 9.8 8.3 7.2 10.4C5.2 12 4.1 14.2 4.1 16.2C4.1 19.5 7 21.3 11.5 21.3C15.3 21.3 17.8 19.4 17.8 16.8C17.8 13.4 14 12.6 14 9.7C14 8.2 15.7 7.1 18.9 6.5zM7.9 18.7C8 17.6 9.8 17.6 11 18.4C12 19 12.6 19.7 12.4 20.1C11 20.6 8 20.2 7.9 18.7z'); },
-    lightning() { real('M13.7 3.7L11.7 10.6L18.3 8.7L10.7 21.8L13.1 12.8L5.6 15z'); },
-    psychic() { real('M2.8 13C5.5 8.5 8.3 6 12 6S18.8 8.5 21.3 13C18.8 17.3 15.8 19.4 12 19.4S5.3 17.3 2.8 13zM4.6 13C6.6 16.2 9.1 17.7 12 17.7S17.4 16.2 19.4 13C18 10.8 16.3 9.2 14.2 8.2C15.5 9 16.4 10.8 16.4 12.6C16.4 15 14.6 16.9 12 16.9S7.4 15 7.4 12.6C7.4 10.9 8 9.3 9 8.2C7.4 9.3 6 10.9 4.6 13zM12 10.3C12.4 11.6 11.5 12.8 10.1 12.8A2 2 0 1 0 12 10.3z'); },
-    fighting() { real('M5.2 6.1h2a.5.5 0 0 1 .5.5v4.8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5V6.6a.5.5 0 0 1 .5-.5zM9 5.1h2.1a.5.5 0 0 1 .5.5v5.8a.5.5 0 0 1-.5.5H9a.5.5 0 0 1-.5-.5V5.6a.5.5 0 0 1 .5-.5zM12.9 5.1H15a.5.5 0 0 1 .5.5v5.8a.5.5 0 0 1-.5.5h-2.1a.5.5 0 0 1-.5-.5V5.6a.5.5 0 0 1 .5-.5zM16.8 6.1h2a.5.5 0 0 1 .5.5v4.8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5V6.6a.5.5 0 0 1 .5-.5zM5.2 13.1H11.6a.5.5 0 0 1 .5.5V15.2C12.1 15.9 11.6 16.1 10.6 16.1C9.3 16.1 8.9 16.7 8.9 17.8C8.9 18.7 8.5 19.1 7.7 19.1H5.2a.5.5 0 0 1-.5-.5V13.6a.5.5 0 0 1 .5-.5zM13.7 13.1H18.8a.5.5 0 0 1 .5.5V18.6a.5.5 0 0 1-.5.5H16.6C16 19.1 15.8 19.5 15.8 20.3C15.8 21.1 15.5 21.4 14.8 21.4H9.2C8.7 21.4 8.6 21 8.7 20.4C8.8 19.9 9.2 19.8 9.5 19.5C10.3 18.8 9.9 17.9 10.4 17.3C10.9 16.8 11.5 17 12.2 16.7C12.9 16.4 13.2 16 13.2 15.2V13.6a.5.5 0 0 1 .5-.5z'); },
-    darkness() { real('M9.3 6.1C6.3 7 4.2 9.7 4.2 12.9C4.2 16.8 7.7 19.7 12 19.7S19.8 16.8 19.8 12.9C19.8 9.7 17.7 7 14.7 6.1A3.4 3.4 0 1 1 9.3 6.1z'); },
-    metal() { real('M6 6.2H8.9L9.8 8H7L5.8 10.4L7.1 12.9H4.8L3.6 10.4zM18 6.2H15.1L14.2 8H17L18.2 10.4L16.9 12.9H19.2L20.4 10.4zM9.1 16.8L8 18.4L9.3 21H14.7L16 18.4L15 16.8L13.6 19H10.4zM8.2 10.1H15.9L12 17z'); },
-    colorless() { real('M12 3.8Q12.7 8 13.6 9.5Q16.5 9.6 19.7 8.3Q17 10.6 15.9 12.7Q17 15 19.7 17.2Q16.5 15.9 13.6 16Q12.7 17.5 12 21.7Q11.3 17.5 10.4 16Q7.5 15.9 4.3 17.2Q7 15 8.1 12.7Q7 10.6 4.3 8.3Q7.5 9.6 10.4 9.5Q11.3 8 12 3.8z'); },
-    dragon() { real('M17.5 8.8C15.5 6 13.2 5 10.6 5C6.7 5 4.1 7.8 4.1 11.4C4.1 16.2 8.8 20.5 14 20.5C16.7 20.5 18.7 19.2 19.4 17.2L10 9C10.3 11 10.8 13 11.5 15.1C9.3 13.8 7.9 11.8 7.9 9.9C7.9 7.8 9.6 6.5 12 6.5C14.2 6.5 16 7.2 17.5 8.8zM12.9 13.6L15.9 15.9L13.4 15.6z'); },
+    ...Object.fromEntries(Object.entries(SIGN).map(([k, d]) => [k, () => real(d)])),
     fairy() { fill('M12 9C9.500 2 2.500 2.500 2.500 8c0 4 4 5.500 7.500 5C7 15 5.500 18.500 7.500 22c2.700-1.200 4.200-4 4.500-7.500.3 3.500 1.800 6.300 4.500 7.500 2-3.500.5-7-2.500-9 3.500.5 7.500-1 7.500-5 0-5.500-7-6-9.500 1z'); fill(disc(12, 11.5, 1.5), 0); },
     ball() { ball(); }, master() { ball('M9.600 7V3.900l2.400 2 2.400-2V7'); fill(disc(6.300, 7, 1.700)); fill(disc(17.700, 7, 1.700)); },
     R() { disc12('M2.4 3.8H15C19 3.8 21.4 6.5 21.4 10C21.4 13 20.3 15 18.5 16L21.3 22.2H15.8L12.7 17H8.1V22.2H2.4zM8.1 8.9V11.9H13.6A1.5 1.5 0 0 0 13.6 8.9z'); },
@@ -136,9 +141,6 @@ export function signSheet() {
   for (let k = 0; k < 2; k++) { blur(a, b, w, 1, h, w); blur(b, a, h, w, w, 1); }
   for (let i = 0; i < a.length; i++) d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = a[i];
   g.putImageData(pic, 0, 0);
-  // Red: 1 a stone, 0 the joint between them. Green: how light it is.
-  g.fillStyle = 'rgb(255,96,0)'; g.fillRect(0, h, w, h); g.lineJoin = 'round';
-  for (const s of STONES.split('|')) { const p = new Path2D('M' + s.slice(1).split(' ').map(q => { const [x, y] = q.split(',').map(Number); return (x * w / 1000) + ' ' + (h + y * h / 1000); }).join('L') + 'z'), light = 'rgb(255,' + Math.round(s[0] / 9 * 255) + ',0)'; g.strokeStyle = '#000'; g.lineWidth = 26; g.stroke(p); g.fillStyle = g.strokeStyle = light; g.lineWidth = 7; g.fill(p); g.stroke(p); }
   return sheet;
 }
 
@@ -187,12 +189,12 @@ export const FOILFX = `
   // One sign of the sheet; q runs from -.5 to .5 over it, px is its width in pixels.
   float fxSign(vec2 q, float i, float px){
     vec2 k = clamp(q, -.6, .6); float w = clamp(7. / px, .05, .45), row = floor(i / 8. + .01);
-    float s = texture2D(signs, vec2((i - row * 8. + .5 + k.x * .75) / 8., 1. - (row + .5 + k.y * .75) / 8.)).r;
+    float s = texture2D(signs, vec2((i - row * 8. + .5 + k.x * .75) / 8., 1. - (row + .5 + k.y * .75) / 4.)).r;
     return smoothstep(.5 - w, .5 + w, s) * step(max(abs(q.x), abs(q.y)), .56);
   }
   // A sign as a line drawing: x how much of it lies here, y its outline, w wide (as a part of the sign).
   vec2 fxEdge(vec2 q, float i, float px, float w){
-    vec2 k = clamp(q, -.6, .6); float row = floor(i / 8. + .01), s = texture2D(signs, vec2((i - row * 8. + .5 + k.x * .75) / 8., 1. - (row + .5 + k.y * .75) / 8.)).r, d = min(.40, w * 8.), soft = clamp(9. / px, .04, .45), here = step(max(abs(q.x), abs(q.y)), .56);
+    vec2 k = clamp(q, -.6, .6); float row = floor(i / 8. + .01), s = texture2D(signs, vec2((i - row * 8. + .5 + k.x * .75) / 8., 1. - (row + .5 + k.y * .75) / 4.)).r, d = min(.40, w * 8.), soft = clamp(9. / px, .04, .45), here = step(max(abs(q.x), abs(q.y)), .56);
     return vec2(smoothstep(.5 - soft, .5 + soft, s), (1. - smoothstep(max(0., d - soft), d + soft, abs(s - .5))) * min(1., 1.3 * d / soft)) * here;
   }
   // From the nearest point of a grid of rows that needn't be upright: a and b lead to its neighbors.
@@ -430,13 +432,13 @@ export function foilView() {
   const place = k => { if (!now.at.has(k)) now.at.set(k, gl.getUniformLocation(now.prog, k)); return now.at.get(k); }, put = (k, v) => Array.isArray(v) ? gl[`uniform${v.length}fv`](place(k), v) : gl.uniform1f(place(k), v);
   const texture = unit => { const t = gl.createTexture(); return image => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     if (image) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    const mips = !!image && (!!two || image.width === 1024); if (mips) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [['MIN_FILTER', mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); }; };
-  const map = texture(0), signs = texture(1), stamp = texture(2), outline = gl.createTexture(); signs(signSheet()); stamp(null);
+    const mips = !!image && (!!two || image.width === 1024 && !(image.height % 512)); if (mips) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [['MIN_FILTER', mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); }; };
+  const map = texture(0), signs = texture(1), stamp = texture(2), outline = gl.createTexture(); let sheet = null; stamp(null);
   gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, outline); for (const [k, v] of [['MIN_FILTER', gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 1, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array(1));
   return {
     canvas,
     // image and logo have to be loaded with crossOrigin; logo is the picture at foilUniforms(card).stampUrl, or nothing. mask is what maskOf(card) finds.
-    set(card, image, logo, mask) { const { stampUrl, defines, ...u } = foilUniforms(card); if (!use(defines)) return false; map(image); stamp(logo ?? null); if (!logo) u.stampBox = [0, 0, 0, 0]; if (mask) { u.masked = maskedAs(card); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, outline); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, mask.w, mask.h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, mask.data); } for (const k in u) put(k, u[k]); return true; },
+    set(card, image, logo, mask) { const { stampUrl, defines, ...u } = foilUniforms(card); if (!use(defines)) return false; const s = signSheet(card); if (s !== sheet) signs(sheet = s); map(image); stamp(logo ?? null); if (!logo) u.stampBox = [0, 0, 0, 0]; if (mask) { u.masked = maskedAs(card); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, outline); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, mask.w, mask.h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, mask.data); } for (const k in u) put(k, u[k]); return true; },
     // w, h: the size on the page. x, y: where the light is, 0 to 1 over the card.
     draw(w, h, x, y, ratio = Math.min(devicePixelRatio || 1, 2)) { const W = Math.round(w * ratio), H = Math.round(h * ratio); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } gl.viewport(0, 0, W, H); put('size', [W, H]); put('at', [x * W, y * H]); gl.drawArrays(gl.TRIANGLES, 0, 3); },
     end() { gl.getExtension('WEBGL_lose_context')?.loseContext(); },

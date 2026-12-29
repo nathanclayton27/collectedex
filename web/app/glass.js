@@ -144,10 +144,10 @@ function mark(keys) {
   return marks.get(id);
 }
 // Where a card is foil and what its foil looks like. The logos stamped on some are few, so each is loaded once.
-let signs; const logos = new Map();
+const sheets = new Map(), logos = new Map(), fine = () => Math.min(screen.width, screen.height) < 700 ? 512 : 1024;
 function logo(url) { if (!url) return null; if (!logos.has(url)) { const t = new T.Texture(); logos.set(url, t); picture(url).then(i => { stale = 2; if (i) Object.assign(t, { image: i, minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true }); }); } return logos.get(url); }
 function foilOf(c) {
-  signs ??= Object.assign(new T.CanvasTexture(signSheet()), { minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true });
+  const s = signSheet(c, fine()); if (!sheets.has(s)) sheets.set(s, Object.assign(new T.CanvasTexture(s), { minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true })); const signs = sheets.get(s); // the signs, or the mosaic of the card's type
   const { stampUrl, defines, ...u } = foilUniforms(c); for (const k in u) if (Array.isArray(u[k])) u[k] = v4(u[k]); return { ...u, signs, stamp: logo(stampUrl), mask: null, defines };
 }
 // The Pokémon that isn't foil though all around it is, or the other way round: its outline, as a small texture.
@@ -280,7 +280,7 @@ function setup() {
   cam = new T.PerspectiveCamera(); scene = new T.Scene(); pivot = new T.Group(); root = new T.Group(); scene.add(pivot); pivot.add(root);
   for (const k in share) share[k].value = new T.Vector3();
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; Glass.hide(); bar(); });
-  cv.addEventListener('webglcontextrestored', () => { failed = false; tex.clear(); marks.clear(); logos.clear(); made.clear(); signs = null; prints.length = 0; easel = null; Glass.show(); });
+  cv.addEventListener('webglcontextrestored', () => { failed = false; tex.clear(); marks.clear(); logos.clear(); made.clear(); sheets.clear(); prints.length = 0; easel = null; Glass.show(); });
   addEventListener('pointermove', e => { const a = (view ?? app).getBoundingClientRect(); near.tx = e.clientX - a.left; near.ty = e.clientY - a.top; near.t = performance.now(); }, { passive: true });
   // Also when only the app gets smaller, as when the bar at the bottom comes up.
   let later; new ResizeObserver(() => { if (!on || (view.clientWidth === Math.round(W) && view.clientHeight === Math.round(H))) return; Glass.hide(); clearTimeout(later); later = setTimeout(() => Glass.show(), 160); }).observe(app);

@@ -16,7 +16,7 @@ function begin() {
   asked = true; const o = { alpha: true, antialias: false, powerPreference: 'low-power' }; two = !!(gl = canvas.getContext('webgl2', o)); gl ??= canvas.getContext('webgl', o); if (!gl) return;
   quick = gl.getExtension('KHR_parallel_shader_compile'); programs = new Map(); open = new Set(); now = null; for (const k of cards.values()) Object.assign(k, { map: null, logo: null, mask: null, sent: null });
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); upright(true); texture(1, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, signSheet()), true); upright(false); blank = dot(2, gl.RGBA, 4); none = dot(3, gl.LUMINANCE, 1);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); sheets.clear(); blank = dot(2, gl.RGBA, 4); none = dot(3, gl.LUMINANCE, 1);
 }
 // Phones take the surface away when the page is in the background for long. It's made again when it's needed.
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; }); canvas.addEventListener('webglcontextrestored', begin);
@@ -47,6 +47,9 @@ function send(k) {
   if (k.stamp && !k.logo) { upright(true); k.logo = texture(2, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, k.stamp), two); upright(false); }
   if (k.outline && !k.mask) k.mask = texture(3, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, k.outline.w, k.outline.h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, k.outline.data));
 }
+// The signs, or the mosaic of the card's type: each is sent once.
+const sheets = new Map();
+function sheetOf(c) { const s = signSheet(c); if (!sheets.has(s)) { upright(true); sheets.set(s, texture(1, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s), true)); upright(false); } return sheets.get(s); }
 const bind = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
 // A card without a picture: its name on a dark one.
 function words(g, c, W, H) {
@@ -63,7 +66,7 @@ export function paint(to, c, w, h, x, y, ratio = 1) {
     const s = g.createRadialGradient(x * r, y * r, 0, x * r, y * r, W); s.addColorStop(0, '#ffffff3d'); s.addColorStop(1, '#fff0'); g.fillStyle = s; g.fillRect(0, 0, W, H); g.restore(); return false;
   }
   if (now !== p) { gl.useProgram(p.prog); now = p; }
-  bind(0, k.map); bind(2, k.logo ?? blank); bind(3, k.mask ?? none);
+  bind(0, k.map); bind(1, sheetOf(c)); bind(2, k.logo ?? blank); bind(3, k.mask ?? none);
   const place = n => { if (!p.at.has(n)) p.at.set(n, gl.getUniformLocation(p.prog, n)); return p.at.get(n); }, put = (n, v) => Array.isArray(v) ? gl[`uniform${v.length}fv`](place(n), v) : gl.uniform1f(place(n), v);
   if (p.card !== `${c.id} ${k.n}`) { p.card = `${c.id} ${k.n}`; k.u.stampBox = k.logo ? k.box : [0, 0, 0, 0]; k.u.masked = k.mask ? maskedAs(c) : 0; for (const n in k.u) put(n, k.u[n]); }
   gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); put('size', [W, H]); put('at', [x * r, y * r]); gl.drawArrays(gl.TRIANGLES, 0, 3);

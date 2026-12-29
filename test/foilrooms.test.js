@@ -71,8 +71,8 @@ test('the page has all of them as text, by year, with a way to the cards and whe
   const html = pages({ foils: all })['foils.html'], items = foilText(all).split('\n'); assert.equal(items.length, rooms.length); assert.ok(html.includes(items[0])); assert.ok(html.includes(`All ${rooms.length}, by year`)); assert.ok(!html.includes('{{'), 'a slot is left'); assert.match(html, /<link rel="preload" as="fetch" crossorigin href="data\/foils\.json">/);
   for (const r of all) { const li = items.find(x => x.includes(`href="#${r.key}"`)); assert.ok(li.includes(`href="./?foil=${r.key}"`), r.key); assert.ok(li.includes(r.tell.replace(/'/g, '&#39;')), r.tell); assert.ok(new Set([...li.matchAll(/rel="noopener nofollow">([^<]+)</g)].map(m => m[1])).size >= 2, `${r.name}: two sources on the page`); assert.equal(/no fixed name/.test(li), r.named === false, r.name); }
 });
-// The sheet has eight rows: four of signs and the mosaic. Twice a place counted four and showed the wrong sign on thousands of reverse holos.
+// The sheet has four rows of signs. When it still held a mosaic below them it was eight, and twice a place counted four and showed the wrong sign on thousands of reverse holos.
 test('whoever looks up a sign counts all rows of the sheet', () => {
-  const rows = 8, src = FOILFX + read('../web/app/foilart.js'), looks = [...src.matchAll(/texture2D\(signs, vec2\((.*?)\)\)\.r[; ,)*]/g)].map(m => m[1]).filter(x => x.includes('row') || x.includes('rs')); assert.ok(looks.length >= 3, String(looks.length)); for (const l of looks) assert.match(l, new RegExp(` \\/ ${rows}\\.$`), l);
-  assert.match(read('../web/app/foilfx.js'), /ACROSS = 8, DOWN = 4;[\s\S]*?sheet\.height = CELL \* DOWN \* 2;/);
+  const rows = 4, src = FOILFX + read('../web/app/foilart.js'), looks = [...src.matchAll(/texture2D\(signs, vec2\((.*?)\)\)\.r[; ,)*]/g)].map(m => m[1]).filter(x => x.includes('row') || x.includes('rs')); assert.ok(looks.length >= 3, String(looks.length)); for (const l of looks) assert.match(l, new RegExp(` \\/ ${rows}\\.$`), l);
+  assert.match(read('../web/app/foilfx.js'), /ACROSS = 8, DOWN = 4;[\s\S]*?sheet\.height = CELL \* DOWN;/);
 });
