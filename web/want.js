@@ -67,7 +67,7 @@ const isKept = async () => !!(await sw.getRegistration())?.active;
 for (const e of ['online', 'offline']) addEventListener(e, async () => { if (sw && !busy && await isKept().catch(() => false)) ready(); if (e === 'online') start(); });
 
 // ── start ──
-const back = location.hash.match(/^#from=(.*)$/); if (back) { let to = ''; try { to = decodeURIComponent(back[1]); } catch {} const u = new URL(to || './', document.baseURI); $('#from').hidden = false; $('#from a').href = u.origin === location.origin ? u.href : './'; history.replaceState(null, '', location.pathname); }
+const back = location.hash.match(/^#from=(.*)$/); if (back) { let to = ''; try { to = decodeURIComponent(back[1]); } catch {} const u = new URL(to || './', document.baseURI); $('#instead').hidden = false; $('#instead a').href = u.origin === location.origin ? u.href : './'; history.replaceState(null, '', location.pathname); }
 let turn = 0;
 async function start() {
   const me = ++turn, ids = wish.list(); have.list(); copies(); draw();

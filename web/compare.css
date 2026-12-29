@@ -20,21 +20,21 @@ header p{max-width:66ch;color:var(--dim)}
 .back svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.3)}.back:hover svg{transform:translateX(-5px)}
 header .asof{font-size:15px;margin-top:14px}
 .choose{display:flex;flex-wrap:wrap;align-items:end;gap:14px 18px;position:relative;z-index:5}
-.seg{display:inline-flex;gap:2px;padding:3px;border-radius:22px;background:#ffffff1f;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.seg button{flex:none}
+:where(main) .seg{display:inline-flex;gap:2px;padding:3px;border-radius:22px;background:#ffffff1f;max-width:100%;overflow-x:auto;scrollbar-width:none}
+:where(main) .seg button{flex:none}
 .pick{position:relative;flex:1 1 250px;max-width:380px}.pick label{display:block;font-size:15px;color:var(--dim);margin-bottom:5px}
 .pick input{width:100%;height:42px;padding:0 14px;border:1px solid #ffffff59;border-radius:21px;background:#0b0d12;color:#fff;font:500 16px/1 var(--text);appearance:none}.pick input::placeholder{color:#ffffffa6}
 .pick input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:26px;height:26px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M5 5l10 10M15 5L5 15'/%3E%3C/svg%3E") 50%/20px no-repeat}
 #found{position:absolute;left:0;right:0;top:calc(100% + 6px);padding:6px;border-radius:16px;background:#1b1e27;box-shadow:inset 0 0 0 1px #ffffff33,0 20px 44px #000b}
 #found button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:11px;background:none;color:#fff;font:500 16px/1.25 var(--text);text-align:left;cursor:pointer}#found button:hover,#found button:focus-visible{background:#ffffff1f}#found button:focus-visible{outline-offset:-2px}#found span{font-size:14px;color:var(--dim);white-space:nowrap}#found p{padding:10px 12px;color:var(--dim)}
 #picked{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px}#picked:empty{display:none}#picked button{height:38px;padding:0 14px;border:0;border-radius:19px;background:#fff;color:#0a0c11;font:600 15px/1 var(--text);cursor:pointer}#picked button[data-out]::after{content:'×';margin-left:8px;font-size:18px;line-height:0}#picked .clear{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
-.seg button{height:36px;padding:0 15px;border:0;border-radius:18px;background:none;color:#ffffffe0;font:600 15px/1 var(--text);cursor:pointer}
-.seg [aria-pressed=true]{background:#fff;color:#0a0c11}
+:where(main) .seg button{height:36px;padding:0 15px;border:0;border-radius:18px;background:none;color:#ffffffe0;font:600 15px/1 var(--text);cursor:pointer}
+:where(main) .seg [aria-pressed=true]{background:#fff;color:#0a0c11}
 main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*,#charts{max-width:1280px}
 #charts{display:grid;gap:52px}
 .small{font-size:15px;color:var(--dim)}
-.card{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:22px}
-.card .sub{color:var(--dim);font-size:16px;max-width:84ch}
+:where(main) .card{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:22px}
+:where(main) .card .sub{color:var(--dim);font-size:16px;max-width:84ch}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim);list-style:none}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:7px;vertical-align:-1px}
 .s1{background:var(--s1)}.s2{background:var(--s2)}.s3{background:var(--s3)}.s4{background:var(--s4)}.s5{background:var(--s5)}
@@ -60,14 +60,14 @@ main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*,#charts{max-width
 
 /* Windows contrast themes take away backgrounds: bars, their legend and what's chosen get lines and the theme's colors. */
 @media(forced-colors:active){
-  .seg [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  :where(main) .seg [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
   .segs i,.legend i{forced-color-adjust:none;border:1px solid CanvasText}
   .more button,#found{border:1px solid ButtonText}
 }
 .by-touch{display:none}@media(pointer:coarse){.by-touch{display:inline}.by-mouse{display:none}}
 /* Phones: buttons as high as a fingertip, and the row of kinds fades out where it goes on */
 @media(max-width:599px){
-  .seg button{height:38px;border-radius:19px;position:relative}.seg button::after{content:'';position:absolute;inset:-3px -1px}
+  :where(main) .seg button{height:38px;border-radius:19px;position:relative}:where(main) .seg button::after{content:'';position:absolute;inset:-3px -1px}
   .choose .seg:first-child{padding-right:30px;mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}
   .pick input{height:44px;border-radius:22px}#picked button{height:44px;border-radius:22px}
 }
@@ -76,7 +76,7 @@ main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*,#charts{max-width
 @media print{
   :root{color-scheme:light;--dim:#000;--line:#999}html,body{background:#fff!important}
   body *{color:#000!important;-webkit-text-fill-color:currentcolor!important;text-shadow:none!important}body text{fill:#000!important}h1{background:none!important}
-  body :is(input,select,button),.seg{background:none!important}.back,dialog,#room,.places{display:none!important}
+  body :is(input,select,button),:where(main) .seg{background:none!important}.back,dialog,#room,.places{display:none!important}
 }
 /* What it says there is longer for some kinds of binders than for others. Its lines are kept free, so the buttons under it stay where they are. */
 #takeaway{min-height:4.5em}@media(min-width:1100px){#takeaway{max-width:112ch;min-height:3em}}@media(max-width:599px){#takeaway{min-height:6em}}@media(max-width:459px){#takeaway{min-height:7.5em}}@media(max-width:374px){#takeaway{min-height:9em}}

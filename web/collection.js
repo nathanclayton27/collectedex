@@ -10,7 +10,7 @@ import { numbers } from './numbers.js';
 import { badge } from './app/symbols.js';
 import { begin, part } from './bento.js';
 import { addMade, made } from './made.js';
-import { besides, copies, copiesOf, forget, putCopies, remember, spares, worthOf as valueOf } from './copies.js';
+import { besides, copies, copiesOf, forget, putCopies, remember, spares, watch as watchCopies, worthOf as valueOf } from './copies.js';
 import { badge as waits } from './pending.js';
 
 // The page is one screen of tiles (bento.js), and it's told here what's in them: part('value', …).
@@ -177,9 +177,9 @@ $('#file').addEventListener('change', async e => {
   if (!cards.length && wants.length) { const here = wish.list(), more = wants.filter(id => !mine.includes(id) && !here.includes(id)); wish.replace([...here, ...more]); addPins(); done(more.length ? `Done. ${some(more.length, 'card')} from the file added to your wish list.` : 'Everything in that file is on your wish list or in your collection already.'); draw(); return; } // a card someone has isn’t wished for
   if (!cards.length && own) { addPins(); kept(`Done. ${some(own, 'binder')} of your own from the file added.`); draw(); return; }
   if (!cards.length) { kept('There are no cards in that file.'); return; }
-  const put = list => { have.replace(list); if (data?.since) putSince(daysOf(data.since)); if (wants.length) wish.replace([...new Set([...wish.list(), ...wants])].filter(id => !list.includes(id))); addPins(); done(`Done. You have ${some(list.length, 'card')} here now${wish.list().length ? ` and ${count(wish.list().length)} on your wish list` : ''}.`); draw(); };
+  const put = (list, only) => { have.replace(list); if (only) { const own = new Set([...list, ...have.list()]); putCopies(Object.fromEntries(Object.entries(data?.copies ?? copies()).filter(([id]) => own.has(id)))); } /* how many there were of the others goes with them */ if (data?.since) putSince(daysOf(data.since)); if (wants.length) wish.replace([...new Set([...wish.list(), ...wants])].filter(id => !list.includes(id))); addPins(); done(`Done. You have ${some(list.length, 'card')} here now${wish.list().length ? ` and ${count(wish.list().length)} on your wish list` : ''}.`); draw(); };
   const fresh = cards.filter(id => !mine.includes(id)).length;
-  if (!mine.length) put(cards); else ask(`The file has ${some(cards.length, 'card')}, ${count(fresh)} of them new. You have ${count(mine.length)} here.`, [['Add the new ones', () => put([...new Set([...mine, ...cards])])], ['Use only the file', () => put(cards), true], ['Cancel', null, true]]);
+  if (!mine.length) put(cards); else ask(`The file has ${some(cards.length, 'card')}, ${count(fresh)} of them new. You have ${count(mine.length)} here.`, [['Add the new ones', () => put([...new Set([...mine, ...cards])])], ['Use only the file', () => put(cards, true), true], ['Cancel', null, true]]);
 });
 // ── cards from another app ──
 $('#csv').addEventListener('change', async e => {
@@ -217,7 +217,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-to]')) { sharing = el.dataset.list ?? 'have'; which(); show('made', false); } // bento.js opens the page
 });
 const byNumber = numbers($('#numbers'), { file, some, usd, esc, have, wish, store, changed: draw, badge, prints: on => { if (on != null) { write('prints', on); settings(); } return read('prints', true) !== false; } });
-have.watch(() => { settings(); draw(); byNumber.draw(); }); wish.watch(draw);
+have.watch(() => { settings(); draw(); byNumber.draw(); }); wish.watch(draw); watchCopies(() => { draw(); byNumber.draw(); });
 begin({ numbers: () => byNumber.open() }); settings(); which(); draw();
 
 // ── an account ── Only when site/cloud.json names a project. Nothing of it is loaded for someone who never signs in.

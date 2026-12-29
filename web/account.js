@@ -33,7 +33,7 @@ export const local = {
 let library;
 const load = () => library ??= new Promise((ok, no) => {
   const s = Object.assign(document.createElement('script'), { src: LIBRARY, onload: () => ok(globalThis.supabase), onerror: () => { library = undefined; s.remove(); no(new Error('The sign-in didn’t load.')); } });
-  document.head.append(s);
+  document.body.append(s);
 });
 
 // cloud: what site/cloud.json says. The rest goes to startSync.

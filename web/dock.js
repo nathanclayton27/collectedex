@@ -2,7 +2,7 @@
 // Loaded when the pointer comes near or a finger comes down. What's on the cards comes from dock-told.js and the index of the binders (app/data.js).
 import { here, words, worth } from './dock-told.js';
 
-const css = new Promise(ok => { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./dock.css', import.meta.url).href, onload: ok, onerror: ok }); document.head.append(l); });
+const css = new Promise(ok => { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./dock.css', import.meta.url).href, onload: ok, onerror: ok }); document.body.append(l); });
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), nf = n => n.toLocaleString('en-US'), $ = (q, e) => e.querySelector(q), $$ = (q, e) => [...e.querySelectorAll(q)];
 const pic = (src, cls = '') => src ? `<img crossorigin="anonymous" src="${esc(src)}" alt="" draggable="false" decoding="async"${cls && ` class="${cls}"`}>` : '';
 // name, where it leads, what stands under the name, its key

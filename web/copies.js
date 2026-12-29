@@ -21,8 +21,10 @@ export const putCopies = o => save(tidy(o));
 const lost = new Map();
 export const forget = ids => { const o = { ...copies() }; let n = 0; for (const id of ids) if (id in o) { lost.set(id, o[id]); delete o[id]; n++; } if (n) save(o); };
 export const remember = ids => { const back = ids.filter(id => lost.has(id)); if (!back.length) return; const o = { ...copies() }; for (const id of back) { o[id] = lost.get(id); lost.delete(id); } save(o); };
-// [[card, how many to give away]]
 copies();
+// Another tab changed how many there are.
+export const watch = redraw => addEventListener('storage', e => { if (e.key === KEY) redraw(); });
+// [[card, how many to give away]]
 export const spares = () => { const own = new Set(have.list()); return Object.entries(copies()).filter(([id]) => own.has(id)).map(([id, n]) => [id, n - 1]); };
 // Totals count one of each card. What the others come to: { n, value }. list: [[card, how many to give away]], price: card → its price or nothing.
 export const worthOf = (list, price) => list.reduce((a, [id, n]) => ({ n: a.n + n, value: a.value + n * (price(id) ?? 0) }), { n: 0, value: 0 });

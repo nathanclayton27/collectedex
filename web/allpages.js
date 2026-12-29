@@ -7,7 +7,7 @@ import { badgePicture, symbolsOf } from './app/symbols.js';
 import { fit, slim, finder, kindOf, near, numberOf, placeOf, rowsOf, shape, spotOf } from './allpagesplan.js';
 import { have } from './pages.js';
 
-let css; export const ready = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./allpages.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); css = null; no(Error('allpages.css')); }; document.head.append(l); });
+let css; export const ready = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./allpages.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); css = null; no(Error('allpages.css')); }; document.body.append(l); });
 export const covers = () => true; // it lies over the whole binder, whose pages stay as they are underneath
 
 const line = (d, w = 20) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;

@@ -5,7 +5,7 @@ import { getJson } from './pages.js';
 
 export const kindOf = s => s.key.startsWith('set=') && s.logo ? 'stamp' : 'tiles';
 const count = n => n.toLocaleString('en-US'), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, REST = 57; // how far it turns by itself, in degrees
-export const loaded = (() => { let p; return () => p ??= new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./cover.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); p = null; ok(); }; document.head.append(l); }); })();
+export const loaded = (() => { let p; return () => p ??= new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./cover.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); p = null; ok(); }; document.body.append(l); }); })();
 // What each kind needs, loaded once, when someone reaches for a binder.
 const kinds = {}, need = kind => kinds[kind] ??= (kind === 'stamp' ? Promise.all([import('./coverstamp.js'), getJson('data/covers.json').catch(() => ({}))]) : Promise.all([import('./covertiles.js'), fetch('data/covers.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]).then(([m, file]) => [m, m.tones(file)])).catch(e => { kinds[kind] = null; throw e; });
 export const ahead = s => { need(kindOf(s)).catch(() => {}); };

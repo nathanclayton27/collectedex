@@ -29,7 +29,7 @@ let box, own, sheet, spot = null, styles;
 const setHere = () => /\/set\/([^/]+?)(?:\.html)?$/.exec(location.pathname)?.[1];
 export async function open(dialog) {
   if (!box) {
-    box = dialog; styles = Promise.all(['numbers.css', 'dock-add.css'].map(f => new Promise(ok => { if (document.querySelector(`link[href*="web/${f}"]`)) return ok(); document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`./${f}`, import.meta.url).href, onload: ok, onerror: ok })); })));
+    box = dialog; styles = Promise.all(['numbers.css', 'dock-add.css'].map(f => new Promise(ok => { if (document.querySelector(`link[href*="web/${f}"]`)) return ok(); document.body.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`./${f}`, import.meta.url).href, onload: ok, onerror: ok })); })));
     box.innerHTML = '<a class="whole" href="collection#numbers">See the whole set</a>'; own = document.querySelector('main #numbers'); box.addEventListener('close', () => { if (spot) { spot.replaceWith(sheet); spot = null; } });
     // Typing is for this and not for the page under it: there the arrow keys turn pages.
     box.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });

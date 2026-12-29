@@ -171,7 +171,7 @@ const grain = (() => {
   for (let i = 0; i < n; i++) { const l = 90 + Math.random() * 165; g.fillStyle = `hsl(${Math.random() * 360} 70% ${(l / 2.55).toFixed(0)}%)`; const r = .7 + Math.random() * 1.5; g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, r, 0, 7); g.fill(); }
   made.push(await new Promise(r => c.toBlob(b => r(`url(${URL.createObjectURL(b)})`))));
 }
-document.head.append(Object.assign(document.createElement('style'), { textContent: `#app .glit,#card .glit{background-image:${made}!important}` })); }, { timeout: 4000 });
+document.body.append(Object.assign(document.createElement('style'), { textContent: `#app .glit,#card .glit{background-image:${made}!important}` })); }, { timeout: 4000 });
 
 // Beams of light, painted once; they turn slowly behind the cards.
 export const beams = (() => {
@@ -278,7 +278,7 @@ function shade(w) {
     const r = Math.max(0, w * .046 + grow), box = [(72 - grow - away) * k, (48 - grow) * k, (w + grow * 2) * k, (h + grow * 2) * k]; if (g.roundRect) g.roundRect(...box, r * k); else g.rect(...box); g.fill();
   }
   shades.w = w; c.toBlob(b => { if (shades.w !== w) return; if (shades.url) URL.revokeObjectURL(shades.url); shades.url = URL.createObjectURL(b);
-    shades.rule ??= document.head.appendChild(document.createElement('style')); shades.rule.textContent = `#app .fc::before{border-image-source:url(${shades.url})!important}`; });
+    shades.rule ??= document.body.appendChild(document.createElement('style')); shades.rule.textContent = `#app .fc::before{border-image-source:url(${shades.url})!important}`; });
 }
 let space;
 function measure([across, down] = [app.clientWidth, app.clientHeight]) {

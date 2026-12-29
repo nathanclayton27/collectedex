@@ -23,7 +23,7 @@
   <a class="back" href="collection" aria-label="My collection"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><b>My collection</b></a>
   <h1>All <span id="all">1,025</span> on one wall</h1>
   <p id="lead">One card for every Pokémon, with yours in color.</p>
-  <button type="button" id="search" aria-label="Find a Pokémon" aria-expanded="false" aria-controls="seek"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>
+  <button type="button" id="search" aria-label="Find a Pokémon" aria-expanded="false" aria-controls="mon-seek"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>
  </div>
 </header>
 <main>
@@ -31,7 +31,7 @@
   <div class="by"><span aria-hidden="true">Sort by</span><div class="seg" role="group" aria-label="Sort by"><button type="button" data-by="number" aria-pressed="true">Number</button><button type="button" data-by="type" aria-pressed="false">Type</button><button type="button" data-by="color" aria-pressed="false">Color</button><button type="button" data-by="mine" aria-pressed="false">Mine<span> first</span></button></div></div>
   <div class="zoom" role="group" aria-label="Zoom"><button type="button" data-zoom="-1" aria-label="Zoom out" aria-disabled="true"></button><button type="button" data-zoom="1" aria-label="Zoom in"></button></div>
   <label class="fill"><span>Fill it up</span><input id="full" type="range" min="0" max="1025" value="0"><output id="said" for="full"></output></label>
-  <form id="seek" role="search"><input id="find" type="search" list="mons" placeholder="Name or number" aria-label="Find a Pokémon by name or number" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><datalist id="mons"></datalist></form>
+  <form id="mon-seek" role="search"><input id="find" type="search" list="mons" placeholder="Name or number" aria-label="Find a Pokémon by name or number" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><datalist id="mons"></datalist></form>
  </div>
  <div class="wall" id="wall">
   <canvas tabindex="0" role="application" aria-label="The wall. The arrow keys go from card to card, Enter opens one, plus and minus zoom."></canvas>

@@ -53,7 +53,7 @@ rows.addEventListener('click', e => {
 rows.addEventListener('keydown', e => { const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, PageDown: 5, PageUp: -5, Home: -99, End: 99 }[e.key]; if (!by || !e.target.closest('.yr') || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); show(open + by, true); });
 
 // ── one set up close ── Its best-known card, its logo, its date and how far someone is. A tap on it opens its binder.
-const box = Object.assign(document.createElement('dialog'), { id: 'set' }); box.setAttribute('aria-labelledby', 'set-name'); document.body.append(box); let last = null;
+const box = Object.assign(document.createElement('dialog'), { id: 'oneset' }); box.setAttribute('aria-labelledby', 'set-name'); document.body.append(box); let last = null;
 const owned = a => { const r = own?.get(slug(a)); return !r?.have ? 'None of them yet' : r.have === r.cards ? 'You have all of them' : `You have ${count(r.have)} of ${count(r.cards)}`; };
 function draw(a) {
   const { l, c, w, e, n, v } = a.dataset, soon = !!$('.soon', a), name = $('.tx b', a).textContent, pic = address(c), r = own?.get(slug(a)), row = (k, x) => x ? `<div><dt>${k}</dt><dd>${esc(x)}</dd></div>` : '';

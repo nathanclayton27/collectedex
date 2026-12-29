@@ -78,7 +78,7 @@ function draw() {
 // ── choosing ──
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'.]/g, '');
 function suggest() {
-  const q = plain($('add').value.trim()), box = $('found'); if (!q) { box.hidden = true; $('many').textContent = ''; return; }
+  const q = plain($('pick-one').value.trim()), box = $('found'); if (!q) { box.hidden = true; $('many').textContent = ''; return; }
   const hit = rows.filter(r => !state.pick.includes(r.key)).map(r => [plain(r.name), r]).filter(([n]) => n.includes(q)).sort((a, b) => (b[0] === q) - (a[0] === q) || b[0].startsWith(q) - a[0].startsWith(q) || b[1].all - a[1].all).slice(0, 8);
   box.replaceChildren(...(hit.length ? hit.map(([, r]) => { const b = el('button', { type: 'button' }, el('b', { textContent: r.name }), el('span', { textContent: `${ONE[r.type]} · ${count(r.cards)} card${r.cards === 1 ? '' : 's'}` })); b.dataset.add = r.key; return b; }) : [el('p', { textContent: 'Nothing found' })])); box.hidden = false; const many = hit.length ? `${hit.length} suggestion${hit.length > 1 ? 's' : ''}` : 'Nothing found'; if ($('many').textContent !== many) $('many').textContent = many;
 }
@@ -86,14 +86,14 @@ document.addEventListener('click', e => {
   const at = q => e.target.closest(q); let b;
   if (b = at('[data-of]')) { state.of = b.dataset.of; state.pick = []; draw(); }
   else if (b = at('[data-one]')) { state.one = b.dataset.one === '1'; store.set('binder-prints', String(!state.one)); draw(); }
-  else if (b = at('[data-add]')) { state.pick.push(b.dataset.add); $('add').value = ''; draw(); $('found').hidden = true; $('add').focus(); return; }
-  else if (b = at('[data-out]')) { const at = [...$('picked').children].indexOf(b); state.pick = state.pick.filter(k => k !== b.dataset.out); draw(); ($('picked').children[at] ?? $('add')).focus(); }
-  else if (at('#clear')) { state.pick = []; draw(); $('add').focus(); }
+  else if (b = at('[data-add]')) { state.pick.push(b.dataset.add); $('pick-one').value = ''; draw(); $('found').hidden = true; $('pick-one').focus(); return; }
+  else if (b = at('[data-out]')) { const at = [...$('picked').children].indexOf(b); state.pick = state.pick.filter(k => k !== b.dataset.out); draw(); ($('picked').children[at] ?? $('pick-one')).focus(); }
+  else if (at('#clear')) { state.pick = []; draw(); $('pick-one').focus(); }
   if (!at('.pick')) $('found').hidden = true;
 });
-$('add').addEventListener('input', suggest);
-$('add').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('found').querySelector('button')?.click(); } if (e.key === 'Escape') $('found').hidden = true; if (e.key === 'ArrowDown') { e.preventDefault(); $('found').querySelector('button')?.focus(); } });
-$('found').addEventListener('keydown', e => { const n = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[e.key]; if (n) { e.preventDefault(); (document.activeElement[n] ?? $('add')).focus(); } if (e.key === 'Escape') { $('found').hidden = true; $('add').focus(); } });
+$('pick-one').addEventListener('input', suggest);
+$('pick-one').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('found').querySelector('button')?.click(); } if (e.key === 'Escape') $('found').hidden = true; if (e.key === 'ArrowDown') { e.preventDefault(); $('found').querySelector('button')?.focus(); } });
+$('found').addEventListener('keydown', e => { const n = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[e.key]; if (n) { e.preventDefault(); (document.activeElement[n] ?? $('pick-one')).focus(); } if (e.key === 'Escape') { $('found').hidden = true; $('pick-one').focus(); } });
 
 try {
   const { asOf, rows: plainly, with: also = [] } = await getJson('data/compare.json'), other = new Map(read('prizes', false) === true ? also.map(r => [r[0], r]) : []);

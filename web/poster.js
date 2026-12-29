@@ -13,7 +13,7 @@ const FACE = "Anybody,'Arial Black',sans-serif", TEXT = "'Hanken Grotesk',Arial,
 const saved = store.get('poster', {}), one = (o, k, d) => Object.hasOwn(o, k) ? k : d;
 const set = { shape: one(FORMS, saved.shape, 'post'), back: one(BACKS, saved.back, 'art'), lack: one(LACK, saved.lack, 'line') };
 
-let css; export const ready = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./poster.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); no(Error('poster.css')); }; document.head.append(l); }).catch(e => { css = null; throw e; });
+let css; export const ready = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./poster.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); no(Error('poster.css')); }; document.body.append(l); }).catch(e => { css = null; throw e; });
 // Where the panel lies over the whole binder (poster.css); elsewhere it stands beside it.
 const beside = matchMedia('(min-width:860px) and (min-height:521px),(orientation:landscape) and (min-width:640px) and (min-height:521px)');
 export const covers = () => !beside.matches;

@@ -5,7 +5,7 @@ import { made } from './made.js';
 import { getJson, have, store, wish } from './pages.js';
 import { address, large } from './pictures.js';
 
-const KEY = 'binder-told', nf = n => n.toLocaleString('en-US'), read = (k, d) => { try { return JSON.parse(store.get('binder-' + k)) ?? d; } catch { return d; } };
+const KEY = 'binder-hand', nf = n => n.toLocaleString('en-US'), read = (k, d) => { try { return JSON.parse(store.get('binder-' + k)) ?? d; } catch { return d; } };
 export const some = (n, one, more = one + 's') => `${nf(n)} ${n === 1 ? one : more}`;
 export const usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: v < 100 ? 2 : 0 }); // as on My collection
 // A short sign for a list of cards: another one as soon as a card comes or goes. Their order doesn't matter.
@@ -21,7 +21,7 @@ export function words({ cards = 0, wishes = 0, spare = 0, binders = 0, usd: valu
   };
 }
 export function here() {
-  const ids = have.list(), wants = wish.list(); copies(); const kept = read('told', null), same = kept?.of === sign(ids, wants) && kept.on === today() ? kept : null, shelf = shelfOf(made(), read('pins', []));
+  const ids = have.list(), wants = wish.list(); copies(); const kept = read('hand', null), same = kept?.of === sign(ids, wants) && kept.on === today() ? kept : null, shelf = shelfOf(made(), read('pins', []));
   return { cards: ids.length, wishes: wants.length, spare: spares().reduce((a, x) => a + x[1], 0), shelf, binders: shelf.length, set: [read('prints', true) !== false, read('prizes', false) === true, read('3d', true) !== false], ...(same && { usd: same.usd, wished: same.wished, best: same.best, wants: same.wants, sets: same.sets, whole: true }) };
 }
 let asked = null, asking = '';

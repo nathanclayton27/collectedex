@@ -85,7 +85,7 @@ export function datesFor(all, x, room = 58) {
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const draw = (tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let css; const styled = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./past.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); no(Error('past.css')); }; document.head.append(l); }).catch(e => { css = null; throw e; });
+let css; const styled = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./past.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); no(Error('past.css')); }; document.body.append(l); }).catch(e => { css = null; throw e; });
 const files = new Map(), load = url => { if (!files.has(url)) files.set(url, fetch(url, { signal: AbortSignal.timeout(30_000) }).then(r => { if (!r.ok) throw Error(`${url}: HTTP ${r.status}`); return r.json(); }).catch(e => { files.delete(url); throw e; })); return files.get(url); };
 let span = 'half', count = 0; // the span someone chose stays for the next card
 

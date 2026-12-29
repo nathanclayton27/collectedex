@@ -19,7 +19,7 @@ const HINT = { stamp: 'Look closely, all over the card. Some are small.', balls:
 const NEAR = { stamp: 2.2, rank: 1.5, red: 2.1, balls: 1.02, sign: 1.02, shadow: 2.4, year: 3.8, look: 1.2 };
 
 let open = null, css;
-const styled = () => css ??= new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./finder.css', import.meta.url); l.onload = l.onerror = ok; document.head.append(l); });
+const styled = () => css ??= new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./finder.css', import.meta.url); l.onload = l.onerror = ok; document.body.append(l); });
 export const finding = () => !!open;
 
 // The cards of a plan as they're shown here. own: all its versions, as the site has them (cardsWith).

@@ -148,7 +148,7 @@ cv.addEventListener('keydown', e => {
 cv.addEventListener('focus', () => { if (!('hand' in root.dataset) && T.length) point(chosen ?? open ?? at.get('0,0')); }); cv.addEventListener('blur', () => { if (!('hand' in root.dataset)) { wants = 0; wake(); } });
 // ── finding one ──
 const seek = go => { const t = wanted(T, find.value); if (!t) { if (go) text(told, 'There’s no Pokémon with that name.'); return; } if (go || wanted(T, find.value, true) && !/^\d/.test(find.value.trim())) { find.blur(); shut(); point(t, false); ask(t); } else point(t, false); };
-find.addEventListener('input', () => seek(false)); $('#seek').addEventListener('submit', e => { e.preventDefault(); seek(true); });
+find.addEventListener('input', () => seek(false)); $('#mon-seek').addEventListener('submit', e => { e.preventDefault(); seek(true); });
 const shut = () => { if (root.classList.contains('seeking')) { root.classList.remove('seeking'); $('#search').setAttribute('aria-expanded', 'false'); } };
 $('#search').addEventListener('click', () => { const on = root.classList.toggle('seeking'); $('#search').setAttribute('aria-expanded', String(on)); if (on) { find.value = ''; find.focus(); } }); find.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); seek(true); } else if (e.key === 'Escape') { shut(); $('#search').focus(); } }); // Safari's own list of names would keep the Enter for itself
 

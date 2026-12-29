@@ -28,7 +28,7 @@ export function open(room, el) {
   if (room === now) { scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } const up = above(room) === now || room === 'share' && now !== 'home';
   const own = el && !el.closest('.places,.hand') && el; if (own) from.set(room, own); else from.delete(room); history.pushState({ room, up, was: now }, '', room === 'home' ? location.pathname + location.search : `#${room}`); swap(room, own, false);
 }
-function shut() { if (history.state?.up) { history.back(); return; } const to = above(now), was = now; history.replaceState({ room: to }, '', to === 'home' ? location.pathname + location.search : `#${to}`); swap(to, from.get(was) ?? tile(was), true); }
+function shut() { const { up, seek, add, hand } = history.state ?? {}; if (up || typeof seek === 'string' || add === true || hand) { history.back(); return; } /* what the bar has opened closes first */ const to = above(now), was = now; history.replaceState({ room: to }, '', to === 'home' ? location.pathname + location.search : `#${to}`); swap(to, from.get(was) ?? tile(was), true); }
 const follow = e => { const to = roomOf(location.hash); if (to === aim) return; const back = to === 'home' || above(now) === to || now === 'share', was = now; /* Back and a new hash both call this */ swap(to, back ? from.get(was) ?? tile(was) : from.get(to) ?? tile(to), back, e?.hasUAVisualTransition); };
 addEventListener('popstate', follow); addEventListener('hashchange', follow);
 document.addEventListener('click', e => {

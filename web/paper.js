@@ -12,7 +12,7 @@ const saved = store.get('paper', {}), one = (o, k, d) => Object.hasOwn(o, k) ? k
 const set = { look: one(LOOKS, saved.look, 'color'), keep: one(KEEP, saved.keep, 'place'), paper: one(SIZES, saved.paper, /^en$|-(US|CA|MX|PH|CO|CL|VE)$/i.test(navigator.language) ? 'letter' : 'a4'), list: saved.list === true };
 let panel = null, api = null, from = 0, run = 0; // from: the first sheet of the next print, when there are more than a printer window can take. run: counts up, so what's still loading for the last one stops
 
-let css; export const ready = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./paper.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); no(Error('paper.css')); }; document.head.append(l); }).catch(e => { css = null; throw e; });
+let css; export const ready = () => css ??= new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./paper.css', import.meta.url).href; l.onload = ok; l.onerror = () => { l.remove(); no(Error('paper.css')); }; document.body.append(l); }).catch(e => { css = null; throw e; });
 
 // ── where a card is ── page and pocket, counted from 0.
 const spots = new WeakMap();
@@ -165,7 +165,7 @@ async function go() {
   const tag = t => t.row === undefined ? `<b style="${at(t.x, t.y - 3.6)}">Page ${t.page + 1}</b>` : `<b class="turned" style="${at(t.x - 4.6, t.y)}">Page ${t.page + 1}, row ${t.row + 1}</b>`;
   const el = document.createElement('div'); el.id = 'sheets'; el.setAttribute('aria-hidden', 'true'); const size = `width:${r.w}mm;height:${(r.h - .2).toFixed(1)}mm`; // a hair less than the paper, or some printers add an empty sheet
   el.innerHTML = list.map(s => `<div class="sheet" style="${size}">${s.cells.map(q => q.blank ? `<i class="gone" style="${at(q.x, q.y)}"></i>` : card(q)).join('')}${s.tags.map(tag).join('')}<i class="rule" style="${at(s.foot[0], s.foot[1] + 1.2)}"></i><span class="rule-says" style="${at(s.foot[0] + W + 1.5, s.foot[1] + .7)}">63 mm, one card wide</span></div>`).join('') + (set.list && last ? checklist(r, size) : '');
-  const page = document.createElement('style'); page.id = 'sheet-size'; page.textContent = `@page{size:${r.w}mm ${r.h}mm;margin:0}`; document.head.append(page); document.body.append(el); document.body.classList.add('sheeted');
+  const page = document.createElement('style'); page.id = 'sheet-size'; page.textContent = `@page{size:${r.w}mm ${r.h}mm;margin:0}`; document.body.append(page); document.body.append(el); document.body.classList.add('sheeted');
   await Promise.all($$('img', el).map(i => i.decode().catch(() => {}))); if (mine !== run) return;
   const title = document.title; document.title = `${titleOf(S.b)} paper cards`; addEventListener('afterprint', () => { document.title = title; }, { once: true });
   // The sheets stay until something changes: phones read them only after print() has come back.

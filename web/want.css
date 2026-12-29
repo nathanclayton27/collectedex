@@ -1,7 +1,7 @@
 /* The want list (want.js), to be read at a table in a hall. Colors, type and shapes come from compare.css. */
 header{padding-bottom:10px}#lead{font-size:clamp(18px,1.7vw,21px);color:#ffffffe6;margin-top:10px}
-.big{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border:0;border-radius:24px;background:#fff;color:#0a0c11;font:600 16px/1 var(--text);text-decoration:none;cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}.big:hover{transform:translateY(-2px)}
-#from{margin-top:12px;color:#fff}
+:where(header,main) .big{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border:0;border-radius:24px;background:#fff;color:#0a0c11;font:600 16px/1 var(--text);text-decoration:none;cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}:where(header,main) .big:hover{transform:translateY(-2px)}
+#instead{margin-top:12px;color:#fff}
 #keep{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;width:fit-content;max-width:100%;margin-top:20px;padding:14px 14px 14px 22px;border-radius:26px;background:#ffffff14;overflow:hidden}#keep p{flex:1 1 230px;max-width:46ch;color:#ffffffe6}
 #keep.done{padding:0;background:none;overflow:visible}#keep.done p{flex:none;padding:7px 16px;border-radius:19px;background:linear-gradient(95deg,#ffb3dc,#ffd98a 36%,#9beaff 72%,#c3b0ff);color:#0b0d12;font-weight:600;line-height:1.5}#keep.done .big{height:auto;padding:10px 0;border-radius:4px;background:none;color:#fff;font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff1f}.bar i{display:block;height:100%;background:linear-gradient(95deg,#ffb3dc,#ffd98a 36%,#9beaff 72%,#c3b0ff);transform:scaleX(var(--p,0));transform-origin:0;transition:transform .3s}
@@ -18,12 +18,12 @@ header{padding-bottom:10px}#lead{font-size:clamp(18px,1.7vw,21px);color:#ffffffe
 #large{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#090b0ff7;color:#fff;overflow:hidden}#large::backdrop{background:none}#large figure{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:14px;height:100%;margin:0;padding:62px 18px max(20px,env(safe-area-inset-bottom))}#large img{width:min(100%,calc((100vh - 150px)*.716));width:min(100%,calc((100dvh - 150px)*.716));aspect-ratio:63/88;border-radius:4.5%/3.3%;object-fit:fill;align-self:center}#large figcaption{font-size:18px;font-weight:600;text-align:center}
 .shut{position:absolute;left:10px;top:8px;z-index:1;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:24px;background:none;color:#fff;cursor:pointer}
 #large[open] img{animation:up .35s cubic-bezier(.2,.9,.3,1.2) both}@keyframes up{from{opacity:0;transform:scale(.8)}}
-@media(max-width:760px){.set h2{font-size:22px}.big{flex:none}}
+@media(max-width:760px){.set h2{font-size:22px}:where(header,main) .big{flex:none}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
 
 /* On paper: two columns with a circle to tick, and nothing to press. */
 @media print{
-  #keep,#find,.big,.ways{display:none!important}.set{padding-bottom:10px}.set h2{position:static;padding-block:8px;background:none;break-after:avoid}.set ul{grid-template-columns:1fr 1fr;gap:6px 14px}
+  #keep,#find,:where(header,main) .big,.ways{display:none!important}.set{padding-bottom:10px}.set h2{position:static;padding-block:8px;background:none;break-after:avoid}.set ul{grid-template-columns:1fr 1fr;gap:6px 14px}
   .w,.w.got{grid-template-columns:52px minmax(0,1fr) 34px;gap:0 10px;padding:4px;border:1px solid #bbb;border-radius:8px;background:none;break-inside:avoid}.tick{width:34px;height:auto}
   .tick i,.tick[aria-pressed=true] i{width:22px;height:22px;border:2px solid #000;background:none;box-shadow:none}.tick i::after{width:11px;height:6px;margin-top:-4px;border-color:#000}
 }

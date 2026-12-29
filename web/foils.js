@@ -58,7 +58,7 @@ function start({ rooms }) {
   list = rooms.map(r => ({ ...r, c: ready(r.card) }));
   // A piece shows the card as wide as itself, around y.
   reel.innerHTML = list.map((f, i) => { const tall = 88 / 63, top = clamp(f.y * tall - .5, 0, tall - 1); return `<button type="button" data-i="${i}"><span class="pic"><img crossorigin="anonymous" src="${esc(f.c.img)}" alt="" loading="lazy" decoding="async" style="object-position:50% ${(top / (tall - 1) * 100).toFixed(1)}%"><canvas aria-hidden="true"></canvas></span><b>${f.first}</b><span>${esc(f.name)}</span></button>`; }).join('');
-  room.hidden = false; const wanted = () => list.findIndex(f => f.key === decodeURIComponent(location.hash.slice(1)));
+  room.hidden = false; const wanted = () => { let key = ''; try { key = decodeURIComponent(location.hash.slice(1)); } catch {} /* half an address */ return list.findIndex(f => f.key === key); };
   bring(wanted() >= 0 ? wanted() : Math.max(0, list.findIndex(f => f.key === START)), 0, false);
   reel.addEventListener('click', e => { const b = e.target.closest('button'), i = b && +b.dataset.i; if (b && i !== at) bring(i, Math.sign(i - at)); });
   $('.before', room).addEventListener('click', () => step(-1)); $('.after', room).addEventListener('click', () => step(1));

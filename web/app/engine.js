@@ -16,7 +16,7 @@ import { rest } from './base.js';
 import { lean, listen } from './lean.js';
 import { FRONT_ABOUT, frontTitle, hasDoor, keyIn, pathOf, PLACES, tabTitle } from '../share.js';
 import { keepMade, newId } from '../made.js';
-import { copies, copiesOf, forget, MANY, remember, setCopies } from '../copies.js';
+import { copies, copiesOf, forget, MANY, remember, setCopies, watch as watchCopies } from '../copies.js';
 let look;
 export const useLook = l => { look = l; };
 
@@ -688,7 +688,7 @@ document.addEventListener('click', e => {
   else if (at('[data-print]')) print();
   else if (el = at('[data-symbol]')) say(meaning(el.dataset.symbol), 7000, true);
   else if (el = at('[data-wish]')) { const c = byId.get(S.card), on = !wants.has(c); wants.mark(c, on); warn(); refresh(); if (on && !calm.matches) $('svg', el).animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.35)', offset: .45 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
-  else if (el = at('[data-copies]')) { const c = byId.get(S.card), n = copiesOf(c) + +el.dataset.copies; if (n > 0) { setCopies(c.id, n); warn(); refresh(); if (el.disabled) $('[data-copies="1"]', dlg)?.focus({ preventScroll: true }); } }
+  else if (el = at('[data-copies]')) { have.list(); copies(); /* another tab may have counted too */ const c = byId.get(S.card), n = copiesOf(c) + +el.dataset.copies; if (n > 0) { setCopies(c.id, n); warn(); refresh(); if (el.disabled) $('[data-copies="1"]', dlg)?.focus({ preventScroll: true }); } }
   else if (at('[data-have]')) { const c = byId.get(S.card), on = !owned(c); mark(c, on); look.got(dlg, on); }
   else if (el = at('[data-tick]')) { const c = byId.get(el.dataset.tick); mark(c, !owned(c)); }
   else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) { const panel = panelNow(); redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }).then(() => { if (panel) stepOut(); }); } }
@@ -745,7 +745,7 @@ wants.watch(() => { wants.list(); refresh(); });
 // With "Missing only" the open pages stay as they are until something is chosen, as they do after a mark in this tab.
 addEventListener('pageshow', e => { if (e.persisted && S.view === 'binder' && S.b?.slots) location.reload(); }); // it may have been changed on the page for that
 const cardsAgain = () => { have.list(); copies(); if (S.b && (S.view === 'home' || !S.b.filter.own)) choose(S.b); refresh(); };
-have.watch(cardsAgain);
+have.watch(cardsAgain); watchCopies(cardsAgain);
 // Something another device changed came from the account (account.js).
 export function fromAccount(changed) {
   if (changed.includes('pins')) pinsAgain();

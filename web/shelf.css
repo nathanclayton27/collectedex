@@ -5,12 +5,12 @@
 .board::before{content:'';position:absolute;inset:auto 0 -2px;height:26px;background:linear-gradient(#0000,#000b);-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000);mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000)}
 .board::after{content:'';position:absolute;inset:100% 0 auto;height:18px;border-radius:3px;background:linear-gradient(#fff7,#fff0 1.5px),linear-gradient(#0000 60%,#0008),repeating-linear-gradient(91deg,#fff0 0 34px,#ffffff0b 36px 38px,#0000 41px 73px,#0002 75px 77px),linear-gradient(#6a4a35,#3a261b);box-shadow:0 26px 26px -18px #000c,0 3px 0 #0006}
 .bk{flex:none;width:var(--w);height:var(--h);position:relative;transition:transform .55s cubic-bezier(.2,.9,.25,1),--p 1.1s .15s cubic-bezier(.3,.7,.2,1)}
-.sp{position:absolute;overflow:hidden;display:block;border:0;padding:0;color:#fff;text-decoration:none}
-.sp{inset:0;border-radius:5px 5px 3px 3px;background:var(--c);box-shadow:0 0 0 .5px #000,0 10px 24px -6px #000c;cursor:pointer}
+:where(.bk) .sp{position:absolute;overflow:hidden;display:block;border:0;padding:0;color:#fff;text-decoration:none}
+:where(.bk) .sp{inset:0;border-radius:5px 5px 3px 3px;background:var(--c);box-shadow:0 0 0 .5px #000,0 10px 24px -6px #000c;cursor:pointer}
 /* light from above, two hinges and the round of the back */
-.sp::after{content:'';position:absolute;z-index:3;inset:0;border-radius:inherit;background:linear-gradient(#ffffff4d,#fff0 1.2%),linear-gradient(90deg,#0000 7px,#0006 7px 8px,#ffffff30 8px 9px,#0000 9px calc(100% - 9px),#ffffff24 calc(100% - 9px) calc(100% - 8px),#0006 calc(100% - 8px) calc(100% - 7px),#0000 calc(100% - 7px)),linear-gradient(90deg,#000a,#0002 9%,#ffffff2e 24%,#ffffff0a 40%,#0000 62%,#0003 86%,#0009),linear-gradient(#ffffff1f,#0000 30% 74%,#0005)}
+:where(.bk) .sp::after{content:'';position:absolute;z-index:3;inset:0;border-radius:inherit;background:linear-gradient(#ffffff4d,#fff0 1.2%),linear-gradient(90deg,#0000 7px,#0006 7px 8px,#ffffff30 8px 9px,#0000 9px calc(100% - 9px),#ffffff24 calc(100% - 9px) calc(100% - 8px),#0006 calc(100% - 8px) calc(100% - 7px),#0000 calc(100% - 7px)),linear-gradient(90deg,#000a,#0002 9%,#ffffff2e 24%,#ffffff0a 40%,#0000 62%,#0003 86%,#0009),linear-gradient(#ffffff1f,#0000 30% 74%,#0005)}
 .art{position:absolute;inset:0;opacity:0;transition:opacity .5s;background-repeat:no-repeat}.on .art{opacity:1}
-.own .art{-webkit-mask:linear-gradient(#000 46.7%,#0000 70.8%);mask:linear-gradient(#000 46.7%,#0000 70.8%)}.one .sp{--c:var(--c1,#4a5268);--d:var(--d1,#1c202c)}
+.own .art{-webkit-mask:linear-gradient(#000 46.7%,#0000 70.8%);mask:linear-gradient(#000 46.7%,#0000 70.8%)}.one .sp:where(.bk *){--c:var(--c1,#4a5268);--d:var(--d1,#1c202c)}
 .duo{position:absolute;inset:0;overflow:hidden;background:var(--c);isolation:isolate}.duo .art{filter:grayscale(1) contrast(1.12) brightness(.92);mix-blend-mode:luminosity}.on .duo .art{opacity:.85}
 .duo::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 50%,var(--d) 78%),var(--d);opacity:.42}
 /* From the foot of the art up to where the cards someone has end, with a soft edge. */

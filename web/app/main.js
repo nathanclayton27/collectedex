@@ -6,8 +6,10 @@ import { fromAddress, fromAccount, getReady, openBinder, useLook } from './engin
 import { look } from './look.js';
 
 useLook(look);
+// The style files are in the middle of the page (index.html). Browsers let scripts wait for them; this makes sure.
+const dressed = () => Promise.all([...document.querySelectorAll('link[rel=stylesheet]')].filter(l => !l.sheet && matchMedia(l.media || 'all').matches).map(l => new Promise(r => { l.onload = l.onerror = r; })));
 async function start() {
-  try { await loadIndex(); } catch (e) {
+  try { await loadIndex(); await Promise.race([dressed(), limit(6000)]); } catch (e) {
     console.error(e); $('#load')?.remove(); app.innerHTML = `<p class="failed">${lost('The cards didn’t load. Please reload the page to try again.')}</p>`;
     return;
   }
