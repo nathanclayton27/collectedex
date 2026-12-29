@@ -844,7 +844,7 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 }}
 @media (max-width:559px) and (max-height:700px){#app[data-look=art] .marking{--more:44px}}
 /* What only phones show (phone.css) */
-#app[data-look=art] :is(.got,.only,.dock-it,.dock-views),#app[data-look=art] .marker [data-mark=undo] svg{display:none}
+#app[data-look=art] :is([data-got],.only,.dock-it,.dock-views),#app[data-look=art] .marker [data-mark=undo] svg{display:none}
 
 /* "All pages" (allpages.js): beside the book at the bottom right where there's room for it, else beside Pages and List. A phone has it in its options. */
 /* Between phones and computers the bar stands beside the page number, so there are two short lines at most: what the total doesn't count is said on the first page. The binder leaves room for both. */
