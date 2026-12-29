@@ -1,7 +1,7 @@
 // What only a phone has: the sheet of options under a binder's page, and sheets that follow the finger. Loaded when a card or the options are opened there.
 // engine.js opens and closes them and keeps the browser's history in step; their buttons are the ones a computer has in its bars, with the same names.
 import { $, $$, app, calm, count, esc, lead, offerTour, S, total } from './app/base.js';
-import { byId, owned, pinned, worth } from './app/data.js';
+import { byId, owned, pinned, sparesOf, worth } from './app/data.js';
 import { ownForm, sketch } from './app/sizes.js';
 import { drawing, symbolsOf, wordsFor } from './app/symbols.js';
 import { have } from './pages.js';
@@ -55,7 +55,7 @@ export const optionsOpen = () => !!sheet;
 function html() {
   const b = S.b, c = { ...b.choices }, f = b.filter, w = worth(b), list = S.mode === 'list', n = b.cards.length, mine = have.any() ? b.cards.filter(owned).length : 0, own = b.key.startsWith('made=') ? `<a class="row" href="plan?b=${esc(b.slug)}">${line(ICON.pen)}<span>Edit this binder</span></a>` : b.key.startsWith('plan=') ? `<button type="button" class="row" data-press="[data-keep]">${line(ICON.keep)}<span>Keep a copy as my own binder</span></button>` : '';
   if (!all) all = !TILES.some(same); const some = !b.ids && n && !b.cards.every(owned), marks = !(b.ids && !b.slots) && n, picks = Object.keys(NAMES).filter(k => c[k]);
-  return `<p class="sum">${count(w.n)} ${w.n === 1 ? w.what.replace(/s$/, '') : w.what} · ${total(w.total)}${mine ? ` · you have ${count(mine)}` : ''}</p>
+  return `<p class="sum">${count(w.n)} ${w.n === 1 ? w.what.replace(/s$/, '') : w.what} · ${total(w.total)}${w.part ? ` ${w.part}` : ''}${sparesOf(b) ? ` ${sparesOf(b)}` : mine ? ` · you have ${count(mine)}` : ''}</p>
     ${have.any() && !b.ids ? seg('Have or missing', SHOW, f.own || '', v => `data-filter="own" data-value="${v}"`) : ''}
     ${c.line ? seg('Which Pokémon', c.line, f.line ? '1' : '', v => `data-filter="line" data-value="${v}"`) : ''}
     ${c.kind ? `<div class="chips" role="group" aria-label="Kind of card">${c.kind.map(([v, t]) => `<button type="button" data-filter="kind" data-value="${esc(v)}" aria-pressed="${(f.kind || '') === v}">${esc(v ? t : 'Every kind')}</button>`).join('')}</div>` : ''}

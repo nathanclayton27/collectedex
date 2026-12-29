@@ -58,8 +58,8 @@ const PARTS = {
     tile('near').href = empty ? './' : '#near'; if (!empty) pics('near', []); if (empty) { $('.ring', tile('near'))?.remove(); text('near', 'All binders', 'Find your first one'); }
     if (!wishes) { text('wished', undefined, 'Cards you want'); pics('wished', []); } if (empty) { text('spare', undefined, 'Swap cards with friends'); pics('spare', []); }
   },
-  value({ usd, cards, change, near }) {
-    text('worth', `<span class="sr">Your cards are worth </span><span class="num">${usd}</span>`, `${some(cards, 'card')}${change ? ` <span>· ${change}</span>` : ''}`);
+  value({ usd, cards, change, near, more }) {
+    text('worth', `<span class="sr">Your cards are worth </span><span class="num">${usd}</span>`, `${some(cards, 'card')}${change ? ` <span>· ${change}</span>` : ''}${more ? `<span class="more">${more}</span>` : ''}`);
     const t = tile('near'), n = near && near.cards - near.have; $('.ring', t)?.remove(); if (!near) return text('near', 'Closest', 'No binder yet');
     const p = Math.floor(near.have / near.cards * 100); t.insertAdjacentHTML('afterbegin', `<span class="ring" style="--p:${p}"><svg viewBox="0 0 78 78" aria-hidden="true"><circle cx="39" cy="39" r="35" pathLength="100"/><circle cx="39" cy="39" r="35" pathLength="100"/></svg>${p}%</span>`);
     text('near', `<span class="sr">Closest to complete: </span>${esc(near.name)}`, n ? `${nf(n)} to go` : 'Complete'); $('b', t).parentNode.classList.toggle('long', /\S{8}/.test(near.name) || near.name.length > 15); // letters get narrower before a word breaks

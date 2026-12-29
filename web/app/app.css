@@ -125,7 +125,7 @@ img{display:block;max-width:100%}
   .reel{z-index:0} .top,.index,.more{z-index:1} /* the cards come after the title and the search in the page, but lie under them */
   .stage{overflow:hidden;pointer-events:none}
   .scene{visibility:hidden} /* layout() in look.js shows the one or two in view */
-  .huge{position:absolute;inset:auto 0 calc(var(--foot,132px) - .4cqh);text-align:center;white-space:nowrap;font-family:var(--face);font-weight:650;line-height:1;font-kerning:none;
+  .huge{position:absolute;inset:auto 0 calc(var(--foot,132px) + var(--lift,0px) - .4cqh);text-align:center;white-space:nowrap;font-family:var(--face);font-weight:650;line-height:1;font-kerning:none;
     & i{display:inline-block;will-change:transform;padding:.12em .06em .3em;margin:-.12em -.06em -.3em;}
     & b{display:block;font-weight:inherit;padding:.12em .06em .3em;margin:-.12em -.06em -.3em;-webkit-text-fill-color:#0000;background:linear-gradient(100deg,#fff 0 24%,#ffb3d6 33%,#ffe58f 40%,#fff 47% 53%,#93eeff 61%,#bfa6ff 68%,#fff 77%) 0 0/var(--w,100cqw) 100%;-webkit-background-clip:text;background-clip:text}} /* --prism; sheen() in look.js moves it */
   .sway{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% var(--fan-y,35%);animation:art-sway 11s ease-in-out infinite alternate paused}
@@ -172,7 +172,7 @@ img{display:block;max-width:100%}
     & img{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:4.6%/3.3%;box-shadow:0 18px 40px -8px rgb(0 0 0/.6);margin-bottom:14px}
     & b{font-weight:600;line-height:1.25}
     & small{font-size:15px;color:var(--dim);line-height:1.35}
-    & em{font-variant-numeric:tabular-nums;margin-top:3px}}
+    & em{font-variant-numeric:tabular-nums;margin-top:3px;& span{font-size:15px;color:var(--dim)}}}
   &#app:has(.hits:not([hidden])) .lamp{visibility:hidden}
   .stage,.go{transition:opacity .35s}
   .home:has(.hits:not([hidden])){
@@ -510,7 +510,7 @@ body:has(#card[open]) #fx{visibility:hidden}
   .versus[aria-pressed=true]{background:#fff;color:#0b0d12}
   .tile{display:grid;align-content:start;text-decoration:none;color:#fff;line-height:1.3;
     & > img,& > .noimg{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:4.6%/3.3%;margin-bottom:11px;background:rgb(255 255 255/.08);box-shadow:0 14px 30px -8px rgb(0 0 0/.6);transition:transform .35s cubic-bezier(.2,.9,.3,1.25),box-shadow .35s}
-    & b{font-weight:600;font-size:17px} & small{font-size:15px;color:var(--dim)} & em{font-weight:600;font-variant-numeric:tabular-nums}
+    & b{font-weight:600;font-size:17px} & small{font-size:15px;color:var(--dim)} & em{font-weight:600;font-variant-numeric:tabular-nums;& span{font-size:15px;font-weight:400;color:var(--dim)}}
     &:focus-visible{outline-offset:6px}}
   @media(hover:hover){.tile:hover > img{transform:translateY(-8px) scale(1.035);box-shadow:0 26px 40px -10px rgb(0 0 0/.75)}}
   .hits .noimg{display:block;width:100%;aspect-ratio:63/88;border-radius:4.6%/3.3%;background:rgb(255 255 255/.1);margin-bottom:14px}
@@ -661,11 +661,9 @@ body:has(#card[open]) #fx{visibility:hidden}
   .filters{min-height:44px;padding-top:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;& > *{flex:none}}
   .list .sums{display:none} .list{min-height:min(300px,calc(100cqh - 12px))}
 }}
-@container app (max-height:520px) and (min-width:700px) and (max-width:1099px){#app[data-look=art]{
-  .bar{grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:4px 10px;& .back{grid-area:1/1;& span{display:none}}& h1{grid-area:1/2;margin:0}& .views{grid-area:1/3}& .views + .views{grid-area:1/4}& .acts{grid-area:1/5}& .sizes{grid-area:1/6}}
-  .book{--chrome:150px} .binder:has(.filters) .book{--chrome:196px}
-}}
 @media(max-height:560px){#card[data-look=art]{& .big{width:min(42vw,calc((100vh - 40px)*.716))}& :is(.prev,.next){background:rgb(var(--night)/.72);border-radius:50%}}}
+/* Beside the card there, below each other: under it there's no room, and on it they'd lie on its text. */
+@media(max-height:620px) and (min-width:560px) and (max-width:1000px){#card[data-look=art]{& .layout{padding-left:74px;gap:26px}&#card{& .prev,& .next{left:15px;right:auto;bottom:auto}& .prev{top:calc(50vh - 50px)}& .next{top:calc(50vh + 6px)}}}}
 [data-look=art] .figs{display:grid;grid-template-columns:1fr auto 1fr;& > :nth-child(2){justify-self:center}& > :last-child{justify-self:end;text-align:right}}
 @container app (max-width:559px){[data-look=art] .filters .pick:has([data-filter=kind]){order:-1}.list .sums{font-size:14px}}
 /* The name's box ends .534 of its size under the line the letters stand on. The logo takes the middle between the letters and the figures. */
@@ -741,7 +739,8 @@ body:has(.marker) #say{bottom:84px}
   & h2{zoom:.92} & h2:has(+ .about){zoom:.68}
   & dl div{padding:1.6cqw 0!important}
 }}
-@container (max-width:290px){#app[data-look=art] .plate .about ~ dl div:first-child{display:none}}
+@container (max-width:290px){#app[data-look=art] .plate .about ~ dl div:first-child{display:none}#app[data-look=art] .plate .mine{flex-direction:column;align-items:flex-start;gap:5px;& .enter{align-self:flex-start}}}
+@container (max-width:240px){#app[data-look=art] .plate{inset-block:4%;& dl div{padding-block:1px;&:first-child{display:none}}& .mine{gap:3px}}}
 /* no jump between pages with and without symbols */
 #app[data-look=art] .legend{min-height:32px}
 /* the row of popular binders fades out at both ends instead of cutting letters in half */
@@ -855,6 +854,20 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 @container app (min-width:1100px) and (max-width:1239px) and (max-height:760px){#app[data-look=art]{.foot:not(:has(.marker)){padding-right:calc(3.4cqw + 60px)}.far-it{width:46px;padding:0;justify-content:center;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}}
 /* With a third button the group may not widen the column the way back stands in, or the title loses as much. */
 @container app (min-width:560px) and (max-width:1099px) and (min-height:521px){#app[data-look=art] .bar{& .views:has(.far-in){margin-right:-33px;& + .views{margin-left:33px}}& .views:has(.far-in):not(:has(+ .views)){margin-right:-140px}}}
+/* All of the height is for the page. What belongs to it stands beside it, where there's room: its name and number on the left, over the bar with the four places (places.css), and the arrows on the right. */
+@container app (max-height:520px) and (min-width:560px){#app[data-look=art] .book{--pw:max(180px*min(1,var(--ratio)/.75),min((100cqw - var(--pads))/var(--sides),(100cqh - var(--chrome) - var(--more,0px))*var(--ratio)))}}
+@container app (max-height:520px) and (min-width:560px) and (max-width:1099px){#app[data-look=art]{
+  .view.binder{--ratio:calc(.75*var(--cols)/var(--rows));--top:56px;--least:calc(204px + 3.4cqw);--beside:calc(max(var(--least),(100cqw - var(--sides)*max(180px*min(1,var(--ratio)/.75),min((100cqw - 136px - var(--least))/var(--sides),(100cqh - var(--top) - 10px)*var(--ratio))))/2) - 3.4cqw - 12px);grid-template:50px auto minmax(0,1fr) auto/minmax(var(--least),1fr) auto minmax(132px,1fr);align-items:start;&:has(.filters){--top:98px}}
+  .bar{padding-top:4px;grid-template-columns:auto auto auto minmax(0,1fr) auto auto;gap:0 10px;& .back{grid-area:1/1;& span{display:none}}& .views{grid-area:1/2}& .views + .views{grid-area:1/3}& .acts{grid-area:1/5}& .sizes{grid-area:1/6}& .pin{width:40px;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+    & h1{position:absolute;grid-area:auto;z-index:3;left:3.4cqw;top:calc(var(--top) + 12px);width:var(--beside);margin:0;padding-bottom:.15em;font-size:22px;line-height:1.08;white-space:normal;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4}}
+  .book,.binder:has(.filters) .book{grid-area:3/2;--pads:calc(136px + var(--least));--chrome:calc(var(--top) + 10px)}
+  .side{&:is(.prev,.next){grid-area:3/3;justify-self:start;align-self:center;margin:0 0 0 10px}&.next{margin-left:66px}}
+  .foot{grid-area:3/1;align-self:end;justify-self:start;justify-items:start;width:calc(var(--beside) + 3.4cqw);padding:0 0 68px 3.4cqw;gap:0;& .at{flex-wrap:wrap;justify-content:flex-start;gap:0 10px;margin:0;text-align:left}& .thread{--bar:var(--beside)}& .under{justify-content:flex-start;gap:0 16px;& .tourist{display:none}& .left{text-align:left}}& .legend{justify-content:flex-start;margin:0}}
+  .foot:has(.marker){grid-area:4/1/5/-1;position:sticky;bottom:0;z-index:5;justify-self:stretch;justify-items:center;width:auto;padding:14px 3cqw 8px;background:linear-gradient(rgb(var(--night)/0),rgb(var(--night)/.88) 34%);& :is(.at,.thread){display:none}}
+  .list,.binder:has(.filters) .list{grid-area:3/1/4/-1}
+}}
+@container app (max-height:520px) and (min-width:560px) and (max-width:659px){#app[data-look=art] .bar{gap:0 4px;& .views button{padding-inline:9px;font-size:14px}& .pin{width:34px}}#app[data-look=art] .foot .left{padding-block:7px;line-height:1.25}}
+@container app (max-height:430px) and (min-width:560px) and (max-width:1099px){#app[data-look=art] .binder .foot{& .left,& [data-wish-all]{display:none}}}
 /* A phone held sideways has no room in its bar, but beside the page. */
-@container app (max-height:520px) and (min-width:700px) and (max-width:1099px){#app[data-look=art]{.far-in{display:none}.far-it{position:absolute;z-index:3;right:3cqw;top:calc(100cqh - 58px);display:flex;align-items:center;gap:9px;height:46px;padding:0 18px;border-radius:23px;background:#fff;color:#0a0c11;font-weight:650;font-size:16px;white-space:nowrap}}}
+@container app (max-height:520px) and (min-width:560px) and (max-width:1099px){#app[data-look=art]{.far-in{display:none}.far-it{position:absolute;z-index:3;right:3cqw;top:calc(100cqh - 58px);display:flex;align-items:center;gap:9px;height:46px;padding:0 18px;border-radius:23px;background:#fff;color:#0a0c11;font-weight:650;font-size:16px;white-space:nowrap}}}
 @media (prefers-reduced-motion:reduce){#app .far-it{transition:none}}

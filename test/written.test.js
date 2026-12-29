@@ -22,3 +22,7 @@ test('the pages have it inside, and the app’s frame stays the same', () => {
   const data = { pokemon: [{ slug: 'pikachu', name: 'Pikachu', line: 25, cards: 2, pockets: 3 }], sets: [{ slug: 'test-set', name: 'Test Set', cards: 3, pockets: 4, cover: [] }], trainers: [], artists: [], kinds: [], collections: [] }, all = pages({ binders: roomsOf(data), words: make() }), at = all['set/test-set.html'], front = all['index.html'];
   assert.match(at, /<main id="app"[^>]*><article class="written"><h1>Test Set card list/); assert.match(at, /<title>Test Set card list · /); assert.match(at, /og:image" content="https:\/\/[^/]+\/web\/icons\/preview\.jpg"/, 'a binder without a picture shows the site’s'); assert.match(front, /<article class="written"><h1>.*href="set\/test-set">Test Set<\/a>/); assert.match(front, /"@type":"WebSite"/); assert.doesNotMatch(all['about.html'], /WebSite/); for (const h of Object.values(all)) assert.doesNotMatch(h, /\{\{|<!--(title|about|address|preview|data|body)-->/);
 });
+test('what one of each costs says how many have no price', () => {
+  const cost = o => make().of(b('set=test-set', 'Test Set', 3, 4, { total: 4.5, all: 8, ...o })).html.match(/One of each costs.*?\.(?= |<)/)[0];
+  assert.equal(cost({}), 'One of each costs $4.50 together at today’s prices, every version $8.00.'); assert.equal(cost({ lack: 1 }), 'One of each costs $4.50 together at today’s prices, without the one that has no price yet, every version $8.00.'); assert.match(cost({ lack: 12 }), /prices, without the 12 that have no price yet, every/);
+});

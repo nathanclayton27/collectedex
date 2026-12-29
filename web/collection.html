@@ -90,6 +90,7 @@ document.documentElement.dataset.room = roomOf(location.hash);
    <button class="big" id="add" disabled>Add cards</button></form>
   <p id="litrow"><span id="lit" role="status"></span> <button type="button" class="soft" id="unadd" hidden>Undo</button></p>
   <div id="had" class="choice" role="group" aria-label="Cards you typed that you have already" hidden><span></span><button type="button" data-more="1">Add as more copies</button><button type="button" data-more="0">I typed all I have</button></div>
+  <div id="from" role="group" aria-label="Cards of other sets with these numbers" hidden></div>
   <div id="versions" role="group" hidden></div>
   <div id="each" class="seg" role="group" aria-label="Which cards" hidden><button type="button" data-each="1">Every version</button><button type="button" data-each="0">One per card</button></div>
   <div id="set" role="group" aria-label="The cards of this set" hidden></div>
@@ -98,7 +99,7 @@ document.documentElement.dataset.room = roomOf(location.hash);
  </section>
  <section id="worth" class="card" hidden>
   <h2>Worth over time</h2>
-  <p class="sub">What the cards you have today would have been worth.</p>
+  <p class="sub">What the cards you have today would have been worth, one of each.</p>
   <div class="past"></div>
  </section>
  <section id="near" class="card" hidden>
@@ -107,22 +108,25 @@ document.documentElement.dataset.room = roomOf(location.hash);
   <p class="sub" id="rule">A card counts as soon as you have any version of it.</p>
   <div id="tiles"></div>
   <p class="under"><button type="button" class="soft" id="all" hidden>Show all</button></p>
+  <p class="under find"><a class="big" href="#numbers">Add cards</a></p>
  </section>
  <section id="wished" class="card" hidden>
   <h2>Wish list</h2>
   <p class="sub" id="wishes"></p>
   <div id="want"></div>
   <p class="under"><a class="big" href="./?wish=all">View as a binder</a><button type="button" class="big plain" data-to="share" data-list="wish">Share</button><button type="button" class="big plain" id="text">Copy as text</button><a class="big plain" href="want">For card shows</a></p>
+  <p class="under find"><a class="big" href="./">Find a binder</a></p>
  </section>
  <section id="spare" class="card" hidden>
   <h2>Spares</h2>
   <p class="sub" id="sparing"></p>
   <div id="extra"></div>
   <p class="under"><a class="big" href="trade">Trade with someone</a></p>
+  <p class="under find"><a class="big" href="#numbers">Add cards</a></p>
  </section>
  <section id="series" class="card" hidden>
   <h2>By era</h2>
-  <p class="sub">What your cards from each era are worth.</p>
+  <p class="sub">What your cards from each era are worth, one of each.</p>
   <div id="eras"></div>
  </section>
  <section id="share" class="card" hidden>
@@ -132,6 +136,7 @@ document.documentElement.dataset.room = roomOf(location.hash);
   <form id="link"><label for="who">Your name (optional)</label><input id="who" maxlength="24" autocomplete="off"><button class="big">Make a link</button></form>
   <p id="made" hidden><input id="url" readonly aria-label="The link"><button type="button" class="big" id="copy">Copy</button><button type="button" class="big plain" id="send" hidden>Send</button></p>
   <p id="said" role="status"></p>
+  <p class="under find"><a class="big" href="#numbers">Add cards</a></p>
  </section>
  <section id="settings" class="card">
   <h2>Settings</h2>
@@ -151,7 +156,7 @@ document.documentElement.dataset.room = roomOf(location.hash);
   <p class="under"><label class="big plain" for="csv">Choose a file<input id="csv" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" class="sr"></label></p>
   <p id="brought" role="status"></p>
   <div id="asked" hidden></div>
-  <details id="left" hidden><summary></summary><ul></ul></details>
+  <details id="left" hidden><summary></summary><ul></ul><p class="under"><button type="button" class="big plain" data-rest hidden></button><button type="button" class="big plain" data-lines>Save these lines</button></p></details>
  </section>
  <section id="safe" class="card">
   <h2>Back up your cards</h2>

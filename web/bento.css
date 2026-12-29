@@ -16,13 +16,15 @@ html[data-room=home] .hero :not(h1,:has(h1)){display:none!important}html:not([da
 html[data-room=worth] main>#none:not([hidden]){display:grid!important}
 html:is([data-room=near],[data-room=wished],[data-room=spare],[data-room=share]) main>[hidden]{display:grid!important;& >*{display:none!important}&::before{content:'You haven’t added any cards yet.';font-size:18px;line-height:1.45;color:#ffffffe0}}
 html[data-room=wished] main>#wished[hidden]::before{content:'Your wish list is empty. Open a card and choose “Add to wish list”, and it shows up here.'}
+/* and the way there */
+html:is([data-room=near],[data-room=wished],[data-room=spare],[data-room=share]) main>[hidden]>.under.find{display:flex!important}.under.find .big{flex:0 1 auto;padding-inline:26px}
 html[data-room=share] main>#share[hidden]::before{content:'Add a card first, then you can send someone a link to your cards.'}
 /* ── the tiles ── */
 .bt{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden;padding:14px 15px;border-radius:21px;background:linear-gradient(150deg,#ffffff29,#ffffff12);box-shadow:inset 0 0 0 1px #ffffff2b;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.9,.3,1.3),filter .2s}.bt:active{transform:scale(.97);filter:brightness(1.12)}
 .bt :is(b,small){display:block;overflow-wrap:anywhere}.bt b{font:650 17px/1.12 var(--face);font-stretch:110%}.bt small{margin-top:4px;color:#ffffffd1;font-size:14.5px;line-height:1.3}.bt small:empty{display:none}.bt i{position:absolute;right:13px;top:10px}.bt i svg{width:27px;height:27px}.bt svg{display:block}
 .bt:focus-visible{outline-offset:-4px;border-radius:21px}
 .bt .num{font:680 clamp(32px,10.4vw,42px)/1 var(--face);font-stretch:108%;font-variant-numeric:tabular-nums}.bt .wait{display:inline-block;min-width:4.2em;border-radius:10px;color:#0000;background:linear-gradient(90deg,#ffffff24,#ffffff4d,#ffffff24) 0/200% 100%;animation:waits 1.2s linear infinite}@keyframes waits{to{background-position:-200% 0}}
-.bt[data-k=worth] small{font-size:16px;color:#ffffffe8}
+.bt[data-k=worth] small{font-size:16px;color:#ffffffe8}.bt .more{display:block;font-size:15px}
 .bt[data-k=numbers]{background:#fff;color:#0a0c12;box-shadow:none;& small{color:#0a0c12cc}}
 .bt[data-k=shelf]{padding-bottom:0;gap:10px}.spines{flex:1 0 76px;position:relative;overflow:hidden;margin-right:-15px}.spines .boards{position:absolute;left:0;bottom:0;display:block;width:1200px;padding:0;overflow:visible;transform:scale(var(--k));transform-origin:0 100%}.spines .board{justify-content:flex-start;padding:0;perspective:none}.spines .board::after{display:none}.spines .bk{pointer-events:none;transition:none}
 .bt.alert small::before{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#ffd34d}

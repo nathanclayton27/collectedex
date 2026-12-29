@@ -15,7 +15,7 @@ const counted = list => { const c = list.filter(x => x.card).length, b = list.le
 const size = b => { const w = worth({ ...b, now: null }); return `${esc(b.type)} · ${nf(w.n)} ${w.n === 1 ? w.what.replace(/s$/, '') : w.what}`; };
 const row = ({ b, kind, name, n, card, set, own }) => own ? `<button type="button" class="own" data-open="${esc(b.key)}">${img()}<b>${esc(b.name)}</b><small>${esc(b.type)} · ${nf(own)} card${own === 1 ? '' : 's'}</small></button>`
   : card ? `<button type="button" class="one" data-open="${esc(b.key)}" data-in="${esc(set.slug)}" data-no="${esc(card.no)}">${img()}<b>${signs(name)}</b><small>${esc(set.name)}${card.no ? ` <span>· ${esc(card.no)}</span>` : ''}</small></button>`
-  : `<button type="button" data-open="${esc(b.key)}"${kind ? ` data-kind="${esc(kind.slug)}"` : ''}>${img(b.src && address(b.src))}<b>${signs(name ?? b.name)}</b><small>${n ? `${esc(b.type)} · ${nf(n)} card${n === 1 ? '' : 's'}` : size(b)}</small>${n ? '' : `<em>${total(worth({ ...b, now: null }).total)}</em>`}</button>`;
+  : `<button type="button" data-open="${esc(b.key)}"${kind ? ` data-kind="${esc(kind.slug)}"` : ''}>${img(b.src && address(b.src))}<b>${signs(name ?? b.name)}</b><small>${n ? `${esc(b.type)} · ${nf(n)} card${n === 1 ? '' : 's'}` : size(b)}</small>${n ? '' : `<em>${total(worth({ ...b, now: null }).total)}<span>${worth({ ...b, now: null }).part ?? ''}</span></em>`}</button>`;
 
 function draw() {
   const typed = field.value, foreign = /\b(japan|jpn|jap\b|korea|chinese|german|french|ital|span)/i.test(typed) || /[\u0400-\u04ff\u3040-\u9fff\uac00-\ud7af]/.test(typed), r = search(typed) ?? (foreign ? { list: [] } : null);

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 const box = new Map(); globalThis.localStorage = { getItem: k => box.get(k) ?? null, setItem: (k, v) => { box.set(k, String(v)); } };
-const { have } = await import('../web/pages.js'), { addCopies, copies, copiesOf, fit, forget, fromTrade, MANY, putCopies, remember, setCopies, spares, tidy, tradeLink } = await import('../web/copies.js'); beforeEach(() => { box.clear(); have.replace([]); putCopies({}); });
+const { have } = await import('../web/pages.js'), { addCopies, besides, copies, copiesOf, fit, forget, fromTrade, MANY, putCopies, remember, setCopies, spares, tidy, tradeLink, worthOf } = await import('../web/copies.js'); beforeEach(() => { box.clear(); have.replace([]); putCopies({}); });
 const A = '100-n', B = '200-r', C = '300-h', D = '400', c = id => ({ id, pid: id.split('-')[0] });
 
 test('one copy is nothing special, more are spares', () => {
@@ -29,4 +29,9 @@ test('conditions are in the link where they were said, and links from before hav
 test('a broken link opens nothing and brings nothing along', () => { for (const x of ['', '~~', '!!~??', '~~Sam']) assert.equal(fromTrade(x), null, x); assert.ok(!/[<>]/.test(fromTrade(`${tradeLink({ spares: [[A, 1]], wishes: [], name: '' }).slice(6)}<script>`)?.name ?? '')); });
 test('what fits both ways, and what’s left of the other list', () => {
   const f = fit({ spares: [[A, 2], [B, 1]], wishes: [C], owned: [A, B, '700-n'] }, { spares: [[C, 1], [B, 2], ['800-n', 1]], wishes: [A, '700-n', '900-n'] }); assert.deepEqual(f, { give: [[A, 2]], take: [[C, 1]], only: ['700-n'], new: [['800-n', 1]] });
+});
+test('totals count one of each card; what the spares come to is said next to them', () => {
+  have.replace([A, B, C]); putCopies({ [A]: 4, [B]: 3 }); const price = { [A]: 21.2, [C]: 5 }, w = worthOf(spares(), id => price[id]), money = n => `$${n.toFixed(2)}`;
+  assert.equal(w.n, 5); assert.equal(w.value.toFixed(2), '63.60', 'one without a price counts, for nothing'); assert.equal(besides(w, money), 'plus $63.60 for 5 spares');
+  assert.equal(besides({ n: 1, value: 2 }, money), 'plus $2.00 for 1 spare'); assert.equal(besides({ n: 1468, value: 0 }, money), 'plus 1,468 spares'); assert.equal(besides(worthOf([], () => 1), money), '');
 });

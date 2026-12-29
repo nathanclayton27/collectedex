@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildArtists, buildKinds, buildSets, buildTitles, buildTrainers, popularLists, shelfIndex, tagCounts } from '../build/shelves.js';
+import { buildArtists, buildKinds, buildSets, buildTitles, buildTrainers, popularLists, shelfIndex, size, tagCounts } from '../build/shelves.js';
 import { shardOf } from '../web/names.js';
 
 const card = (gid, no, o = {}) => ({ id: `${gid}${no}`, pid: +`${gid}${no.replace(/\D/g, '')}`, gid, grp: `${gid}-${no}`, vo: 0, name: `Card ${no}`, no, d: 202202, tags: [], price: 1, ...o });
@@ -81,4 +81,13 @@ test('every card has a title to be found by, and prize cards count apart', () =>
   assert.equal(by.get('n=fire-energy')[4], 2); assert.equal(by.get('n=charizard-ex-2014')[1], 'Charizard EX');
   assert.equal(shards[shardOf('fire-energy')]['fire-energy'].length, 2);
   assert.equal(cards[rows.indexOf(by.get('n=lillies-determination'))], '0.1,0.2');
+});
+
+// "Umbreon ★, 2 versions, $64.31" was the price of the reprint alone.
+test('how many cards have no price goes into the index, but only where some don’t', () => {
+  const list = [card(1, '17/17', { price: null, grp: 'a' }), card(1, '17/17', { id: '117-r', grp: 'a', vo: 1, price: 3 }), card(2, '17/25', { price: 64.31 })]; list[2].id = '217';
+  assert.deepEqual(size(list), { cards: 2, pockets: 3, total: 64.31, all: 67.31, lack: [1, 1] }); assert.equal('lack' in size(list.slice(1)), false); assert.deepEqual(size([list[0]]).lack, [1, 1]);
+  const staff = card(3, '1', { tags: ['prize'], price: null }); assert.deepEqual(size([list[2], staff]), { cards: 1, pockets: 1, total: 64.31, all: 64.31, with: { cards: 2, pockets: 2, total: 64.31, all: 64.31, lack: [1, 1] } });
+  const row = cards => buildTitles({ pockets: cards.map(c => ({ ...c, name: 'Umbreon' })), species: [], trainers: [], sets: [] }).rows[0].slice(10);
+  assert.deepEqual(row([list[2]]), []); assert.deepEqual(row(list), [0, [1, 1]]); assert.deepEqual(row([list[2], staff]), [[2, 2, 64.31, 64.31, [1, 1]]]);
 });

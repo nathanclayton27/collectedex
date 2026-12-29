@@ -32,7 +32,7 @@ export function writer({ pockets, species, sets, kinds, artists, trainers, colle
   }
   const span = cards => { const s = [...cards].sort((a, b) => a.d - b.d); return [s[0], s.at(-1)]; }, most = l => { const n = new Map(); for (const x of l) if (x) n.set(x, (n.get(x) ?? 0) + 1); const s = [...n].sort((a, b) => b[1] - a[1]); return { n: n.size, top: s[0]?.[1] >= 3 && s[0][1] > (s[1]?.[1] ?? 0) ? s[0] : null }; };
   const from = (a, z) => a.d === z.d && a.set === z.set ? `from ${a.set} (${when(a.d)})` : Math.floor(a.d / 100) === Math.floor(z.d / 100) ? `from ${Math.floor(a.d / 100)}` : `from ${Math.floor(a.d / 100)} to ${Math.floor(z.d / 100)}`;
-  const order = sets.filter(s => !s.mixed), cost = b => b.total ? ` One of each costs ${usd(b.total)} together at today’s prices${b.all > b.total ? `, every version ${usd(b.all)}` : ''}.` : '';
+  const order = sets.filter(s => !s.mixed), cost = b => b.total ? ` One of each costs ${usd(b.total)} together at today’s prices${b.lack ? `, without the ${b.lack === 1 ? 'one that has' : `${b.lack.toLocaleString('en-US')} that have`} no price yet` : ''}${b.all > b.total ? `, every version ${usd(b.all)}` : ''}.` : '';
 
   function of(b) {
     const at = b.key.indexOf('='), what = b.key.slice(0, at), slug = b.key.slice(at + 1), x = what === 'p' ? slugs.get(slug) : all[what].get(slug), cards = open(what === 'p' ? mine.get(x.id) ?? [] : x.cards), title = tabTitle(b.key, b.name), n = many(b.cards, 'card'), v = b.versions > b.cards ? ` in ${many(b.versions, 'version')}` : '';

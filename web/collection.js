@@ -10,7 +10,7 @@ import { numbers } from './numbers.js';
 import { badge } from './app/symbols.js';
 import { begin, part } from './bento.js';
 import { addMade, made } from './made.js';
-import { copies, copiesOf, forget, putCopies, remember, spares } from './copies.js';
+import { besides, copies, copiesOf, forget, putCopies, remember, spares, worthOf as valueOf } from './copies.js';
 import { badge as waits } from './pending.js';
 
 // The page is one screen of tiles (bento.js), and it's told here what's in them: part('value', …).
@@ -34,12 +34,14 @@ async function draw() {
   if (!ids.length) { doors([], null, null); $('#sum').textContent = 'The cards you have, all in one place.'; $('#fan').innerHTML = ''; fanned = ''; now = null; return; }
   let all, shelves, dex; try { [all, shelves, dex] = await Promise.all(['data/all.json', 'data/shelves.json', 'data/pokemon.json'].map(file)); } catch { const why = lost('The prices didn’t load. Your cards are still saved here. Please reload the page.'); $('#sum').textContent = why; part('failed', why); return; }
   now = collect({ all, sets: shelves.sets, eras: shelves.eras, pokemon: dex.pokemon, ids, prizes: read('prizes', false) === true });
+  // The total and the line below are for one of each. What's there more than once is said next to it.
+  const cost = new Map(now.best.flatMap(b => [[b.id.split('-')[0], b.price], [b.id, b.price]])), more = besides(valueOf(spares(), id => cost.get(id)), usd);
   const t = totalsOf(now), day = new Date(all.asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  $('#sum').innerHTML = `<b>${usd(t.value)}</b>for ${some(t.versions, 'card')}${t.versions > t.cards ? `, ${count(t.cards)} of them different` : ''}<small>TCGplayer market prices as of ${day}${t.unpriced ? `, ${some(t.unpriced, 'card')} without a price` : ''}</small>`;
+  $('#sum').innerHTML = `<b>${usd(t.value)}</b>for ${some(t.versions, 'card')}${t.versions > t.cards ? `, ${count(t.cards)} of them different` : ''}${more ? `<small class="more">${more}</small>` : ''}<small>TCGplayer market prices as of ${day}${t.unpriced ? `, ${some(t.unpriced, 'card')} without a price` : ''}</small>`;
   const then = since(read('past', []), all.asOf.slice(0, 10), now.best); write('past', then.past);
   if (then.from && Math.abs(then.change) >= .01) $('#sum').insertAdjacentHTML('beforeend', `<small>${then.change > 0 ? 'Up' : 'Down'} ${usd(Math.abs(then.change))} since ${new Date(`${then.from}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small>`);
   doors(now.best.slice(0, 5).map(b => b.id), now.dex[0], now.pokemon.map(p => p.key.slice(2)));
-  const up = then.from && Math.abs(then.change) >= .01; part('value', worthOf = { usd: usd(t.value), cards: t.versions, change: up ? `${then.change > 0 ? 'up' : 'down'} ${usd(Math.abs(then.change))}` : '', near: nearest() });
+  const up = then.from && Math.abs(then.change) >= .01; part('value', worthOf = { usd: usd(t.value), cards: t.versions, more, change: up ? `${then.change > 0 ? 'up' : 'down'} ${usd(Math.abs(then.change))}` : '', near: nearest() });
   tiles(); eras(); fan(); if (!chosen) stand(); earlier(all.asOf.slice(0, 10), shelves.sets);
 }
 let worthOf = null;
@@ -66,10 +68,10 @@ function earlier(day, sets) {
 // What there's more than one of, the dearest first.
 async function extra() {
   const l = spares(), n = l.reduce((a, x) => a + x[1], 0); part('spares', { n, imgs: n ? null : [] }); $('#sparing').textContent = n ? `${some(n, 'card')} you have more than you need.` : 'Have a card more than once? Open it and set how many you have. Then a link shows a friend what you could swap.'; if (!n) { $('#extra').innerHTML = ''; return; }
-  const { cardsWith } = await import('./findcards.js'), by = new Map((await cardsWith(l.map(x => x[0]))).map(c => [c.id, c])), all = l.filter(x => by.has(x[0])).sort((x, y) => (by.get(y[0]).price ?? 0) - (by.get(x[0]).price ?? 0)), worth = all.reduce((a, [id, k]) => a + (by.get(id).price ?? 0) * k, 0);
+  const { cardsWith } = await import('./findcards.js'), by = new Map((await cardsWith(l.map(x => x[0]))).map(c => [c.id, c])), all = l.filter(x => by.has(x[0])).sort((x, y) => (by.get(y[0]).price ?? 0) - (by.get(x[0]).price ?? 0)), worth = valueOf(all, id => by.get(id).price).value;
   $('#sparing').textContent = `${some(n, 'card')} you have more than you need, ${usd(worth)} at today’s market prices.`;
   part('spares', { n, imgs: all.slice(0, 3).map(([id]) => by.get(id).img).filter(Boolean) });
-  $('#extra').innerHTML = all.slice(0, 12).map(([id, k]) => { const c = by.get(id); return `<a href="trade">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(c.img)}" alt="">` : '<i class="no"></i>'}<b>${esc(c.name)}</b><span>${esc([c.set, c.no].filter(Boolean).join(' '))}<br>${k} spare${c.price == null ? '' : `, ${usd(c.price)}`}</span></a>`; }).join('');
+  $('#extra').innerHTML = all.slice(0, 12).map(([id, k]) => { const c = by.get(id); return `<a href="trade">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(c.img)}" alt="">` : '<i class="no"></i>'}<b>${esc(c.name)}</b><span>${esc([c.set, c.no].filter(Boolean).join(' '))}<br>${k} spare${c.price == null ? '' : `, ${usd(c.price)}${k > 1 ? ' each' : ''}`}</span></a>`; }).join('');
 }
 // The dearest wishes, in a row to push along.
 async function wishes(ids) {
@@ -144,6 +146,8 @@ $('#text').addEventListener('click', async e => {
 // ── a copy to keep ──
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30_000); }
+// Rows as a spreadsheet. A cell that starts with = or the like would be run as a formula by some programs.
+const cell = v => { const s = String(v ?? ''), safe = /^[=+\-@]/.test(s) ? `'${s}` : s; return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; }, sheetOf = rows => '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n');
 const kept = text => { $('#kept').textContent = text; }, done = text => kept(have.kept() && wish.kept() ? text : 'This browser isn’t saving your cards. They’ll be gone when you close this page.');
 $('#safari').hidden = !forgets(navigator);
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
@@ -151,10 +155,8 @@ $('#save').addEventListener('click', () => { const cards = have.list(); download
 $('#sheet').addEventListener('click', async e => {
   const b = e.currentTarget; b.disabled = true; kept('Making the spreadsheet…');
   try {
-    // A cell that starts with = or the like would be run as a formula by some programs.
-    const cell = v => { const s = String(v ?? ''), safe = /^[=+\-@]/.test(s) ? `'${s}` : s; return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; };
     const want = new Set(have.list()), rows = [], seen = new Set(); for (const set of now.in) for (const c of (await file(`data/sets/${set}.json`)).cards) if ((want.has(c.id) || want.has(String(c.pid))) && !seen.has(c.id) && seen.add(c.id)) rows.push([c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? c.name.slice(0, -c.no.split('/')[0].length - 1) : c.name, c.pn ?? c.no, c.set, c.variant || '', c.type, c.price ?? '', `https://www.tcgplayer.com/product/${c.pid}`, Math.max(1, copiesOf(c))]);
-    download(`my-cards-${today()}.csv`, '\ufeff' + [['Name', 'Number', 'Set', 'Version', 'Rarity', 'Market price (USD)', 'TCGplayer', 'Quantity'], ...rows].map(r => r.map(cell).join(',')).join('\r\n'), 'text/csv'); kept(`Saved ${some(rows.length, 'card')} to your downloads.`);
+    download(`my-cards-${today()}.csv`, sheetOf([['Name', 'Number', 'Set', 'Version', 'Rarity', 'Market price (USD)', 'TCGplayer', 'Quantity'], ...rows]), 'text/csv'); kept(`Saved ${some(rows.length, 'card')} to your downloads.`);
   } catch { kept('That didn’t work. Please try again.'); }
   b.disabled = false;
 });
@@ -189,7 +191,11 @@ $('#csv').addEventListener('change', async e => {
   const mine = have.list(), ids = [...new Set(r.found.map(x => x.id))], fresh = ids.filter(id => !mine.includes(id)), open = new Set(r.found.filter(x => x.open).map(x => x.id)).size;
   if (r.missing.length) {
     const WHY = { set: 'unknown set', card: 'no such card in that set', several: 'more than one card fits', number: 'unknown product', empty: 'no name' };
-    left.hidden = false; $('summary', left).textContent = `${some(r.missing.length, 'line')} not recognized`; $('ul', left).innerHTML = r.missing.slice(0, 200).map(({ row, why }) => `<li>${esc([row.name || row.pid, row.no, row.set].filter(Boolean).join(', '))} <small>${WHY[why]}</small></li>`).join('') + (r.missing.length > 200 ? `<li>and ${count(r.missing.length - 200)} more</li>` : '');
+    left.hidden = false; $('summary', left).textContent = `${some(r.missing.length, 'line')} not recognized`;
+    // The first 200, and the others when someone wants to see them, a thousand at a time so a very long list doesn't stop the page.
+    const list = $('ul', left), rest = $('[data-rest]', left), show = n => list.insertAdjacentHTML('beforeend', r.missing.slice(list.children.length, n).map(({ row, why }) => `<li>${esc([row.name || row.pid, row.no, row.set].filter(Boolean).join(', '))} <small>${WHY[why]}</small></li>`).join('')); list.innerHTML = ''; show(200);
+    rest.hidden = r.missing.length <= 200; rest.textContent = `Show all ${count(r.missing.length)}`; rest.onclick = () => { rest.hidden = true; const first = list.children.length, on = () => { if (left.missing !== r.missing) return; show(list.children.length + 1000); if (list.children.length < r.missing.length) setTimeout(on); }; on(); list.children[first].tabIndex = -1; list.children[first].focus(); }; left.missing = r.missing;
+    $('[data-lines]', left).onclick = () => download(`not-recognized-${today()}.csv`, sheetOf([['Name', 'Set', 'Number', 'Printing', 'Quantity', 'Product ID', 'Why'], ...r.missing.map(({ row, why }) => [row.name, row.set || row.code, row.no, row.print, row.count, row.pid, WHY[why]])]), 'text/csv');
   }
   if (!ids.length) { say(`${list.rows.length === 1 ? 'The one line in it doesn’t fit' : `None of the ${count(list.rows.length)} lines fit`} a card here.${also}`); return; }
   say(`Found ${some(ids.length, 'different card')} in ${some(list.rows.length, 'line')}${fresh.length < ids.length ? `, ${count(fresh.length)} of them new here` : ''}.${open ? ` For ${count(open)} the file doesn’t say which version, so the ordinary one is taken.` : ''}${also}`);

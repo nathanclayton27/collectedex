@@ -41,6 +41,8 @@ test('a binder: just the Pokémon or its family, every version or one per card, 
   assert.deepEqual(data.worth(b), { n: 3, what: 'versions', total: 1050, label: 'for all versions' });
   S.prints = false; data.choose(b);
   assert.deepEqual(ids(), ['2', '3']); assert.deepEqual(data.worth(b), { n: 2, what: 'cards', total: 150, label: 'for one of each card' });
+  assert.deepEqual(data.worth({ ...b, now: { ...b.now, lack: 1 } }), { n: 2, what: 'cards', total: 150, part: 'for 1 of them', label: 'for 1 of them' }, 'one without a price'); assert.equal(data.worth({ ...b, now: { ...b.now, total: 0, lack: 2 } }).label, 'yet', '“No price yet”');
+  S.prints = true; assert.equal(data.worth({ ...b, now: { ...b.now, lack: 1, lackAll: 2 } }).part, 'for 1 of them'); S.prints = false;
   Object.assign(b.filter, { line: true }); data.narrow(b);
   assert.deepEqual(ids(), ['1', '2', '3']); assert.equal(data.titleOf(b), 'Charizard family');
   assert.deepEqual(b.choices.line, [['', 'Just Charizard'], ['1', 'Whole family']]);

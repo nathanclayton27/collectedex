@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { alike, byNumber, countable, example, readNumbers } from '../web/numbers.js';
+import { addedWords, alike, byNumber, countable, elsewhere, example, readNumbers } from '../web/numbers.js';
 
 const c = (id, no, variant = '', more) => ({ id, no, variant, ...more });
 const SET = [c('1-r', '1/165', 'Reverse Holo'), c('1-n', '1/165', 'Normal'), c('2-h', '2/165', 'Poké Ball pattern'), c('3-h', '2/165', 'Master Ball pattern'), c('4-n', '2/165', 'Normal'), c('5-h', '25/165', 'Holo'), c('5-r', '25/165', 'Reverse Holo'),
@@ -23,7 +23,7 @@ test('from and to', () => {
 });
 test('numbers with letters of their own', () => { assert.equal(ids('67 67a TG05 tg6'), '71-n 70-h 90-h 91-h'); });
 test('an unknown number is only called unknown once it’s finished', () => {
-  assert.deepEqual(readNumbers('1 17', map).unknown, []); assert.deepEqual(readNumbers('1 17 ', map).unknown, ['17']); assert.deepEqual(readNumbers('17 1', map).unknown, ['17']); assert.equal(readNumbers('1 173', map).last, '173'); assert.deepEqual(readNumbers('', map), { cards: [], times: new Map(), last: null, at: null, unknown: [], none: [] });
+  assert.deepEqual(readNumbers('1 17', map).unknown, []); assert.deepEqual(readNumbers('1 17 ', map).unknown, ['17']); assert.deepEqual(readNumbers('17 1', map).unknown, ['17']); assert.equal(readNumbers('1 173', map).last, '173'); assert.deepEqual(readNumbers('', map), { cards: [], times: new Map(), last: null, at: null, unknown: [], none: [], other: [] });
 });
 
 test('a number typed more than once is that many copies', () => {
@@ -38,4 +38,29 @@ test('two cards with one number: the set’s own keeps it, the other is meant by
   assert.equal(readNumbers('4/102', m).last, '4/102'); assert.equal(readNumbers('4/102', m).at, m.get('4/102')[0]); assert.deepEqual(byNumber([['1-h', 'Poké Ball pattern'], ['2-h', 'Master Ball pattern'], ['3-r', 'Reverse Holo'], ['3-n', 'Normal']].map(([id, v]) => x(id, 'Exeggcute', '1/131', v))).get('1').map(c => c.id), ['3-n', '3-r', '1-h', '2-h'], 'in the binder’s order'); assert.equal(of('4/'), '2-n:1', 'on the way there'); assert.deepEqual(readNumbers('4/102 / 99/128 ', m).unknown, ['99']); assert.deepEqual(alike('4', m).map(([k]) => k), ['4/102', '4/106']); assert.deepEqual(alike('2', m), []); assert.deepEqual(alike('4/102', m), []);
   const clb = byNumber([x('7-h', 'Squirtle', 'CLB 1/34'), x('8-h', 'Bulbasaur', 'CLV 1/34')].map((c, i) => ({ ...c, name: ['Squirtle CLB 1', 'Bulbasaur CLV 1'][i] }))); for (const s of ['clb1 clv 1', 'CLB 001, CLV1/34']) assert.deepEqual(readNumbers(s, clb).cards.map(c => c.id), ['7-h', '8-h'], s); assert.deepEqual([...clb.keys()], ['CLB1', 'CLV1']);
   assert.equal(countable([...many, x('1-h', 'Charizard', '20/102')]), true); assert.equal(countable(many.slice(0, 9)), false, 'a handful is quicker to tap'); assert.equal(countable([...many, ...many.map(c => ({ ...c, name: `Other ${c.no.split('/')[0]}` }))]), false, 'two half decks'); assert.equal(countable(many.map(c => ({ ...c, no: '' }))), false);
+});
+
+test('what’s behind the slash says which set a card is from: another set’s number isn’t taken for this one’s', () => {
+  const of = (t, m = map, also) => { const r = readNumbers(t, m, also); return [r.cards.map(x => x.id).join(' '), r.other.map(o => `${o.as}${o.v}:${o.times}${o.open ? '?' : ''}`).join(' '), r.unknown.join(' ')]; };
+  assert.deepEqual(of('25/102 '), ['', '25/102:1', '']); assert.deepEqual(of('1 25/102, 173/165'), ['1-n 173-h', '25/102:1', '']); assert.deepEqual(of('25 / 102 r x3 1'), ['1-n', '25/102R:3', '']); assert.deepEqual(readNumbers('025/102 ', map).other, [{ n: '25', of: '102', as: '025/102', v: '', times: 1, open: false }]);
+  assert.deepEqual(of('999/165 '), ['', '', '999'], 'this set’s, only it has no such card'); assert.deepEqual(of('999/102 '), ['', '999/102:1', '']);
+  // On the way there: 25/16 can become 25/165, and 25/10 is 25/102 in the making.
+  assert.deepEqual(of('25/16'), ['5-h', '', '']); assert.deepEqual(of('25/16 '), ['', '25/16:1', '']); assert.deepEqual(of('25/10'), ['', '25/10:1?', '']); assert.deepEqual(of('25/'), ['5-h', '', '']);
+  // From and to, all of the other set.
+  assert.deepEqual(of('173-175/102 '), ['', '173/102:1 174/102:1 175/102:1', '']); assert.deepEqual(of('173 to 175/165'), ['173-h 174-h 175-h', '', '']); assert.deepEqual(of('173/102 to 175/102 '), ['', '173/102:1 175/102:1', '']);
+  // A gallery has a count of its own, often typed without its letters, or with the set's.
+  for (const t of ['TG05/TG30', 'tg5/tg30', 'TG05/30', 'TG05/165', 'TG05']) assert.deepEqual(of(t + ' '), ['90-h', '', ''], t); assert.deepEqual(of('TG05/102 '), ['', 'TG05/102:1', '']); assert.deepEqual(of('5/TG30 '), ['', '5/TG30:1', '']);
+  // Promos have nothing behind a slash. In a set of reprints it can stand on the card although the list doesn't say so.
+  const promos = byNumber([...Array.from({ length: 12 }, (_, i) => c(`${i + 1}-n`, `${i + 1}`)), c('60-h', 'SWSH167'), c('61-h', '226/S-P')]); assert.equal(promos.usual, ''); assert.deepEqual(of('7/102 SWSH167 226/S-P ', promos), ['60-h 61-h', '7/102:1', '']); assert.deepEqual(of('7/102 ', promos, new Set(['7/102'])), ['7-n', '', '']);
+  const unown = byNumber([c('1-n', 'A/28'), c('2-n', '!/28'), ...Array.from({ length: 30 }, (_, i) => c(`${i + 10}-n`, `${i + 1}/115`))]); assert.deepEqual(of('A/28 ! / 28 28/115 ', unown), ['1-n 2-n 37-n', '', '']); assert.deepEqual(of('a/28x2 A/102 ', unown), ['1-n', 'A/102:1', '']);
+});
+test('where else a number is', () => {
+  const all = { sets: ['base-set', 'promos', 'triumphant', 'brilliant-stars', 'odds'], cards: ['0.52/102,1.52', '2.52/102,4.52/102', '3.TG05/TG30,0.5/102', '.52/102'] }, at = (n, of, sets = all.sets.slice(0, 4)) => elsewhere({ n, of }, all, new Set(sets));
+  assert.deepEqual(at('52', '102'), ['base-set', 'triumphant']); assert.deepEqual(at('TG5', '30'), ['brilliant-stars']); assert.deepEqual(at('TG5', 'TG30'), ['brilliant-stars']); assert.deepEqual(at('52', '103'), []); assert.deepEqual(at('52', '102', ['triumphant']), ['triumphant'], 'only from the sets on offer');
+});
+test('what was added is named, a long list cut short', () => {
+  const some = (n, one) => `${n} ${n === 1 ? one : one + 's'}`, w = (...l) => addedWords(l, some);
+  assert.equal(w(['Steelix', 1, 1]), 'Steelix added.'); assert.equal(w(['Steelix', 1, 0]), 'Steelix added as a spare.'); assert.equal(w(['Steelix', 3, 1]), '3 cards added: Steelix ×3. 2 of them are spares.');
+  assert.equal(w(['Steelix', 1, 1], ['Machop', 1, 1]), '2 cards added: Steelix and Machop.'); assert.equal(w(['A', 1, 1], ['B', 1, 0], ['C', 1, 1], ['D', 1, 1]), '4 cards added: A, B, C and D. One of them is a spare.'); assert.equal(w(['A', 1, 0], ['B', 2, 0]), '3 spares added: A and B ×2.');
+  assert.equal(w(...'ABCDEFGHIJKL'.split('').map(x => [x, 1, 1])), '12 cards added: A, B, C and 9 more.');
 });

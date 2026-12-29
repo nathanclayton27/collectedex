@@ -84,7 +84,7 @@ main>.card>.set{max-width:none}
 #account .big{height:44px}#whose,#sure{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#whose p,#sure p{flex:1 0 100%;max-width:60ch;color:#fff}#whose{flex:1 0 100%;padding:16px 18px;border-radius:16px;background:#ffffff14}
 button.big:disabled,button.soft:disabled{opacity:.45;cursor:default}
 .google{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 18px 0 14px;border:1px solid #8e918f;border-radius:22px;background:#131314;color:#e3e3e3;font:600 16px/1 var(--text);cursor:pointer}.google:hover{background:#26272b}.google:disabled{opacity:.6;cursor:default}
-#extra:empty{display:none}
+#extra:empty,.under.find{display:none}
 /* Phones: buttons as high as a fingertip */
 @media(max-width:599px){.switch{position:relative}.switch::after{content:'';position:absolute;inset:-4px}.ways{gap:0 24px}.ways a{padding-block:11px}}
 /* What Safari does to saved cards (keep.js) */

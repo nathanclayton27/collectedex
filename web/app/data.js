@@ -5,8 +5,9 @@ import { getJson, have, wish } from '../pages.js';
 import { address, large, marked } from '../pictures.js';
 import { foilClip, foilOf } from '../foil.js';
 import { KEY, makeCardSearch, makeSearch } from '../search.js';
-import { esc, S, store } from './base.js';
+import { esc, S, store, total } from './base.js';
 import { decode, setsWith } from '../share.js';
+import { besides, copiesOf, worthOf } from '../copies.js';
 import { fromLink, made, madeOne, nameless, ownBy, pagesOf as slotsOf, perPage, resize } from '../made.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -63,7 +64,7 @@ const TITLE_KINDS = ['Pokémon card', 'Trainer card', 'Energy card'];
 let titles, titlesBySlug = new Map(), findCards;
 export const loadTitles = () => titles ??= Promise.all([...['data/titles.json', 'data/numbers.json'].map(u => getJson(u)), loadTags()]).then(async ([{ rows }, { sets, cards }]) => {
   const breathe = () => new Promise(r => setTimeout(r)); // someone is typing meanwhile
-  const list = rows.filter(r => r.length > 2).map(([key, name, kind, cards, pockets, total, all, first, last, img, w]) => ({ slug: key.slice(2), name: name.replace(/ Star$/, ' ★'), said: name, kind, cards, pockets, total, all, first, last, img, ...(w && { with: { cards: w[0], pockets: w[1], total: w[2], all: w[3] } }) }));
+  const list = rows.filter(r => r.length > 2).map(([key, name, kind, cards, pockets, total, all, first, last, img, w, lack]) => ({ slug: key.slice(2), name: name.replace(/ Star$/, ' ★'), said: name, kind, cards, pockets, total, all, first, last, img, ...(lack && { lack }), ...(w && { with: { cards: w[0], pockets: w[1], total: w[2], all: w[3], lack: w[4] } }) }));
   cardSets = sets; titlesBySlug = new Map(list.map(t => [t.slug, t]));
   await breathe(); find = makeSearch({ ...searchIn, titles: list }); await breathe();
   findCards = makeCardSearch({ titles: rows.map(([key, name]) => ({ key, name })), cards, sets: sets.map(slug => index.sets.find(s => s.slug === slug) ?? { name: '', d: 0 }) }); // a page that stays open doesn't know a set that was added since
@@ -81,7 +82,7 @@ export const tagOn = slug => (tagNames.get(slug) ?? slug).replace(/^All /, '').r
 const make = (key, o) => { const [hero, heroDark] = tone(key); const b = { key, hero, heroDark, filter: {}, ...o }; known.set(key, b); return b; };
 const span = x => ({ first: x.first && Math.floor(x.first / 100), last: x.last && Math.floor(x.last / 100) });
 // With or without prize and staff cards, as someone wants it.
-const figures = x => { const f = S.prizes && x.with || x; return { count: f.cards, printings: f.pockets, total: f.total, totalAll: f.all }; };
+const figures = x => { const f = S.prizes && x.with || x; return { count: f.cards, printings: f.pockets, total: f.total, totalAll: f.all, lack: f.lack?.[0], lackAll: f.lack?.[1] }; };
 export function setPrizes(on) { S.prizes = on; store.set('prizes', on); for (const b of known.values()) { if (b.figures) Object.assign(b, figures(b.figures)); if (b.all) narrow(b); } }
 // The binder an address stands for, or null. Its cards may not be there yet.
 export function binderOf(key) {
@@ -194,8 +195,8 @@ export function narrow(b) {
   if (b.slots) b.choices = {}; // they stand where someone put them
   b.every = list; b.one = onePer(list);
   const filtered = Object.entries(f).some(([k, v]) => v && k !== 'era' && k !== 'by' && k !== 'size') || b.large;
-  const sum = l => l.reduce((a, c) => a + (c.price ?? 0), 0);
-  b.base = b.now = { count: b.one.length, printings: list.length, total: sum(firsts(list)), totalAll: sum(list), first: list.length ? Math.min(...list.map(c => c.year)) : 0, last: list.length ? Math.max(...list.map(c => c.year)) : 0, filtered };
+  const sum = l => l.reduce((a, c) => a + (c.price ?? 0), 0), no = l => l.filter(c => c.price == null).length;
+  b.base = b.now = { count: b.one.length, printings: list.length, total: sum(firsts(list)), totalAll: sum(list), lack: no(firsts(list)), lackAll: no(list), first: list.length ? Math.min(...list.map(c => c.year)) : 0, last: list.length ? Math.max(...list.map(c => c.year)) : 0, filtered };
   choose(b);
 }
 const byGroup = list => { const m = new Map(); for (const c of list) m.has(c.grp) ? m.get(c.grp).push(c) : m.set(c.grp, [c]); return [...m.values()]; };
@@ -209,20 +210,27 @@ function inOrder(list, by) {
   const units = []; for (let i = 0; i < list.length; i++) units.push(list[i].pairStart && list[i + 1] ? [list[i], list[++i]] : [list[i]]);
   return kept[by] = (by === 'new' ? units.reverse() : units.sort(BY[by])).flat();
 }
-export function choose(b) { if (!b?.every) return; if (!S.prints) b.one = onePer(b.every); const l = S.prints || b.slots ? b.every : b.one, own = have.any() && b.filter.own; b.base ??= b.now; b.now = b.base; b.whole = own ? l : null; b.full = own === 'no' ? inOrder(l, b.filter.by) : null; /* where a missing card's pocket really is (paper.js) */ b.cards = inOrder(own ? l.filter(c => owned(c) === (own === 'yes')) : l, b.filter.by); if (own) { const sum = b.cards.reduce((a, c) => a + (c.price ?? 0), 0), y = b.cards.map(c => c.year), g = new Set(b.cards.map(c => c.grp)); b.now = { ...b.base, count: g.size, printings: S.prints || b.slots || b.dex ? b.cards.length : b.every.filter(c => g.has(c.grp)).length, total: sum, totalAll: sum, first: y.length ? Math.min(...y) : 0, last: y.length ? Math.max(...y) : 0, filtered: true }; } }
+export function choose(b) { if (!b?.every) return; if (!S.prints) b.one = onePer(b.every); const l = S.prints || b.slots ? b.every : b.one, own = have.any() && b.filter.own; b.base ??= b.now; b.now = b.base; b.whole = own ? l : null; b.full = own === 'no' ? inOrder(l, b.filter.by) : null; /* where a missing card's pocket really is (paper.js) */ b.cards = inOrder(own ? l.filter(c => owned(c) === (own === 'yes')) : l, b.filter.by); if (own) { const sum = b.cards.reduce((a, c) => a + (c.price ?? 0), 0), y = b.cards.map(c => c.year), g = new Set(b.cards.map(c => c.grp)); b.now = { ...b.base, count: g.size, printings: S.prints || b.slots || b.dex ? b.cards.length : b.every.filter(c => g.has(c.grp)).length, total: sum, totalAll: sum, lack: b.cards.filter(c => c.price == null).length, lackAll: b.cards.filter(c => c.price == null).length, first: y.length ? Math.min(...y) : 0, last: y.length ? Math.max(...y) : 0, filtered: true }; } }
 // The pages of a binder with pockets of its own, for this many across and down. null: an empty pocket.
 export function slotPages(b, cols, rows) { const now = cols === rows ? String(cols) : `${cols}x${rows}`, by = new Map(b.every.map(c => [c.id, c])); return slotsOf(now === b.size ? b.slots : resize(b.slots, b.size, now), perPage(now)).map(p => p.map(id => by.get(id) ?? null)); }
 export const titleOf = b => b.title ?? b.name;
 // The symbol of a set, as it's printed on its cards, on a white disc: some are black, some white, all can be read on it.
 export const emblem = (url, cls = '') => url ? `<i class="emblem${cls}"><img crossorigin="anonymous" src="${esc(address(url))}" alt="" loading="lazy" decoding="async"></i>` : '';
 export const symbolOf = c => (index.sets.find(s => !s.mixed && s.groups.includes(c.gid)) ?? index.sets.find(s => s.name === c.set))?.symbol;
-// The figures that go with what's on show: all versions, or one of each card.
+// The figures that go with what's on show: all versions, or one of each card. part: how many of them the total is for, when some have no price: "for 1 of them".
 export function worth(b) {
-  const x = b.now ?? b;
-  if (b.dex) return { n: x.printings, what: 'Pokémon', total: x.totalAll ?? x.total, label: 'for one card of each' };
-  if (b.slots) return { n: x.printings, what: 'cards', total: x.totalAll ?? x.total, label: 'for all of them' };
-  return S.prints ? { n: x.printings, what: 'versions', total: x.totalAll ?? x.total, label: 'for all versions' } : { n: x.count, what: 'cards', total: x.total, label: 'for one of each card' };
+  const { all, ...w } = figuresOf(b), lack = (all ? (b.now ?? b).lackAll : (b.now ?? b).lack) ?? 0, part = lack && lack < w.n ? `for ${(w.n - lack).toLocaleString('en-US')} of them` : '';
+  return { ...w, ...(part && { part }), label: part || (lack && lack === w.n ? 'yet' : w.label) };
 }
+function figuresOf(b) {
+  const x = b.now ?? b;
+  if (b.dex) return { all: true, n: x.printings, what: 'Pokémon', total: x.totalAll ?? x.total, label: 'for one card of each' };
+  if (b.slots) return { all: true, n: x.printings, what: 'cards', total: x.totalAll ?? x.total, label: 'for all of them' };
+  return S.prints ? { all: true, n: x.printings, what: 'versions', total: x.totalAll ?? x.total, label: 'for all versions' } : { n: x.count, what: 'cards', total: x.total, label: 'for one of each card' };
+}
+// What there's more than one of among someone's own cards: totals count one of each. "plus $7,192 for 468 spares", or nothing.
+export const sparesIn = list => { const l = list.filter(c => copiesOf(c) > 1), by = new Map(l.map(c => [c.id, c.price])); return besides(worthOf(l.map(c => [c.id, copiesOf(c) - 1]), id => by.get(id)), total); };
+export const sparesOf = b => b.key === 'mine=all' ? sparesIn(b.every ?? b.cards ?? []) : '';
 export const years = b => { const x = b.now ?? b; return !x.first ? '' : x.first === x.last ? `${x.first}` : `${x.first}–${x.last}`; };
 
 // ── pins ── The binders someone wants first on the front page, a new one first until they’re put in another order. Each keeps its filters, so it opens the way it was left.

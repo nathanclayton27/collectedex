@@ -24,6 +24,9 @@ export const remember = ids => { const back = ids.filter(id => lost.has(id)); if
 // [[card, how many to give away]]
 copies();
 export const spares = () => { const own = new Set(have.list()); return Object.entries(copies()).filter(([id]) => own.has(id)).map(([id, n]) => [id, n - 1]); };
+// Totals count one of each card. What the others come to: { n, value }. list: [[card, how many to give away]], price: card → its price or nothing.
+export const worthOf = (list, price) => list.reduce((a, [id, n]) => ({ n: a.n + n, value: a.value + n * (price(id) ?? 0) }), { n: 0, value: 0 });
+export const besides = ({ n, value }, money) => n ? `plus ${value ? `${money(value)} for ` : ''}${n.toLocaleString('en-US')} spare${n === 1 ? '' : 's'}` : ''; // "plus $7,192 for 468 spares", next to a total
 
 // ── as a link ── #trade=<spares>~<wishes>~<name>~<how many, for those with more than one spare>~<condition, for those where it was said>. Behind #, where no server sees it.
 // Links from before December 28, 2026, have no conditions, and the page from before then doesn't mind them.

@@ -4,7 +4,7 @@ import { have } from '../pages.js';
 import { $, $$, app, calm, clamp, count, dlg, esc, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
 import { rel } from '../shops.js';
 import { browseHTML, browseReady } from './browse.js';
-import { binderOf, fillPins, front, index, load, orderPins, owned, pinned, titleOf, worth, years } from './data.js';
+import { binderOf, fillPins, front, index, load, orderPins, owned, pinned, sparesOf, titleOf, worth, years } from './data.js';
 import { joinedButton } from './joined.js';
 import { cardsOn, faceOf, filterRow, home, legendRow, part, pinIcon, pinSwitch, searchHTML, say, shops, sides, underShops, turning, viewSwitch, farButton } from './engine.js';
 import { foilOn } from './foilfx.js';
@@ -44,8 +44,8 @@ const down = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke
 const nameOf = b => pinned(b) && b.cards ? titleOf(b) : b.name;
 // The binder someone had open last (engine.js keeps it).
 const again = () => { const l = kept.get('last', null); return l?.key && l.name && binderOf(l.key) ? `<button type="button" class="again" data-last>Continue: <b>${esc(l.name)}</b></button>` : ''; };
-const figures = b => { const mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${onlyThose(b) ? `<span class="sort">${esc(onlyThose(b))} · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p><b>${total(w.total)}</b> ${mine && b.filter.own === 'no' ? 'for the missing ones' : w.label}</p>`; };
-const brief = b => { const w = worth(pinned(b) && b.cards ? b : { ...b, now: null }); return `${count(w.n)} ${w.what}, ${total(w.total)}`; }; // for screen readers, which don't get the scene
+const figures = b => { const mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${onlyThose(b) ? `<span class="sort">${esc(onlyThose(b))} · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p><b>${total(w.total)}</b> ${mine && b.filter.own === 'no' ? w.part?.replace('them', 'the missing ones') ?? 'for the missing ones' : w.label}${mine && sparesOf(b) ? `, ${sparesOf(b)}` : ''}</p>`; };
+const brief = b => { const w = worth(pinned(b) && b.cards ? b : { ...b, now: null }); return [`${count(w.n)} ${w.what}`, `${total(w.total)} ${w.part ?? ''}`.trim(), pinned(b) && b.cards && sparesOf(b)].filter(Boolean).join(', '); }; // for screen readers, which don't get the scene
 const dockIcon = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const make = (cls, html = '', tag = 'div') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
 const soft = 'cubic-bezier(.3,.1,.2,1)', out = 'cubic-bezier(.16,.9,.24,1)';
@@ -290,14 +290,24 @@ function measure([across, down] = [app.clientWidth, app.clientHeight]) {
   survey(H.sets.map(s => nameOf(s.b)));
   for (const s of H.sets) {
     const t = nameOf(s.b), f = fit(t, w - pad * 2, size), slack = w - pad * 2 - f.width, track = slack > 0 ? Math.min(slack / t.length, f.size * .16) : 0;
-    setFit(s.title, f);
+    setFit(s.title, f); s.title.style.removeProperty('--lift');
     s.title.style.setProperty('--w', w * 1.3 + 'px');
     s.title.style.letterSpacing = s.title.style.paddingLeft = track.toFixed(1) + 'px';
     s.fan.style.setProperty('--cw', H.cw.toFixed(1) + 'px');
   }
+  // Two links that don't fit side by side at the bottom, with large text or in a narrow window: one goes above the other (places.css).
+  const more = $('.more', H.view), tour = $('.first .tourist', H.view); H.view.classList.remove('tight', 'full'); if (tour?.offsetWidth && more.offsetWidth && phone.matches && more.offsetLeft + more.offsetWidth + 12 > tour.offsetLeft) { H.view.classList.add('tight'); H.view.style.setProperty('--tour', `${tour.offsetHeight}px`); }
+  if (phone.matches && H.sets.some(s => s.figs.scrollWidth > s.figs.clientWidth + 1)) H.view.classList.add('full'); // and the figures go on two lines
   // Read everything, then write everything.
+  const low = H.sets.map(s => s.title.offsetTop + s.title.offsetHeight + 4 - s.figs.offsetTop); // how far a name would lie on the figures under it, when those take more lines than usual
+  // Then the cards above move up and get smaller, so the names stay as free as they usually are.
+  const up = phone.matches ? Math.max(0, ...low) : 0; for (const s of H.sets) s.fan.style.removeProperty('--fan-y');
+  if (up) {
+    const fy = h * (parseFloat(getComputedStyle(H.sets[0].fan).top) / h || .35), under = Math.min(...H.sets.map((s, i) => s.title.offsetTop - Math.max(0, low[i]))) + 10, cw = clamp((under - 58) / 1.5, 84, H.cw), y = Math.min(fy, under - cw * .75);
+    H.gap *= cw / H.cw; H.drop *= cw / H.cw; H.cw = cw; for (const s of H.sets) { s.fan.style.setProperty('--cw', `${cw.toFixed(1)}px`); s.fan.style.setProperty('--fan-y', `${y.toFixed(1)}px`); }
+  }
   const spots = H.sets.map(s => s.letters.map(l => [l.offsetLeft, l.offsetWidth]));
-  H.sets.forEach((s, i) => { s.spots = spots[i]; s.sheen = []; s.high = parseFloat(s.title.style.fontSize) * 1.42; });
+  H.sets.forEach((s, i) => { if (low[i] > 0) s.title.style.setProperty('--lift', `${Math.ceil(low[i])}px`); s.spots = spots[i]; s.sheen = []; s.high = parseFloat(s.title.style.fontSize) * 1.42; });
   H.fy = h * (parseFloat(getComputedStyle(H.sets[0].fan).top) / h || .35);
   shade(Math.round(H.cw));
 }
@@ -788,7 +798,7 @@ export const look = {
     if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(onlyThose(b))}</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
     return `<div class="plate">${plateName(b)}${onlyThose(b) ? `<p class="about">${esc(onlyThose(b))}</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}${fanned(b)}
       <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
-      <p${b.ids ? '' : ' class="mine"'}><span><span data-count="${what}"></span>${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price yet.` : ''}</span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}</div>`;
+      <p${b.ids ? '' : ' class="mine"'}><span><span data-count="${what}"></span>${unpriced(b) ? `<br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price yet.` : ''}${sparesOf(b) ? `<br>Not in the total: ${sparesOf(b).replace('plus ', '')}.` : ''}</span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}</div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,
 

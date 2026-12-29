@@ -30,7 +30,7 @@ export const ROOM = { file: 'room', title: '<!--title-->', about: '<!--about-->'
 const FOLDERS = { set: 'sets', t: 'trainers', artist: 'artists', kind: 'kinds', c: 'collections' }, many = (n, one) => `${n.toLocaleString('en-US')} ${one}${n === 1 ? '' : 's'}`;
 // Everything there is to browse, as the pages need it.
 export function roomsOf({ pokemon, sets, trainers, artists, kinds, collections }) {
-  const row = (what, x) => ({ key: `${what}=${x.slug}`, name: x.name, cards: x.cards, versions: x.pockets, total: x.total, all: x.all, about: x.about, picture: x.img ?? x.cover?.[0] ?? null, data: what === 'p' ? `data/lines/${x.line}.json` : x.big ? null : `data/${FOLDERS[what]}/${x.slug}.json` });
+  const row = (what, x) => ({ key: `${what}=${x.slug}`, name: x.name, cards: x.cards, versions: x.pockets, total: x.total, all: x.all, lack: x.lack?.[0], about: x.about, picture: x.img ?? x.cover?.[0] ?? null, data: what === 'p' ? `data/lines/${x.line}.json` : x.big ? null : `data/${FOLDERS[what]}/${x.slug}.json` });
   return [['p', pokemon.filter(p => p.pockets)], ['set', sets], ['t', trainers], ['artist', artists], ['kind', kinds], ['c', collections]].flatMap(([what, list]) => list.map(x => row(what, x)));
 }
 // words: what written.js says about it, { title, about, html, ld }

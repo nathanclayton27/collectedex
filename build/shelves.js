@@ -27,9 +27,9 @@ const byNumber = (a, b) => { const [x, m] = place(a.no), [y, n] = place(b.no); r
 const byDate = (a, b) => a.d - b.d || byNumber(a, b);
 // Without prize and staff cards, unless there's nothing else.
 export const open = cards => { const l = cards.filter(c => !c.tags.includes('prize')); return l.length ? l : cards; };
-// How many cards and what they cost together. with: the same with prize and staff cards, where there are any.
+// How many cards and what they cost together. with: the same with prize and staff cards, where there are any. lack: how many of one of each and of all have no price, where some don't.
 export function size(cards, every) {
-  const of = l => { const one = onePerCard(l); return { cards: one.length, pockets: l.length, total: sum(one), all: sum(l) }; }, l = every ? cards : open(cards);
+  const of = l => { const one = onePerCard(l); const no = l => l.filter(c => c.price == null).length; return { cards: one.length, pockets: l.length, total: sum(one), all: sum(l), ...(no(l) && { lack: [no(one), no(l)] }) }; }, l = every ? cards : open(cards);
   return { ...of(l), ...(l.length < cards.length && { with: of(cards) }) };
 }
 // The priciest first, one per card. A price far over what the copies on sale cost doesn't count.
@@ -132,7 +132,7 @@ export function buildTrainers(pockets) {
 }
 
 // Every card by its title, so that the search finds all of them: "Lillie's Determination" with each of its prints. These binders stand in no list.
-// rows: [key, name, kind, cards, versions, value of one each, value of all, first and last date, picture, the figures with prize cards]. A title that already
+// rows: [key, name, kind, cards, versions, value of one each, value of all, first and last date, picture, the figures with prize cards or 0, how many have no price]. A title that already
 // is a Pokémon's or a trainer's binder only has [key, name]. cards: for each row "set.number" of its cards, for searches such as "Charizard 4/102".
 const spelled = t => slugOf(t.replace(/♀/g, ' female').replace(/♂/g, ' male').replace(/^Basic (?=\S+ Energy$)/, ''));
 export function buildTitles({ pockets, species, trainers, sets }) {
@@ -146,7 +146,7 @@ export function buildTitles({ pockets, species, trainers, sets }) {
     if (key) { rows.push([key, name]); continue; }
     const slug = used.has(base) ? `${base}-${Math.floor(l[0].d / 100)}` : base; used.add(slug);
     const s = size(l), w = s.with, kind = l.some(c => c.tags.includes('trainer')) ? 1 : l.some(c => /-energy$/.test(c.tags.find(t => /^(basic|special)-energy$/.test(t)) ?? '')) ? 2 : 0;
-    rows.push([`n=${slug}`, name, kind, s.cards, s.pockets, s.total, s.all, l[0].d, l.at(-1).d, dearest(open(l))[0] ?? dearest(l)[0] ?? '', ...(w ? [[w.cards, w.pockets, w.total, w.all]] : [])]);
+    rows.push([`n=${slug}`, name, kind, s.cards, s.pockets, s.total, s.all, l[0].d, l.at(-1).d, dearest(open(l))[0] ?? dearest(l)[0] ?? '', ...(w || s.lack ? [w ? [w.cards, w.pockets, w.total, w.all, ...(w.lack ? [w.lack] : [])] : 0] : []), ...(s.lack ? [s.lack] : [])]);
     shards[shardOf(slug)][slug] = l;
   }
   return { rows, cards, shards };

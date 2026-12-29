@@ -12,6 +12,7 @@ const HTML = `<section id="numbers" class="card">
   <button class="big" id="add" disabled>Add cards</button></form>
  <p id="litrow"><span id="lit" role="status"></span> <button type="button" class="soft" id="unadd" hidden>Undo</button></p>
  <div id="had" class="choice" role="group" aria-label="Cards you typed that you have already" hidden><span></span><button type="button" data-more="1">Add as more copies</button><button type="button" data-more="0">I typed all I have</button></div>
+ <div id="from" role="group" aria-label="Cards of other sets with these numbers" hidden></div>
  <div id="versions" role="group" hidden></div>
  <div id="each" class="seg" role="group" aria-label="Which cards" hidden><button type="button" data-each="1">Every version</button><button type="button" data-each="0">One per card</button></div>
  <div id="set" role="group" aria-label="The cards of this set" hidden></div>
