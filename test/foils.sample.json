@@ -685,7 +685,6 @@
  ],
  "unproven": [
   {"id":"85663-h","pid":85663,"name":"Genesect BW99","no":"BW99","set":"Black and White Promos","d":201311,"type":"Promo","sp":[649],"tags":["holo","promo","grass-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW99","where":"window plain"},
-  {"id":"86621-h","pid":86621,"name":"Lapras HGSS14","no":"HGSS14","set":"HGSS Promos","d":201007,"type":"Promo","sp":[131],"tags":["holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/hgss/hgssp/HGSS14","where":"window plain"},
   {"id":"126032-h","pid":126032,"name":"Pikachu SM4","no":"SM4","set":"SM Promos","d":201701,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/sm/smp/SM04","where":"window plain"},
   {"id":"251091-h","pid":251091,"name":"Zacian LV.X SWSH135","no":"SWSH135","set":"Sword & Shield Promos","d":202110,"type":"Promo","sp":[888],"tags":["lv-x","holo","promo","metal-type"],"foil":"frame 8.3 10 92.3 50","img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH135","where":"frame plain"},
   {"id":"283301-h","pid":283301,"name":"Pikachu SWSH153","no":"SWSH153","set":"Sword & Shield Promos","d":202108,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/swsh/swshp/SWSH153","where":"window plain"},
@@ -696,6 +695,8 @@
   {"id":"502625-h","pid":502625,"name":"Tinkaton 105","no":"105/193","set":"Paldea Evolved","d":202306,"type":"Rare","variant":"GameStop exclusive","sp":[959],"tags":["holo","promo","psychic-type","rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/sv/sv02/105","where":"frame plain"}
  ],
  "promos-2003-2010": [
+  {"id":"86621-h","pid":86621,"name":"Lapras HGSS14","no":"HGSS14","set":"HGSS Promos","d":201007,"type":"Promo","sp":[131],"tags":["holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/hgss/hgssp/HGSS14","where":"window plain"},
+  {"id":"88096-h","pid":88096,"name":"Pikachu 7","no":"7","set":"Rumble","d":200912,"type":"Promo","sp":[25],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/pl/ru1/7","where":"window plain"},
   {"id":"86555-h","pid":86555,"name":"Kyogre ex 1","no":"1","set":"Nintendo Promos","d":200310,"type":"Promo","variant":"Holo","sp":[382],"tags":["ex","holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/pop/np/1","where":"frame plain"},
   {"id":"86558-h","pid":86558,"name":"Kyogre ex 37","no":"37","set":"Nintendo Promos","d":200404,"type":"Promo","sp":[382],"tags":["ex","holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/pop/np/37","where":"frame plain"},
   {"id":"215157-h","pid":215157,"name":"Pikachu PW5","no":"PW5","set":"Pikachu World Collection Promos","d":201011,"type":"Promo","variant":"Japanese","sp":[25],"tags":["holo","promo","lightning-type"],"img":null,"where":"window plain"},

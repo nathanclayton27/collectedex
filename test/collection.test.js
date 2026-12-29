@@ -69,6 +69,11 @@ test('a period or bracket behind a shared link does no harm', async () => {
   const many = Array.from({ length: 40 }, (_, i) => `${42000 + i * 997}-n`), code = encode(many); for (let n = 4; n < code.length; n++) { const l = decode(code.slice(0, n)); assert.ok(l.length >= Math.floor((n - 4) / 4), `${n}: ${l.length}`); assert.deepEqual(l, many.slice(0, l.length)); }
 });
 
+test('a link to a collection says how many cards it holds, so a cut one is noticed; older links open as before', async () => {
+  const { encode, packed, unpacked } = await import('../web/share.js'), many = Array.from({ length: 300 }, (_, i) => `${42000 + i * 997}-n`), link = packed([...many, many[0]]); assert.match(link, /^8c\.[\w-]+$/); assert.deepEqual(unpacked(link), { ids: many, cut: false }); for (const end of ['.', ')', '!']) assert.deepEqual(unpacked(link + end), { ids: many, cut: false });
+  for (let n = 3; n < link.length - 1; n++) assert.ok(unpacked(link.slice(0, n)).cut || n < 4, String(n)); assert.deepEqual(unpacked(encode(many)), { ids: many, cut: false }); assert.deepEqual(unpacked(`${encode(['42387-n'])}.`).ids, ['42387-n']); assert.deepEqual(unpacked('').ids, []);
+});
+
 test('shop searches use set names the shops know', () => {
   const at = (set, no, name = 'Pikachu') => Object.fromEntries(shops({ id: '1-h', name, no, set, url: 'https://www.tcgplayer.com/product/1', price: 1 }).map(s => [s.name, decodeURIComponent(new URL(s.url).searchParams.get(s.name === 'eBay' ? '_nkw' : 'q') ?? '')])), charts = (...a) => at(...a).PriceCharting;
   assert.equal(charts('Crown Zenith: Galarian Gallery', 'GG30/GG70'), 'Pikachu GG30 Crown Zenith');

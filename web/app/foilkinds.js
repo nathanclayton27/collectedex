@@ -87,8 +87,7 @@ export const KINDS = [
   ['swsh-promos-smooth', 'sheen', { ...PICTURE, among: among({ [SWORD]: '220-222' }) }], // the starters of Pokémon GO. With cosmos in blisters, which their label says
   ['sv-promos-shiny', 'slant', { ...PICTURE, among: among({ 'Scarlet & Violet Promos': '69-71 76 77 79 80 82 83' }) }], // shiny Pokémon on silver, like the Shiny Rares of Paldean Fates
   ['promos-mirage', 'mirage', { ...PICTURE, among: among({ 'Scarlet & Violet Promos': '1-3 5-8 19-22 36-39 57-60 89-92 115-118 133-136 151-154 181-184', 'Mega Evolution Promos': '1-4 14-17 64-67 74-77 82-85 111-114' }) }],
-  ['unproven', 'sheen', { among: among({ 'HGSS Promos': '14' }) }], // Lapras is in no list
-  ['promos-2003-2010', 'cosmos', { print: 'holo', set: /^(Nintendo|Diamond & Pearl|HGSS|Pikachu World Collection) Promos$/ }],
+  ['promos-2003-2010', 'cosmos', { print: 'holo', set: /^((Nintendo|Diamond & Pearl|HGSS|Pikachu World Collection) Promos|Rumble)$/ }], // Lapras HGSS14 is in no list, but its scan shows the dust; of Rumble, Venusaur, Pikachu and Mewtwo are holo, with the discs in their scans, the other 13 aren't
   // ── versions of set cards from prereleases, leagues, shops and boxes, one by one ──
   ['stamped-cosmos', 'cosmos', { ...PICTURE, apart: true, among: among({ 'Ruby & Sapphire': '93 94', Sandstorm: '1 93', Dragon: '15 19 98-100', 'POP Series 1': '3', 'HeartGold SoulSilver': '28', Unleashed: '13', Undaunted: '17', Triumphant: '20', 'Call of Legends': '33', 'Darkness Ablaze': '156', 'Vivid Voltage': '131', 'Battle Styles': '82' }), version: /^(?!.*(EB Games|Play! Pok))/i }], ['stamped-cosmos', 'cosmos', { id: [125567] }], // the last is the League's Rainbow Energy (photo)
   ['stamped-tinsel', 'tinsel', { ...PICTURE, among: among({ 'Black & White': '25', 'Emerging Powers': '53', 'Noble Victories': '43', 'Next Destinies': '12' }), version: /prerelease/i }],

@@ -422,6 +422,7 @@ export async function fromAddress() {
   const [id] = nowOf([q.get('card')]), c = id && /^\d+(-\w+)?$/.test(id) && b.all.find(x => x.id === id);
   if (c && b.cards.includes(c)) S.spread = spreadOf(b, c); draw(); keepSpread();
   history.replaceState(history.state, '', addressOf(b)); // as this site writes it: else closing a card with Back draws the whole binder again
+  if (b.cut && slim.matches) say(b.about, 9000); // on a phone there's no first page with these words
   { if (c) setTimeout(() => S.view === 'binder' && S.b === b && !dlg.open && openCard(c.id, home(c.id)), 900); }
 }
 export function say(text, ms = 5000, above = false) { const host = dlg.open ? dlg : document.body; let el = $('#say'); if (!el) { el = document.createElement('p'); el.id = 'say'; } if (el.parentNode !== host) host.append(el); el.classList.toggle('above', above); el.textContent = text; tell(text); clearTimeout(say.t); say.t = setTimeout(() => el.remove(), ms); }

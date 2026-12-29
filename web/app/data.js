@@ -6,7 +6,7 @@ import { address, inked, large, marked } from '../pictures.js';
 import { foilClip, foilOf } from '../foil.js';
 import { KEY, makeCardSearch, makeSearch } from '../search.js';
 import { esc, S, store, total } from './base.js';
-import { decode, setsWith } from '../share.js';
+import { setsWith, unpacked } from '../share.js';
 import { besides, copiesOf, worthOf } from '../copies.js';
 import { fromLink, made, madeOne, nameless, ownBy, pagesOf as slotsOf, perPage, resize } from '../made.js';
 
@@ -96,10 +96,10 @@ export function binderOf(key) {
   // Someone's own cards, or a collection that was shared: put together from the sets they're in.
   if (what === 'wish') return make(key, { type: 'Your wish list', slug, name: 'My wish list', ids: () => wish.list() });
   if (what === 'mine') return make(key, { type: 'Your cards', slug, name: 'My collection', ids: () => have.list() });
-  if (what === 'cards') { const [code, from, wished] = slug.split('~'), its = wished ? 'wish list' : 'collection', ids = decode(code), who = (from ?? '').replace(/[^\p{L}\p{N} &.'’-]/gu, '').slice(0, 24).trim(); return ids.length ? make(key, { type: `Shared ${its}`, slug, name: who ? `${who}${/s$/i.test(who) ? '’' : '’s'} ${its}` : `Shared ${its}`, ids: () => ids }) : null; }
+  if (what === 'cards') { const [code, from, wished] = slug.split('~'), its = wished ? 'wish list' : 'collection', { ids, cut } = unpacked(code), who = (from ?? '').replace(/[^\p{L}\p{N} &.'’-]/gu, '').slice(0, 24).trim(); return ids.length ? make(key, { type: `Shared ${its}`, slug, name: who ? `${who}${/s$/i.test(who) ? '’' : '’s'} ${its}` : `Shared ${its}`, cut, about: cut ? 'The end of this link is missing, and some cards with it. Ask for it again.' : '', ids: () => ids }) : null; }
   // Binders someone put together themselves (made.js), and one that came as a link. slots: the pockets, some of them empty.
   if (what === 'made') { const x = madeOne(slug); return x ? make(key, { type: 'Your binder', slug, name: x.name, size: x.size, slots: x.slots, ids: () => known.get(key).slots.filter(Boolean) }) : null; }
-  if (what === 'plan') { const x = fromLink(slug); return x ? make(key, { type: 'Shared binder', slug, name: x.name, size: x.size, slots: x.slots, about: x.cut ? 'The end of this link is missing, so some cards may be too. Ask for it again.' : '', ids: () => x.slots.filter(Boolean) }) : null; }
+  if (what === 'plan') { const x = fromLink(slug); return x ? make(key, { type: 'Shared binder', slug, name: x.name, size: x.size, slots: x.slots, cut: x.cut, about: x.cut ? 'The end of this link is missing, so some cards may be too. Ask for it again.' : '', ids: () => x.slots.filter(Boolean) }) : null; }
   if (what === 'c') { const x = index.collections.find(c => c.slug === slug); return x ? make(key, { type: 'Collection', ...common(x), ...span(x), src: x.cover[0], about: x.about, dex: /^first-cards/.test(slug), file: `data/collections/${slug}.json` }) : null; }
   if (what === 'foil') { const x = foilsByKey.get(slug); return x ? make(key, { type: 'Foil', ...common(x), first: x.first, last: x.last, src: x.card.img, about: x.tell, file: `data/foils/${slug}.json` }) : null; }
   if (what === 'n') { const x = titlesBySlug.get(slug); return x ? make(key, { type: TITLE_KINDS[x.kind], ...common(x), ...span(x), src: address(x.img) || null, file: `data/titles/${shardOf(slug)}.json`, part: slug }) : null; }

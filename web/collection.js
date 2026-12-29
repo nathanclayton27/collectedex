@@ -4,7 +4,7 @@ import { daysOf, getJson, have, lost, putSince, SESSION, since as days, store, w
 import { forgets, keep } from './keep.js';
 import { address, marked } from './pictures.js';
 import { matchList, readList, textOf } from './importer.js';
-import { encode, pathOf } from './share.js';
+import { packed, pathOf } from './share.js';
 import { collect, totalsOf, since } from './tally.js';
 import { numbers } from './numbers.js';
 import { badge } from './app/symbols.js';
@@ -120,7 +120,7 @@ function settings() {
 let sharing = 'have';
 const which = () => { const h = have.list().length, w = wish.list().length; if (!h && w) sharing = 'wish'; if (h && !w) sharing = 'have'; for (const b of $$('#which [data-list]')) b.setAttribute('aria-pressed', b.dataset.list === sharing); };
 $('#link').addEventListener('submit', e => {
-  e.preventDefault(); which(); const code = encode((sharing === 'wish' ? wish : have).list()), who = $('#who').value.replace(/[^\p{L}\p{N} &.'’-]/gu, '').replace(/ +/g, ' ').trim(), url = new URL(`./#cards=${code}${who || sharing === 'wish' ? '~' + encodeURIComponent(who) : ''}${sharing === 'wish' ? '~w' : ''}`, location.href).href;
+  e.preventDefault(); which(); const code = packed((sharing === 'wish' ? wish : have).list()), who = $('#who').value.replace(/[^\p{L}\p{N} &.'’-]/gu, '').replace(/ +/g, ' ').trim(), url = new URL(`./#cards=${code}${who || sharing === 'wish' ? '~' + encodeURIComponent(who) : ''}${sharing === 'wish' ? '~w' : ''}`, location.href).href;
   // Longer addresses don't get through everywhere. What's behind # stays in the browser: no server is told which cards these are.
   if (url.length > 30000) { show('made', false); $('#said').textContent = 'That’s too many cards for a link. Save a copy below and send the file instead: it opens on this page.'; return; }
   $('#url').value = url; show('made', true); $('#said').textContent = url.length > 1900 ? 'The link is long because it holds every card. Some chat apps cut off long links, so check it after you send it.' : ''; $('#url').select();

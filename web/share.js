@@ -37,15 +37,21 @@ export function encode(ids) {
 
 // A chat app may have stuck a period or a bracket to the end of the link, or cut it. One letter too many after groups of four holds nothing whole, and atob refuses all of it for that.
 const bytesOf = text => { const t = String(text).replace(/[^\w-]+$/, '').replace(/-/g, '+').replace(/_/g, '/'); try { return atob(t.length % 4 === 1 ? t.slice(0, -1) : t); } catch { return null; } };
-export function decode(text) {
+function read(text) {
   const raw = bytesOf(text); if (raw === null) return [];
   const ids = []; let at = 0, step = 0, by = 1;
   for (const ch of raw) {
     const b = ch.charCodeAt(0); step += (b % 128) * by; by *= 128;
     if (b < 128) { at += step; ids.push(`${Math.floor(at / 8)}${CODES[at % 8] ? `-${CODES[at % 8]}` : ''}`); step = 0; by = 1; } else if (by > 2 ** 42) return [];
   }
-  return [...new Set(nowOf(ids))];
+  return ids;
 }
+const unique = ids => [...new Set(nowOf(ids))];
+export const decode = text => unique(read(text));
+
+// What a link to a collection holds: how many cards (in base 36) and a period, then the cards. cut: some of them are missing. Older links have only the cards.
+export const packed = ids => { const code = encode(ids); return `${read(code).length.toString(36)}.${code}`; };
+export function unpacked(text) { const [, n, code] = /^(?:([0-9a-z]{1,4})\.(?=[\w-]))?(.*)$/s.exec(String(text)), ids = read(code); return { ids: unique(ids), cut: n !== undefined && ids.length < parseInt(n, 36) }; }
 
 // The same for cards in an order of their own, with empty pockets between them (made.js). Each step goes up or down, so it's written as 2 × step, or 2 × step + 1 for down; it's never 0, because no card is in there twice. A 0 stands for empty pockets, and how many follows.
 export function ordered(slots) {
