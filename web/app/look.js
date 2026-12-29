@@ -12,7 +12,8 @@ import { sizeSwitch } from './sizes.js';
 import { covers } from './bend.js';
 import { Glass } from './glass.js';
 import { under } from './under.js';
-import { through } from './through.js';
+import { resting as lying, through } from './through.js';
+import { lay, part as cutRings, shape, slide } from './rings.js';
 
 import { rest } from './base.js';
 import { store as kept } from './base.js';
@@ -513,7 +514,7 @@ function float(view, book) {
 }
 
 // ── the page turn without 3D ──
-// The same movement as in 3D (glass.js), with the page as one stiff sheet: it turns around the rings, one page on its front and one on its back.
+// The same movement as in 3D (glass.js), with the page as one stiff sheet: it turns around the rings and slides along them (rings.js), one page on its front and one on its back.
 function sheet({ book, from, to, dir, ready, along }) {
   book.style.transform = ''; // measured flat
   const two = from.children.length === 2, right = dir > 0 ? from.lastElementChild : to.lastElementChild, left = !two ? null : dir > 0 ? to.firstElementChild : from.firstElementChild;
@@ -523,22 +524,25 @@ function sheet({ book, from, to, dir, ready, along }) {
   // A page looks different on the left and on the right (app.css), so its copy keeps an empty neighbor.
   const side = (page, rear) => {
     const f = make(rear ? 'leaf-side rear' : 'leaf-side'), copy = page.cloneNode(true), gap = make('', '', 'i');
-    f.append(...(rear ? [copy, gap] : [gap, copy]), make('sheen')); return f;
+    f.append(...(rear ? [copy, gap] : [gap, copy]), make('shade'), make('sheen')); return f;
   };
   leaf.append(side(right, false), left ? side(left, true) : make('leaf-side rear blank'));
+  const long = r.right - hinge, s = shape(r.width, r.height, two), slid = a => slide(s, a, [s.R * Math.cos(a), s.R * Math.sin(a)], true);
   // An empty pocket is a window onto the page below (through.js). Before the leaf is part of the page, so measuring costs nothing.
-  const see = [[right, dir > 0 ? to : from, true], [left, dir > 0 ? from : to, false]].map(([page, on, r2], i) => page && through({ front: leaf.children[i], page, below: r2 ? on.lastElementChild : on.firstElementChild, right: r2, hinge, mid: r.top + r.height / 2, place: cardPlace }));
+  const see = [[right, dir > 0 ? to : from, true], [left, dir > 0 ? from : to, false]].map(([page, on, r2], i) => page && through({ front: leaf.children[i], page, below: r2 ? on.lastElementChild : on.firstElementChild, right: r2, hinge, mid: r.top + r.height / 2, place: cardPlace, slid }));
   board.append(leaf); book.append(board); for (const p of moving) p.style.visibility = 'hidden';
-  const sheens = $$('.sheen', leaf), low = under({ from, to, dir, gap: two ? hinge - from.firstElementChild.getBoundingClientRect().right : 0, whole: true }), long = r.right - hinge;
+  const sheens = $$('.sheen', leaf), [shadeR, shadeL] = [0, 1].map(i => $('.shade', leaf.children[i])), low = under({ from, to, dir, gap: two ? hinge - from.firstElementChild.getBoundingClientRect().right : 0, whole: true });
   return {
     ready,
     set(t) {
       const x = clamp(t), u = dir > 0 ? x : 1 - x;
-      leaf.style.transform = `perspective(1700px) rotateY(${(-180 * u).toFixed(2)}deg)`; low.set(covers(u * Math.PI, u * Math.PI, long, 0, 1700)); see[0](u); see[1]?.(1 - u);
+      const a = u * Math.PI, [sx, sy, sz] = slid(a);
+      leaf.style.transform = `perspective(1700px) translate3d(${sx.toFixed(2)}px,${(-sy).toFixed(2)}px,${sz.toFixed(2)}px) rotateY(${(-180 * u).toFixed(2)}deg)`; low.set(covers(a, a, long, 0, 1700, sx, sz)); see[0](u); see[1]?.(1 - u);
+      cutRings(book, a); shadeR.style.opacity = lying(u).toFixed(3); if (shadeL) shadeL.style.opacity = lying(1 - u).toFixed(3);
       for (const s of sheens) s.style.opacity = (Math.sin(u * Math.PI) * .5).toFixed(3);
       along(x, false);
     },
-    end(done) { low.end(); board.remove(); for (const p of moving) p.style.visibility = ''; along(done ? 1 : 0, true); },
+    end(done) { low.end(); cutRings(book, null); board.remove(); for (const p of moving) p.style.visibility = ''; along(done ? 1 : 0, true); },
   };
 }
 
@@ -774,9 +778,8 @@ export const look = {
   binderReady(view, b) {
     app.prepend(bd.el);
     const light = lightOf(b, S.spread); if (light) bd.show(light, 700);
-    const ring = y => `<svg style="top:${y}%" viewBox="0 0 60 22" aria-hidden="true"><path class="under" d="M8 14C14 3 46 3 52 14"/><path d="M8 12C14 0 46 0 52 12"/></svg>`;
     const book = $('.book', view); held.clear();
-    book.append(make('gloss', '<b><i></i></b>'.repeat(sides()), 'i'), make('rings', [14, 50, 86].map(ring).join(''), 'i'));
+    book.append(make('gloss', '<b><i></i></b>'.repeat(sides()), 'i')); lay(book);
     float(view, book);
     fitBar(view); barWatch.disconnect(); { const h = $('.bar h1', view); if (h) barWatch.observe(h); }
     if (!moving) Glass.show();

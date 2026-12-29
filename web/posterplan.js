@@ -1,7 +1,8 @@
 // A picture of a page (poster.js): where everything goes on it, what it says and what its file is called. Pure arithmetic, no page needed.
 export const SHAPES = { post: [1080, 1350], story: [1080, 1920], wide: [1200, 628] };
 export const TALL = 88 / 63;
-const GAP = .075, EDGE = .03, RING = .068; // between two cards, in card widths; the edge of a page and the one with the rings, in parts of its width
+export const BETWEEN = .031; // from one page of an open binder to the other, in parts of a page's width: as on the site (rings.js)
+const GAP = .075, EDGE = .03, RING = .08; // between two cards, in card widths; the edge of a page and the one with the rings, in parts of its width
 // Room at the sides, above and below; the name's height, at least and at most, and that of one line; the size of the words. Apps lay their own buttons over both ends of a story.
 const FORM = {
   post: { side: 54, top: 54, end: 54, name: [108, 330], line: 150, text: 38, gap: 34 },
@@ -11,7 +12,7 @@ const FORM = {
 
 // The pages for a card one unit wide: side by side with the rings between them, or one below the other.
 function block(cols, rows, pages, stacked) {
-  const w = (cols + (cols - 1) * GAP) / (1 - EDGE - RING), h = rows * TALL + (rows - 1) * GAP + 2 * EDGE * w, between = (stacked ? .036 : .018) * w;
+  const w = (cols + (cols - 1) * GAP) / (1 - EDGE - RING), h = rows * TALL + (rows - 1) * GAP + 2 * EDGE * w, between = (stacked ? .036 : BETWEEN) * w;
   return { w: stacked ? w : pages * (w + between) - between, h: stacked ? pages * (h + between) - between : h, sheets: Array.from({ length: pages }, (_, i) => ({ x: stacked ? 0 : i * (w + between), y: stacked ? i * (h + between) : 0, w, h, ring: !stacked && pages > 1 && !i ? 'right' : 'left' })) };
 }
 // name(room, high, line): how high the name gets in this room, at most `high` in all and `line` for one line of it. long: it needs two lines. more: a line of words under the name. bar: whether there's a bar for how far someone is.

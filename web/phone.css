@@ -17,7 +17,7 @@
     .filters,.foot .under{display:none}
     /* the page, as large as it can be. Its cards fill the pockets (inPocket() in base.js has the same figures). */
     & .binder .book,& .binder:has(.filters) .book{grid-area:3/1/4/-1;--chrome:calc(134px + var(--safe));--more:0px;--pads:8px;--pw:max(150px*min(1,var(--ratio)/.75),min((100cqw - var(--pads))/var(--sides),(100cqh - var(--chrome))*var(--ratio)));-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;& img{-webkit-user-drag:none}}
-    .page .grid{inset:2.6% 2% 2.6% 6.6%;gap:clamp(3px,1.8cqw,7px)}
+    .page .grid{inset:2.6% 2% 2.6% 7.1%;gap:clamp(3px,1.8cqw,7px)}
     .pocket img,.pocket .nopic,.pocket.lack::after,.pocket.gap::after{width:98.5%;max-height:98.5%}
     .ring-of{position:absolute;z-index:4;left:50%;top:50%;width:66px;height:66px;margin:-33px;border-radius:50%;background:conic-gradient(#ffe08a var(--h,0%),rgb(0 0 0/.5) 0);-webkit-mask:radial-gradient(circle,#0000 58%,#000 60%);mask:radial-gradient(circle,#0000 58%,#000 60%);pointer-events:none}
     /* turning is done by swiping; the arrows are for a keyboard and for screen readers */

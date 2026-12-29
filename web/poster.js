@@ -3,9 +3,10 @@
 import { $, $$, app, count, find, limit, picture, S, store } from './app/base.js';
 import { owned, titleOf } from './app/data.js';
 import { beams, borderless, only, soften } from './app/look.js';
+import { address, AT, halves, shape, SPINE } from './app/rings.js';
 import { badgePicture, symbolsOf } from './app/symbols.js';
 import { have } from './pages.js';
-import { fileName, pagesSaid, plan, progress, SHAPES } from './posterplan.js';
+import { BETWEEN, fileName, pagesSaid, plan, progress, SHAPES } from './posterplan.js';
 
 const FORMS = { post: 'Post', story: 'Story', wide: 'Wide' }, BACKS = { art: 'Art', colors: 'Colors', dark: 'Dark' }, LACK = { line: 'Outlined', faded: 'Faded', none: 'Hidden' }, SHARP = 2; // pixels to each unit of the plan
 const FACE = "Anybody,'Arial Black',sans-serif", TEXT = "'Hanken Grotesk',Arial,sans-serif";
@@ -71,30 +72,34 @@ function backdrop(x, w, h, back, light, all, at = [w / 2, h * .36]) {
   const g = x.createRadialGradient(cx, cy, 0, cx, cy, d * .42); g.addColorStop(0, lamp); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.restore();
   const v = x.createLinearGradient(0, 0, 0, h); for (const [p, a] of [[0, .42], [.3, 0], [.6, .1], [1, .7]]) v.addColorStop(p, night(a)); x.fillStyle = v; x.fillRect(0, 0, w, h);
 }
-// The clear sheet: a lit edge, its holes, and a shadow that falls far below it.
-function sheet(x, s, k) {
+// The rings' measures for a page of this size, and how much larger than on the site they're drawn.
+function metal(s) { const f = s.w * BETWEEN / 2 / SPINE; return { f, ...shape(s.w / f, s.h / f, true) }; }
+// A clear sheet's shadow, far below it.
+function fall(x, s, k) {
   x.save(); x.beginPath(); x.rect(-999, -999, 9999, 9999); x.roundRect?.(s.x, s.y, s.w, s.h, 14); x.clip('evenodd'); x.shadowColor = 'rgb(0 0 0/.6)'; x.shadowBlur = 70 * k; x.shadowOffsetY = 26 * k; x.fillStyle = '#000'; box(x, s.x + 4, s.y + 4, s.w - 8, s.h - 8, 14); x.fill(); x.restore();
-  const g = x.createLinearGradient(s.x, s.y, s.x + s.w, s.y + s.h * .4); for (const [p, a] of [[0, .22], [.3, .08], [.62, .13], [1, .06]]) g.addColorStop(p, white(a)); x.fillStyle = g; box(x, s.x, s.y, s.w, s.h, 14); x.fill(); x.lineWidth = 1.5; x.strokeStyle = white(.4); x.stroke();
-  for (const y of RINGS) { x.beginPath(); x.arc(s.ring === 'left' ? s.x + s.w * HOLE : s.x + s.w * (1 - HOLE), s.y + s.h * y, s.w * .012, 0, 7); x.fillStyle = 'rgb(6 7 11/.75)'; x.fill(); x.lineWidth = 1.6; x.strokeStyle = white(.7); x.stroke(); }
 }
-const RINGS = [.14, .5, .86], HOLE = .035;
-function rings(x, a, b) {
-  const from = a.x + a.w * (1 - HOLE), to = b.x + b.w * HOLE, up = (to - from) * .42;
-  for (const y of RINGS) for (const [ink, wide, down] of [['rgb(0 0 0/.35)', a.w * .013, a.w * .011], ['#eef1f4', a.w * .009, 0]]) { const t = a.y + a.h * y + down; x.beginPath(); x.moveTo(from, t); x.bezierCurveTo(from + up * .5, t - up, to - up * .5, t - up, to, t); x.lineWidth = wide; x.lineCap = 'round'; x.strokeStyle = ink; x.stroke(); }
+// The sheet: a lit edge, and holes one sees through.
+function sheet(x, s) {
+  const { f, m, hole } = metal(s), at = s.ring === 'left' ? s.x + m * f : s.x + s.w - m * f, r = hole * f / 2, holes = AT.map(q => s.y + s.h * (.5 - q));
+  const g = x.createLinearGradient(s.x, s.y, s.x + s.w, s.y + s.h * .4); for (const [p, a] of [[0, .22], [.3, .08], [.62, .13], [1, .06]]) g.addColorStop(p, white(a)); x.fillStyle = g; box(x, s.x, s.y, s.w, s.h, 14); for (const y of holes) { x.moveTo(at + r, y); x.arc(at, y, r, 0, 7); } x.fill('evenodd'); x.lineWidth = 1.5; x.strokeStyle = white(.4); box(x, s.x, s.y, s.w, s.h, 14); x.stroke();
+  x.lineWidth = Math.max(.8, r * .14); x.strokeStyle = white(.45); for (const y of holes) { x.beginPath(); x.arc(at, y, r, 0, 7); x.stroke(); }
 }
+// One half of the rings, over the middle between two pages.
+function ring(x, img, a, b) { const { f, side, rise } = metal(a); x.drawImage(img, (a.x + a.w + b.x) / 2 - side * f, a.y - rise * f, side * 2 * f, a.h + rise * 2 * f); }
 // Words on as many lines as they need, in the middle of a card without a picture.
 function wrapped(x, text, room) { const out = ['']; for (const w of text.split(' ')) { const t = out.at(-1) ? `${out.at(-1)} ${w}` : w; if (out.at(-1) && x.measureText(t).width > room) out.push(w); else out[out.length - 1] = t; } return out; }
 function nameless(x, c, l, t, w, h, r) {
   x.save(); x.fillStyle = night(.72); box(x, l, t, w, h, r); x.fill(); x.lineWidth = 1.4; x.strokeStyle = white(.4); x.stroke(); x.fillStyle = '#fff'; x.textAlign = 'center'; const s = w * .105, rows = []; x.font = `600 ${s}px ${TEXT}`; for (const v of wrapped(x, c.name, w * .84)) rows.push([v, 600]); x.font = `500 ${s * .86}px ${TEXT}`; for (const v of [...wrapped(x, c.set, w * .84), c.no]) if (v) rows.push([v, 500]);
   rows.forEach(([v, weight], i) => { x.font = `${weight} ${weight === 600 ? s : s * .86}px ${TEXT}`; x.fillText(v, l + w / 2, t + h / 2 + (i - (rows.length - 1) / 2) * s * 1.3 + s * .35, w * .9); }); x.restore();
 }
-// o: { shape, back, lack, cols, rows, pages: lists of cards, pics: card → picture, marks: whether missing cards are marked, light, title, more, said, part, site, crest }
+// rings: the pictures of what lies under the pages and over them. o: { shape, back, lack, cols, rows, pages: lists of cards, pics: card → picture, marks: whether missing cards are marked, light, title, more, said, part, site, crest }
 export function draw(cv, o) {
   let name; const p = plan({ shape: o.shape, cols: o.cols, rows: o.rows, pages: o.pages.length, name: (...room) => (name = fitName(o.title, ...room)).h, long: isLong(o.title), more: !!o.more, bar: o.part !== null }), k = SHARP, [w, h] = p.card, r = w * .046, all = o.pages.flat().map(c => o.pics.get(c)).filter(Boolean);
   if (cv.width !== p.w * k || cv.height !== p.h * k) { cv.width = p.w * k; cv.height = p.h * k; } const x = fine(cv.getContext('2d', { alpha: false })); x.setTransform(k, 0, 0, k, 0, 0); x.textBaseline = 'alphabetic'; x.textAlign = 'left';
   const first = p.sheets[0], last = p.sheets.at(-1); backdrop(x, p.w, p.h, o.back, o.light, all, [(first.x + last.x + last.w) / 2, first.y + (last.y + last.h - first.y) * .3]); grain(x, cv.width, cv.height);
+  for (const s of p.sheets) fall(x, s, k); const joined = o.rings && first.ring === 'right'; if (joined) ring(x, o.rings[0], first, last);
   p.sheets.forEach((s, i) => {
-    sheet(x, s, k);
+    sheet(x, s);
     s.cells.forEach(([l, t], j) => {
       const c = o.pages[i][j], e = w * .024; x.lineWidth = 1.2; x.strokeStyle = white(.22); x.fillStyle = white(.04); box(x, l - e, t - e, w + 2 * e, h + 2 * e, r + e * .5); x.fill(); x.stroke(); if (!c) return;
       const img = o.pics.get(c), lacks = o.marks && !owned(c), pale = lacks && o.lack === 'faded', gone = lacks && o.lack === 'none';
@@ -108,7 +113,7 @@ export function draw(cv, o) {
     // Light on the clear sheet.
     x.save(); box(x, s.x, s.y, s.w, s.h, 14); x.clip(); const g = x.createLinearGradient(s.x, s.y + s.h * .1, s.x + s.w, s.y + s.h * .1 + s.w * .45); for (const [q, a] of [[.3, 0], [.301, .1], [.44, .02], [.441, 0], [.49, 0], [.491, .06], [.54, .015], [.541, 0]]) g.addColorStop(q, white(a)); x.fillStyle = g; x.fillRect(s.x, s.y, s.w, s.h); x.restore();
   });
-  if (first.ring === 'right') rings(x, first, last);
+  if (joined) ring(x, o.rings[1], first, last);
   // The name: every line in the same light, as if it were one piece of foil.
   const n = p.name, mid = p.centered && !p.beside; x.save(); x.font = nameFont(name.size, name.at); x.fillStyle = foil(x, mid ? n.x + (n.w - name.width) / 2 : n.x, n.y, name.width, n.h); x.shadowColor = 'rgb(0 0 0/.5)'; x.shadowBlur = 24 * k; x.shadowOffsetY = 5 * k;
   name.lines.forEach((t, i) => { x.setTransform(k * name.pull, 0, 0, k, 0, 0); x.fillText(t, ((mid ? n.x + (n.w - name.wide[i]) / 2 : n.x) + name.ink[i]) / name.pull, n.y + name.up + i * name.size); }); x.restore();
@@ -126,7 +131,9 @@ export function draw(cv, o) {
 let api = null, panel = null, run = 0, made = null, shown = '', url = '', lost = [], side = 'both', done = Promise.resolve(null); // run counts up, so what's still loading for the last picture stops. made: what's on the canvas. done: the finished file
 const pics = new Map(); // card → { img, big }: kept while the panel is open
 const site = q => document.querySelector(`meta[name=${q}]`)?.content;
-let crest; const mark = () => crest ??= fetch(new URL('./icons/icon.svg', import.meta.url)).then(r => r.text()).then(async t => { const i = new Image(); i.src = `data:image/svg+xml,${encodeURIComponent(t.replace('<svg ', '<svg width="200" height="200" '))}`; await i.decode(); return i; }).catch(() => { crest = null; return null; }); // Firefox draws it only with a size
+// From SVG. Firefox draws it only with a size.
+const drawing = async svg => { const i = new Image(); i.src = address(svg); await i.decode(); return i; };
+let crest; const mark = () => crest ??= fetch(new URL('./icons/icon.svg', import.meta.url)).then(r => r.text()).then(t => drawing(t.replace('<svg ', '<svg width="200" height="200" '))).catch(() => { crest = null; return null; });
 // The open pages with cards on them, as [number from 1, cards]. A title page isn't one.
 function openPages() { const list = api.pages(), k = api.sides(), first = S.spread * k - (k === 2 ? 1 : 0); return Array.from({ length: k }, (_, i) => first + i).filter(i => list[i]?.some(Boolean)).map(i => [i + 1, list[i]]); }
 const chosen = open => open.length < 2 || side === 'both' ? open : [open[side === 'left' ? 0 : 1]];
@@ -140,8 +147,8 @@ async function each(list, n, f) { let i = 0; await Promise.all(Array.from({ leng
 // The dearest card on the page lights it, as in the binder.
 const lightOf = cards => { const c = [...cards].sort((x, y) => (y.price ?? 0) - (x.price ?? 0)).find(c => pics.get(c)); return c && { img: pics.get(c).img, full: borderless(c) }; };
 
-function paint(s, signs, crest) {
-  const o = { ...set, cols: S.cols, rows: S.rows, pages: s.on.map(([, l]) => l), pics: new Map(s.cards.flatMap(c => pics.has(c) ? [[c, pics.get(c).img]] : [])), marks: s.marks, light: lightOf(s.cards), title: s.title, more: s.more, said: s.said, part: s.part, site: site('domain') ?? site('site'), signs, crest };
+function paint(s, signs, crest, rings) {
+  const o = { ...set, cols: S.cols, rows: S.rows, pages: s.on.map(([, l]) => l), pics: new Map(s.cards.flatMap(c => pics.has(c) ? [[c, pics.get(c).img]] : [])), marks: s.marks, light: lightOf(s.cards), title: s.title, more: s.more, said: s.said, part: s.part, site: site('domain') ?? site('site'), signs, crest, rings };
   draw($('canvas', panel), o); made = s;
   for (const b of $$('[data-poster-set=back]', panel)) { const cv = $('canvas', b), w = 88; cv.width = cv.height = w; backdrop(cv.getContext('2d'), w, w, b.dataset.value, o.light, [...o.pics.values()], [w / 2, w * .45]); }
 }
@@ -151,12 +158,12 @@ async function make() {
   const [mark_] = await Promise.all([mark(), fonts(`${s.title} ${s.more} ${s.said}`)]), signs = new Map(); if (mine !== run) return done;
   if (S.prints) await Promise.all(s.cards.map(async c => { const keys = symbolsOf(c.variant).filter(k => !['plain', 'unlimited', 'holo'].includes(k)), i = keys.length && await picture(badgePicture(keys)); if (i) signs.set(c, i); }));
   // The small pictures are there already, as a rule: with them it shows at once. Then the large ones, where the small ones would look soft.
-  const p = plan({ shape: set.shape, cols: S.cols, rows: S.rows, pages: s.on.length, long: isLong(s.title), more: !!s.more, bar: s.part !== null }), big = p.card[0] * SHARP > 270, put = (c, i, big) => i && pics.set(c, { img: i, big });
-  await Promise.race([Promise.all(s.cards.map(async c => { if (!pics.has(c) && c.img) { const i = await picture(c.img); if (!pics.has(c)) put(c, i, false); } })), limit(400)]); if (mine !== run) return done; paint(s, signs, mark_);
+  const p = plan({ shape: set.shape, cols: S.cols, rows: S.rows, pages: s.on.length, long: isLong(s.title), more: !!s.more, bar: s.part !== null }), big = p.card[0] * SHARP > 270, page = p.sheets[0], m = metal(page), rings = page.ring === 'right' ? await Promise.all(halves(m, m.f * SHARP).map(drawing)).catch(() => null) : null, put = (c, i, big) => i && pics.set(c, { img: i, big });
+  await Promise.race([Promise.all(s.cards.map(async c => { if (!pics.has(c) && c.img) { const i = await picture(c.img); if (!pics.has(c)) put(c, i, false); } })), limit(400)]); if (mine !== run) return done; paint(s, signs, mark_, rings);
   const todo = s.cards.filter(c => c.img && !(pics.get(c) && (pics.get(c).big || !big))); let n = 0;
   await each(todo, 6, async c => { if (mine !== run) return; put(c, big && c.big && await find(c.big), true); if (!pics.has(c)) put(c, await picture(c.img), false); n++; if (mine === run && todo.length > 1) note(`Getting pictures: ${n} of ${todo.length}`, false, false); }); if (mine !== run) return done;
   for (const c of pics.keys()) { if (pics.size <= 40) break; if (!s.cards.includes(c)) pics.delete(c); }
-  lost = s.cards.filter(c => c.img && !pics.has(c)); if (todo.length) paint(s, signs, mark_);
+  lost = s.cards.filter(c => c.img && !pics.has(c)); if (todo.length) paint(s, signs, mark_, rings);
   const blob = await new Promise(r => $('canvas', panel).toBlob(r, 'image/jpeg', .92)); if (mine !== run) return done;
   URL.revokeObjectURL(url); url = URL.createObjectURL(blob); img.src = url; img.alt = `${s.title}, ${pagesSaid(s.on.map(([n]) => n))}. ${s.said}.`; await img.decode().catch(() => {}); if (mine !== run) return done; img.hidden = false; delete panel.dataset.busy;
   note(lost.length ? `${count(lost.length)} picture${lost.length > 1 ? 's' : ''} didn’t load, so ${lost.length > 1 ? 'those cards show' : 'that card shows'} only a name.` : hint, lost.length > 0, false); aloud(`${lost.length ? $('.note p', panel).textContent : 'The picture is ready.'} ${img.alt}`); return blob;
