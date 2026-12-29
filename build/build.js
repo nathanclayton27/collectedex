@@ -15,6 +15,7 @@ import { factFiles, loadFacts } from './facts.js';
 import { bar } from './bar.js';
 import { foilFiles, foilIndex, foilRooms, foilText } from './foilrooms.js';
 import { idsOnline, judge, lastGood, measure, raritiesOf, remarks } from './health.js';
+import { finderFiles } from './finder.js';
 import { drawings, fillPictures, loadOpenList } from './newsets.js';
 import { joinPictures } from './joined.js';
 import { doors, room, ROOM, roomsOf } from './doors.js';
@@ -259,6 +260,11 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
       const row = list && x && Object.entries(list).find(([sub]) => (CODE[sub] ?? '') === code)?.[1];
       if (row?.low || row?.mid) (x.lm ??= {})[code] = [row.low ?? null, row.mid ?? null];
     }
+    // "Which one is yours?": the questions that tell a card's versions apart, one file per set, and a mark on the cards that have some.
+    { const { files, left, here, gone } = finderFiles({ pockets, differs, hand: json('site/stamps.json'), known: { ...json('site/finder.json'), rooms: json('site/foilrooms.json') } }); const asked = new Set(Object.values(files).flatMap(Object.keys));
+      for (const [gid, cards] of Object.entries(files)) write(`data/finder/${gid}.json`, cards); for (const p of pockets) if (asked.has(p.grp)) ((facts[p.gid] ??= {})[p.pid] ??= {}).which = 1; log(`which one is yours: questions for ${asked.size} cards, none for ${left.length} with three versions or more`);
+      for (const [grp, why, l] of left) if (/^(doesn’t fit|two answers)/.test(why)) log(`  ${l[0].name} of ${l[0].set} (${grp}) ${why}`); if (here.length) log(`  in the catalog by now, so they can leave "missing" in site/finder.json: ${here.map(([p, name]) => `${p.name} of ${p.set}, ${name}`).join('; ')}`);
+      if (gone.length) log(`  site/finder.json speaks of versions that aren’t in the catalog today: ${gone.join(', ')}`); }
     for (const [gid, cards] of Object.entries(facts)) write(`data/facts/${gid}.json`, cards);
     // What the cards cost on earlier days, one small file per set, and the weeks that aren't in the project yet for a build that has lost them.
     for (const [file, data] of Object.entries(pastFiles({ pockets, past }))) write(file, data);

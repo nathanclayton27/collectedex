@@ -21,8 +21,12 @@ const VERSION_LABEL = [
   [/Countdown Calendar/, 'Countdown Calendar stamp'], [/Professor Program/, 'Professor Program stamp'], [/Battle Academy/, 'Battle Academy deck'],
   [/Trick or Trade/, 'Pikachu pumpkin stamp'], [/Alternate Art Promos/, 'Alternate art promo'],
 ];
-// Titles that leave out what tells the card apart.
-const TITLES = { 95964: 'Nidoran F', 85097: 'Eevee (Delta Species)' };
+// Titles that leave out what tells the card apart, or say it wrong.
+const TITLES = {
+  95964: 'Nidoran F', 85097: 'Eevee (Delta Species)',
+  // named after another event than their siblings, and their stamps say what the siblings' do (photos: pokecardvalues.co.uk, sets xy4, sm7 and pl3)
+  126183: 'Klefki - 66/119 (Pokemon League) [4th Place]', 174507: 'Magcargo - 24/168 (League Challenge) [3rd Place]', 262156: 'Garchomp C - 60/147 (Championship Promo)', 262158: 'Garchomp C - 60/147 (Championship Promo) [Staff]',
+};
 // Versions whose title says nothing, or only the set: the stamp or pattern they have. From TCGdex's list of printings and the cards listed right beside them; a Cosmos holo goes into site/finish.json.
 const LACKS = { 599652: 'Reverse Cosmos holo', 599653: 'Reverse Cosmos holo', 602872: 'Pokémon Horizons stamp', 602873: 'Pokémon Horizons stamp', 602876: 'Pokémon Horizons stamp', 694712: 'Gym Challenge stamp' };
 const TYPOS = { drowsee: 'drowzee', exeggcutor: 'exeggutor' };

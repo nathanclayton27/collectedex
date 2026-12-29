@@ -1,0 +1,39 @@
+/* "Which one is yours?" (finder.js), over the opened card */
+#card .finder{position:fixed;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px clamp(16px,4vw,64px) 18px;color:#fff;font:400 17px/1.4 var(--text);background:linear-gradient(rgb(12 74 82/.94),rgb(10 47 58/.97));
+  & :is(b,em,small,span){font-style:normal}
+  & .lineup{flex:none;display:flex;justify-content:center;gap:7px;height:84px;align-items:center;margin-bottom:4px;
+    & :is(img,i){width:clamp(20px,calc((100vw - 150px)/var(--all) - 7px),56px);aspect-ratio:63/88;border-radius:4.6%/3.3%;box-shadow:0 5px 10px rgb(0 0 0/.45);background:rgb(255 255 255/.14)} & .gone{display:none}}
+  & .ask{font:700 clamp(24px,2.5vw,34px)/1.1 var(--face);font-stretch:112%;text-align:center;text-wrap:balance;max-width:17em;margin:0;padding:0;outline:none}
+  & .how{margin:0;color:#d3f3ee;text-align:center;text-wrap:balance;max-width:46em;&:empty{display:none}}
+  & canvas{display:block;border-radius:4.6%/3.3%}
+  & .answers{--c:3;--gap:18px;display:flex;flex-wrap:wrap;justify-content:center;flex:1 0 auto;gap:18px var(--gap);width:100%;max-width:calc(var(--c)*250px);align-content:center;padding-block:8px;
+    &.k2{--c:2} &.k4{--c:4} &.k5{--c:5} &.k6{--c:6}
+    & > button{width:calc((100% - (var(--c) - 1)*var(--gap))/var(--c) - .1px);display:grid;gap:10px;justify-items:center;align-content:start;padding:0;background:none;color:#fff;font:600 17px/1.25 var(--text);text-align:center;text-wrap:balance;transition:translate .2s;
+      & canvas{width:min(100%,210px,34vh);aspect-ratio:63/88;box-shadow:0 10px 18px rgb(0 0 0/.45)}
+      & > i{display:grid;place-items:center;width:min(100%,210px,34vh);aspect-ratio:63/88;border-radius:12px;background:rgb(255 255 255/.12);font:700 64px/1 var(--face);font-stretch:112%;color:#d3f3ee}
+      & > .two{display:block;position:relative;overflow:hidden;box-shadow:0 10px 18px rgb(0 0 0/.45);& canvas{position:absolute;inset:0 auto 0 0;width:calc(50% - 1.5px);height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none;& + canvas{left:auto;right:0}}} /* laid over each other, not in rows: a canvas in a row makes it as high as its own pixels, and grows with every picture */}
+    &.near{max-width:calc(var(--c)*300px);& > button > :is(canvas,i,.two){width:min(100%,46vh);aspect-ratio:4/3;border-radius:12px} &.rows{max-width:calc(var(--c)*max(200px,30vh));& > button{font-size:16px} & > button > :is(canvas,i,.two){width:min(100%,24vh)}}}
+    &.all{max-width:1240px;& > button{width:210px;gap:4px;& canvas{width:min(100%,34vh);margin-bottom:6px} & em{font-weight:400} & small{color:#d3f3ee;font:400 15px/1.3 var(--text)}}}
+    &.lacks{& h3{width:100%;margin:0 0 2px;font:650 20px/1.2 var(--face);font-stretch:108%;text-align:center} & > button{width:170px} & > button canvas{width:min(100%,26vh)}}
+    &.one{display:grid;grid-template-columns:auto minmax(0,27em);justify-content:center;gap:14px 34px;align-items:center;max-width:none;& figure{margin:0;grid-row:1/6} & canvas{width:min(300px,38vh);aspect-ratio:63/88;box-shadow:0 16px 30px rgb(0 0 0/.55)}
+      & > :not(figure){grid-column:2} & > div{display:grid;gap:6px;justify-items:start} & p{margin:0;color:#d3f3ee}
+      & dl{display:grid;gap:1px;margin:0;border-radius:14px;overflow:hidden;& > div{display:grid;grid-template-columns:7.2em 1fr;gap:12px;padding:9px 14px;background:rgb(255 255 255/.1)}} & dt{color:#d3f3ee} & dd{margin:0;font-weight:600;text-wrap:pretty}
+      & .note{padding-left:14px;border-left:3px solid #7ff0d2;text-wrap:pretty} & .does{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+      & .name{font:800 clamp(24px,2.6vw,36px)/1.08 var(--face);font-stretch:112%;text-wrap:balance;background:linear-gradient(100deg,#ffb3d1,#ffe9a8 28%,#b9ffd9 50%,#9fdcff 72%,#d3b8ff);-webkit-background-clip:text;background-clip:text;color:#0000;padding-block:.06em}
+      & .cost{font:650 26px/1.2 var(--face);color:#fff;font-variant-numeric:tabular-nums}}}
+  & .moves{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%;padding-block:10px 4px;position:sticky;bottom:-18px;background:linear-gradient(rgb(10 47 58/0),rgb(10 47 58/.94) 14px)}
+  & .soft{display:inline-grid;place-items:center;min-height:46px;padding:0 22px;border-radius:99px;background:rgb(42 84 93/.96);color:#fff;font:600 16px/1 var(--text);text-decoration:none;box-shadow:0 4px 14px rgb(0 0 0/.25);&[hidden]{display:none} &:hover{background:rgb(58 106 116)}}
+  & .big-one{min-height:48px;padding:0 24px;border-radius:99px;background:#fff;color:#0b0d12;font:650 17px/1.15 var(--text);&[aria-pressed=true]{background:#7ff0d2}}
+  & .shut{position:fixed;left:14px;top:14px;z-index:1}
+  @media(hover:hover){& .answers:not(.one) > button:hover{translate:0 -4px}}
+  @media(prefers-reduced-motion:reduce){& .answers > button{transition:none;&:hover{translate:none}}}
+}
+@media(max-width:619px){#card .finder{gap:9px;padding:12px 14px 12px;font-size:16px;
+  & .lineup{height:58px;margin-left:44px;margin-right:0;gap:5px;& :is(img,i){width:clamp(14px,calc((100vw - 110px)/var(--all) - 5px),38px)}}
+  & .moves{bottom:-12px;gap:10px;& .soft{padding-inline:18px}} & .ask{font-size:24px} & .how{font-size:15px;line-height:1.3}
+  & .answers{--gap:10px;gap:14px 10px;& > button{font-size:15px;gap:7px}
+    &.k5{--c:3} &.k4{--c:2} &.k4 > button > :is(canvas,i,.two){width:min(100%,24vh)}
+    &.near{max-width:none;&:is(.k3,.k4,.k5,.k6){--c:2} & > button > :is(canvas,i,.two){width:100%}}
+    &.all{& > button{width:calc(50% - 5px)} & canvas{width:min(100%,30vh)}} &.lacks > button{width:calc(33.3% - 8px);& canvas{width:100%}}
+    &.one{display:flex;flex-wrap:wrap;gap:12px 16px;& > :not(figure,figure + div){flex:0 0 100%} & figure + div{flex:1 1 0;min-width:0} &.under > figure + div{flex:0 0 100%} /* with large text the name goes under the picture (finder.js), and a word that's still too long is broken */ & canvas{width:min(132px,34vw,26vh)} & .name{font-size:clamp(16px,4.9vw,22px)} &.under .name{overflow-wrap:break-word;max-width:100%} & .cost{font-size:22px} & dl > div{grid-template-columns:minmax(5.6em,min-content) 1fr;padding:8px 12px} & .does{justify-content:center}}
+    & > button > i{font-size:44px}}}}

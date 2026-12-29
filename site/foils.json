@@ -221,6 +221,17 @@
       "shows": "a gallery: prereleases of Destined Rivals, shop cards, set stamps, the calendar of 2025"
      }
     ]
+   },
+   {
+    "title": "Colress’s Tenacity 57 with the gym stamp from Asia",
+    "look": "The same dots in the picture and in the gray border.",
+    "where": "picture and gray border",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards (product 688892)"
+     }
+    ]
    }
   ],
   "league-logo": [
@@ -238,6 +249,12 @@
       "shows": "TCGplayer’s photo of Bulbasaur 1, Pokémon Day 2026 (product 678169)"
      }
     ]
+   },
+   {
+    "title": "Trainers among them: Super Rod 188, Buddy-Buddy Poffin 144, Festival Grounds 149 and others",
+    "look": "The same, with the logo behind the text and no tiles. Seen only on Pokémon and on the Trainers of the International Championships.",
+    "where": "all but the picture",
+    "sure": "none"
    }
   ],
   "label-cosmos": [
@@ -4172,6 +4189,17 @@
       "shows": "Corviknight and Snorlax with the logo of their set, Sandaconda from GameStop: “Cosmos”"
      }
     ]
+   },
+   {
+    "title": "Rainbow Energy of the League",
+    "look": "Cosmos.",
+    "where": "picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards (product 125567)"
+     }
+    ]
    }
   ],
   "stamped-tinsel": [
@@ -4234,6 +4262,17 @@
      {
       "url": "https://pokumon.com",
       "shows": "“Line” for Hisuian Zoroark 76 and Dragonite 131 with the logo of the set and from the shops, and for the three starters of the Galar Collection"
+     }
+    ]
+   },
+   {
+    "title": "Hisuian Typhlosion 52 from GameStop",
+    "look": "Line, as in the set.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards (product 274412)"
      }
     ]
    }
@@ -4394,6 +4433,17 @@
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/Miscellaneous_Promotional_cards_(TCG)",
       "shows": "crosshatch until the season of 2015 to 2016, then mirror for BREAKthrough, then the usual reverse holo"
+     }
+    ]
+   },
+   {
+    "title": "Ninja Boy 103 of the League Cup and Pokémon Ranger 104 of the Regional Championships, Steam Siege",
+    "look": "Smooth, in upright bands, without the Poké Balls that Misty’s Determination of BREAKpoint has.",
+    "where": "all but the picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards (products 129721, 174430, 174494)"
      }
     ]
    }
@@ -4562,6 +4612,17 @@
       "shows": "Pidove’s table: “Reverse cosmos” for both, and Top 8, Top 4, Finalist and Champion for Rosa’s Encouragement"
      }
     ]
+   },
+   {
+    "title": "Friends in Paldea 109 of the Professor Program",
+    "look": "Cosmos, with the tiles of the set printed over it.",
+    "where": "all but the picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards (product 670606)"
+     }
+    ]
    }
   ],
   "xy-smooth-ex": [
@@ -4580,6 +4641,33 @@
       "shows": "counts 72 smooth (“glossy”) XY promos, which only works out with these six, and names five with grooves, all with an “a” in the number"
      }
     ]
+   }
+  ],
+  "championship-logo": [
+   {
+    "title": "Trainers of the International Championships, 2017 to 2024",
+    "look": "Smooth foil with a large Play! Pokémon logo behind the text, gray and red, that shows in any light. No signs or tiles of the set.",
+    "where": "all but the picture",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards: Ultra Ball 135 (products 170346, 170347, 588122), Choice Band 121A (247302), Quick Ball 237 (278684, 718147), Ultra Ball 150 (531465, 557101), Nest Ball 181 (557104 to 557107)"
+     },
+     {
+      "url": "https://pokumon.com/card/oceania-championships-pokemon-communication-152a-181-international-championships-oceania-special-print",
+      "shows": "photos of Pokémon Communication 152a with and without STAFF; “Mirror, Reverse”"
+     },
+     {
+      "url": "https://images.pokemontcg.io/sm2/121a_hires.png",
+      "shows": "a scan of Choice Band 121a, North America"
+     }
+    ]
+   },
+   {
+    "title": "Buddy-Buddy Poffin 144 of the International Championships",
+    "look": "Drawn like the others. The logo is on every picture of it, but nobody has shown a photo of the foil.",
+    "where": "all but the picture",
+    "sure": "none"
    }
   ]
  }

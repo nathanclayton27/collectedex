@@ -17,6 +17,7 @@
 const numbers = list => { const s = new Set(); for (const x of list.split(' ')) { const [a, b = a] = x.split('-').map(Number); for (let i = a; i <= b; i++) s.add(i); } return s; };
 const EX = /\b(EX|V)\b/, BASIC = ['basic-energy'], NOT_V = /^(?!.*\b(V|VMAX|VSTAR|GX)\b)/;
 const NOW = { from: 202303, print: 'holo' }, SV_EX = / ex\b/, NOT_EX = /^(?!.* ex\b)/, NOT_BW = /^(?!.*(Black White|Classic Collection))/;
+const INTERNATIONALS = /(North America|Latin America|Europe|Oceania)( International)? Championship/i;
 const PRIZE = /^(?!.*prerelease).*(league|championship|champion|\bplace\b|winner|finalist|staff|\btop \d|professor|player reward)/i;
 const XYSM = { from: 201402, before: 202001 }, XYSM_HOLO = { ...XYSM, print: 'holo' }, SM = { from: 201612, before: 202001 };
 const SWSH = { from: 202001, before: 202303, print: 'holo' };
@@ -83,13 +84,13 @@ export const KINDS = [
   ['unproven', 'sheen', { among: among({ [BLACK_WHITE]: '43', 'HGSS Promos': '14' }) }], // Landorus has a full picture, glossy says one list and textured the other. Lapras is in no list
   ['promos-2003-2010', 'cosmos', { print: 'holo', set: /^(Nintendo|Diamond & Pearl|HGSS|Pikachu World Collection) Promos$/ }],
   // ── versions of set cards from prereleases, leagues, shops and boxes, one by one ──
-  ['stamped-cosmos', 'cosmos', { ...PICTURE, apart: true, among: among({ 'Ruby & Sapphire': '93 94', Sandstorm: '1 93', Dragon: '15 19 98-100', 'POP Series 1': '3', 'HeartGold SoulSilver': '28', Undaunted: '17', 'Darkness Ablaze': '156', 'Vivid Voltage': '131', 'Battle Styles': '82' }), version: /^(?!.*(EB Games|Play! Pok))/i }],
+  ['stamped-cosmos', 'cosmos', { ...PICTURE, apart: true, among: among({ 'Ruby & Sapphire': '93 94', Sandstorm: '1 93', Dragon: '15 19 98-100', 'POP Series 1': '3', 'HeartGold SoulSilver': '28', Undaunted: '17', 'Darkness Ablaze': '156', 'Vivid Voltage': '131', 'Battle Styles': '82' }), version: /^(?!.*(EB Games|Play! Pok))/i }], ['stamped-cosmos', 'cosmos', { id: [125567] }], // the last is the League's Rainbow Energy (photo)
   ['stamped-tinsel', 'tinsel', { ...PICTURE, among: among({ 'Black & White': '25', 'Emerging Powers': '53', 'Noble Victories': '43', 'Next Destinies': '12' }), version: /prerelease/i }],
   ['stamped-sheen', 'sheen', { ...PICTURE, apart: true, among: among({ 'XY Base Set': '17 86', 'Phantom Forces': '95' }) }], ['stamped-sheen', 'sheen', { ...PICTURE, among: among({ Evolutions: '11 34 51 53 59' }), version: /prerelease|league/i }],
   ['battle-arena', 'sheen', { print: 'holo', set: /^Alternate Art Promos$/, code: /^(92A\/108|98A\/122|107A\/122|146A\/162)$/ }], ['battle-arena', 'sheen', { print: 'holo', tag: BASIC, set: /^Deck Exclusives$/, version: /2013/ }], // Trainers and Energy cards from the decks of 2014 to 2016
   ['kalos-starter', 'sheen', { ...PICTURE, set: /^Kalos Starter Set$/ }], // of November 2013, already with the holo of 2014
   ['stamped-web', 'web', { ...PICTURE, apart: true, among: among({ 'Guardians Rising': '8 15', 'Burning Shadows': '18 19' }) }],
-  ['stamped-line', 'line', { ...PICTURE, apart: true, among: among({ 'Sword & Shield Base Set': '11 31 55', 'Lost Origin': '76', 'Silver Tempest': '131' }), version: /^(?!.*Play! Pok)/ }],
+  ['stamped-line', 'line', { ...PICTURE, apart: true, among: among({ 'Sword & Shield Base Set': '11 31 55', 'Lost Origin': '76', 'Silver Tempest': '131' }), version: /^(?!.*Play! Pok)/ }], ['stamped-line', 'line', { id: [274412] }], // the last is Hisuian Typhlosion 52 from GameStop (photo)
   ['stamped-mirage', 'mirage', { ...PICTURE, set: /^Paldea Evolved$/, version: /collector chest/i }],
   ['calendar', 'cosmos', { ...PICTURE, version: /holiday calendar/i }],
   ['trick-or-trade', 'mirage', { ...PICTURE, version: /pumpkin/i, since: 515000 }], ['trick-or-trade-2022', 'line', { ...PICTURE, version: /pumpkin/i }], // the older cards of 2023's packs, too, have the foil of 2023
@@ -109,7 +110,7 @@ export const KINDS = [
   // ── reverse holos ──
   ['best-of-game', 'cosmos', { print: 'reverse', set: /^Best of (Promos|Game)$/i }],
   ['unproven', 'plain', { print: 'reverse', set: /^League & Championship Cards$/, before: 200900 }],
-  ['league-mirror', 'mirror', { print: 'reverse', version: /league|championship/i, among: among({ 'Dark Explorers': '94', 'Boundaries Crossed': '134', 'Plasma Storm': '120', 'Legendary Treasures': '109', 'Kalos Starter Set': '34 36 39', BREAKthrough: '78 101-103 138 145' }) }],
+  ['league-mirror', 'mirror', { print: 'reverse', version: /league|championship/i, among: among({ 'Dark Explorers': '94', 'Boundaries Crossed': '134', 'Plasma Storm': '120', 'Legendary Treasures': '109', 'Kalos Starter Set': '34 36 39', BREAKthrough: '78 101-103 138 145', 'Steam Siege': '103 104' }) }],
   ['stamped-plasma', 'crosshatch', { print: 'reverse', set: /^Plasma Freeze$/, no: numbers('106'), version: /Play! Pok/ }],
   ['league-prizes', 'crosshatch', { print: 'reverse', from: 200711, before: 201501, version: PRIZE }], // from autumn 2015 on they have the reverse holo of their set
   ['ancient-trait', 'mirror', { print: 'reverse', trait: 1 }], // only around the picture
@@ -118,8 +119,9 @@ export const KINDS = [
   ['rotom', 'ice', { print: 'reverse', set: /^Rising Rivals$/, code: /^RT\d/ }], ['pop9-raichu', 'ice', { print: 'reverse', set: /^POP Series 9$/, no: numbers('3') }],
   ['nintendo-reverse', 'rainbow', { print: 'reverse', set: /^Nintendo Promos$/ }], // also Scizor 10, from the time of the little energy symbols
   ['energy-holo', 'symbols', { print: 'reverse', set: /^Black & White$/, version: /^Energy holo/i }], // three from a set of 2012, with that year's reverse holo
-  ['league-logo', 'plain', { print: 'reverse', from: 202303, pokemon: true, version: /^League promo|^Pokémon Day 2026$/i }], // the Play! Pokémon logo is in the foil behind the text (web/stamps.js draws it)
-  ['professor-cosmos', 'cosmos', { print: 'reverse', version: /professor|\b(top \d|finalist|champion)\b/i, among: among({ 'Twilight Masquerade': '146', 'Perfect Order': '84' }) }], // the set's tiles or nothing is printed on it
+  ['league-logo', 'plain', { print: 'reverse', from: 202303, version: /^League promo|^Pokémon Day 2026$/i }], // the Play! Pokémon logo is in the foil behind the text (web/stamps.js draws it), and nothing else
+  ['championship-logo', 'mirror', { print: 'reverse', from: 201702, before: 202303, pokemon: false, version: INTERNATIONALS }], ['championship-logo', 'plain', { print: 'reverse', from: 202303, before: 202503, pokemon: false, version: INTERNATIONALS }], // the same on the Trainers of the International Championships (photos of 14), also on Choice Band 121A and Pokémon Communication 152A, whose lists say 2021 and 2020
+  ['professor-cosmos', 'cosmos', { print: 'reverse', version: /professor|\b(top \d|finalist|champion|staff)\b/i, among: among({ 'Twilight Masquerade': '146', 'Prismatic Evolutions': '109', 'Perfect Order': '84' }) }], // the set's tiles or nothing is printed on it
   ['paradox', 'mirror', { print: 'reverse', is: 'paradox' }], // Ancient and Future cards have rock layers and pixels printed there, and no symbols in the foil
   ['reverse-me', 'plain', { print: 'reverse', from: 202509 }],
   ['reverse-sv-late', 'tiles', { print: 'reverse', from: 202409 }],

@@ -106,6 +106,27 @@ Where on a card the foil is follows from set, rarity and printing (`web/foil.js`
 - A new set gets into the rooms by itself, with the kind of its cards. A new kind needs a line there, or it isn't shown.
 - `tells` has a sentence for every pattern of `foilkinds.js`; the test says when one is missing.
 
+## Which one is yours?
+
+The questions on an opened card (“Is there a stamp on it?”, “Where does it shine?”) are worked out with every build for every card with three versions or more (`build/finder.js`), from the version’s name, its drawn stamp and its foil. The build walks every way through them, and checks that every answer is false for all versions it isn’t given to. A card with a version nobody can be certain about gets no button; the log says how many have one, and names those that don’t fit together (“two answers”: the shop’s name for a version says less than what’s on the card, see `TITLES` in `build/catalog.js`). `site/finder.json` holds what somebody has looked at:
+
+| Entry | What it is |
+| --- | --- |
+| `until` | The last month whose cards somebody has held or seen in photos. Newer sets are only asked about stamps and whether they shine at all. Look at a holo and a reverse holo of the new set, then raise it: `202703` |
+| `pairs` | Two patterns that may be asked about in one question, because somebody has seen them next to each other, and where. In alphabetical order: `"cosmos\|tiles"` |
+| `plain`, `foil` | A kind of version with no stamp (`plain`), or whose foil our table has right (`foil`), and how we know |
+| `out` | A card that shouldn’t have the button: `"1367-62-85776": "why"` |
+| `same` | Versions that look the same, and the sentence that says how they differ |
+| `missing` | Versions that exist and that TCGplayer’s list doesn’t have, under the id of the version whose scan can stand for them: `{ "name": "Europe Championships · Staff", "from": "https://…" }`. With `say` and `keys` for what one reads on it if we can’t draw it, or `other: true` for a stamp nobody has shown us. They get the answer that’s true for them, and it ends on “This site doesn’t have yours yet.” Once the catalog has one it’s left out, and the log says that the entry can go |
+| `base` | Base Set’s prints, by their name here: shadow beside the picture (`shadow`, Pokémon only), red cheeks (`red`), and the year right before “Nintendo” in the small print (`year`, for Trainers and Energy cards, which never had a shadow: “©1995, 96, 98 Nintendo” on Unlimited ones, “©1995, 96, 98, 99 Nintendo” on Shadowless and 1st Edition ones, read on the scans of all 33) |
+| `notes` | A sentence at the end, for versions that only shops list |
+| `prize` | Prize Pack cards for which TCGplayer’s “Holofoil” or “Normal” isn’t what Pokémon’s own lists say |
+| `maybe` | Stamps that may be on a version, too, as far as anybody has shown |
+
+TCGplayer’s printings come and go with its list of prices, and an id’s ending with them (718145, 718145-n). An entry stays with its version then; the log names entries whose version isn’t in the catalog (“speaks of versions that aren’t in the catalog today”).
+
+The words for each pattern are those of the foil room (`site/foilrooms.json`). `test/finder.test.js` checks 80 real cards. Where a stamp is looked for depends on what a card is (its tags `trainer`, `basic-energy`, `special-energy`), never on its name: a Booster Energy Capsule is a Trainer. The finder’s pictures show the foil stronger than the binders do (`loudOf` in `web/finder-foil.js`), so that one can see in a small picture where it is. On a whole card the light lies where it's foil (`litAt` in `web/finderplan.js`): a plain mirror without light on it looks like a card that isn't foil.
+
 ## Past prices
 
 A market price for every printing: one for every day of the last month, and one a week for the time before that.

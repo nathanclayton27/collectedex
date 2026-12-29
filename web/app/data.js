@@ -137,6 +137,8 @@ async function withOwn(b) {
 }
 // Just these cards, without the index, for a page that shows only a few (case.js).
 export const fewCards = async ids => ids.length ? (await fetchIds(ids)).map(p => toCard(p)) : [];
+// These cards, from what's been loaded or from their sets' files: every version of a card, whatever the binder shows (finder.js).
+export async function cardsWith(ids, b) { const need = ids.filter(id => !byId.has(id)); if (need.length) for (const p of await fetchIds(need)) toCard(p, b); return ids.map(id => byId.get(id)); }
 async function fetchCards(b, era) {
   if (b.ids) { const ids = b.ids(), key = ids.join(); if (b.got?.key !== key) b.got = { key, cards: fetchIds(ids) }; const mine = b.got; try { return (await mine.cards).map(c => toCard(c, b)); } catch (e) { if (b.got === mine) b.got = null; throw e; } } // it's opened twice when the page starts with it
   if (!b.large) { const f = await file(b.file), { cards, line } = b.part ? { cards: f[b.part] } : f; if (line) b.members = line; return cards.map(c => toCard(c, b)); }

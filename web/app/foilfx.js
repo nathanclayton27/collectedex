@@ -183,7 +183,14 @@ export const FOILFX = `
   #ifdef GEM
   uniform vec4 gem;
   #endif
+  #ifdef LOUD
+  uniform vec2 loud; // as at the end of foiled
+  #define fxSay step(1.05, loud.x) // 1 where a small picture has to say which ball or symbol it is: less glitter on the small balls, so that one sees the M, and a darker mirror around the large ones
+  #else
+  #define fxSay 0.
+  #endif
   uniform float gild, stampColor, masked; uniform vec4 fxa, stampBox, mark; uniform sampler2D signs, stamp;
+  float fxSilver = 1.; // where the silver of loud lies on a dark card (parallel): only on the ball
   vec3 fxTop = vec3(0.); // light of what's pressed on top of the ink: that shines everywhere, also where the print is solid
   float fxHalf = 0.; // how much of the bare foil in the right half of Ancient and Future cards is here (foilAt)
   float fxK = 1., fxW; // screen pixels to one of the card's, for soft edges; the card's width in screen pixels
@@ -336,7 +343,11 @@ ${Object.entries(ART).map(([key, { draw, grit = 0, tint = .5, words = 0, over = 
     // The printing over foil is thin: also where it's dark, some light comes back. Most where only the Pokémon is foil: scans show it black, but in the hand it lights up.
     lit += F * (masked > 1.995 ? .42 : .17 * (1. - words)) * (1. - lit) * (1. - .6 * L);
     fxLast(c, u, F, lit, m);
+    #ifdef LOUD // small pictures that have to show where the foil is ("Which one is yours?"): x how much more of it, y silver on dark cards, below 0 gray on white ones
+    lit -= c; c += m * (max(lit, 0.) * loud.x + min(lit, 0.)); c = clamp(c + m * loud.y * (loud.y > 0. ? fxSilver * (1. - c) : c), 0., 1.);
+    #else
     c = mix(c, lit, m);
+    #endif
     { vec3 T = min(fxTop * pool, vec3(.95)); float t = max(T.r, max(T.g, T.b)); c = (1. - (1. - c) * (1. - T)) * (1. - (t - T) * white * .45); }
     #ifdef FXMORE
     float gold = fxLit(h.x * .35 + h.y * .3 + u.x * .9, 1.);

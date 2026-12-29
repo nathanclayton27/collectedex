@@ -1,0 +1,753 @@
+{
+ "about": "What “Which one is yours?” may ask about, for build/finder.js. until: sets of a later month aren’t asked where they shine and how, until somebody has looked at one. pairs: two patterns somebody has seen next to each other, with where. plain: parts of a version’s name that show nowhere on the card. foil: parts of a name for which the foil of our own table is right. where: an id and where it shines (no, pic, not, all). seen: which of the newest set. out: cards without the button, and why. same: cards of which two versions look the same, [[[ids], sentence]]. missing: versions that exist and that the catalog this site is made from doesn’t have, by a version whose scan can stand for them: their name as it would be here, who says so, what one reads on it if we can’t draw it (say), or other: a stamp nobody has shown us. A version leaves this list by itself once the catalog has it (the build says so). maybe: stamps that may be on a version, too, as far as anybody has shown. notes: something to say about a version once it’s found. base: Base Set’s prints, by their name here: a shadow beside the picture, red cheeks. prize: TCGplayer’s printing of a Prize Pack card says for certain whether it’s foil, but for these. Evidence in EVIDENCE.md of prep/build28/finder.",
+ "until": 202611,
+ "seen": "The newest set looked at is Delta Reign of November 2026: the reverse holo of Kyogre 26 (images.scrydex.com, me6-26rh) shines all around the picture like those of the sets before it.",
+ "pairs": {
+  "master|poke": "Pictures of Eevee 74 of Prismatic Evolutions with both patterns (images.scrydex.com, sv8pt5-74pb and -74mb): the same large ball, on the Master Ball an M and two bumps on top. The same two of Black Bolt, small and many (zsv10pt5-45pb, -12mb).",
+  "master-many|poke-many": "Drilbur 45 and Victini 12 of Black Bolt (images.scrydex.com, zsv10pt5-45pb and -12mb), photo of an English Pawniard 64 with Poké Balls (elitefourum.com 55785, post 152).",
+  "energy|poke": "Erika’s Oddish 1 of Ascended Heroes with both (me2pt5-1erh, -1pb).",
+  "energy|friend": "Photo of Pikachu 55 of Ascended Heroes with both (elitefourum.com, album 35), Chikorita 8 (me2pt5-8fb).",
+  "energy|love": "Wurmple 11 of Ascended Heroes (me2pt5-11lb).",
+  "energy|quick": "Grubbin 17 of Ascended Heroes (me2pt5-17qb).",
+  "dusk|energy": "Sneasel 44 of Ascended Heroes (me2pt5-44db).",
+  "energy|rocket": "Team Rocket’s Tarountula 18 of Ascended Heroes (me2pt5-18rrh).",
+  "cosmos|mirage": "Photos of Pikachu 62 of Paldea Evolved with level rainbow bands and of promo 24 with cosmos (prep/foil3/sv/evidence: album31, cos-growl).",
+  "cosmos|sheen": "Photos of Jirachi of Roaring Skies (sheen) and of cosmos of the same years (prep/foil3/xysm).",
+  "cosmos|line": "Photos of Cresselia and Beedrill of Chilling Reign (lines) and of cosmos (prep/foil3/swsh, sv).",
+  "cosmos|tinsel": "Photos of Snivy of Black & White, close (tinsel), and of cosmos (prep/foil3/dpbw, old).",
+  "cosmos|web": "Photos of Popplio SM39 and Uxie of Unbroken Bonds (web) and of cosmos (prep/foil3/xysm).",
+  "cosmos|ice": "Photo of Ninetales 7 of HeartGold & SoulSilver with cracked ice, and of cosmos (prep/foil3/dpbw, old).",
+  "ice|tinsel": "Photos of Ninetales 7 (ice) and Snivy (tinsel), prep/foil3/dpbw.",
+  "ice|web": "Photos of Ninetales 7 (ice) and Popplio SM39 (web), prep/foil3/dpbw and xysm.",
+  "line|mirage": "Photos of Dondozo 61 and Arboliva with lines and of Pikachu 62 with level bands (prep/foil3/sv).",
+  "cosmos|energies": "Photos of Claydol, Sealeo and others of Hidden Legends with energy symbols, and of cosmos (prep/foil3/old).",
+  "cosmos|tiles": "Photo of Costco’s Pikachu 25 of 151 beside the regular reverse holo (album31): both have tiles, so the answers are “dots” and “no dots”.",
+  "chevron|cosmos": "As with tiles: the answers are “dots” and “no dots”.",
+  "sequin|web": "Photo of a McDonald’s card of 2018 with sequin flakes and of Popplio SM39 with web (prep/foil3/xysm); two articles name General Mills’ foil sequin.",
+  "cosmos|sequin": "The same photo, and photos of cosmos.",
+  "ice|sequin": "The same photo, and Ninetales 7 with cracked ice.",
+  "cosmos|starlight": "Scans of Charizard and Machamp of Base Set (stars with sharp points) and photos of the bare old cosmos foil (prep/foil3/old)."
+ },
+ "plain": {
+  "Prerelease kit exclusive": "Bulbapedia on the prerelease kits of Sun & Moon, Burning Shadows and Ultra Prism: “exclusive Non Holofoils of cards which were only released as Holofoils”; no stamp is mentioned or on any picture.",
+  "Battle Arena deck exclusive": "Bulbapedia on BREAKthrough: “Non Holo, Battle Arena Deck exclusive”.",
+  "General Mills promo": "Photos of the four cards of 2019: no stamp.",
+  "Costco exclusive": "Photo of Pikachu 25 of 151 (album31): no stamp.",
+  "Black dot error": "CGC on its favorite Base Set variants, Bulbapedia’s list of error cards and Elite Fourum’s guide to misprints of Base Set agree: a print of the Unlimited card with a small ink dot over the “t” in “Nintendo”."
+ },
+ "foil": {
+  "Prerelease kit exclusive": "as above: not foil",
+  "Battle Arena deck exclusive": "as above: not foil",
+  "General Mills promo": "pokemasterstcg.com and folio.fyi, each for itself: General Mills’ cards have sequin foil.",
+  "Black dot error": "as above: the Unlimited holo"
+ },
+ "looks": {},
+ "doubt": [],
+ "where": {},
+ "first": [
+  "126209-n"
+ ],
+ "out": {},
+ "same": {
+  "604-4-42382": [
+   [
+    [
+     "42382-h",
+     "657516-h"
+    ],
+    "The difference is a small black dot at the foot of the card, over the “t” in “Nintendo”. Tap yours."
+   ]
+  ]
+ },
+ "missing": {
+  "96879": [
+   {
+    "name": "Champion",
+    "from": "https://goldin.co/item/2012-pokemon-black-star-promos-worlds-12-champion-bw50-tropical-beach61xwm and https://folio.fyi/blog/pokemon-worlds-promo-cards"
+   }
+  ],
+  "718145": [
+   {
+    "name": "Champion",
+    "from": "https://www.elitefourum.com/t/professor-program-promos-master-set-list/46115 and Bulbapedia on Twilight Masquerade"
+   },
+   {
+    "name": "Staff",
+    "from": "https://www.elitefourum.com/t/professor-program-promos-master-set-list/46115 and Bulbapedia on Twilight Masquerade"
+   }
+  ],
+  "735420": [
+   {
+    "name": "Master Ball League · Judge",
+    "say": "“Master Ball League” and “JUDGE”",
+    "keys": [
+     "ballleague:MASTER",
+     "judge"
+    ],
+    "from": "https://www.pkmn.gg/series/mega-evolution/ascended-heroes"
+   }
+  ],
+  "658744-h": [
+   {
+    "name": "Europe International Championship · Staff",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/temporal-forces/144 and https://x.com/playpokemon/status/1893367344723861996"
+   },
+   {
+    "name": "Europe International Championship · Top 8",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/temporal-forces/144 and https://x.com/playpokemon/status/1893367344723861996"
+   },
+   {
+    "name": "Europe International Championship · Champion",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/temporal-forces/144 and https://x.com/playpokemon/status/1893367344723861996"
+   }
+  ],
+  "638138-r": [
+   {
+    "name": "North America International Championship · Top 8",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/temporal-forces/144"
+   },
+   {
+    "name": "North America International Championship · Champion",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/temporal-forces/144"
+   }
+  ],
+  "588122-r": [
+   {
+    "name": "Europe Championships · Staff",
+    "from": "https://www.pkmn.gg/series/sun-moon/sun-moon, https://pokecardvalues.co.uk/cards/ultra-ball-135-149-reverse-holo-staff-europe-championships-sun-moon/sm1-135-3-77/ and Bulbapedia on Sun & Moon"
+   },
+   {
+    "name": "Europe Championships · Top 8",
+    "from": "https://www.pkmn.gg/series/sun-moon/sun-moon, https://pokecardvalues.co.uk/cards/ultra-ball-135-149-reverse-holo-staff-europe-championships-sun-moon/sm1-135-3-77/ and Bulbapedia on Sun & Moon"
+   },
+   {
+    "name": "Europe Championships · Champion",
+    "from": "https://www.pkmn.gg/series/sun-moon/sun-moon, https://pokecardvalues.co.uk/cards/ultra-ball-135-149-reverse-holo-staff-europe-championships-sun-moon/sm1-135-3-77/ and Bulbapedia on Sun & Moon"
+   },
+   {
+    "name": "Oceania Championships",
+    "from": "https://www.pkmn.gg/series/sun-moon/sun-moon, https://pokecardvalues.co.uk/cards/ultra-ball-135-149-reverse-holo-staff-europe-championships-sun-moon/sm1-135-3-77/ and Bulbapedia on Sun & Moon"
+   },
+   {
+    "name": "Oceania Championships · Staff",
+    "from": "https://www.pkmn.gg/series/sun-moon/sun-moon, https://pokecardvalues.co.uk/cards/ultra-ball-135-149-reverse-holo-staff-europe-championships-sun-moon/sm1-135-3-77/ and Bulbapedia on Sun & Moon"
+   },
+   {
+    "name": "Oceania Championships · Top 8",
+    "from": "https://www.pkmn.gg/series/sun-moon/sun-moon, https://pokecardvalues.co.uk/cards/ultra-ball-135-149-reverse-holo-staff-europe-championships-sun-moon/sm1-135-3-77/ and Bulbapedia on Sun & Moon"
+   },
+   {
+    "name": "Oceania Championships · Champion",
+    "from": "https://www.pkmn.gg/series/sun-moon/sun-moon, https://pokecardvalues.co.uk/cards/ultra-ball-135-149-reverse-holo-staff-europe-championships-sun-moon/sm1-135-3-77/ and Bulbapedia on Sun & Moon"
+   }
+  ],
+  "170346-r": [
+   {
+    "name": "North America Championships · Top 8",
+    "from": "https://www.pkmn.gg/series/sun-moon/sun-moon"
+   },
+   {
+    "name": "North America Championships · Champion",
+    "from": "https://www.pkmn.gg/series/sun-moon/sun-moon"
+   }
+  ],
+  "531465-h": [
+   {
+    "name": "Europe Championships",
+    "from": "https://www.pkmn.gg/series/sword-shield/brilliant-stars/150 and Bulbapedia on Brilliant Stars"
+   },
+   {
+    "name": "Europe Championships · Staff",
+    "from": "https://www.pkmn.gg/series/sword-shield/brilliant-stars/150 and Bulbapedia on Brilliant Stars"
+   },
+   {
+    "name": "Europe Championships · Top 8",
+    "from": "https://www.pkmn.gg/series/sword-shield/brilliant-stars/150 and Bulbapedia on Brilliant Stars"
+   },
+   {
+    "name": "Europe Championships · Champion",
+    "from": "https://www.pkmn.gg/series/sword-shield/brilliant-stars/150 and Bulbapedia on Brilliant Stars"
+   },
+   {
+    "name": "Oceania Championships",
+    "from": "https://www.pkmn.gg/series/sword-shield/brilliant-stars/150 and Bulbapedia on Brilliant Stars"
+   },
+   {
+    "name": "Oceania Championships · Staff",
+    "from": "https://www.pkmn.gg/series/sword-shield/brilliant-stars/150 and Bulbapedia on Brilliant Stars"
+   },
+   {
+    "name": "Oceania Championships · Top 8",
+    "from": "https://www.pkmn.gg/series/sword-shield/brilliant-stars/150 and Bulbapedia on Brilliant Stars"
+   },
+   {
+    "name": "Oceania Championships · Champion",
+    "from": "https://www.pkmn.gg/series/sword-shield/brilliant-stars/150 and Bulbapedia on Brilliant Stars"
+   },
+   {
+    "name": "North America Championships · Top 8",
+    "from": "https://www.pkmn.gg/series/sword-shield/brilliant-stars/150 and Bulbapedia on Brilliant Stars"
+   },
+   {
+    "name": "North America Championships · Champion",
+    "from": "https://www.pkmn.gg/series/sword-shield/brilliant-stars/150 and Bulbapedia on Brilliant Stars"
+   }
+  ],
+  "557104-r": [
+   {
+    "name": "Europe Championships · Top 8",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   },
+   {
+    "name": "Europe Championships · Champion",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   }
+  ],
+  "557106-r": [
+   {
+    "name": "North America Championships · Top 8",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   },
+   {
+    "name": "North America Championships · Champion",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   }
+  ],
+  "251202-r": [
+   {
+    "name": "Championship Series · Staff",
+    "from": "https://www.pokecardvalues.co.uk/sets/bw3/noble-victories/?q=escavalier and collexy.com on Black & White"
+   }
+  ],
+  "615010-r": [
+   {
+    "name": "Regional Championships · Staff",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/twilight-masquerade"
+   }
+  ],
+  "677796-r": [
+   {
+    "name": "Regional Championships · Staff",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/destined-rivals"
+   }
+  ],
+  "211977-r": [
+   {
+    "name": "Regional Championships",
+    "from": "https://www.pokecardvalues.co.uk/sets/bw5/dark-explorers/?q=vaporeon (photo), collexy.com and Bulbapedia"
+   },
+   {
+    "name": "Regional Championships · Staff",
+    "from": "https://www.pokecardvalues.co.uk/sets/bw5/dark-explorers/?q=vaporeon (photo), collexy.com and Bulbapedia"
+   }
+  ],
+  "557102-r": [
+   {
+    "name": "Champion · 2023",
+    "from": "https://magicmadhouse.co.uk/pokemon-crown-zenith-131-159-friends-in-sinnoh-professor-program-cup-promo-champion and Bulbapedia on Crown Zenith"
+   },
+   {
+    "name": "Top 8 · 2023",
+    "from": "https://magicmadhouse.co.uk/pokemon-crown-zenith-131-159-friends-in-sinnoh-professor-program-cup-promo-champion and Bulbapedia on Crown Zenith"
+   }
+  ],
+  "86536-n": [
+   {
+    "name": "Cracked Ice holo",
+    "from": "https://www.pokecardvalues.co.uk/sets/bw1/black-white/?q=krokorok (photo) and collexy.com"
+   }
+  ],
+  "153280-h": [
+   {
+    "name": "20th Anniversary",
+    "from": "https://www.pokecardvalues.co.uk/sets/g1/generations/, collexy.com and Bulbapedia on Generations"
+   }
+  ],
+  "144669-h": [
+   {
+    "name": "20th Anniversary",
+    "from": "https://www.pokecardvalues.co.uk/sets/g1/generations/, collexy.com and Bulbapedia on Generations"
+   }
+  ],
+  "136645-h": [
+   {
+    "name": "20th Anniversary",
+    "from": "https://www.pokecardvalues.co.uk/sets/g1/generations/, collexy.com and Bulbapedia on Generations"
+   }
+  ],
+  "684356-r": [
+   {
+    "name": "Asia Promo stamp",
+    "say": "“Asia Promo”",
+    "from": "https://www.pkmn.gg/series/mega-evolution/perfect-order"
+   }
+  ],
+  "684411-r": [
+   {
+    "name": "Asia Promo stamp",
+    "say": "“Asia Promo”",
+    "from": "https://www.pkmn.gg/series/mega-evolution/perfect-order"
+   }
+  ],
+  "662161-r": [
+   {
+    "name": "Asia Promo stamp",
+    "say": "“Asia Promo”",
+    "from": "https://www.pkmn.gg/series/mega-evolution/phantasmal-flames"
+   }
+  ],
+  "662229-r": [
+   {
+    "name": "Asia Promo stamp",
+    "say": "“Asia Promo”",
+    "from": "https://www.pkmn.gg/series/mega-evolution/phantasmal-flames"
+   }
+  ],
+  "623577-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/journey-together"
+   }
+  ],
+  "623576-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/journey-together"
+   }
+  ],
+  "509670-h": [
+   {
+    "name": "Great Ball League",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/obsidian-flames"
+   }
+  ],
+  "509781-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/obsidian-flames"
+   }
+  ],
+  "497471-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   }
+  ],
+  "497544-r": [
+   {
+    "name": "Philippines Championships · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   }
+  ],
+  "497472-h": [
+   {
+    "name": "Singapore Championships · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   },
+   {
+    "name": "Malaysia Championships · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   },
+   {
+    "name": "Philippines Championships · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   },
+   {
+    "name": "Singapore Regional League · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   },
+   {
+    "name": "Philippines Regional League · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   }
+  ],
+  "497482-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   }
+  ],
+  "497512-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   }
+  ],
+  "497541-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   }
+  ],
+  "497545-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   }
+  ],
+  "497557-r": [
+   {
+    "name": "Singapore Regional League · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   },
+   {
+    "name": "Philippines Regional League · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   }
+  ],
+  "497560-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   }
+  ],
+  "497562-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/paldea-evolved"
+   }
+  ],
+  "488071-r": [
+   {
+    "name": "Malaysia Championships · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   },
+   {
+    "name": "Singapore Championships · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   },
+   {
+    "name": "Philippines Championships · 2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   },
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   }
+  ],
+  "475417-r": [
+   {
+    "name": "Beginner’s Session",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   }
+  ],
+  "475418-r": [
+   {
+    "name": "Beginner’s Session",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   }
+  ],
+  "475419-r": [
+   {
+    "name": "Beginner’s Session",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   }
+  ],
+  "488007-r": [
+   {
+    "name": "Southeast Asia promo",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/scarlet-violet"
+   }
+  ],
+  "610359-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/prismatic-evolutions"
+   }
+  ],
+  "610441-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/prismatic-evolutions"
+   }
+  ],
+  "560330-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/shrouded-fable"
+   }
+  ],
+  "560372-r": [
+   {
+    "name": "Great Ball League",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/shrouded-fable"
+   }
+  ],
+  "567344-r": [
+   {
+    "name": "Premier Ball League · Cosmos holo",
+    "from": "https://dextcg.com/cards/sv7-118 and https://www.pokecardvalues.co.uk/sets/sv7/stellar-crown/?q=rotom (photo)"
+   },
+   {
+    "name": "Premier Ball League · Judge",
+    "say": "“Premier Ball League” and “JUDGE”",
+    "keys": [
+     "ballleague:PREMIER",
+     "judge"
+    ],
+    "from": "https://dextcg.com/cards/sv7-118 and https://www.pokecardvalues.co.uk/sets/sv7/stellar-crown/?q=rotom (photo)"
+   }
+  ],
+  "567384-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/stellar-crown"
+   }
+  ],
+  "567390-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/stellar-crown"
+   }
+  ],
+  "567394-r": [
+   {
+    "name": "Asia Championship Series · 2023–2024",
+    "other": 1,
+    "from": "https://www.pkmn.gg/series/scarlet-violet/stellar-crown"
+   }
+  ],
+  "589993-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/surging-sparks"
+   }
+  ],
+  "589907-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/surging-sparks"
+   }
+  ],
+  "589961-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/surging-sparks"
+   }
+  ],
+  "590076-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/surging-sparks"
+   },
+   {
+    "name": "Great Ball League",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/surging-sparks"
+   }
+  ],
+  "542659-r": [
+   {
+    "name": "Gym stamp (Asia)",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/temporal-forces/144"
+   },
+   {
+    "name": "Master Ball League",
+    "from": "https://www.pkmn.gg/series/scarlet-violet/temporal-forces/144"
+   },
+   {
+    "name": "Master Ball League · Judge",
+    "say": "“Master Ball League” and “JUDGE”",
+    "keys": [
+     "ballleague:MASTER",
+     "judge"
+    ],
+    "from": "https://www.pkmn.gg/series/scarlet-violet/temporal-forces/144"
+   }
+  ],
+  "654395-h": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "704816-h": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "693457-n": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "704777-h": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "693495-h": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "675960-h": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "704785-h": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "704792-h": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "660411-n": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "693563-h": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "654427-h": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "684323-n": [
+   {
+    "name": "Play! Pokémon stamp",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "704837-n": [
+   {
+    "name": "Play! Pokémon stamp · Non-holo",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   },
+   {
+    "name": "Play! Pokémon stamp · Holo",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "693506-h": [
+   {
+    "name": "Play! Pokémon stamp · Non-holo",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   },
+   {
+    "name": "Play! Pokémon stamp · Holo",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "704841-h": [
+   {
+    "name": "Play! Pokémon stamp · Non-holo",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   },
+   {
+    "name": "Play! Pokémon stamp · Holo",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "654468-n": [
+   {
+    "name": "Play! Pokémon stamp · Holo",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ],
+  "684332-n": [
+   {
+    "name": "Play! Pokémon stamp · Non-holo",
+    "from": "Pokémon’s list of Prize Pack Series Ten (1 January 2027), linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603"
+   }
+  ]
+ },
+ "maybe": {},
+ "base": {
+  "Unlimited": {
+   "shadow": 1,
+   "red": 0,
+   "year": "98"
+  },
+  "Shadowless": {
+   "shadow": 0,
+   "red": 0,
+   "year": "99"
+  },
+  "1st Edition": {
+   "shadow": 0,
+   "red": 0,
+   "year": "99"
+  },
+  "Shadowless · Red cheeks": {
+   "shadow": 0,
+   "red": 1
+  },
+  "1st Edition · Red cheeks": {
+   "shadow": 0,
+   "red": 1
+  },
+  "E3 stamp": {
+   "shadow": 1,
+   "red": 0
+  },
+  "E3 stamp · Red cheeks": {
+   "shadow": 0,
+   "red": 1
+  },
+  "PokéTour 1999": {
+   "shadow": 1,
+   "red": 0
+  },
+  "Black dot error": {
+   "shadow": 1,
+   "red": 0
+  },
+  "1st Edition (deck exclusive)": {
+   "shadow": 1,
+   "red": 0
+  }
+ },
+ "notes": {
+  "476083-n": "Shops list this version. Pokémon’s own list of Prize Pack cards only has the one with foil.",
+  "476099-n": "Shops list this version. Pokémon’s own list of Prize Pack cards only has the one with foil.",
+  "476096-h": "Shops list this version. Pokémon’s own list of Prize Pack cards only has the one without foil.",
+  "476133-h": "Shops list this version. Pokémon’s own list of Prize Pack cards only has the one without foil.",
+  "520718-h": "Shops list this version. Pokémon’s own list of Prize Pack cards only has the one without foil.",
+  "44424-uh": "On most prints the foil is missing in a small box at the top left of the picture. Late Unlimited prints have it there. This site counts both as Unlimited."
+ },
+ "prize": {
+  "not": [
+   "476083-n",
+   "476099-n",
+   "476096-h",
+   "476133-h",
+   "520718-h",
+   "704455-n",
+   "671323-n"
+  ],
+  "from": "757 cards of the ten official check lists (pokemon.com, linked at https://www.elitefourum.com/t/list-of-play-pokemon-prize-pack-cards/38603) beside TCGplayer’s printings, December 2026"
+ }
+}

@@ -268,16 +268,16 @@ export const ART = {
       if (fxa.y < .5) {
         float y = (u.y - .803) / .1967 + .5, row = floor(y), x = (u.x - .204) / .1985 + .5, col = floor(x), s = mod(col + row, 2.) > .5 ? .1938 : .1143, w = clamp(105. / (s * fxW), .08, .5); // the small ones are .59 as large
         vec2 q = vec2(fract(x) - .5, .5 - fract(y)) * vec2(.1985, .1967) / s, T = texture2D(signs, .5 + clamp(q, -.5, .5)).rg * step(max(abs(q.x), abs(q.y)), .47); float line = smoothstep(.5 - w, .5 + w, T.r), top = smoothstep(.5 - w, .5 + w, T.g) * (1. - line) * mix(.30 + .60 * fxH(floor(u * 330.) + 3.), .60, clamp(330. / fxW * 1.6 - .4, 0., 1.));
-        float l = .34 + .66 * exp(-2.6 * dot(H, H)) * (.72 + .28 * fxLit(col * .37 + row * .21 + H.x * .6, 1.)), k = line + .55 * top; vec3 hu = mix(vec3(1.), fxSpec(H.y * 1.1 + H.x * .7 + .06 * col), .42);
+        float l = .34 + .66 * exp(-2.6 * dot(H, H)) * (.72 + .28 * fxLit(col * .37 + row * .21 + H.x * .6, 1.)), k = line + .55 * top * (1. - .75 * fxSay); vec3 hu = mix(vec3(1.), fxSpec(H.y * 1.1 + H.x * .7 + .06 * col), .42);
         F = vec3(.07) + (.10 + .16 * fxLit(H.y * .5 + H.x * .4 + .1, 1.)) * mix(vec3(1.), fxSpec(H.y * .8 + H.x * .5), .5) * (1. - k) + k * l * .95 * hu; fxTop = k * l * .34 * hu; tone = mix(.82, 1.12, k);
       } else if (fxa.y < 1.5) {
         vec2 q = (u - vec2(.5, .949)) / .5043; float w = clamp(105. / (.5043 * fxW), .08, .5), sign = smoothstep(.5 - w, .5 + w, texture2D(signs, .5 + clamp(vec2(q.x, -q.y), -.5, .5)).r), ink = abs(fxa.x - 13.) < .5 ? sign : fxDown(.2203 + .7 / fxW, .2203 - .7 / fxW, .5043 * length(q)) * (1. - sign), l = fxLit(H.x * .4 + H.y * .4 + .1, 1.);
-        F = (vec3(.03) + (.06 + .30 * l) * mix(vec3(1.), fxSpec(H.y * .8 + H.x * .5), .4) + fxLevels(u, H, .62) * .42) * (1. - .88 * ink); tone = mix(.73, 1.10, ink); // the disc: dull in the light, and lighter than the mirror around it where there is none
+        F = (vec3(.03) + (.06 + .30 * l) * mix(vec3(1.), fxSpec(H.y * .8 + H.x * .5), .4) + fxLevels(u, H, .62) * .42) * (1. - .88 * ink) * (1. - .6 * fxSay); tone = mix(.73 - .34 * fxSay, 1.10, ink); fxSilver = ink; // the disc: dull in the light, and lighter than the mirror around it where there is none
       } else {
         vec2 at = vec2(u.x, 1. - u.y * .7159); vec3 T = texture2D(signs, at).rgb; vec2 d = T.gb * 2. - 1.; float w = clamp(210. / fxW, .08, .5), ball = smoothstep(.5 - w, .5 + w, T.r), box = step(.058, u.x) * step(u.x, .937) * step(.70, u.y) * step(u.y, 1.1975);
         float turn = .4 + 2.4 * H.x + 1.9 * H.y, l = .5 + .5 * dot(d, vec2(cos(turn), sin(turn))), way = .5 * atan(d.y, d.x), hair = mix(.5 + .5 * cos(6.2832 * dot(u, vec2(cos(way), sin(way))) * 165.), .5, clamp(165. / fxW * 2.6 - .35, 0., 1.)), s = fxLit(H.y * .5 + H.x * .35 + .1, 1.); // which way a facet's grooves run says when it lights up
         F = (.05 + (.06 + .50 * l * (.35 + .65 * s)) * (.80 + .40 * hair) * (1. - .45 * box) * mix(vec3(1.), fxSpec(H.y * .9 + H.x * .6 + .35 * l), .62)) * (1. - ball) + ball * (.08 + .34 * fxLit(H.x * .5 + H.y * .6 + .35, 1.)) * mix(vec3(1.), fxSpec(H.y * .7), .3);
-        tone = mix(.74 + .12 * l, .95, ball) + .17 * texture2D(signs, at, 2.5).r; } // the picture of these cards has the ball in it already, darker and blurred: that's made up for
+        tone = mix(.74 + .12 * l - .34 * fxSay, .95, ball) + .17 * texture2D(signs, at, 2.5).r; fxSilver = ball; } // the picture of these cards has the ball in it already, darker and blurred: that's made up for
     ` },
 
   // etched, with the stripes of its time on top

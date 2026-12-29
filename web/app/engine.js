@@ -547,8 +547,13 @@ function fillCard(c) {
   import('../past.js').then(m => S.card === c.id && m.cardPast($('.past', dlg), c, index.home.asOf.slice(0, 10))).catch(e => console.warn(e)); // the line of its past prices
   if (c.foil) import('../foilname.js').then(m => S.card === c.id && m.foilName(c, $('.foil-name', dlg), () => S.card === c.id && $('.foil-name', dlg))).catch(e => console.warn(e)); // which foil it has, with a way to the foil room
   // Artist, flavor text and today's listings come from a file of their own.
-  if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); } });
+  if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); offerFinder(c); } }); else offerFinder(c);
 }
+// "Which one is yours?", on cards whose versions can be told apart by looking (build/finder.js). It lies over the card like the whole picture, and has the same place in the history.
+const WHICH = '<button type="button" class="which-one" data-which aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 4.500h-3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6"/><path d="M8.500 3.500h10a1 1 0 0 1 1 1v6"/><circle cx="14.800" cy="14.800" r="4"/><path d="M17.800 17.800L21 21"/></svg>Which one is yours?</button>';
+let finder; const overCard = () => joinedOpen() || !!finder?.finding(), closeOver = () => { closeJoined(); return finder?.closeFinder(); };
+const offerFinder = c => { const el = $('.yours', dlg); if (el && c.facts?.which) el.innerHTML = WHICH; };
+async function findMine(el) { const c = byId.get(S.card); try { finder ??= await import('../finder.js'); if (await finder.openFinder(c, el, () => enter({ card: true, joined: true, ...(more && { more }), ...besides() }), { owned, mark, report }) === 'lost') say('That didn’t load. Please try again.'); } catch (e) { console.warn(e); say('That didn’t load. Please try again.'); } }
 // The place the card came from, if it's in view.
 export const home = id => hiddenOpen() ? tileOf(id) : [...$$('.pocket[data-card],.list [data-card]', app), ...$$('.fanned', app)].find(p => p.dataset.card === id && p.offsetParent);
 
@@ -574,7 +579,7 @@ function leaveHidden(popped, all) {
   if (!hiddenOpen()) return; const got = shutHidden(); if (!popped) { ignore++; history.back(); }
   if (all) { redraw(() => setPrizes(true)); say('They’re in your binders now. My collection has the setting to hide them again.', 7000); } else if (got) redraw(() => narrow(S.b)); // one that's someone's own now has its pocket
 }
-const unjoin = () => { if (joinedOpen()) { closeJoined(); goBack(1); } };
+const unjoin = () => { if (overCard()) { const mine = closeOver(); goBack(1); if (mine) turnTo(mine, 1); } };
 // ── the sheet of an opened card, on a phone ── Prices, shops and everything else that isn't needed at once. popped: the browser has gone back already.
 let more = false;
 function pullUp(on, popped) {
@@ -585,9 +590,9 @@ function pullUp(on, popped) {
 function pulled() { dlg.classList.toggle('pulled', more); const s = $('.more', dlg); if (s) s.inert = !more; for (const x of $$(':scope > :is(.close,.prev,.next,.layout),.pull', dlg)) x.inert = more; $('.pull', dlg)?.setAttribute('aria-expanded', more); }
 // After the card has been drawn: a version that's chosen is in view, and the sheet follows the finger.
 function reach() { pulled(); const now = $('.others [aria-current]', dlg), row = now?.parentNode; if (row) row.scrollLeft = now.offsetLeft - (row.clientWidth - now.offsetWidth) / 2; sheets().then(m => { const s = $('.more', dlg); if (s && !s.led) { s.led = true; m?.follow(s, { up: [$('.pull', dlg), $('.layout', dlg)], open: () => more, set: pullUp }); } }); }
-slim.addEventListener?.('change', function again() { if (!dlg.open || !S.card) return; if (S.busy) { soon(again); return; } pullUp(false); closeJoined(); fillCard(byId.get(S.card)); });
+slim.addEventListener?.('change', function again() { if (!dlg.open || !S.card) return; if (S.busy) { soon(again); return; } pullUp(false); closeOver(); fillCard(byId.get(S.card)); });
 async function closeCard(popped) {
-  if (!dlg.open) return; closeJoined(); if (S.busy) return new Promise(done => soon(() => closeCard(popped).then(done))); S.busy = true;
+  if (!dlg.open) return; closeOver(); if (S.busy) return new Promise(done => soon(() => closeCard(popped).then(done))); S.busy = true;
   if (!popped) goBack(ours); if (more) { more = false; pulled(); }
   const c = byId.get(S.card); if (!c) { dlg.close(); S.card = null; S.busy = false; return; }
   const p = home(c.id); if (hiddenOpen()) p?.scrollIntoView({ block: 'nearest' }); const rect = p?.querySelector('img,.nopic')?.getBoundingClientRect();
@@ -654,7 +659,9 @@ document.addEventListener('click', e => {
   const at = q => e.target.closest?.(q); let el;
   if ((e.ctrlKey || e.metaKey || e.shiftKey) && at('a[data-open]')) return; // a new tab or window
   if (at('[data-unjoin]')) unjoin();
+  else if (at('.finder')) return; // its answers are finder.js's
   else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el, () => enter({ card: true, joined: true, ...(more && { more }), ...besides() }));
+  else if (el = at('[data-which]')) findMine(el);
   else if (el = at('[data-frames]')) showFrames(el.dataset.frames === '1');
   // From the picture to one of its cards: the open card closes first.
   else if (el = at('.joined [data-open]')) { const { open: key, in: set, no } = el.dataset, here = S.b.cards.find(c => c.no === no && index.sets.find(s => s.slug === set)?.groups.includes(c.gid)); if (here) { unjoin(); turnTo(here, S.b.cards.indexOf(here) > S.b.cards.findIndex(c => c.id === S.card) ? 1 : -1); } else closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' }, [set, no])); }
@@ -707,8 +714,8 @@ document.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const arrow = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
   // Escape here, not with 'cancel': the second time, Chrome doesn't let anybody keep a dialog open.
-  if (dlg.open && e.key === 'Escape' && (joinedOpen() || more)) { e.preventDefault(); if (joinedOpen()) unjoin(); else pullUp(false); return; }
-  if (dlg.open) { if (arrow && !joinedOpen()) { e.preventDefault(); stepCard(arrow); } return; }
+  if (dlg.open && e.key === 'Escape' && (overCard() || more)) { e.preventDefault(); if (overCard()) unjoin(); else pullUp(false); return; }
+  if (dlg.open) { if (arrow && !overCard()) { e.preventDefault(); stepCard(arrow); } return; }
   if (hiddenOpen()) return;
   if (e.key === 'Escape' && !e.target.closest?.('#seek') && (e.target.closest?.('.hits') || (e.target === app || e.target === document.body) && $('.hits:not([hidden])', app))) { e.preventDefault(); const q = $('#q', app); q.value = ''; q.focus(); q.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.id === 'q' && e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; e.target.dispatchEvent(new Event('input', { bubbles: true })); return; }
@@ -717,7 +724,7 @@ document.addEventListener('keydown', e => {
   else look.key(e);
 });
 document.addEventListener('cancel', e => { if (isHidden(e.target)) { e.preventDefault(); leaveHidden(); } }, true);
-dlg.addEventListener('cancel', e => { e.preventDefault(); if (joinedOpen()) unjoin(); else if (more) pullUp(false); else closeCard(); });
+dlg.addEventListener('cancel', e => { e.preventDefault(); if (overCard()) unjoin(); else if (more) pullUp(false); else closeCard(); });
 function agree() {
   if (S.busy) { soon(agree); return; }
   if (kit?.optionsOpen() && !history.state?.options) { hideOptions(true); return; }
@@ -728,7 +735,7 @@ function agree() {
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
-addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = deep(history.state); if (joinedOpen() && !history.state?.joined) { closeJoined(); if (history.state?.card) return; } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop(); agree(); });
+addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } if (S.view === 'home' && !history.state?.search && $('.hits:not([hidden])', app)) endSearch(); ours = deep(history.state); if (overCard() && !history.state?.joined) { const mine = closeOver(); if (history.state?.card) { if (mine) turnTo(mine, 1); return; } } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop(); agree(); });
 // Reloaded with a card or the print panel open: their entries lead nowhere now.
 { const s = history.state, n = deep(s) + !!s?.paper + !!s?.hidden + !!s?.options; if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }
 // A reload keeps the place too.
