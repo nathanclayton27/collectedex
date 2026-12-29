@@ -49,9 +49,9 @@ function dated(was, is, now) {
 }
 let asked = false; const holdOn = () => { if (asked || /Firefox/.test(globalThis.navigator?.userAgent)) return; asked = true; try { navigator.storage?.persist?.()?.catch(() => {}); } catch {} };
 function listOf(key, days) {
-  let mine = new Set(), kept = true; // kept: false when the last change couldn't be saved, so what's stored is older than this
+  let mine = new Set(), kept = true, seen; // seen: the text the list was read from last: thousands of cards aren't taken apart again for every letter in the search. kept: false when the last change couldn't be saved, so what's stored is older than this
   // Read again before every change, so two open tabs don't undo each other's ticks.
-  const read = () => { if (kept) try { const l = JSON.parse(store.get(key)); if (Array.isArray(l)) mine = new Set(nowOf(l.filter(x => typeof x === 'string'))); } catch {} return mine; }, save = () => { kept = store.set(key, JSON.stringify([...mine])); if (mine.size) holdOn(); };
+  const read = () => { if (kept) try { const text = store.get(key); if (text === seen) return mine; const l = JSON.parse(text); seen = text; if (Array.isArray(l)) mine = new Set(nowOf(l.filter(x => typeof x === 'string'))); } catch {} return mine; }, save = () => { seen = undefined; kept = store.set(key, JSON.stringify([...mine])); if (mine.size) holdOn(); };
   const put = (c, on) => { if (on) mine.add(saved(c)[0]); else for (const id of saved(c)) mine.delete(id); };
   return {
     list: () => [...read()],

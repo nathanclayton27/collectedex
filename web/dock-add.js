@@ -1,13 +1,13 @@
-// Add cards above the bar (places.js opens it): "Add cards by number" (numbers.js) as it is on My collection, on whatever page one is. That page stays, and learns of the new cards at once.
+// Add cards above the bar (places.js opens it): the part of My collection for it (numbers.js), on whatever page one is. That page stays, and learns of the new cards at once.
 // On My collection it's the page's own section that comes up here and goes back when it's closed.
 import { lazy, style } from './get.js';
 import { badge } from './app/symbols.js';
 import { numbers } from './numbers.js';
 import { getJson, have, read, store, wish } from './pages.js';
 
-const HTML = `<section id="numbers" class="card">
- <h2>Add cards by number</h2>
- <p class="sub">Pick the set, then type the numbers on your cards or tap them. For a reverse holo, put an r after the number.</p>
+const HTML = `<section id="numbers" class="card" data-how="any">
+ <div class="n-top"><h2>Add cards</h2><div id="how" class="seg" role="group" aria-label="Add cards"><button type="button" data-from="any" aria-pressed="true">From any set</button><button type="button" data-from="set" aria-pressed="false">From one set</button></div></div>
+ <div id="any"></div>
  <form><label class="pickset"><span class="sr">Set</span><select disabled><option>Loading…</option></select></label>
   <input id="nos" placeholder="25 173 25r 175 to 178" aria-label="Card numbers" aria-describedby="lit" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
   <button class="big" id="add" disabled>Add cards</button></form>
@@ -36,10 +36,10 @@ export async function open(dialog) {
     box.addEventListener('click', e => { const a = e.target.closest('.whole'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); const set = box.querySelector('select').value, to = own ? 'collection#numbers' : `collection?set=${encodeURIComponent(set)}#numbers`; if (!own) { location.replace(to); return; } addEventListener('popstate', () => setTimeout(() => { location.hash = '#numbers'; }, 0), { once: true }); history.back(); });
   }
   await styles; if (history.state?.add !== true || box.open) return;
-  if (own) { sheet = own; spot = document.createComment('numbers'); own.replaceWith(spot); box.prepend(own); }
+  const slug = setHere(); if (own) { sheet = own; spot = document.createComment('numbers'); own.replaceWith(spot); box.prepend(own); }
   else if (!sheet) {
-    const slug = setHere(); if (slug) store.set('binder-numbers', slug); box.insertAdjacentHTML('afterbegin', HTML); sheet = box.querySelector('#numbers');
-    const by = numbers(sheet, { file, some, usd, esc, have, wish, store, changed: tell, badge, prints: on => { if (on != null) { store.set('binder-prints', JSON.stringify(on)); if (document.getElementById('app')) lazy(() => import('./app/engine.js')).then(e => e.fromAccount(['settings'])).catch(console.warn); } return read('prints', true) !== false; } }); sheet.redraw = by.draw;
-  } else { const slug = setHere(), pick = sheet.querySelector('select'); have.list(); if (slug && pick.value !== slug && [...pick.options].some(o => o.value === slug)) { pick.value = slug; pick.dispatchEvent(new Event('change', { bubbles: true })); } else sheet.redraw(); }
-  box.fit?.(); box.show(); sheet.querySelector('#nos').focus({ preventScroll: true });
+    if (slug) store.set('binder-numbers', slug); box.insertAdjacentHTML('afterbegin', HTML); sheet = box.querySelector('#numbers');
+    numbers(sheet, { file, some, usd, esc, have, wish, store, changed: tell, badge, prints: on => { if (on != null) { store.set('binder-prints', JSON.stringify(on)); if (document.getElementById('app')) lazy(() => import('./app/engine.js')).then(e => e.fromAccount(['settings'])).catch(console.warn); } return read('prints', true) !== false; } });
+  } else { have.list(); sheet.adds.draw(); }
+  if (!own) sheet.adds.from(slug); box.fit?.(); box.show(); sheet.adds.open(); sheet.adds.focus();
 }

@@ -43,7 +43,7 @@ async function draw() {
   if (then.from && Math.abs(then.change) >= .01) $('#sum').insertAdjacentHTML('beforeend', `<small>${then.change > 0 ? 'Up' : 'Down'} ${usd(Math.abs(then.change))} since ${new Date(`${then.from}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small>`);
   doors(now.best.slice(0, 5).map(b => b.id), now.dex[0], now.pokemon.map(p => p.key.slice(2)));
   const up = then.from && Math.abs(then.change) >= .01; part('value', worthOf = { usd: usd(t.value), cards: t.versions, more, change: up ? `${then.change > 0 ? 'up' : 'down'} ${usd(Math.abs(then.change))}` : '', near: nearest() });
-  tiles(); eras(); fan(); if (!chosen) stand(); earlier(all.asOf.slice(0, 10), shelves.sets);
+  tiles(); eras(); fan(); if (!chosen) stand(); earlier(all.asOf.slice(0, 10), shelves.sets); nearCards().catch(e => console.warn(e));
 }
 let worthOf = null;
 // The ways to the display case and the wall: as tiles, and large on the page "Show them off".
@@ -82,7 +82,13 @@ async function wishes(ids) {
   part('wishes', { n: ids.length, usd: usd(w.value), imgs: first.map(b => cards.find(c => c.id === b.id)?.img).filter(Boolean).map(address) });
   $('#want').innerHTML = first.map(b => cards.find(c => c.id === b.id)).filter(Boolean).map(c => `<a href="./?wish=all">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(marked(address(c.img), c.st))}" alt="">` : '<i class="no"></i>'}<b>${esc((c.no && c.name.endsWith(` ${c.no.split('/')[0]}`) ? c.name.slice(0, -c.no.split('/')[0].length - 1) : c.name).replace(/ Prism Star$/, ' ◇').replace(/ Star(?= δ$|$)/, ' ★'))}</b><span>${esc(c.set)}${c.no || c.variant ? `<br>${esc([c.pn ?? c.no, (c.variant ?? '').replace('Reverse Holo', 'Reverse holo')].filter(Boolean).join(' · '))}` : ''}<br>${c.price ? usd(c.price) : 'No price'}</span></a>`).join('');
 }
-const nearest = () => { const l = now[{ p: 'pokemon', dex: 'dex' }[near] ?? 'sets'], x = l.find(x => x.have < x.cards) ?? l[0]; return x && { name: x.name, have: x.have, cards: x.cards, dex: near === 'dex' }; };
+const nearest = () => { const l = now[{ p: 'pokemon', dex: 'dex' }[near] ?? 'sets'], x = l.find(x => x.have < x.cards) ?? l[0]; return x && { key: x.key, name: x.name, have: x.have, cards: x.cards, dex: near === 'dex' }; };
+// Its tile shows three of the cards that are still missing. Only where the tile has room for them.
+const roomy = matchMedia('(min-width:560px)'); roomy.addEventListener('change', () => nearCards());
+async function nearCards() {
+  const x = now && nearest(); if (!x || !roomy.matches) return; const { ids, missing } = now.few(x.key, 6), { cardsWith } = await lazy(() => import('./findcards.js')), by = new Map((await cardsWith(ids)).map(c => [c.id, c]));
+  if (now && nearest().key === x.key) part('nearly', { imgs: ids.map(id => by.get(id)?.img).filter(Boolean).slice(0, 3), missing });
+}
 function tiles() {
   const list = now[{ p: 'pokemon', dex: 'dex' }[near] ?? 'sets'], few = innerWidth < 760 ? 6 : 12, shown = long ? list : list.slice(0, few);
   for (const b of $$('[data-near]')) b.setAttribute('aria-pressed', b.dataset.near === near);
@@ -111,7 +117,7 @@ async function fan() {
 if (matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) addEventListener('pointermove', e => { const f = $('#fan').style; f.setProperty('--mx', (e.clientX / innerWidth * 2 - 1).toFixed(3)); f.setProperty('--my', (e.clientY / innerHeight * 2 - 1).toFixed(3)); }, { passive: true });
 
 // ── settings ── The same ones the binders use.
-const SWITCH = { prizes: false, prints: true, '3d': true };
+const SWITCH = { prizes: false, prints: true, '3d': true, count: true };
 function settings() {
   for (const b of $$('[data-switch]')) b.setAttribute('aria-checked', read(b.dataset.switch, SWITCH[b.dataset.switch]) === true);
   for (const b of $$('[data-cond]')) b.setAttribute('aria-pressed', b.dataset.cond === read('cond', 'mp'));
@@ -185,34 +191,48 @@ $('#file').addEventListener('change', async e => {
   if (!mine.length) put(cards); else ask(`The file has ${some(cards.length, 'card')}, ${count(fresh)} of them new. You have ${count(mine.length)} here.`, [['Add the new ones', () => put([...new Set([...mine, ...cards])])], ['Use only the file', () => put(cards, true), true], ['Cancel', null, true]]);
 });
 // ── cards from another app ──
+let asking = null; // takes the questions about a list away again
 $('#csv').addEventListener('change', async e => {
-  const f = e.target.files[0], say = t => { $('#brought').textContent = t; }, box = $('#asked'), left = $('#left'); e.target.value = ''; if (!f) return; box.hidden = left.hidden = true; say('Reading the file…');
+  const f = e.target.files[0], say = t => { $('#brought').textContent = t; }, box = $('#asked'), left = $('#left'); e.target.value = ''; if (!f) return; asking?.(); box.hidden = left.hidden = true; say('Reading the file…');
   let list = null; try { if (f.size < 2e7) list = readList(textOf(await f.arrayBuffer())); } catch {}
   if (!list) { say('That file isn’t a list of cards. It has to be a CSV file with a column for the product ID, or for the name and the set.'); return; }
   const other = list.skipped.games + list.skipped.languages, none = list.skipped.empty, also = (other ? ` ${some(other, 'line')} for other games or languages left out.` : '') + (none ? ` ${some(none, 'line')} with a quantity of 0 left out.` : ''); if (!list.rows.length) { say(`There are no English Pokémon cards in that file.${also}`); return; }
-  let r; try { const [all, { sets }, groups] = await Promise.all([file('data/all.json'), file('data/shelves.json'), file('data/groups.json').catch(() => [])]); r = await matchList(list.rows, { all, sets, groups, cardsOf: async s => (await file(`data/sets/${s}.json`)).cards }); } catch (x) { console.error(x); say('The card lists didn’t load. Please try again.'); return; }
-  const mine = have.list(), ids = [...new Set(r.found.map(x => x.id))], fresh = ids.filter(id => !mine.includes(id)), open = new Set(r.found.filter(x => x.open).map(x => x.id)).size;
+  let r, world; try { const [all, { sets }, groups] = await Promise.all([file('data/all.json'), file('data/shelves.json'), file('data/groups.json').catch(() => [])]); world = { all, sets, groups, cardsOf: async s => (await file(`data/sets/${s}.json`)).cards }; r = await matchList(list.rows, world); } catch (x) { console.error(x); say('The card lists didn’t load. Please try again.'); return; }
+  // What doesn't fit becomes a few questions (importask.js). Without any, or when they don't load, it's as before: a list of the lines that are left.
   if (r.missing.length) {
-    const WHY = { set: 'unknown set', card: 'no such card in that set', several: 'more than one card fits', number: 'unknown product', empty: 'no name' };
-    left.hidden = false; $('summary', left).textContent = `${some(r.missing.length, 'line')} not recognized`;
-    // The first 200, and the others when someone wants to see them, a thousand at a time so a very long list doesn't stop the page.
-    const list = $('ul', left), rest = $('[data-rest]', left), show = n => list.insertAdjacentHTML('beforeend', r.missing.slice(list.children.length, n).map(({ row, why }) => `<li>${esc([row.name || row.pid, row.no, row.set].filter(Boolean).join(', '))} <small>${WHY[why]}</small></li>`).join('')); list.innerHTML = ''; show(200);
-    rest.hidden = r.missing.length <= 200; rest.textContent = `Show all ${count(r.missing.length)}`; rest.onclick = () => { rest.hidden = true; const first = list.children.length, on = () => { if (left.missing !== r.missing) return; show(list.children.length + 1000); if (list.children.length < r.missing.length) setTimeout(on); }; on(); list.children[first].tabIndex = -1; list.children[first].focus(); }; left.missing = r.missing;
-    $('[data-lines]', left).onclick = () => download(`not-recognized-${today()}.csv`, sheetOf([['Name', 'Set', 'Number', 'Printing', 'Quantity', 'Product ID', 'Why'], ...r.missing.map(({ row, why }) => [row.name, row.set || row.code, row.no, row.print, row.count, row.pid, WHY[why]])]), 'text/csv');
+    const area = document.createElement('div'), section = $('#bring'); area.className = 'askbox'; asking = () => { asking = null; section.classList.remove('asks'); area.remove(); };
+    try { const { questions } = await lazy(() => import('./importask.js')); box.before(area); if (await questions({ rows: list.rows, result: r, world, box: area, left: leave, cancel() { asking?.(); say(''); left.hidden = true; $('#csv').focus(); }, add(found, missing) { asking?.(); leave(missing); offer(found, true); scrollTo({ top: 0, behavior: 'instant' }); } })) { say(''); section.classList.add('asks'); scrollTo({ top: 0, behavior: 'instant' }); area.querySelector('.ak-ends button, .ak-picks button')?.focus({ preventScroll: true }); return; } } catch (x) { console.warn(x); }
+    asking?.();
   }
+  leave(r.missing); offer(r.found);
+  // The lines that are left, each with its reason.
+  function leave(missing) {
+    left.hidden = !missing.length; if (!missing.length) return;
+    const WHY = { set: 'unknown set', card: 'no such card in that set', several: 'more than one card fits', number: 'unknown product', empty: 'no name' };
+    $('summary', left).textContent = `${some(missing.length, 'line')} not recognized`;
+    // The first 200, and the others when someone wants to see them, a thousand at a time so a very long list doesn't stop the page.
+    const list = $('ul', left), rest = $('[data-rest]', left), show = n => list.insertAdjacentHTML('beforeend', missing.slice(list.children.length, n).map(({ row, why }) => `<li>${esc([row.name || row.pid, row.no, row.set].filter(Boolean).join(', '))} <small>${WHY[why]}</small></li>`).join('')); list.innerHTML = ''; show(200);
+    rest.hidden = missing.length <= 200; rest.textContent = `Show all ${count(missing.length)}`; rest.onclick = () => { rest.hidden = true; const first = list.children.length, on = () => { if (left.missing !== missing) return; show(list.children.length + 1000); if (list.children.length < missing.length) setTimeout(on); }; on(); list.children[first].tabIndex = -1; list.children[first].focus(); }; left.missing = missing;
+    $('[data-lines]', left).onclick = () => download(`not-recognized-${today()}.csv`, sheetOf([['Name', 'Set', 'Number', 'Printing', 'Quantity', 'Product ID', 'Why'], ...missing.map(({ row, why }) => [row.name, row.set || row.code, row.no, row.print, row.count, row.pid, WHY[why]])]), 'text/csv');
+  }
+  // What was found, to be added: after a question, or at once when someone pressed the button beside the questions.
+  function offer(found, now = false) {
+  const mine = have.list(), ids = [...new Set(found.map(x => x.id))], fresh = ids.filter(id => !mine.includes(id)), open = new Set(found.filter(x => x.open).map(x => x.id)).size, unsaid = open ? ` For ${count(open)} the file doesn’t say which version, so the ordinary one is taken.` : '';
   if (!ids.length) { say(`${list.rows.length === 1 ? 'The one line in it doesn’t fit' : `None of the ${count(list.rows.length)} lines fit`} a card here.${also}`); return; }
-  say(`Found ${some(ids.length, 'different card')} in ${some(list.rows.length, 'line')}${fresh.length < ids.length ? `, ${count(fresh.length)} of them new here` : ''}.${open ? ` For ${count(open)} the file doesn’t say which version, so the ordinary one is taken.` : ''}${also}`);
+  say(`Found ${some(ids.length, 'different card')} in ${some(list.rows.length, 'line')}${fresh.length < ids.length ? `, ${count(fresh.length)} of them new here` : ''}.${unsaid}${also}`);
   // How many the file says of each, where that's more than what's here.
-  const many = {}; for (const { row, id } of r.found) many[id] = (many[id] ?? 0) + Math.max(1, Math.floor(row.count)); const was = copies(), more = Object.entries(many).filter(([id, n]) => n > 1 && n > (was[id] ?? 1)), take = () => { if (more.length) putCopies({ ...copies(), ...Object.fromEntries(more) }); }, doubles = more.length === 1 ? 'One card is in the file more than once' : `${count(more.length)} cards are in the file more than once`, extras = more.length ? ` ${doubles}: the extra ones become spares.` : '';
-  if (!fresh.length) { if (more.length) ask(`Take over how many you have? ${doubles}.`, [['Yes', () => { take(); draw(); say('Done. The extra ones are your spares.'); }], ['No', () => say(''), true]], box, $('#csv')); return; }
-  ask(`Add ${some(fresh.length, 'card')} to your collection?${extras}`, [['Add them', () => { const wished = wish.list(); take(); have.replace([...new Set([...have.list(), ...fresh])], true); wish.replace(wish.list().filter(id => !fresh.includes(id))); draw(); say(have.kept() ? `Added. You have ${some(have.list().length, 'card')} now.` : 'This browser isn’t saving your cards. They’ll be gone when you close this page.'); ask('Added by mistake?', [['Undo', () => { putCopies(was); have.replace(have.list().filter(id => !fresh.includes(id))); wish.replace([...new Set([...wish.list(), ...wished])]); draw(); say('Undone.'); }, true], ['Done', null, true]], box, $('#csv')); }], ['Cancel', () => say(''), true]], box, $('#csv'));
+  const many = {}; for (const { row, id } of found) many[id] = (many[id] ?? 0) + Math.max(1, Math.floor(row.count)); const was = copies(), more = Object.entries(many).filter(([id, n]) => n > 1 && n > (was[id] ?? 1)), take = () => { if (more.length) putCopies({ ...copies(), ...Object.fromEntries(more) }); }, doubles = more.length === 1 ? 'One card is in the file more than once' : `${count(more.length)} cards are in the file more than once`, extras = more.length ? ` ${doubles}: the extra ones become spares.` : '';
+  if (!fresh.length) { if (more.length && now) { take(); draw(); say('Done. The extra ones are your spares.'); } else if (more.length) ask(`Take over how many you have? ${doubles}.`, [['Yes', () => { take(); draw(); say('Done. The extra ones are your spares.'); }], ['No', () => say(''), true]], box, $('#csv')); return; }
+  const put = () => { const wished = wish.list(); take(); have.replace([...new Set([...have.list(), ...fresh])], true); wish.replace(wish.list().filter(id => !fresh.includes(id))); draw(); say(have.kept() ? `Added. You have ${some(have.list().length, 'card')} now.${now ? unsaid + also : ''}` : 'This browser isn’t saving your cards. They’ll be gone when you close this page.'); ask('Added by mistake?', [['Undo', () => { putCopies(was); have.replace(have.list().filter(id => !fresh.includes(id))); wish.replace([...new Set([...wish.list(), ...wished])]); draw(); say('Undone.'); }, true], ['Done', null, true]], box, $('#csv')); };
+  if (now) put(); else ask(`Add ${some(fresh.length, 'card')} to your collection?${extras}`, [['Add them', put], ['Cancel', () => say(''), true]], box, $('#csv'));
+  }
 });
 $('#clear').addEventListener('click', () => { const was = have.list(), past = read('past', []); ask(`Remove all ${some(was.length, 'card')} from this browser${someone ? ' and your account' : ''}?`, [['Remove them', () => { forget(was); have.replace([]); write('past', []); draw(); kept(''); ask('Removed.', [['Undo', () => { have.replace(was); remember(was); write('past', past); draw(); }], ['Done', null, true]]); }], ['Keep them', null, true]]); });
 
 // ── wiring ──
 document.addEventListener('click', e => {
   const at = q => e.target.closest(q); let el;
-  if (el = at('[data-near]')) { near = el.dataset.near; long = false; write('near', near); if (now) { tiles(); part('value', worthOf = { ...worthOf, near: nearest() }); } }
+  if (el = at('[data-near]')) { near = el.dataset.near; long = false; write('near', near); if (now) { tiles(); part('value', worthOf = { ...worthOf, near: nearest() }); nearCards().catch(e => console.warn(e)); } }
   else if (at('#all')) { long = !long; tiles(); }
   else if (el = at('[data-switch]')) { const k = el.dataset.switch; write(k, read(k, SWITCH[k]) !== true); settings(); if (k === 'prizes') draw(); if (k === 'prints') byNumber.draw(); }
   else if (el = at('[data-cond]')) { write('cond', el.dataset.cond); settings(); }

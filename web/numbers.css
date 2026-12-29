@@ -1,4 +1,9 @@
 /* "Add cards by number" (numbers.js), on My collection and above the bar (dock-add.js): the set's cards wait in gray and light up. */
+#numbers[data-how=any]>:not(.n-top,#any),#numbers[data-how=set]>#any,#numbers:not([data-how=set])~.whole{display:none!important}
+#numbers{position:relative}#numbers .n-top{display:flex;align-items:center;gap:18px}#numbers .n-top h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}/* the page has its title above it */
+#numbers #how{display:inline-flex;gap:2px;padding:2px;border-radius:24px;background:#ffffff1f;overflow:visible}#numbers #how button{flex:1 1 auto;height:auto;min-height:44px;padding:4px 16px;border:0;border-radius:22px;background:none;color:#ffffffe0;font:600 15.5px/1.15 var(--text);cursor:pointer;touch-action:manipulation}#numbers #how [aria-pressed=true]{background:#fff;color:#0a0c11}
+#numbers .list{justify-self:start;padding:10px 0;color:#fff;text-underline-offset:3px}
+@media(max-width:559px){#numbers #how{flex:1}}@media(forced-colors:active){#numbers #how [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}
 #numbers form{display:flex;flex-wrap:wrap;gap:10px}
 .pickset{position:relative;flex:0 1 260px}.pickset select{appearance:none;width:100%;height:48px;padding:0 44px 0 20px;border:0;border-radius:24px;background:#ffffff24;color:#fff;font:600 16px/1.4 var(--text);text-overflow:ellipsis;cursor:pointer}.pickset :is(option,optgroup){background:#14171e;color:#fff}
 .pickset::after{content:'';position:absolute;right:20px;top:18px;width:8px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}

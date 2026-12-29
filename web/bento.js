@@ -48,7 +48,8 @@ phone.addEventListener('change', () => spines());
 
 // ── what's in the tiles ──
 const text = (k, big, small) => { const t = tile(k); if (big !== undefined) $('b', t).innerHTML = big; if (small !== undefined) $('small', t).innerHTML = small; };
-const html3 = new Map(), pics = (k, list) => { const key = list.join(); if (html3.get(k) === key) return; html3.set(k, key); $('.pics', tile(k)).innerHTML = list.slice(0, 3).reverse().map((src, i, l) => `<img crossorigin="anonymous" src="${esc(src)}" alt="" style="--i:${i};--r:${(i - (l.length - 1) / 2) * 7}deg">`).join(''); };
+const html3 = new Map(), pics = (k, list) => { const key = list.join(); if (html3.get(k) === key) return; html3.set(k, key); const l = list.slice(0, 3), order = l.length > 2 ? [l[1], l[0], l[2]] : l.reverse(), mid = (order.length - 1) / 2; $('.pics', tile(k)).innerHTML = order.map((src, i) => `<img crossorigin="anonymous" src="${esc(sharp(src))}" alt="" style="--m:${i - mid};--r:${(i - mid) * 7}deg;z-index:${src === list[0] ? 3 : 1}">`).join(''); }; // the first one in the middle and on top
+const sharp = src => !phone.matches && devicePixelRatio > 1.2 ? large(src) : src; // a screen with finer dots gets the larger picture
 let art = '', empty = null;
 function paint(src) { if (!src || src === art) return; art = src; const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => { if (art !== src) return; const old = $('.best', tile('worth')); i.className = 'best'; old ? old.replaceWith(i) : tile('worth').prepend(i); if (!calm.matches) i.animate([{ opacity: 0, scale: '1.08' }, { opacity: 1, scale: '1' }], { duration: 700, easing: 'cubic-bezier(.16,.9,.24,1)' }); }; i.src = src; }
 // The five best ones fanned out on the wide tile, the dearest in the middle. On a phone there's only its picture (paint).
@@ -57,10 +58,10 @@ const TOLD = { getting: 'Getting your cards…', waiting: 'One question first', 
 const PARTS = {
   // How many there are, before the prices have loaded.
   count({ cards, wishes }) {
-    if (empty !== !cards) { empty = !cards; board.classList.toggle('empty', empty); art = ''; $('.best', board)?.remove(); $('.deck', board).innerHTML = ''; if (empty) lazy(() => import('./app/data.js')).then(async d => { await d.needIndex(); if (empty) { const f = d.index.popular[0]?.fan ?? [], m = f.length >> 1; paint((f[m] ?? f[0])?.big); deck([f[m], ...f.filter((x, i) => i !== m)].slice(0, 5).map(x => x?.img)); pics('near', d.index.popular.slice(1, 4).map(b => b.fan?.[b.fan.length >> 1]?.img).filter(Boolean)); } }).catch(() => {}); }
+    if (empty !== !cards) { empty = !cards; pics('near', []); tile('near').classList.remove('missing'); board.classList.toggle('empty', empty); art = ''; $('.best', board)?.remove(); $('.deck', board).innerHTML = ''; if (empty) lazy(() => import('./app/data.js')).then(async d => { await d.needIndex(); if (empty) { const f = d.index.popular[0]?.fan ?? [], m = f.length >> 1; paint((f[m] ?? f[0])?.big); deck([f[m], ...f.filter((x, i) => i !== m)].slice(0, 5).map(x => x?.img)); pics('near', d.index.popular.slice(1, 4).map(b => b.fan?.[b.fan.length >> 1]?.img).filter(Boolean)); } }).catch(() => {}); }
     if (empty) text('worth', '<span class="small-only">My collection</span><span class="wide-only">All your cards in one place</span>', '<span class="small-only">The cards you have, all in one place</span><span class="wide-only">What you have, what it’s worth and what’s missing</span>'); else if (!$('.num', board)) text('worth', '<span class="num wait">$</span>', some(cards, 'card'));
     $('b', tile('numbers')).textContent = empty ? 'Add your first cards' : 'Add cards'; $('small', tile('numbers')).textContent = empty ? 'Tap them, or type their numbers' : '';
-    tile('near').href = empty ? './' : '#near'; if (!empty) pics('near', []); if (empty) { $('.ring', tile('near'))?.remove(); text('near', 'All binders', 'Find your first one'); }
+    tile('near').href = empty ? './' : '#near'; if (empty) { $('.ring', tile('near'))?.remove(); text('near', 'All binders', 'Find your first one'); }
     if (!wishes) { text('wished', undefined, 'Cards you want'); pics('wished', []); } if (empty) { text('spare', undefined, 'Swap cards with friends'); pics('spare', []); }
   },
   value({ usd, cards, change, near, more }) {
@@ -69,6 +70,7 @@ const PARTS = {
     const p = Math.floor(near.have / near.cards * 100); t.insertAdjacentHTML('afterbegin', `<span class="ring" style="--p:${p}"><svg viewBox="0 0 78 78" aria-hidden="true"><circle cx="39" cy="39" r="35" pathLength="100"/><circle cx="39" cy="39" r="35" pathLength="100"/></svg>${p}%</span>`);
     text('near', `<span class="sr">Closest to complete: </span>${esc(near.name)}`, n ? `${nf(n)} to go` : 'Complete'); $('b', t).parentNode.classList.toggle('long', /\S{8}/.test(near.name) || near.name.length > 15); // letters get narrower before a word breaks
   },
+  nearly({ imgs, missing }) { if (empty) return; tile('near').classList.toggle('missing', missing); pics('near', imgs); },
   failed(why) { text('worth', '<span class="num">–</span>', esc(why)); },
   best(imgs) { paint(large(imgs[0])); deck(imgs.map(address)); },
   wishes({ n, usd, imgs }) { text('wished', undefined, `${some(n, 'card')}, ${usd}`); pics('wished', imgs); },
@@ -76,6 +78,23 @@ const PARTS = {
   account({ user, state, crowded, problem }) { text('settings', undefined, user ? crowded?.length ? 'Not everything is saved' : TOLD[state] ?? '' : problem && problem !== 'cancelled' ? 'Signing in didn’t work' : 'Account, backup'); tile('settings').classList.toggle('alert', !!user && (state === 'failed' || state === 'waiting' || !!crowded?.length)); },
 };
 export const part = (k, x) => PARTS[k](x);
+
+// ── the cards come out of their tile ── With the mouse over it, or the keyboard on it: first they slide together, so far that the edge doesn't cut any of them, then they fan out past it. The same way back.
+const FANS = '.bt:is([data-k=near],[data-k=wished],[data-k=spare],[data-k=case])', wide = matchMedia('(min-width:560px)'), turns = new WeakMap(); let soon;
+async function fan(t, out) {
+  const box = $('.pics,.few', t), l = box ? $$('img', box) : [], was = turns.get(t); if (!l.length || calm.matches || !wide.matches || (was?.out ?? false) === out) return;
+  const me = { out }; turns.set(t, me); const T = t.offsetWidth, w = l[0].offsetWidth, side = i => +getComputedStyle(i).getPropertyValue(box.className === 'few' ? '--i' : '--m'), most = Math.max(...l.map(i => Math.abs(side(i)))) || 1;
+  const together = (T / 2 - w / 2 - 9) / most, apart = w * (most > 1 ? .5 : .66), reach = most * apart + w * .72, r = t.getBoundingClientRect(), x = r.left + T / 2, by = Math.max(0, reach + 8 - x) - Math.max(0, x + reach + 8 - document.documentElement.clientWidth); // by: as far as it takes to keep all of them on the screen
+  const go = (at, ms, easing) => Promise.all(l.map(i => { const from = getComputedStyle(i).transform; i.getAnimations().forEach(a => a.cancel()); return i.animate([{ transform: from }, { transform: at(side(i)) ?? getComputedStyle(i).transform }], { duration: ms, easing, fill: 'forwards' }).finished.catch(() => {}); })), mine = () => turns.get(t) === me;
+  await go(m => `translateX(calc(-50% + ${m * Math.min(together, apart)}px)) rotate(${m * 1.5}deg)`, 180, 'cubic-bezier(.45,0,.7,.6)'); if (!mine()) return; t.classList.toggle('out', out);
+  await go(m => out ? `translate(calc(-50% + ${m * apart + by}px),4%) rotate(${m * (most > 1 ? 7 : 10)}deg) scale(1.1)` : undefined, out ? 460 : 380, 'cubic-bezier(.2,1.1,.3,1)'); if (mine() && !out) { l.forEach(i => i.getAnimations().forEach(a => a.cancel())); turns.delete(t); }
+}
+for (const t of $$(FANS, board)) {
+  t.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(soon); soon = setTimeout(fan, 60, t, true); } }); t.addEventListener('pointerleave', () => { clearTimeout(soon); fan(t, false); });
+  t.addEventListener('focus', () => { if (t.matches(':focus-visible')) fan(t, true); }); t.addEventListener('blur', () => { if (!t.matches(':hover')) fan(t, false); });
+}
+// Nothing stays out behind a page that's been opened.
+addEventListener('room', () => { clearTimeout(soon); for (const t of $$(FANS, board)) if (turns.has(t)) { turns.delete(t); t.classList.remove('out'); $$('.pics img,.few img', t).forEach(i => i.getAnimations().forEach(a => a.cancel())); } });
 
 // The shelf's own spines, small: the first of them once more, so they look the way they do on the shelf (shelf.js, shelf.css). The last one may stand half outside.
 const boards = $('#shelf .boards'), place = $('.spines', tile('shelf')); let again;

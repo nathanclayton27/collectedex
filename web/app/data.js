@@ -56,8 +56,8 @@ export const needIndex = async () => { if (!index.ready) await (loading ??= load
 let tags;
 const loadTags = () => tags ??= getJson('data/tags.json').then(t => { for (const p of index.pokemon) p.tags = t.p[p.slug] ?? {}; for (const s of index.sets) s.tags = t.set[s.slug] ?? {}; for (const c of index.collections) c.tags = t.c?.[c.slug] ?? {}; searchIn.nicknames = t.nicknames; }).catch(e => { tags = null; throw e; });
 let cardSets = []; // the sets' addresses, in the order the card index counts them
-// The pocket a search result stands for: the first of its versions on show.
-export const cardIn = (b, slug, no, typed = '') => { const groups = new Set(index.sets.find(s => s.slug === slug)?.groups), fits = c => groups.has(c.gid) && c.no === no, low = s => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `, said = low(typed).replace(/\bfirst ed/, '1st ed'), asked = said.trim() ? b.all.filter(c => fits(c) && c.variant && said.includes(low(c.variant))).sort((x, y) => y.variant.length - x.variant.length)[0] : undefined; return asked ?? b.cards.find(fits) ?? b.every.find(fits) ?? b.all.find(fits); };
+// The pocket a search result stands for: a version someone has, else the first one on show.
+export const cardIn = (b, slug, no, typed = '') => { const groups = new Set(index.sets.find(s => s.slug === slug)?.groups), fits = c => groups.has(c.gid) && c.no === no, low = s => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `, said = low(typed).replace(/\bfirst ed/, '1st ed'), asked = said.trim() ? b.all.filter(c => fits(c) && c.variant && said.includes(low(c.variant))).sort((x, y) => y.variant.length - x.variant.length)[0] : undefined; return asked ?? (have.any() ? b.every.find(c => fits(c) && owned(c)) : undefined) ?? b.cards.find(fits) ?? b.every.find(fits) ?? b.all.find(fits); };
 export const slugOfSet = i => cardSets[i];
 // Every card title has a binder too, for the search only. Their index is fetched when someone starts to search, or when an address asks for one.
 const TITLE_KINDS = ['Pokémon card', 'Trainer card', 'Energy card'];
@@ -70,6 +70,7 @@ export const loadTitles = () => titles ??= Promise.all([...['data/titles.json', 
   findCards = makeCardSearch({ titles: rows.map(([key, name]) => ({ key, name })), cards, sets: sets.map(slug => index.sets.find(s => s.slug === slug) ?? { name: '', d: 0 }) }); // a page that stays open doesn't know a set that was added since
 }).catch(e => { titles = null; throw e; });
 export const titlesReady = () => titlesBySlug.size > 0;
+export const titleList = () => [...titlesBySlug.values()]; // in the order of data/titles.json
 // Each foil of the foil room (/foils) has a binder too, for its address only. Their index comes when one is asked for, or when a card is opened (foilname.js).
 let foils, foilsByKey = new Map();
 export const loadFoils = () => foils ??= getJson('data/foils.json').then(({ rooms }) => { foilsByKey = new Map(rooms.map(r => [r.key, r])); return rooms; }).catch(e => { foils = null; throw e; });

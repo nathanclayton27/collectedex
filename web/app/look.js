@@ -2,7 +2,7 @@
 import { lazy } from '../get.js';
 import { address } from '../pictures.js';
 import { have } from '../pages.js';
-import { $, $$, app, calm, clamp, count, dlg, esc, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
+import { $, $$, app, calm, clamp, count, dlg, esc, gotten, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
 import { rel } from '../shops.js';
 import { browseHTML, browseReady } from './browse.js';
 import { binderOf, choose, fillPins, front, index, load, orderPins, owned, pinned, sparesOf, titleOf, worth, years } from './data.js';
@@ -236,8 +236,9 @@ function backdrop() {
       s.fade = s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-in-out' });
       s.fade.onfinish = () => { s.fade = null; if (push.lastChild === s) only(s); };
     },
-    // Paints a card's backdrop ahead of time.
+    // Paints a card's backdrop ahead of time, and says whether that's done.
     ready(c) { if (c) sheet(c); },
+    has: c => !!sheets.get(c.id)?.lamp,
     push(from, to, ms = 1300) { zoom?.cancel(); zoom = push.animate([{ transform: `scale(${from})` }, { transform: `scale(${to})` }], { duration: calm.matches ? 0 : ms, easing: 'cubic-bezier(.2,.6,.1,1)', fill: 'both' }); },
     shift(x, y) { const at = v => Math.max(-39, Math.min(39, v)).toFixed(1); far.style.transform = `translate3d(${at(x)}px,${at(y)}px,0)`; }, // .far stands out by 40px (app.css)
     // The lamp stands at x, y; `wide` stretches its flare.
@@ -578,14 +579,15 @@ function fitShort(n) {
   const reach = $('.reach', dlg), pane = $('.pane', dlg); if (!reach) return; const tall = reach.offsetHeight; dlg.style.setProperty('--reach', tall + 'px'); dlg.classList.toggle('low', dlg.clientHeight - tall - pane.offsetHeight < 226);
 }
 // Puts the lasting backdrop into a freshly drawn dialog. Also runs when motion is off and open() is never called.
-function dress(c, ms = 0) {
+function dress(c, ms = 0, late = false) {
   const r = $('.room', dlg);
   if (r && room.el.parentNode !== r) r.append(room.el); room.rest(rest.on);
   room.show(c.img ? c : artOf(S.b), ms); fitPane();
   const big = $('.big:not(.ghost)', dlg), face = $('.face', big);
   big.dataset.frame = frameOf(c);
   if (!$('.glit', face)) face.append(make('glit', '', 'i'));
-  live(big); foilOn(face, c, big, picture);
+  live(big); if (late) face.classList.add('wait'); const lit = foilOn(face, c, big, picture);
+  if (late) lit.then(on => { face.classList.remove('wait'); for (const [el, pseudoElement] of on ? [[$('.fxc', face)]] : [...$$('.foil,.glare,.glit', face).map(x => [x]), [face, '::after']]) el?.animate([{ opacity: 0 }, {}], { duration: calm.matches ? 0 : 480, easing: 'ease-in-out', pseudoElement }); });
 }
 // Room, lamp and lettering answer the lean of the card, whenever it changes (tilt() in engine.js). Where the card stands is measured only when that can have changed.
 let place = null, placed = 0, follow = null;
@@ -594,7 +596,7 @@ function live(big) {
   if (big.live) return; big.live = true;
   const pane = $('.pane', dlg), step = () => {
     if (!big.isConnected || !dlg.open || big.matches('.ghost')) return;
-    if (!place || S.busy || performance.now() - placed > 500) { const r = big.getBoundingClientRect(); place = { left: r.left, top: r.top, width: r.width, height: r.height, wide: innerWidth, end: pane.offsetLeft > r.width * .8 ? pane.getBoundingClientRect().left : null }; placed = performance.now(); }
+    if (!place || !big.slides && (S.busy || performance.now() - placed > 500)) { const r = big.getBoundingClientRect(); place = { left: r.left, top: r.top, width: r.width, height: r.height, wide: innerWidth, end: pane.offsetLeft > r.width * .8 ? pane.getBoundingClientRect().left : null }; placed = performance.now(); }
     const r = place, name = $('.nm', dlg), x = +(big.style.getPropertyValue('--mx') || .5), y = +(big.style.getPropertyValue('--my') || .4);
     // Beside the text the flare stays short, so no line runs through a word.
     const cx = r.left + r.width * (.5 + (.5 - x) * .5), free = r.end == null ? r.wide : r.end - cx;
@@ -806,7 +808,7 @@ export const look = {
     book.append(make('gloss', '<b><i></i></b>'.repeat(sides()), 'i')); lay(book);
     float(view, book);
     fitBar(view); barWatch.disconnect(); { const h = $('.bar h1', view); if (h) barWatch.observe(h); }
-    if (!moving) Glass.show();
+    Glass.room(); if (!moving) Glass.show();
   },
 
   titlePage(b) {
@@ -883,14 +885,20 @@ export const look = {
     ${part.tags(c)}
     ${part.artist(c)}`,
   // On a phone: what everybody looks for beside and under the name, the buttons at the thumb, and the rest in a sheet that's pulled up. Every fact once.
-  short: c => { const [set, no, date] = [c.set, c.nr ?? c.no, c.date].map(x => esc(x ?? '')), others = part.others(c); return `<div class="head"><h2 id="card-name" class="nm" data-name="${esc(c.name)}">${signs(c.name)}</h2><p class="price">${c.odd ? '<button type="button" class="odd-one" data-more aria-label="About this price">!</button>' : ''}<strong${c.price == null ? ' class="none"' : ''}>${c.price == null ? 'No price' : usd(c.price)}</strong></p></div>
-    <p class="set">${[`<b>${part.sign(c)}${set}</b>`, no && `<span>${no}</span>`, date && `<span>${date}</span>`].filter(Boolean).join(' · ')}</p>${others || part.version(c)}`; },
+  short: c => { const [set, no] = [c.set, c.nr ?? c.no].map(x => esc(x ?? '')), others = part.others(c); return `<div class="head"><h2 id="card-name" class="nm" data-name="${esc(c.name)}">${signs(c.name)}</h2><p class="price">${c.odd ? '<button type="button" class="odd-one" data-more aria-label="About this price">!</button>' : ''}<strong${c.price == null ? ' class="none"' : ''}>${c.price == null ? 'No price' : usd(c.price)}</strong></p></div>
+    <div class="from"><p class="set">${[`<b>${part.sign(c)}${set}</b>`, no && `<span>${no}</span>`].filter(Boolean).join(' · ')}</p>${part.nth()}</div>${others || part.version(c)}`; },
   reach: c => `<div class="reach"><button type="button" class="pull" data-more aria-expanded="false"><i aria-hidden="true"></i>Prices, shops and more</button><div class="does">${part.tick()}${part.wish()}${part.send()}</div></div><i class="shade" data-more></i>
-    <section class="more" aria-label="Prices, shops and more" inert><i class="grab" aria-hidden="true"></i><header><button type="button" class="shut" data-more aria-label="Close">${cross}</button><h3><span>${signs(c.name)}</span><b>${c.price == null ? '' : usd(c.price)}</b></h3><button type="button" data-step="-1" aria-label="Previous card">${arrow(-1)}</button><button type="button" data-step="1" aria-label="Next card">${arrow(1)}</button></header><div class="rest">${look.rest(c)}</div></section>`,
+    <section class="more" aria-label="Prices, shops and more" inert><i class="grab" aria-hidden="true"></i><header><button type="button" class="shut" data-more aria-label="Close">${cross}</button><h3>${look.head(c)}</h3><button type="button" data-step="-1" aria-label="Previous card">${arrow(-1)}</button><button type="button" data-step="1" aria-label="Next card">${arrow(1)}</button></header><div class="rest">${look.rest(c)}</div></section>`,
+  head: c => `<span>${signs(c.name)}</span><b>${c.price == null ? '' : usd(c.price)}</b>`,
   rest: c => { const late = !c.facts && c.gid && c.price, list = [['Typical listing', c.mid], ...(S.cond === 'any' ? [['Lowest listing', c.low]] : [])].filter(x => x[1] || late), said = c.said || (c.price == null ? 'no recent sales' : `market price, ${index.day}`), cash = usd(c.price); return `<p class="about-price">${esc(said[0].toUpperCase() + said.slice(1))}${list.map(([n, v]) => `<span>${n} <b>${v ? usd(v) : '&nbsp;'}</b></span>`).join('')}</p>${part.odd(c)}
     <div class="yours"></div>${part.many()}<div class="past"></div>
     <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price === cash ? '' : s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.500 4H12v6.500"/></svg></a></li>`).join('')}</ul>
-    ${part.flavor(c)}${joinedButton(c)}${part.others(c) ? part.version(c) : ''}<div class="foil-name${c.foil ? ' due' : ''}"></div>${part.like(c)}${part.tags(c)}${part.artist(c)}${underShops(c)}`; },
+    ${part.flavor(c)}${joinedButton(c)}${part.others(c) ? part.version(c) : ''}<div class="foil-name${c.foil ? ' due' : ''}"></div>${part.like(c)}${part.tags(c)}${part.artist(c)}${c.date ? `<p class="artist">Released ${esc(c.date)}</p>` : ''}${underShops(c)}`; },
+
+  // The phone's row of cards (flank.js): one passes the middle, one has arrived there, one could be next.
+  passing(c) { if (room.has(c)) room.show(c, 420); fitPane(); },
+  arrived(c) { dress(c, 420, true); },
+  ahead(c) { if (c.img && gotten(c.img)) (window.requestIdleCallback ?? setTimeout)(() => { if (!S.busy && dlg.open) room.ready(c); }, { timeout: 1500 }); },
 
   async open({ c, big, pane, rect }) {
     Glass.hide();
@@ -914,6 +922,7 @@ export const look = {
     room.push(1, 1.5, 500);
     play($('.room', dlg), [{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-in-out' });
     for (const x of [pane, ...$$('.close, .prev, .next, .reach', dlg)]) play(x, [{ transform: 'none', opacity: 1 }, { transform: x === pane ? 'translateX(60px)' : 'none', opacity: 0 }], { duration: 170, easing: 'linear' });
+    for (const x of $$('.flank', dlg)) play(x, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${x.dataset.step * 50}px 0` }], { duration: 200, easing: 'ease-in' });
     if (rect) await glide(big, rect, { back: true, k: 170, d: 24 });
     else await play(big, [{ transform: 'none', opacity: 1 }, { transform: 'perspective(1200px) translateY(60px) translateZ(-500px) rotateX(-30deg)', opacity: 0 }], { duration: 320, easing: soft }).finished;
   },

@@ -27,6 +27,7 @@ import { address } from '../web/pictures.js';
 import { FRONT_ABOUT, frontTitle, pathOf, PLACES } from '../web/share.js';
 import { Prices } from './prices.js';
 import { dotsFile, wallOf } from './wall.js';
+import { insideFiles } from './inside.js';
 import { BIG, buildArtists, withRims, buildKinds, buildSets, buildTitles, buildTrainers, compareRows, everyCard, open, popularLists, productSets, shelfIndex, size, tagCounts } from './shelves.js';
 import { loadPictures, loadProducts, pictureCheck } from './sources.js';
 import { loadSpecies } from './species.js';
@@ -129,7 +130,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
   const { name, address: domain, repo, email, visits, tcgplayer, ebay } = json('site/settings.json');
   const own = { repo: repo || undefined, email: email || undefined, ...(tcgplayer.impact && tcgplayer.ad && { tcgplayer }), ...(ebay.campaign && { ebay }) }, script = data => JSON.stringify(data).replace(/</g, '\\u003c');
   // A link to one of the other pages in a chat. Whoever opens a trade link is somebody else than who made it.
-  const SAID = { 'trade.html': ['Pokémon cards to trade', 'Spare cards and a wish list. Open it to see what the two of you could swap.'], 'case.html': ['Pokémon cards on stage', 'Up to seven favorite cards, one after the other in the spotlight, each with its own foil.'] };
+  const SAID = { 'trade.html': ['Pokémon cards to trade', 'Open it to see the cards.'], 'case.html': ['Pokémon cards on stage', 'Up to seven favorite cards, one after the other in the spotlight, each with its own foil.'] };
   const posted = f => { const h = read(`web/${f}`).replaceAll('{{site}}', escape(name)), one = r => h.match(r)?.[1] ?? '', [title, about] = SAID[f] ?? [one(/<title>([^<]*?)(?: · [^<]*)?<\/title>/), one(/name="description" content="([^"]*)/)]; return ['<meta property="og:type" content="website">', `<meta property="og:site_name" content="${escape(name)}">`, `<meta property="og:title" content="${title}">`, about && `<meta property="og:description" content="${about}">`, `<meta property="og:image" content="https://${domain}/web/icons/preview.jpg">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">'].filter(Boolean).join('\n'); };
   const slots = {
     '{{title}}': f => f === ROOM.file ? ROOM.title : escape(frontTitle(name)), '{{about}}': f => f === ROOM.file ? ROOM.about : FRONT_ABOUT, '{{{written}}}': f => f === ROOM.file ? ROOM.body : words?.front().html ?? '',
@@ -151,7 +152,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
     // Counts visits without cookies and without knowing who. Only with an account of its own in the settings.
     // Not at home, and not the site's own tests. The front page counts by itself, since its binders open without loading a page (engine.js).
     // Not with GoatCounter's own script: it sends the whole address along, and with it the cards of a shared collection and the name on it.
-    '{{{visits}}}': f => visits ? `<script>window.visit = function (path) { if (!navigator.sendBeacon || navigator.webdriver || /Headless/.test(navigator.userAgent) || /^(localhost$|127\\.|10\\.|192\\.168\\.)/.test(location.hostname)) return; var from = document.referrer; navigator.sendBeacon('https://${visits}.goatcounter.com/count?' + new URLSearchParams({ p: path, t: path === '/collection-as-binder' ? 'A collection as a binder' : document.title, r: from && new URL(from).origin !== location.origin ? from : '', s: screen.width, rnd: Math.random().toString(36).slice(2, 7) })); };${f === 'index.html' || f === ROOM.file ? '' : `visit('/${f.replace('.html', '')}');`}</script>` : '',
+    '{{{visits}}}': f => visits ? `<script>window.visit = function (path, used) { try { if (localStorage.getItem('binder-count') === 'false') return; } catch (e) {} if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || !navigator.sendBeacon || navigator.webdriver || /Headless/.test(navigator.userAgent) || /^(localhost$|127\\.|10\\.|192\\.168\\.)/.test(location.hostname)) return; var from = document.referrer; navigator.sendBeacon('https://${visits}.goatcounter.com/count?' + new URLSearchParams(used ? { p: path, t: path, e: 'true', s: screen.width, rnd: Math.random().toString(36).slice(2, 7) } : { p: path, t: path === '/collection-as-binder' ? 'A collection as a binder' : document.title, r: from && new URL(from).origin !== location.origin ? from : '', s: screen.width, rnd: Math.random().toString(36).slice(2, 7) })); };${f === 'index.html' || f === ROOM.file ? '' : `visit('/${f.replace('.html', '')}');`}addEventListener('load', function () { var s = document.createElement('script'); s.type = 'module'; s.src = 'web/used.js'; document.body.appendChild(s); });</script>` : '',
   };
   // <!--if x-->…<!--end--> stays only when x is there; the inner ones first.
   const is = { visits, repo, email, both: repo && email, contact: repo || email, paid: own.tcgplayer || own.ebay, cloud: cloud.url }, IF = /<!--if (\w+)-->((?:(?!<!--if |<!--end-->)[\s\S])*)<!--end-->/g;
@@ -308,6 +309,8 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     const titles = buildTitles({ pockets, species, trainers, sets });
     write('data/titles.json', { rows: titles.rows }); write('data/numbers.json', { sets: sets.map(s => s.slug), cards: titles.cards });
     titles.shards.forEach((s, i) => write(`data/titles/${i}.json`, s));
+    // Which binders each card is in: for the search, which says how many of them someone has.
+    for (const [what, data] of Object.entries(insideFiles({ sets, pockets, kinds, titles, at: asOf, lists: { t: trainers, artist: artists, c: collections } }))) write(`data/in/${what}.json`, data);
     const popular = await popularLists({ wanted: json('site/popular.json').lists.map(renamed), pockets, sets, kinds, artists, trainers, collections, species, loads });
     const words = writer({ pockets, species, sets, kinds, artists, trainers, collections, facts, domain, name, repo, about: FRONT_ABOUT, day: new Date(asOf).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) });
     const foils = foilRooms({ pockets, rooms: json('site/foilrooms.json').rooms, kinds: json('site/foils.json').kinds, log }); write('data/foils.json', foilIndex(foils, asOf)); for (const [file, data] of Object.entries(foilFiles(foils, asOf))) write(file, data);

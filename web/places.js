@@ -30,7 +30,8 @@ document.addEventListener('click', e => {
   // On the front page already: back up, or to the first binder of the fan. From a binder to the front page, as its own arrow does.
   if (app.dataset.view === 'binder') document.querySelector('[data-home]')?.click(); else if (app.scrollTop > 4) app.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); else document.querySelector('.index [data-go]')?.click();
 });
-// The way back beside the bar: where someone came from within the site, or else what its address says. On My collection it's bento.js that knows.
+// The way back at the top left: where someone came from within the site, or else what its address says. On My collection it's bento.js that knows.
+const goback = document.querySelector('.goback'); if (goback) addEventListener('scroll', e => { const s = e.target === document ? document.scrollingElement : e.target; if (s.clientHeight > innerHeight * .6) goback.classList.toggle('over', s.scrollTop > 8); }, { capture: true, passive: true });
 document.querySelector('.goback:not([data-shut])')?.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || history.length < 2 || !document.referrer.startsWith(location.origin + '/')) return; e.preventDefault(); history.back(); });
 // While someone types on a phone, the bar is out of the way: on some phones it would stand on top of the keyboard.
 const types = e => e?.matches?.('input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button],[type=submit]),textarea');

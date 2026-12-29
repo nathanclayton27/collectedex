@@ -73,9 +73,12 @@ const loaded = new Map();
 // The last few hundred are kept; older ones are in the browser's own cache.
 export const picture = src => {
   if (src?.startsWith('paper:')) return S.paper?.picture(src) ?? Promise.resolve(null); // a paper card (paper.js)
-  let p = loaded.get(src); if (p) loaded.delete(src); else p = find(src).then(i => { if (!i && loaded.get(src) === p) loaded.delete(src); return i; });
+  let p = loaded.get(src); if (p) loaded.delete(src); else p = find(src).then(i => { if (!i && loaded.get(src) === p) loaded.delete(src); p.image = i; return i; });
   loaded.set(src, p); if (loaded.size > 400) loaded.delete(loaded.keys().next().value); return p;
 };
+
+// One that's there already, or null.
+export const gotten = src => loaded.get(src)?.image ?? null;
 
 export const app = $('#app'), dlg = $('#card');
 // view: home or binder. b: the open binder. spread: which pages of it. cols, rows: pockets on a page. prints: every version of a card, or one per card.

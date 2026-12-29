@@ -1,19 +1,24 @@
-// "Add cards by number" on My collection: pick a set, type the numbers on the cards, and each one lights up among the set's cards.
+// Add cards, on My collection and above the bar (dock-add.js), in two ways: from any set by all that's printed in the corner (numbers-any.js), or from one set: pick it, type the numbers on the cards, and each one lights up among the set's cards.
 // Everything up to `numbers` works without a page, for the tests.
 import { copies, copiesOf, MANY, putCopies } from './copies.js';
-import { lost } from './pages.js';
+import { lazy, style } from './get.js';
+import { addedFrom } from './numbers-find.js';
+import { lost, read as setting } from './pages.js';
 import { address } from './pictures.js';
 import { pathOf } from './share.js';
 
 const bare = s => String(s ?? '').split('/')[0].replace(/\s+/g, '').toUpperCase().replace(/^([A-Z]*)0+(?=\d)/, '$1');
 const end = c => c.id.split('-')[1] ?? '';
 // The ordinary version first: the one a number means when nothing else is said.
-const ORDER = ['n', 'u', 'h', 'uh', '1', '1h', 'r', ''], plain = c => /^(normal|holo|unlimited|)$/i.test(c.variant ?? ''), rank = c => (plain(c) ? 0 : 10) + (!plain(c) && /pattern/i.test(c.variant) ? 9 : ORDER.indexOf(end(c))) + (c.tags?.includes('prize') ? 40 : 0); // patterns after the reverse holo, as in the binder
+const ORDER = ['n', 'u', 'h', 'uh', '1', '1h', 'r', ''], plain = c => /^(normal|holo|unlimited|)$/i.test(c.variant ?? '');
+export const rank = c => (plain(c) ? 0 : 10) + (!plain(c) && /pattern/i.test(c.variant) ? 9 : ORDER.indexOf(end(c))) + (c.tags?.includes('prize') ? 40 : 0); // patterns after the reverse holo, as in the binder
+export const label = c => c.variant || (end(c) === 'r' ? 'Reverse Holo' : /h$/.test(end(c)) ? 'Holo' : 'Normal');
 // The letters behind a number, for the versions packs are full of.
 const LETTERS = { R: c => end(c) === 'r' && !/pattern/i.test(c.variant ?? ''), P: c => /pok[eé] ball/i.test(c.variant ?? ''), M: c => /master ball/i.test(c.variant ?? ''), H: c => /h$/.test(end(c)) && !/pattern/i.test(c.variant ?? '') };
 export const LETTER = { R: 'reverse holo', P: 'Poké Ball pattern', M: 'Master Ball pattern', H: 'holo' };
 
 const add = (map, key, x) => { map.has(key) ? map.get(key).push(x) : map.set(key, [x]); return map; }, name = c => { const n = [bare(c.no), String(c.no ?? '').split('/')[0].trim()].find(n => n && c.name?.endsWith(` ${n}`)); return n ? c.name.slice(0, -n.length - 1) : c.name; }, total = c => String(c.no ?? '').split('/')[1]?.trim().toUpperCase() ?? '';
+export const titleOf = name;
 // A set's cards by their number: Map of number → its versions, the ordinary one first.
 // In a few sets two cards have the same number (30th Celebration: Illumise 4/128 and Charizard 4/102). The one counted like most of the set keeps it, another one is under all that's printed on it, 4/102, or under its number and name.
 export function byNumber(cards) {
@@ -88,7 +93,13 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
   const n = c => typed.get(c) ?? 1, sumOf = l => l.reduce((a, c) => a + n(c), 0); // a card that was tapped is one
   // What to type for a card: 25, 25r.
   const code = (n, c) => { const l = map.get(n), k = c === l[0] ? '' : Object.keys(LETTERS).find(k => l.find(LETTERS[k]) === c) ?? ''; return short(n) + k.toLowerCase(); };
-  const label = c => c.variant || (end(c) === 'r' ? 'Reverse Holo' : /h$/.test(end(c)) ? 'Holo' : 'Normal');
+
+  // Which of the two ways: the one used last on this device. For someone new it's any set, since there no number is taken for a card before they've seen its picture. An address with a set is about that set.
+  const HOW = 'adding', asks = new URLSearchParams(location.search).has('set'); let way = asks || setting(HOW, 'any') === 'set' ? 'set' : 'any', any = null;
+  const other = () => any ??= Promise.all([lazy(() => import('./numbers-any.js')), document.querySelector('link[href*="web/numbers-any.css"]') || style(new URL('./numbers-any.css', import.meta.url))]).then(([m]) => m.any(box, { file, usd, esc, have, wish, changed })).catch(e => { any = null; console.warn(e); $('#any').innerHTML = `<p>${esc(lost('This didn’t load. Please reload the page.'))}</p>`; });
+  function turn(to) { way = box.dataset.how = to; for (const b of box.querySelectorAll('[data-from]')) b.setAttribute('aria-pressed', b.dataset.from === way); }
+  const show = () => way === 'any' ? other().then(a => a?.open()) : load(), focus = () => way === 'any' ? other().then(a => { if (way === 'any') a?.focus(); }) : field.focus({ preventScroll: true });
+  $('#how').addEventListener('click', e => { const to = e.target.closest('[data-from]')?.dataset.from; if (!to || to === way) return; store.set(`binder-${HOW}`, JSON.stringify(to)); turn(to); show(); if (matchMedia('(pointer:fine)').matches) focus(); }); turn(way);
 
   // The sets, newest first, by era.
   const sets = file('data/shelves.json').then(({ sets, eras }) => {
@@ -182,7 +193,7 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
   function put(list, { set, text, ...more }) {
     const fresh = list.filter(x => !x.was).map(x => x.c), wished = fresh.filter(wish.has), o = { ...copies() }; for (const { c, by, was } of list) if (was + by > 1) o[c.id] = was + by;
     if (fresh.length) have.markAll(fresh, true); if (wished.length) wish.markAll(wished, false); putCopies(o);
-    const lit = new Set(list.map(x => x.c)); for (const { t, l } of tiles) if (l.some(c => lit.has(c))) t.classList.add('new'); setTimeout(() => { for (const t of grid.querySelectorAll('.new')) t.classList.remove('new'); }, 1500);
+    if (!set) addedFrom(shown); const lit = new Set(list.map(x => x.c)); for (const { t, l } of tiles) if (l.some(c => lit.has(c))) t.classList.add('new'); setTimeout(() => { for (const t of grid.querySelectorAll('.new')) t.classList.remove('new'); }, 1500);
     draw(); changed(); undone = { list, fresh, wished, text, set };
     const words = list.map(({ c, by, was }) => { const l = set ? [] : [...map.values()].find(l => l.includes(c)) ?? []; return [name(c) + (l.length && c !== l[0] ? ` (${label(c)})` : '') + (set ? ` from ${set}` : ''), by, was ? 0 : 1]; });
     tellAll({ ...more, lead: have.kept() ? addedWords(words, some) : 'This browser isn’t saving your cards. They’ll be gone when you close this page.' });
@@ -195,6 +206,7 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
   });
   undo.addEventListener('click', () => { if (!undone) return; const { list, fresh, wished, text, set } = undone, o = { ...copies() }; for (const { c, was } of list) if (was > 1) o[c.id] = was; else delete o[c.id]; putCopies(o); if (fresh.length) have.markAll(fresh, false); if (wished.length) wish.markAll(wished, true); if (!set) for (const { c } of list) chosen.add(c); field.value = text; undone = null; changed(); read(); field.focus({ preventScroll: true }); });
   // The setting can also be changed further down the page.
-  function redraw() { if (!shown || !map.size) return; if (prints() !== every) lay(); draw(); }
-  return { draw: redraw, open: load };
+  function redraw() { any?.then(a => a?.draw()); if (!shown || !map.size) return; if (prints() !== every) lay(); draw(); }
+  // open: what this way needs comes now. focus: where the next number goes. from: a set's own page is about that set, whichever way was used last; without one it's that way again.
+  return box.adds = { draw: redraw, open: show, focus, from(set) { turn(set || setting(HOW, 'any') === 'set' ? 'set' : 'any'); if (set && pick.value !== set && [...pick.options].some(o => o.value === set)) { pick.value = set; pick.dispatchEvent(new Event('change', { bubbles: true })); } } };
 }

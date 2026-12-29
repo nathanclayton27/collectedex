@@ -334,8 +334,12 @@ export function refresh() {
     if (S.mode === 'list') drawSums(b); else drawLegend();
     kit?.refreshOptions(); wishWords(b);
   }
-  if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = slim.matches ? on ? 'I have it' : 'Add to my cards' : on ? 'In my collection' : 'Add to my collection'; } const m = $('.many', dlg); if (m) { const n = copiesOf(c); m.hidden = !on; $('b', m).textContent = n === 1 ? '1 copy' : `${n} copies`; $('[data-copies="-1"]', m).disabled = n < 2; $('[data-copies="1"]', m).disabled = n >= MANY; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
+  cardButtons();
   refreshHidden(); look.refresh(); (S.paper ?? S.poster ?? S.far)?.refresh();
+}
+// Whether the opened card is someone's own, how many of it they have, and whether they want it.
+function cardButtons() {
+  if (S.card) { const c = byId.get(S.card), on = owned(c), h = $('[data-have]', dlg); if (h) { h.setAttribute('aria-pressed', on); $('span', h).textContent = slim.matches ? on ? 'I have it' : 'Add to my cards' : on ? 'In my collection' : 'Add to my collection'; } const m = $('.many', dlg); if (m) { const n = copiesOf(c); m.hidden = !on; $('b', m).textContent = n === 1 ? '1 copy' : `${n} copies`; $('[data-copies="-1"]', m).disabled = n < 2; $('[data-copies="1"]', m).disabled = n >= MANY; } const w = $('[data-wish]', dlg); if (w) { const wanted = wants.has(c); w.setAttribute('aria-pressed', wanted); w.hidden = on && !wanted; $('span', w).textContent = wanted ? 'On my wish list' : 'Add to wish list'; } }
 }
 // ── the sheet of options on a phone ── What the bars above and below the pages hold on a computer (phone.js). It has an entry of its own in the history, so Back closes it.
 let kit = null; const sheets = async () => kit ??= await lazy(() => import('../phone.js'), true).catch(e => { console.warn(e); say('That didn’t load. Please try again.'); return null; });
@@ -468,6 +472,8 @@ export async function openBinder(key, tile, filter, card, first) {
   if (c && mine === opening && !wish) { openCard(c.id, home(c.id)); } // not when someone went back or home meanwhile
 }
 // popped: the browser went back already, so the address is right.
+// The binder is the page this tab came to from another page of the site, and nothing was opened since. (navigation: not every browser has it; there the arrow goes to the front page.)
+const landed = globalThis.navigation?.currentEntry?.index, fromElsewhere = () => landed > 0 && navigation.currentEntry?.index === landed && !matchMedia('(max-width:559px)').matches && document.referrer.startsWith(location.origin + '/');
 export async function goHome(popped) {
   if (loading) drop(); if (S.busy) { soon(() => S.view === 'binder' && goHome(popped)); return; } S.busy = true; opening++; if (popped) look.setPlace(history.state?.place); else look.forget?.();
   const show = () => { S.view = 'home'; draw(); S.busy = true; if (!popped) { const over = !!history.state?.paper; if (over) history.replaceState({}, ''); route(over); } return $('.view', app); };
@@ -491,6 +497,7 @@ export const part = {
   send: () => `<button class="send-it" data-send><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18"/></svg><span>Share</span></button>`,
   sign: c => emblem(symbolOf(c)),
   set: c => `<p class="set"><b>${emblem(symbolOf(c))}${esc(c.set)}</b>${c.no ? ` <span>${esc(c.nr ?? c.no)}</span>` : ''} <span>${esc(c.date)}</span></p>`,
+  nth: () => among.at < 0 || among.list.length < 2 ? '' : `<p class="nth"><span class="sr">Card </span><b>${count(among.at + 1)}</b> of ${count(among.list.length)}</p>`, // where it stands in what's open
   version: c => { const r = rarity(c); return r || c.variant ? `<p class="which">${r}${c.variant ? `<button type="button" data-symbol="${symbolsOf(c.variant)[0]}">${spelled(c.variant)}</button>` : ''}</p>` : ''; },
   // Without what a longer one says as well: "Holo" next to "Holo rare".
   tags: c => `<ul class="tags">${[...new Set([...(c.facts?.sub ?? []), ...c.tags.map(tagOn)])].filter((t, i, all) => { const low = x => x.toLowerCase().replace(/-/g, ' '); return !all.some((u, k) => low(u) === low(t) ? k > i : ` ${low(u)} `.includes(` ${low(t)} `)); }).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`,
@@ -507,19 +514,40 @@ export const part = {
     return list.length < 2 ? '' : `<ul class="bars">${list.map(([n, v]) => `<li${v === c.price && n !== 'Typical listing' && n !== 'Lowest listing' ? ' class="now"' : v ? '' : ' class="late"'}><span>${n}</span><i style="--n:${((v ?? 0) / top).toFixed(3)}"></i><b>${v ? usd(v) : '&nbsp;'}</b></li>`).join('')}</ul>`;
   },
 };
+const bigOf = c => `<div class="big" data-foil="${c.foil}" style="--foil-clip:${c.clip}"><div class="face">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="${esc(c.name)}"><img crossorigin="anonymous" src="${esc(c.big)}" alt="">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>No picture of this one yet</span>`}<i class="foil"></i><i class="glare"></i></div></div>`;
 function fillCard(c) {
-  S.card = c.id;
+  S.card = c.id; { const list = cardsNow(); among = { list, at: placeOf(list, c) }; }
   const thin = slim.matches, [frame, end] = thin ? ['<div class="frame">', '</div>'] : ['', '']; // on a phone the card takes what the rest leaves it
   dlg.innerHTML = `<div class="room">${look.scenery(c)}</div>
     <button class="close" data-close aria-label="Close">${icon.close}</button><button class="prev" data-step="-1" aria-label="Previous card">${icon.prev}</button><button class="next" data-step="1" aria-label="Next card">${icon.next}</button>
-    <div class="layout">${frame}<div class="big" data-foil="${c.foil}" style="--foil-clip:${c.clip}"><div class="face">${c.img ? `<img crossorigin="anonymous" src="${esc(c.img)}" alt="${esc(c.name)}"><img crossorigin="anonymous" src="${esc(c.big)}" alt="">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>No picture of this one yet</span>`}<i class="foil"></i><i class="glare"></i></div></div>${end}<section class="pane">${look.pane(c)}</section></div>${thin ? look.reach(c) : ''}`;
-  dlg.scrollTop = 0; tilt($('.big', dlg)); if (thin) reach(); refresh();
+    <div class="layout">${frame}${bigOf(c)}${end}<section class="pane">${look.pane(c)}</section></div>${thin ? look.reach(c) : ''}`;
+  dlg.scrollTop = 0; tilt($('.big', dlg)); if (thin) { reach(); lineUp(c); } refresh(); deeper(c);
+}
+// What comes a moment later: past prices, the foil's name, today's listings.
+function deeper(c) {
   lazy(() => import('../past.js')).then(m => S.card === c.id && m.cardPast($('.past', dlg), c, index.home.asOf.slice(0, 10))).catch(e => console.warn(e)); // the line of its past prices
   const since = performance.now(); if (c.foil) lazy(() => import('../foilname.js')).then(m => S.card === c.id && m.foilName(c, $('.foil-name', dlg), () => S.card === c.id && $('.foil-name', dlg), since)).catch(e => console.warn(e)); // which foil it has, with a way to the foil room
   offerFinder(c);
   // Artist, flavor text and today's listings come from a file of their own.
   if (!c.facts) factsOf(c).then(x => { if (x && S.card === c.id && dlg.open) { look.repane(c); refresh(); offerFinder(c); } else if (!x && S.card === c.id) for (const li of $$('.bars .late', dlg)) li.style.visibility = 'hidden'; });
 }
+// ── the cards beside it, on a phone ── The one before it and the one after it look in from the sides (flank.js), and a finger moves all of them. The order is that of what's open: a page, a list, the hidden ones.
+let flank = null, among = { list: [], at: -1 }; const cardsNow = () => hiddenOpen() ? S.b.hidden : S.mode === 'list' ? sorted(S.b) : S.b.cards;
+// Another version of a card may not be in the binder itself: it has the place of its card.
+const placeOf = (list, c) => { const at = list.findIndex(x => x.id === c.id); return at < 0 ? list.findIndex(x => x.grp === c.grp) : at; };
+function lineUp(c) {
+  if (flank) { flank.set({ card: c, ...among }); return; }
+  lazy(() => import('./flank.js')).then(m => { if (!flank) { flank = m; m.lend({ pass, arrive, back: stayed, ahead: c => look.ahead(c) }); } if (dlg.open && slim.matches && S.card) lineUp(byId.get(S.card)); }).catch(e => console.warn(e));
+}
+// On the way from one card to the next: the words, the price and the buttons are those of the one that's nearest to the middle.
+function pass(c) { S.card = c.id; among.at = placeOf(among.list, c); $('.pane', dlg).innerHTML = look.pane(c); $('.more h3', dlg).innerHTML = look.head(c); look.passing(c); showVersion(); cardButtons(); }
+// It stands in the middle: now it's the opened card, with its foil and everything in the sheet. pictures(big) puts in those it came with.
+function arrive(c, pictures) {
+  const old = $('.big:not(.ghost)', dlg); old.classList.add('ghost'); old.insertAdjacentHTML('beforebegin', bigOf(c)); const big = old.previousElementSibling; pictures(big); tilt(big, true); look.arrived(c);
+  const rest = $('.more .rest', dlg); rest.innerHTML = look.rest(c); rest.scrollTop = 0; $$('.away').forEach(p => p.classList.remove('away')); pageOf(c); home(c.id)?.classList.add('away'); refresh(); deeper(c); tell(wordsOf(c)); return big;
+}
+// It was on its way and came back. What arrived for it in the meantime found another card's name there.
+function stayed(c) { if (c.facts) look.repane(c); refresh(); deeper(c); }
 // "Which one is yours?", on cards whose versions can be told apart by looking (build/finder.js). It lies over the card like the whole picture, and has the same place in the history.
 const WHICH = '<button type="button" class="which-one" data-which aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 4.500h-3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6"/><path d="M8.500 3.500h10a1 1 0 0 1 1 1v6"/><circle cx="14.800" cy="14.800" r="4"/><path d="M17.800 17.800L21 21"/></svg>Which one is yours?</button>';
 let finder; const overCard = () => joinedOpen() || !!finder?.finding(), closeOver = () => { closeJoined(); return finder?.closeFinder(); };
@@ -560,10 +588,11 @@ function pullUp(on, popped) {
 // What's behind the open sheet can't be reached, and the closed sheet neither.
 function pulled() { dlg.classList.toggle('pulled', more); const s = $('.more', dlg); if (s) s.inert = !more; for (const x of $$(':scope > :is(.close,.prev,.next,.layout),.pull', dlg)) x.inert = more; $('.pull', dlg)?.setAttribute('aria-expanded', more); }
 // After the card has been drawn: a version that's chosen is in view, and the sheet follows the finger.
-function reach() { pulled(); const now = $('.others [aria-current]', dlg), row = now?.parentNode; if (row) row.scrollLeft = now.offsetLeft - (row.clientWidth - now.offsetWidth) / 2; sheets().then(m => { const s = $('.more', dlg); if (s && !s.led) { s.led = true; m?.follow(s, { up: [$('.pull', dlg), $('.layout', dlg)], open: () => more, set: pullUp }); } }); }
+const showVersion = () => { const now = $('.others [aria-current]', dlg), row = now?.parentNode; if (row) { row.scrollLeft = now.offsetLeft - (row.clientWidth - now.offsetWidth) / 2; row.style.touchAction = row.scrollWidth > row.clientWidth + 1 ? '' : 'pinch-zoom'; } }; // when all of them fit, a finger there moves the cards as well
+function reach() { pulled(); showVersion(); sheets().then(m => { const s = $('.more', dlg); if (s && !s.led) { s.led = true; m?.follow(s, { up: [$('.pull', dlg), $('.layout', dlg)], open: () => more, set: pullUp }); } }); }
 slim.addEventListener?.('change', function again() { if (!dlg.open || !S.card) return; if (S.busy) { chore(again); return; } pullUp(false); closeOver(); fillCard(byId.get(S.card)); });
 async function closeCard(popped) {
-  if (!dlg.open) return; closeOver(); if (S.busy) return new Promise(done => soon(() => closeCard(popped).then(done))); S.busy = true;
+  if (!dlg.open) return; closeOver(); flank?.land(); if (S.busy) return new Promise(done => soon(() => closeCard(popped).then(done))); S.busy = true;
   if (!popped) goBack(ours); if (more) { more = false; pulled(); }
   const c = byId.get(S.card); if (!c) { dlg.close(); S.card = null; S.busy = false; return; }
   const p = home(c.id); if (hiddenOpen()) p?.scrollIntoView({ block: 'nearest' }); const rect = p?.querySelector('img,.nopic')?.getBoundingClientRect();
@@ -576,23 +605,26 @@ async function closeCard(popped) {
 dlg.addEventListener('close', () => listen(false));
 dlg.addEventListener('close', () => { if (!S.card || dlg.open) return; S.card = null; more = false; dlg.classList.remove('pulled'); S.busy = false; for (const p of $$('.away')) p.classList.remove('away'); goBack(ours); refresh(); look.settled?.(); if (due) setTimeout(moment, 160); });
 function stepCard(dir) {
-  const list = hiddenOpen() ? S.b.hidden : S.mode === 'list' ? sorted(S.b) : S.b.cards, at = list.findIndex(x => x.id === S.card);
-  // Another version of a card may not be in the binder itself: go on from where its card is.
-  const from = at < 0 ? list.findIndex(x => x.grp === byId.get(S.card)?.grp) : at;
+  const list = cardsNow(), from = placeOf(list, byId.get(S.card));
   return turnTo(list[(Math.max(from, dir < 0 ? 0 : -1) + dir + list.length) % list.length], dir);
+}
+// The binder behind follows, so the card goes back to the right page.
+function pageOf(next) {
+  if (S.mode === 'pages' && S.b.cards.includes(next)) {
+    const s = spreadOf(S.b, next);
+    if (s !== S.spread) { S.spread = s; $('.book .spread', app).replaceWith(spreadEl(S.b, s)); }
+  }
 }
 // From the open card to another one of this binder.
 async function turnTo(next, dir) {
   if (S.busy) { soon(() => dlg.open && turnTo(next, dir)); return; }
   if (!next || next.id === S.card || !dlg.open) return;
-  S.busy = true; $$('.away').forEach(p => p.classList.remove('away')); const same = next.grp === byId.get(S.card)?.grp;
+  const same = next.grp === byId.get(S.card)?.grp, side = slim.matches && !more && !overCard() && flank?.sideOf(next);
+  if (side) { factsOf(next); await flank.go(side); if (S.card === next.id && !S.busy && dlg.open) $(same ? '.others [aria-current]' : dir > 0 ? '.next' : '.prev', dlg)?.focus({ preventScroll: true }); return; } // it's in sight already, so it moves over
+  S.busy = true; $$('.away').forEach(p => p.classList.remove('away'));
   await Promise.race([factsOf(next), limit(120)]);
   const swap = () => { fillCard(next); home(next.id)?.classList.add('away'); return { c: next, big: $('.big', dlg), pane: $('.pane', dlg), dir }; };
-  // The binder behind follows, so the card goes back to the right page.
-  if (S.mode === 'pages' && S.b.cards.includes(next)) {
-    const s = spreadOf(S.b, next);
-    if (s !== S.spread) { S.spread = s; $('.book .spread', app).replaceWith(spreadEl(S.b, s)); }
-  }
+  pageOf(next);
   if (!calm.matches) await safely(look.step({ big: $('.big', dlg), pane: $('.pane', dlg), dir, swap, same })); else swap();
   tell(wordsOf(next));
   $(more ? `.more [data-step="${dir}"]` : slim.matches && same ? '.others [aria-current]' : dir > 0 ? '.next' : '.prev', dlg)?.focus({ preventScroll: true }); S.busy = false;
@@ -600,13 +632,16 @@ async function turnTo(next, dir) {
 // The card leans towards the pointer or finger, and --mx/--my move the shine. Without one it sways slowly.
 let sway = null; rest.with(on => { if (!on) sway?.(); });
 dlg.addEventListener('scroll', () => { dlg.classList.toggle('down', dlg.scrollTop > 30); if (calm.matches) look.leaned?.(); }, { passive: true });
-function tilt(el) {
-  listen(true);
-  // A quick flick with the finger brings the next card. A slow finger moves the light.
+// A quick flick with the finger brings the next card. A slow finger moves the light. On a phone all the cards follow it instead, as soon as flank.js is there.
+function flicks(el) {
   const wide = slim.matches ? $('.layout', dlg) : el; // on a phone, wherever the finger is
   let from = null, far = 0; wide.addEventListener('pointerdown', e => { from = e.pointerType === 'touch' && e.isPrimary ? [e.clientX, e.clientY, e.timeStamp] : null; far = 0; }); // a second finger ends it
   if (slim.matches) wide.addEventListener('pointermove', e => { if (from) far = Math.max(far, Math.abs(e.clientX - from[0])); });
-  wide.addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1], ms = e.timeStamp - from[2]; from = null; if (flicked(dx, dy, ms, slim.matches ? far : 0)) stepCard(dx < 0 ? 1 : -1); });
+  wide.addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1], ms = e.timeStamp - from[2]; from = null; if (!flank?.on(wide) && flicked(dx, dy, ms, slim.matches ? far : 0)) stepCard(dx < 0 ? 1 : -1); });
+}
+// again: the phone's row of cards has put another one into the middle, and everything around it stayed.
+function tilt(el, again) {
+  listen(true); if (!again) flicks(el);
   let tx = .5, ty = .4, x = .5, y = .4, hot = false, was = 0;
   el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); tx = clamp((e.clientX - r.left) / r.width); ty = clamp((e.clientY - r.top) / r.height); hot = true; });
   el.addEventListener('pointerleave', () => { hot = false; });
@@ -615,11 +650,11 @@ function tilt(el) {
   const tick = t => {
     if (!el.isConnected || calm.matches || !dlg.open || rest.on) return; // the next touch wakes it
     next();
-    if (!hot && lean.live()) { tx = lean.x; ty = lean.y; } else if (!hot) { tx = .5 + Math.sin(t / 1700) * .28; ty = .45 + Math.cos(t / 2300) * .22; }
+    const hand = flank?.light(el); if (hand) { tx = hand.x; ty = hand.y; } else if (!hot && lean.live()) { tx = lean.x; ty = lean.y; } else if (!hot) { tx = .5 + Math.sin(t / 1700) * .28; ty = .45 + Math.cos(t / 2300) * .22; }
     const k = 1 - .88 ** (Math.min(100, t - was) / 16.7); was = t; if (!S.busy && Math.abs(tx - x) + Math.abs(ty - y) < .0008) return;
     x = mix(x, tx, k); y = mix(y, ty, k);
     el.style.setProperty('--mx', x.toFixed(3)); el.style.setProperty('--my', y.toFixed(3));
-    el.style.setProperty('--rx', ((x - .5) * 26).toFixed(2)); el.style.setProperty('--ry', ((.5 - y) * 20).toFixed(2));
+    const up = flank?.upright(el) ?? 1; el.style.setProperty('--rx', ((x - .5) * 26 * up).toFixed(2)); el.style.setProperty('--ry', ((.5 - y) * 20 * up).toFixed(2));
     look.leaned?.();
   };
   sway = () => requestAnimationFrame(tick); sway();
@@ -676,7 +711,7 @@ document.addEventListener('click', e => {
   else if (at('[data-keep]')) { const b = S.b, id = newId(); if (keepMade({ id, name: b.name, size: b.size, slots: b.slots }) === false) say('There’s no room left in this browser.'); else { pin({ key: `made=${id}`, filter: {} }, true); location.href = `plan?b=${id}`; } }
   else if (at('[data-pin]')) { const on = !pinned(S.b); if (on) S.b.filter.size = sizeName(S.cols, S.rows); const saved = pin(S.b, on); refresh(); say(!saved ? 'This browser isn’t saving your pins. They’ll be gone when you close this page.' : on ? 'Pinned to the front page.' : 'Unpinned.'); }
   else if (el = at('.written a')) { const key = words.keyOf(el); if (key) { e.preventDefault(); openBinder(key); } }
-  else if (at('[data-home]')) { if (performance.now() - closed > 500) goHome(); }
+  else if (at('[data-home]')) { if (performance.now() - closed > 500) { if (e.isTrusted && !e.target.closest('.brand') && fromElsewhere()) history.back(); else goHome(); } }
   else if (el = at('[data-turn]')) turn(+el.dataset.turn);
   else if (dlg.open && at('#card') && !at('.pane, .big, .reach, .more')) closeCard();
 });
@@ -699,6 +734,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('cancel', e => { if (isHidden(e.target)) { e.preventDefault(); leaveHidden(); } }, true);
 dlg.addEventListener('cancel', e => { e.preventDefault(); if (overCard()) unjoin(); else if (more) pullUp(false); else closeCard(); });
 function agree() {
+  if (dlg.open) flank?.land(); // cards on their way are there at once
   if (S.busy) { wish = null; chore(agree); return; } // what was asked for before Back is over
   if (kit?.optionsOpen() && !history.state?.options) { hideOptions(true); return; }
   if (dlg.open) { if (!history.state?.card) closeCard(true).then(agree); return; }

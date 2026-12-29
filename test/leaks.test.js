@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 const WEB = path.join(import.meta.dirname, '../web'), read = f => fs.readFileSync(path.join(WEB, f), 'utf8');
-const BAR = ['places.js', 'seek.js', 'dock.js', 'dock-add.js', 'numbers.js'], OWN = ['places.css', 'dock.css', 'dock-add.css', 'numbers.css'];
+const BAR = ['places.js', 'seek.js', 'dock.js', 'dock-add.js', 'numbers.js', 'numbers-any.js'], OWN = ['places.css', 'dock.css', 'dock-add.css', 'numbers.css', 'numbers-any.css'];
 const all = end => [...fs.readdirSync(WEB), ...fs.readdirSync(path.join(WEB, 'app')).map(f => 'app/' + f)].filter(f => f.endsWith(end));
 
 // [selector, is it in the page's own part]: every selector of a stylesheet that stands by itself, nested ones with what they're in.
@@ -34,7 +34,7 @@ test('a page’s styles for a name the bar’s windows use as well say where the
 // These lay out the page's own "Add cards by number", which goes into the bar's window as it is, or say what "#quick" says again.
 const KNOWN = [/^(bento|collection)\.css: /];
 test('the bar’s styles stay in the bar’s windows', () => {
-  for (const [f, of] of [['dock.css', /^\.hand\b/], ['dock-add.css', /#quick\b/], ['numbers.css', /^(#|:is\(#|\.pickset)/]]) assert.deepEqual(selectors(read(f)).filter(s => !of.test(s)), [], f);
+  for (const [f, of] of [['dock.css', /^\.hand\b/], ['dock-add.css', /#quick\b/], ['numbers.css', /^(#|:is\(#|\.pickset)/], ['numbers-any.css', /^(html\[data-room=numbers\] )?(main[ .\w]*)?(#|:is\(#|:has)/]]) assert.deepEqual(selectors(read(f)).filter(s => !of.test(s)), [], f);
   assert.deepEqual(selectors(read('places.css')).filter(s => !/\.places|\.hand|\.goback|\.darken|#seek|#quick|#app|\.home|\bmain\b|^:root$|^html|^body/.test(s)), [], 'places.css');
 });
 test('no page has an id of the bar’s windows, except My collection, whose own part goes into one', () => {

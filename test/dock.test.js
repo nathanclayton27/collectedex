@@ -18,8 +18,8 @@ test('the bar: four places in the same order, one of them lit, links that work w
   }
 });
 test('the way back is on every page behind the first two, and leads to the one it belongs to', () => {
-  const to = f => bar(f).match(/<a class="goback" href="([^"]+)"/)?.[1]; assert.equal(to('index.html'), undefined); assert.equal(to('plan.html'), undefined, 'it has its own arrow, as a binder has');
-  for (const f of ['case.html', 'wall.html', 'want.html', 'trade.html', 'collection.html']) assert.equal(to(f), 'collection', f); for (const f of ['sets.html', 'foils.html', 'compare.html', 'about.html', 'privacy.html']) assert.equal(to(f), './', f);
+  const to = f => bar(f).match(/<a class="goback" href="([^"]+)"/)?.[1]; assert.equal(to('index.html'), undefined); 
+  for (const f of ['plan.html', 'case.html', 'wall.html', 'want.html', 'trade.html', 'collection.html']) assert.equal(to(f), 'collection', f); for (const f of ['sets.html', 'foils.html', 'compare.html', 'about.html', 'privacy.html']) assert.equal(to(f), './', f);
   assert.match(bar('collection.html'), /class="goback"[^>]* data-shut/); assert.doesNotMatch(bar('case.html'), /data-shut/);
 });
 test('the hand leads only to pages and parts that exist', () => {

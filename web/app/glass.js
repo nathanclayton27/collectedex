@@ -13,6 +13,7 @@ import { under } from './under.js';
 import { resting } from './through.js';
 import { onRing, shape } from './rings.js';
 import { rings3d } from './rings3d.js';
+import { strip } from './later.js';
 import { AREA, FOILFX, foilUniforms, GLOSS, maskedAs, maskOf, signSheet } from './foilfx.js';
 
 import { rest } from './base.js';
@@ -275,13 +276,8 @@ function watch(dt, now) {
 let began = 0;
 try { localStorage.removeItem('binder-slow'); } catch {} // an older verdict, reached too easily
 function bar() {
-  let el = $('#fx');
-  if (failed || !(off || store.get('strained', false))) { el?.remove(); return; }
-  if (!el) {
-    el = document.createElement('div'); el.id = 'fx'; el.innerHTML = '<span></span><button type="button" role="switch">3D pages <i aria-hidden="true"></i></button>'; app.after(el);
-    el.querySelector('button').addEventListener('click', () => { off = !off; store.set('3d', !off); pace = pacer(pace.full); if (off) Glass.hide(); else Glass.show(); bar(); });
-  }
-  el.querySelector('span').textContent = off ? '' : 'Running slowly?'; el.querySelector('button').setAttribute('aria-checked', !off);
+  if (failed) { $('#fx')?.remove(); return; }
+  const b = strip(off)?.querySelector('button'); if (b) b.onclick = () => { off = !off; store.set('3d', !off); pace = pacer(pace.full); if (off) Glass.hide(); else Glass.show(); bar(); };
 }
 function setup() {
   T = window.THREE; const cv = document.createElement('canvas'); cv.className = 'glass-pages'; cv.setAttribute('aria-hidden', 'true');
@@ -309,6 +305,7 @@ export const Glass = {
   lean: null, // look.js: how far the book leans
   get on() { return on; },
   get none() { return failed || off; },
+  room: bar,
   // Takes over from the plain pages once everything is there, so nothing blinks.
   async show() {
     const me = ++call; bar();

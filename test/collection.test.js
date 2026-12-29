@@ -35,6 +35,11 @@ test('a collection: what it is worth, and how far each binder is', () => {
   assert.deepEqual(r.pokemon.map(p => [p.key, p.have, p.cards, p.missing]), [['p=charizard', 1, 2, 10], ['p=pikachu', 1, 2, 10]]);
   assert.equal(r.best[0].id, '1-r'); assert.deepEqual(r.in, ['one']);
 });
+test('some cards of a binder to show: the dearest that are missing, or once none is, the dearest there are', () => {
+  const r = run(['1-r', '3-n', '77-n']); assert.deepEqual(r.few('set=one'), { missing: true, ids: ['2-n'] }); assert.deepEqual(r.few('p=charizard'), { missing: true, ids: ['2-n'] }); assert.deepEqual(r.few('set=nothing'), { missing: false, ids: [] });
+  const all = run(['1-r', '2-n', '3-n']); assert.deepEqual(all.few('set=one'), { missing: false, ids: ['2-n', '1-r', '3-n'] }); assert.equal(all.few('set=one', 1).ids.length, 1);
+  const none = run(['1-n']); assert.deepEqual(none.few('set=one').ids, ['2-n', '3-n']); assert.equal(none.few(none.dex[0].key).missing, true);
+});
 test('prize cards count when wanted, or when someone has them', () => {
   assert.equal(run(['1-r'], true).sets[0].cards, 4);
   const r = run(['4-n']); assert.deepEqual([r.value, r.sets[0].have, r.sets[0].cards], [900, 1, 4]);
