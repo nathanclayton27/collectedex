@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 {{{policy}}}
 {{{folder}}}
+<script>
+// A link to someone's cards opens on a page of its own (visit.html). Its way back here has &binder in it. After a reload or Back somebody was here already, so they stay.
+(function () {
+  var came = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  function look(asked) { var at = /^[#?]cards=[^&~]+(~[^&~]*)?$/.exec(asked.replace(/%7e/gi, '~')); if (at) location.replace('visit#' + at[0].slice(1)); }
+  if (!came || came.type === 'navigate') look(location.hash || location.search);
+  addEventListener('hashchange', function (e) { if (!history.state) look(new URL(e.newURL).hash); }); // pasted into the open page. The app may have written its own address by now
+})();
+</script>
 <style>
 html{background:#090b0f}html,body{height:100%}body{margin:0}.places{position:fixed;left:10px;right:10px;bottom:10px;height:62px;margin:0} /* the same places as in app.css and places.css: else things jump when those come, and Google counts that (CLS) */
 .failed{margin:0;padding:40vh 24px 0!important;text-align:center;color:#fff;font:400 18px/1.5 system-ui,sans-serif}

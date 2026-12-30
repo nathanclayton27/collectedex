@@ -1,6 +1,7 @@
-// What's kept of the games on this device, all of it under one key: { "<slug>": { r: { "<day>": [points, tries, flags] }, k: { "<day>": state }, h: 1 } }
+// What's kept of the games on this device, all of it under one key: { first: FIRST, "<slug>": { r: { "<day>": [points, tries, flags] }, k: { "<day>": state }, h: 1 } }
 // r: the results, flags 1: played on its own day, 2: won. k: games as they stand, the last ones only. h: "How it works" has been read. Whatever else is in there is left out: an older or a newer version of the site, or somebody's own hand.
-export const FIRST = 20816, KEY = 'binder-games'; // December 29, 2026, as days since 1970: day 0
+export const FIRST = 20781, KEY = 'binder-games'; // November 24, 2026, as days since 1970: day 0. The games came online on December 29, so everybody has five weeks of earlier rounds.
+const BEFORE = 20816; // day 0 in what was saved on the first evening, without a "first"
 const STATES = 40, LONG = 6000;
 
 // The player's own day, by the clock on their wall.
@@ -8,11 +9,11 @@ export const dayAt = (ms, behind) => Math.max(0, Math.floor((ms - behind * 6e4) 
 export const today = () => { const d = new Date(); return dayAt(d.getTime(), d.getTimezoneOffset()); };
 export const dateOf = day => new Date((FIRST + day) * 864e5); // read it as UTC
 
-const plain = x => x && typeof x === 'object' && !Array.isArray(x), days = (o, fits) => Object.fromEntries(plain(o) ? Object.entries(o).filter(([d, v]) => /^\d{1,5}$/.test(d) && fits(v)) : []);
+const plain = x => x && typeof x === 'object' && !Array.isArray(x), days = (o, fits, by) => Object.fromEntries(plain(o) ? Object.entries(o).filter(([d, v]) => /^\d{1,5}$/.test(d) && +d + by >= 0 && fits(v)).map(([d, v]) => [+d + by, v]) : []);
 const result = v => Array.isArray(v) && v.length === 3 && v.every(n => Number.isFinite(n)) && v[2] >= 0 && v[2] < 4;
 export function read(text) {
-  let o; try { o = JSON.parse(text); } catch {} const out = {}; if (!plain(o)) return out;
-  for (const [slug, g] of Object.entries(o)) if (/^[a-z][a-z-]{1,40}$/.test(slug) && plain(g)) out[slug] = { r: days(g.r, result), k: days(g.k, v => plain(v) || Array.isArray(v)), ...(g.h && { h: 1 }) };
+  let o; try { o = JSON.parse(text); } catch {} const out = { first: FIRST }; if (!plain(o)) return out; const by = (Number.isInteger(o.first) ? o.first : BEFORE) - FIRST;
+  for (const [slug, g] of Object.entries(o)) if (/^[a-z][a-z-]{1,40}$/.test(slug) && plain(g)) out[slug] = { r: days(g.r, result, by), k: days(g.k, v => plain(v) || Array.isArray(v), by), ...(g.h && { h: 1 }) };
   return out;
 }
 const of = (all, slug) => all[slug] ??= { r: {}, k: {} };

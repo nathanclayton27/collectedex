@@ -11,7 +11,7 @@ const HANDS = {
   binders: [['pokemon', 'Pokémon', './#pokemon'], ['sets', 'Sets', './#sets'], ['trainers', 'Trainers', './#trainers'], ['artists', 'Artists', './#artists'], ['kinds', 'Kinds', './#kinds'], ['collections', 'Collections', './#collections']],
   mine: [['cards', 'Cards', 'collection#worth'], ['shelf', 'Shelf', 'collection#shelf'], ['wish', 'Wish list', 'collection#wished'], ['trades', 'Trades', 'trade'], ['show', 'Show off', 'collection#show'], ['settings', 'Settings', 'collection#settings']],
 };
-const ROOM = { worth: 'cards', shelf: 'shelf', wished: 'wish', spare: 'trades', show: 'show', settings: 'settings', safe: 'settings', bring: 'settings', share: 'show' }, PAGE = { trade: 'trades', want: 'wish', case: 'show', wall: 'show', plan: 'shelf', sets: 'sets', foils: 'kinds' };
+const ROOM = { worth: 'cards', shelf: 'shelf', wished: 'wish', spare: 'trades', show: 'show', settings: 'settings', safe: 'settings', bring: 'settings', share: 'show' }, PAGE = { trade: 'trades', want: 'wish', case: 'show', wall: 'show', plan: 'shelf', sets: 'sets', trainers: 'trainers', artists: 'artists', symbols: 'sets', kinds: 'kinds', foils: 'kinds' };
 let api, bar, hand = null, up = null, timer, rest = null, hold = null, quiet = false, skip = false, leaving = false, how = '';
 
 // ── what's on the cards ──

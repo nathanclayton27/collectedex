@@ -1,0 +1,36 @@
+/* What the pages with lists have in common (trainers, artists, kinds, symbols, most-cards): colors, type, the head of the page with its row of choices, and a window over the page. */
+:root{color-scheme:dark;--dim:#c9ced9;--gold:#ffd34d;--ink:#0a0c12;--face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;--foil:linear-gradient(100deg,#ffb3cf,#ffdfb0 24%,#fff 44%,#fff 52%,#8fe8ff 78%,#b9a8ff);--out:cubic-bezier(.16,.9,.24,1);--over:cubic-bezier(.2,1.35,.4,1);--side:clamp(12px,2.4vw,34px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:#fff;font:400 16px/1.45 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--places,96px) + 18px)}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;-webkit-user-select:none;user-select:none}a{color:inherit}em,i{font-style:normal}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[data-hand] :focus-visible{outline-color:#0000}[hidden]:not([hidden=until-found]){display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.foil{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:#0000;font-family:var(--face)}
+
+/* The head: on a phone its first row goes with the page, the choices stay. */
+.top{--solid:72%;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px 22px;padding:10px var(--side) 22px;pointer-events:none}.top>*{pointer-events:auto}
+.hbar{display:flex;align-items:center;gap:6px 18px;flex:1}.back{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:50%}.back:hover{background:#ffffff1f}
+h1{font-size:30px;font-weight:820;font-stretch:112%;line-height:1.2;white-space:nowrap}.hbar p{font-weight:600;font-variant-numeric:tabular-nums}
+.tabs{flex:none;display:inline-flex;gap:3px;padding:4px;border-radius:99px;background:#0000005c;box-shadow:inset 0 0 0 1px #ffffff1f}.tabs button{min-height:44px;padding:0 16px;border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap;transition:background .2s,color .2s}.tabs button:hover{background:#ffffff1f}.tabs [aria-pressed=true]{background:#fff;color:var(--ink)}
+@media(max-width:699px){.top{--solid:88%;flex-direction:column;align-items:stretch;top:-54px;gap:4px;padding:6px 12px 16px}.hbar{gap:4px;min-height:48px}h1{font-size:26px}.hbar p{margin-left:auto}.tabs button{flex:1 0 auto;padding:0 12px;text-align:center}}
+@media(max-width:559px){.back{margin-left:-8px}}@media(max-width:359px){.tabs button{padding:0 8px;font-size:14px}}
+/* Links to the parts of the page */
+.jump{flex:none;display:flex;gap:2px}.jump a{min-height:46px;display:flex;align-items:center;justify-content:center;padding:0 15px;border-radius:23px;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}.jump a:hover{background:#ffffff1f}.jump .on{background:#ffffff26}@media(max-width:699px){.jump{gap:0;margin-inline:-4px}.jump a{flex:1 1 auto;padding:0 6px;min-height:44px}}@media(max-width:359px){.jump a{font-size:14px;padding:0 4px}}
+.go{justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:24px;background:#fff;color:var(--ink);font-weight:650;text-decoration:none;white-space:nowrap}
+.ways{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;padding:34px var(--side) 0}.ways a{min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:22px;text-decoration:none;font-weight:600;color:#ffffffe0}.ways a:hover{background:#ffffff1f;color:#fff}
+
+/* A part of a card that fills its box (crop.js). */
+.part{position:relative;display:block;overflow:hidden;isolation:isolate}.part img{position:absolute;left:0;top:0;height:auto;max-width:none;transform-origin:0 0;opacity:0;transition:opacity .35s}.part img.in{opacity:1}.part img.sharp{z-index:1}.part>small{position:absolute;z-index:2}
+
+/* A window over the page: all of it, X at the top left. */
+dialog.over{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;color:#fff;overflow:hidden;opacity:0;transition:opacity .18s,display .18s allow-discrete,overlay .18s allow-discrete}dialog.over[open]{opacity:1}dialog.over::backdrop{background:none}@starting-style{dialog.over[open]{opacity:0}}
+.over>.x{position:absolute;z-index:2;left:max(14px,env(safe-area-inset-left,0px));top:max(14px,env(safe-area-inset-top,0px));width:46px;height:46px;border-radius:50%;background:#ffffff26}.over>.x:hover{background:#ffffff40}.over>.x::before,.over>.x::after{content:'';position:absolute;left:14px;right:14px;top:22px;height:2px;border-radius:2px;background:#fff;rotate:45deg}.over>.x::after{rotate:-45deg}
+/* One of many up close, over the page (one.js). */
+#who{position:fixed;z-index:40;left:var(--side);bottom:calc(var(--places,96px) + 66px);width:min(430px,100vw - 2*var(--side));display:grid;grid-template-columns:148px minmax(0,1fr);gap:18px;align-items:center;padding:16px;border-radius:20px;background:#14161ff5;box-shadow:0 0 0 1px #ffffff2e,0 24px 60px #000c}#who .card{aspect-ratio:63/88;border-radius:4.6%/3.3%;overflow:hidden;background:linear-gradient(135deg,var(--a,#454b5c),var(--b,#1d212c))}
+#who h2{font:760 23px/1.12 var(--face);margin:0 0 8px;overflow-wrap:break-word}#who p{color:var(--dim);line-height:1.35;font-size:15px}#who p b{display:block;font-size:18px;color:#fff;font-weight:650}#who .go{margin-top:14px;min-height:46px}#who .x{position:absolute;z-index:3;left:-6px;top:-6px;width:46px;height:46px;border-radius:50%;background:#2b2f3d;box-shadow:0 0 0 1px #ffffff2e,0 6px 16px #0008}#who .x::before,#who .x::after{content:'';position:absolute;left:14px;right:14px;top:22px;height:2px;border-radius:2px;background:#fff;rotate:45deg}#who .x::after{rotate:-45deg}
+@media(max-width:699px){#who{left:8px;right:8px;width:auto;bottom:calc(var(--places,84px) + 6px);grid-template-columns:112px minmax(0,1fr);gap:14px;padding:14px}#who h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
+@media(forced-colors:active){#who .x::before,#who .x::after{background:ButtonText}.over>.x{border:1px solid ButtonText}.over>.x::before,.over>.x::after{background:ButtonText}.tabs [aria-pressed=true]{outline:2px solid Highlight}}
+/* Without scripts everything is open, as a plain list. */
+@media(scripting:none){[hidden]:not([hidden=until-found]){display:block!important}.tabs,.hbar p{display:none}}

@@ -1,0 +1,31 @@
+/* Trainer cards (trainers.js): strips from a photo booth, hung on strings with clothespins. */
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 60% at 50% 0,#8d3a3f,#3a1b20 70%,#241114)}
+.top{background:linear-gradient(#5e282d var(--solid),#5e282d00)}
+#booth{overflow-x:clip} /* a strip that hangs askew at the edge doesn’t make the page wider */
+section{scroll-margin-top:200px;padding:0 max(var(--side),(100vw - 1500px)/2)}.strip{scroll-margin-top:104px}@media(max-width:699px){section{padding-inline:8px}.strip{scroll-margin-top:66px}}
+.lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:0 6px}
+.strip{position:relative;padding:30px 0 26px}.strip::before{content:'';position:absolute;left:-6px;right:-6px;top:20px;height:2px;background:#e9d9b8;box-shadow:0 3px 4px #0008}
+.strip::after{content:'';position:absolute;left:50%;top:9px;width:10px;height:32px;margin-left:-5px;z-index:2;border-radius:3px;background:linear-gradient(90deg,#c99a5b,#eec98f 45%,#a9783d);box-shadow:0 2px 4px #0007;pointer-events:none}
+.paper{display:grid;gap:6px;width:138px;margin-inline:auto;padding:8px 8px 10px;background:#f7f4ec;border-radius:2px;box-shadow:0 14px 22px -8px #000b,inset 0 1px 0 #fff;color:#16130f;text-align:center;text-decoration:none}
+.strip>a{transform-origin:50% -6px;transform:rotate(var(--r));transition:transform .5s var(--over),box-shadow .3s}.strip>a:hover{transform:rotate(calc(var(--r)*-1)) scale(1.03)}.strip>a:focus-visible{outline-offset:5px}
+/* a photo, dark until it has come */
+.paper>i{display:block;aspect-ratio:300/198;background:linear-gradient(150deg,#3b3138,#1c171c);border-radius:1px}.paper>b{font:700 14.5px/1.15 var(--face);margin-top:3px;overflow-wrap:break-word;hyphens:auto}.paper>small{font-size:13px;line-height:1.2;color:#5d564a;font-variant-numeric:tabular-nums}
+.paper>i img{filter:brightness(1.9) saturate(.2) contrast(.7);transition:opacity .3s,filter 1.1s .1s}.paper>i img.in{filter:none}.paper>i img:is(.sharp,.now){transition:none;filter:none}
+/* only what's in sight moves */
+@keyframes hang{from{rotate:-.7deg}to{rotate:.7deg}}@keyframes hung{0%{rotate:9deg}22%{rotate:-6deg}45%{rotate:3.6deg}66%{rotate:-2deg}84%{rotate:1deg}to{rotate:-.7deg}}
+.strip.near>a{animation:hang 5s ease-in-out var(--d) infinite alternate}
+.strip.gone>a{visibility:hidden}
+/* the one the address names */
+.strip.here>a{box-shadow:0 0 0 4px var(--gold),0 0 44px 6px #ffd34d73,0 20px 30px -8px #000c;animation:hung 1.9s ease-out,hang 5s ease-in-out 1.9s infinite alternate-reverse}
+@media(scripting:enabled){section>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:699px){.lines{grid-template-columns:repeat(2,minmax(0,1fr))}.paper{width:min(158px,100%)}}@media(min-width:460px) and (max-width:699px){.lines{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1500px){.lines{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}.paper{width:156px}}
+
+/* one taken down */
+#taken{background:#150a0ce6}#taken .room{position:absolute;inset:0;display:grid;overflow:hidden auto;padding:24px 20px;cursor:pointer}#taken .two{margin:auto;display:grid;grid-template-columns:auto minmax(0,260px);gap:clamp(20px,4vw,56px);align-items:center}
+#taken .paper{width:min(276px,(100vh - 130px)/2.86);gap:9px;padding:12px 12px 16px;cursor:auto}#taken .paper>b{font-size:20px}#taken .paper>i{container-type:inline-size}@container (max-width:150px){#taken .paper>i small span{display:none}}
+#taken .paper>i small{inset:auto 0 0;font:600 13px/1.2 var(--text);color:#fff;background:linear-gradient(#0000,#000b);padding:16px 8px 6px;text-align:left}
+#taken .told{cursor:auto}#taken h2{font:760 30px/1.08 var(--face);font-stretch:108%;text-wrap:balance;overflow-wrap:break-word}#taken .told p{margin:12px 0 18px;color:#ffffffd9;font-variant-numeric:tabular-nums}#taken .told b{display:block;font-size:20px;font-weight:650;color:#fff}
+@supports(height:100dvh){#taken .paper{width:min(276px,(100dvh - 130px)/2.86)}}
+@media(max-width:619px){#taken .two{grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px}#taken .paper{width:min(220px,(100vh - 236px)/2.86)}@supports(height:100dvh){#taken .paper{width:min(220px,(100dvh - 236px)/2.86)}}#taken .paper:is(.of1,.of2){width:min(270px,72vw)}#taken .paper>:is(b,small){display:none}#taken .told{text-align:center}#taken h2{font-size:26px}#taken .told p{margin:6px 0 12px}}
+@media(scripting:none){.strip>a>i{display:none}.lines{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}section>h2{font:750 28px/1.3 var(--face);margin:26px 0 6px}}

@@ -1,0 +1,60 @@
+/* A link to someone's cards (visit.js). The cards themselves are placed by the script (visitplan.js). */
+:root{--face:'Anybody','Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;--foil:linear-gradient(100deg,#ffb3cf,#ffdfb0 24%,#fff 44%,#fff 52%,#8fe8ff 78%,#b9a8ff);--mint:#b8ffd9;--dim:#d3d8e2;--spring:cubic-bezier(.2,1.35,.4,1)}
+*,::before,::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;color:#fff;font:400 17px/1.4 var(--text);-webkit-font-smoothing:antialiased}[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}button{padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:#0000;touch-action:manipulation}h1,p{margin:0}
+:focus-visible{outline:3px solid #8fe8ff;outline-offset:3px}[data-hand] :is(button,a,.run):focus-visible{outline:0}
+.none{padding:40vh 20px 0;text-align:center}.none a{color:#fff}
+
+.visit{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;overflow:clip;isolation:isolate;-webkit-user-select:none;user-select:none}
+.bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(80% 60% at 50% 30%,#2b2350,#12141f 70%)}.bg canvas{position:absolute;inset:-4%;width:108%;height:108%}.bg::after{content:'';position:absolute;inset:0;background:linear-gradient(#0a0c1299,#0a0c1273 40%,#0a0c12d9)}
+.field,.flock{position:absolute;inset:0}.flock{transform-style:preserve-3d;pointer-events:none}
+.field{touch-action:pan-y pinch-zoom}[data-scene=wall] .field{touch-action:pinch-zoom;cursor:grab}[data-scene=wall] .field.held{cursor:grabbing}
+
+.card{position:absolute;left:calc(50% - 80px);top:calc(50% - 112px);width:160px;height:224px;border-radius:7.5px;backface-visibility:hidden;pointer-events:none;background:#1b1f2c;box-shadow:inset 0 0 0 2px #ffffff1f;-webkit-user-drag:none}
+.card.there{background:none;box-shadow:none}.card img{display:block;width:100%;height:100%;border-radius:inherit;box-shadow:0 6px 18px -4px #000b;opacity:0}.card.there img{opacity:1}
+.card.bare{display:grid;align-content:center;gap:6px;padding:12px;background:#262b3b;font-size:15px;line-height:1.25;text-align:center}.card.bare b{font:700 19px/1.1 var(--face);overflow-wrap:anywhere}.card.bare img{display:none}
+.card.gone{visibility:hidden;transition:visibility 0s 1.2s}.card.live{pointer-events:auto}
+.card em{position:absolute;right:-8px;top:-8px;width:44px;height:44px;border-radius:50%;background:var(--mint);color:#06261a;display:grid;place-items:center;opacity:0;scale:.4;transition:opacity .16s,scale .3s var(--spring)}
+.card::after{content:'';position:absolute;inset:-5px;border-radius:12px;box-shadow:inset 0 0 0 5px var(--mint);opacity:0;transition:opacity .16s}[data-scene=ask] .card[aria-pressed=true] em{opacity:1;scale:1}[data-scene=ask] .card[aria-pressed=true]::after{opacity:1}
+.shine{position:absolute;left:0;top:0;border-radius:4.6%/3.3%;pointer-events:none;opacity:0;transition:opacity .18s}.shine.on{opacity:1}
+
+/* words */
+.words{position:absolute;pointer-events:none;left:18px;right:18px;top:74px;text-align:center}
+.visit:not(.set) .words{visibility:hidden}
+.words h1{font:780 clamp(29px,8.4vw,42px)/1.04 var(--face);font-stretch:112%;text-wrap:balance;overflow-wrap:anywhere}.words h1 span{background:var(--foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:#0000;color:#fff;padding-block:.06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.words p{margin-top:7px;min-height:1.4em;font-size:17px;font-weight:500;text-shadow:0 1px 8px #000a;text-wrap:balance;overflow-wrap:anywhere}.words p:empty{display:none}.far .words p{min-height:2.8em}.words .sign{display:inline-block;width:.7em;height:.7em;vertical-align:.02em;color:#fff}
+[data-scene=wall]:not(.looking) .words{top:auto;bottom:0;left:0;right:0;padding:90px 18px 92px;background:linear-gradient(#0a0c1200,#0a0c12e0 44%,#0a0c12)}[data-scene=wall]:not(.looking) .words h1{font-size:clamp(38px,11.6vw,84px)}[data-scene=wall]:not(.looking) .words p{display:block}
+[data-scene=years]:not(.looking) .words h1{font-size:clamp(44px,13vw,60px)}
+.long .words h1{font-size:clamp(27px,7.6vw,40px)}[data-scene=wall].long:not(.looking) .words h1{font-size:clamp(29px,8.4vw,60px)}
+.visit::before{content:'';position:absolute;z-index:1;inset:0 0 auto;height:110px;background:linear-gradient(#0a0c12d9,#0a0c1200);pointer-events:none;opacity:0;transition:opacity .4s}.visit[data-scene=wall]::before{opacity:1}
+.labs b{position:absolute;left:0;top:0;width:max-content;text-align:center;text-wrap:balance;font-size:16px;font-weight:650;line-height:20px;text-shadow:0 1px 6px #000}
+
+/* buttons */
+.top{position:absolute;z-index:2;left:12px;right:16px;top:12px;display:flex;align-items:center;gap:14px}.segs{flex:1;display:flex;gap:6px;max-width:460px;height:44px;margin-inline:auto}.segs button{flex:1;height:44px;display:grid;align-items:center}.segs i{height:4px;border-radius:4px;background:#ffffff52;transition:background .3s}.segs .on i{background:#fff}
+.x{width:46px;height:46px;border-radius:50%;background:#0a0c12b8;position:relative;flex:none}.x::before,.x::after{content:'';position:absolute;left:14px;right:14px;top:22px;height:2px;border-radius:2px;background:#fff;rotate:45deg}.x::after{rotate:-45deg}
+.foot{position:absolute;z-index:2;left:12px;right:12px;bottom:16px;display:grid;grid-template-columns:52px minmax(0,320px) 52px;gap:10px;justify-content:center;align-items:end}.go{grid-column:2}.more{grid-column:3}
+.round{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#0a0c12b8}.round:active svg{scale:.9}
+.white{min-height:52px;padding:8px 20px;border-radius:26px;background:#fff;color:#0a0c12;font-size:17px;font-weight:650;line-height:1.15;text-wrap:balance;transition:scale .2s var(--spring),background .2s,color .2s}.white:active{scale:.97}.white:disabled{background:#3a4152;color:#fff;cursor:default;scale:1}
+.soft{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 16px;border-radius:24px;background:#ffffff29;color:#fff;font-size:16px;font-weight:600;line-height:1.15;text-align:center;text-decoration:none}
+@media(hover:hover){.round:hover,.x:hover{background:#0a0c12f0}.soft:hover{background:#ffffff40}.segs button:hover i{background:#ffffffa6}.segs .on:hover i{background:#fff}}
+.run{position:absolute;left:0;right:0;top:58%;bottom:78px;touch-action:pan-y pinch-zoom;cursor:ew-resize;border-radius:18px}.run:focus-visible{outline-offset:-4px}
+.looking :is(.segs,.foot,.run,.labs){opacity:0;visibility:hidden}
+
+/* what goes back */
+.out{position:absolute;inset:140px 16px 84px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.msg{display:grid;gap:3px;width:min(400px,100%);padding:11px 10px 11px;border-radius:20px 20px 6px;background:#1f5a49;flex:none}.msg span{padding:0 4px 7px;font-size:17px}.msg b{padding:7px 4px 0;font-size:16px;font-weight:650;line-height:1.2}.msg small{padding:0 4px;color:#ffffffc4;font-size:14px}
+[data-scene=send] .field{z-index:1;pointer-events:none}
+.shot{display:block;aspect-ratio:2.146;border-radius:12px;background:#0c2c23}
+.from{display:flex;align-items:center;gap:12px;width:min(400px,100%);min-height:48px}.from label{font-weight:600}.from input,.hand{flex:1;min-width:0;height:48px;padding:0 18px;border:1px solid #ffffff73;border-radius:24px;background:#0a0c1299;font-size:17px;-webkit-user-select:text;user-select:text}.from input::placeholder{color:#ffffffb8}.from input:focus,.hand:focus{outline:2px solid #fff;outline-offset:0}
+.ends{gap:10px}.ends .soft{flex:1 1 0;min-width:0}.hand{flex:none;width:min(400px,100%);text-overflow:ellipsis}
+
+@media(min-width:701px){.words{top:84px}.words h1{font-size:clamp(34px,3.6vw,54px)}.words p{font-size:19px}.labs b{font-size:18px}.foot{bottom:20px}.msg,.from,.hand{width:min(480px,100%)}}
+/* Beside the cards: by year and with the family on a computer, everything on a phone held sideways */
+.beside:not(.looking) .words{left:3.4vw;right:auto;top:50%;width:26vw;translate:0 -54%;text-align:left}
+.wide[data-scene=years]:not(.looking,.low) .words{left:4.5vw;width:36vw;top:19%;translate:none;text-align:right}.wide[data-scene=years]:not(.looking,.low) .words h1{font-size:clamp(70px,9vw,128px)}
+.low .words h1,.low[data-scene]:not(.looking) .words h1{font-size:clamp(22px,4vw,34px)}.low[data-scene=years]:not(.looking) .words h1{font-size:44px}.low .words p{font-size:16px}.low[data-scene=wall]:not(.looking) .words{padding:46px 18px 78px}.low .words{top:14px}.low[data-scene=years]:not(.looking) .words{left:72px;top:12px;translate:none}.low .segs{visibility:hidden}.low.looking .words{left:70px;right:auto;width:32vw;top:50%;translate:0 -50%;text-align:left}
+.low .foot{bottom:10px}.low .out{inset:14px 16px 72px 34vw;flex-direction:row;gap:16px}.low .msg{width:min(290px,54%)}.low .from{flex-wrap:wrap;flex:0 1 220px;min-width:0}.low .from input{flex:1 0 140px}.low .hand{flex:0 1 220px}
+/* The keyboard is up on a small phone: only what's typed, and the button */
+.typing :is(.words,.msg,.field,.top){visibility:hidden}.typing .out{inset:8px 16px 76px;justify-content:flex-end}
+@media(forced-colors:active){.words h1 span{background:none;-webkit-text-fill-color:CanvasText}.x,.round,.white,.soft,.msg{border:1px solid ButtonText}.segs i{background:GrayText}.segs .on i{background:Highlight}.card[aria-pressed=true]{outline:6px solid Highlight}/* signs drawn as a background */.x::before,.x::after{background:ButtonText}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition-duration:0s!important;transition-delay:0s!important}}

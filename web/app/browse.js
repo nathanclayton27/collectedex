@@ -9,7 +9,7 @@ import { openBinder } from './engine.js';
 const TABS = [['p', 'Pokémon'], ['set', 'Sets'], ['t', 'Trainers'], ['artist', 'Artists'], ['kind', 'Kinds of card'], ['c', 'Collections']];
 const GROUPS = { rare: 'Rare and special cards', rules: 'Pokémon ex, V, GX and more', print: 'Versions and stamps', type: 'Types', trainer: 'Trainers and Energies', plain: 'Basic rarities' };
 const SMALL = /McDonald|Trainer Kit|POP Series|Burger King|Promo|Energies|Rumble|Sample|Battle Stadium|First Battle|Starter Set/i;
-const PEOPLE = [['character', 'Characters'], ['supporter', 'Supporters'], ['item', 'Items'], ['stadium', 'Stadiums'], ['tool', 'Tools'], ['other', 'Older cards']];
+const PEOPLE = [['character', 'Characters'], ['supporter', 'Supporters'], ['item', 'Items'], ['stadium', 'Stadiums'], ['tool', 'Tools'], ['other', 'Older cards']], ROOM = { supporter: '#supporters', stadium: '#stadiums', item: '#items', tool: '#items', other: '#items' }; // of trainers.html
 const state = { gen: 1, era: '', people: 'character', sort: '', ...store.get('browse', {}) };
 if (!TABS.some(t => t[0] === state.tab)) state.tab = 'p';
 
@@ -31,22 +31,22 @@ const sorting = first => pick('sort', [['', first], ['value', 'Most valuable fir
 const VIEW = {
   p() {
     const gens = [...new Set(index.pokemon.map(p => p.gen))].sort((a, b) => a - b);
-    return { bar: `<div class="chips" role="group" aria-label="Generation">${gens.map(g => `<button data-gen="${g}" aria-pressed="${state.gen === g}">Gen ${g}<small>${REGION[g] ?? ''}</small></button>`).join('')}<button data-gen="0" aria-pressed="${state.gen === 0}">All</button></div>${sorting('Pokédex order')}`,
+    return { bar: `<div class="chips" role="group" aria-label="Generation">${gens.map(g => `<button data-gen="${g}" aria-pressed="${state.gen === g}">Gen ${g}<small>${REGION[g] ?? ''}</small></button>`).join('')}<button data-gen="0" aria-pressed="${state.gen === 0}">All</button></div>${sorting('Pokédex order')}<a class="versus" href="most-cards">Most cards by year</a>`,
       parts: [['', order(index.pokemon.filter(p => !state.gen || p.gen === state.gen).map(p => binderOf(`p=${p.slug}`)))]] };
   },
   set() {
     const has = s => !state.era || s.era === state.era, list = f => index.sets.filter(s => has(s) && f(s)).reverse().map(s => binderOf(`set=${s.slug}`)), small = s => !s.mixed && SMALL.test(s.name), eras = [...index.eras].reverse().filter(e => index.sets.some(s => s.era === e.slug));
-    const by = `<button type="button" class="versus" data-signs aria-pressed="${!!state.signs}">Find by symbol</button><a class="versus" href="sets">By year</a>`;
+    const by = `<button type="button" class="versus" data-signs aria-pressed="${!!state.signs}">Find by symbol</button>${state.signs ? '<a class="versus" href="symbols">By number</a>' : '<a class="versus" href="sets">By year</a>'}`;
     if (state.signs) return { signs: true, bar: `${pick('era', [['', 'Every era'], ...eras.map(e => [e.slug, e.name])], state.era)}${by}`, parts: eras.map(e => [e.name, list(s => s.era === e.slug && !s.mixed && (s.symbol || s.slug === 'base-set'))]) };
     return { bar: `${pick('era', [['', 'Every era'], ...eras.map(e => [e.slug, e.name])], state.era)}${sorting('Newest first')}${by}`,
       parts: state.sort ? [['', order(list(() => true))]] : [...eras.map(e => [e.name, list(s => s.era === e.slug && !s.mixed && !small(s))]), ['Promos and small sets', list(small)], ['Stamped, prize and deck versions', list(s => s.mixed)]] };
   },
   // Characters with everything that has their name on it; the rest by the card's title, after one binder with all of them.
-  t: () => ({ bar: `<div class="chips" role="group" aria-label="Which Trainer cards">${PEOPLE.map(([k, t]) => `<button data-people="${k}" aria-pressed="${state.people === k}">${t}</button>`).join('')}</div>${sorting('Most cards first')}`,
+  t: () => ({ bar: `<div class="chips" role="group" aria-label="Which Trainer cards">${PEOPLE.map(([k, t]) => `<button data-people="${k}" aria-pressed="${state.people === k}">${t}</button>`).join('')}</div>${sorting('Most cards first')}<a class="versus" href="trainers${ROOM[state.people] ?? ''}">Photo strips</a>`,
     parts: [['', [binderOf(`kind=${{ character: 'trainer', other: 'trainer' }[state.people] ?? state.people}`), ...order(index.trainers.filter(t => t.kind === state.people).map(t => binderOf(`t=${t.slug}`)), ORDER.size)].filter(Boolean)]] }),
-  artist: () => ({ bar: sorting('Most cards first'), parts: [['', order(index.artists.map(a => binderOf(`artist=${a.slug}`)), ORDER.size)]] }),
+  artist: () => ({ bar: `${sorting('Most cards first')}<a class="versus" href="artists">By size</a>`, parts: [['', order(index.artists.map(a => binderOf(`artist=${a.slug}`)), ORDER.size)]] }),
   c: () => ({ bar: sorting('Grouped'), parts: state.sort ? [['', order(index.collections.map(c => binderOf(`c=${c.slug}`)))]] : [...new Set(index.collections.map(c => c.group))].map(g => [g, index.collections.filter(c => c.group === g).map(c => binderOf(`c=${c.slug}`))]) }),
-  kind: () => ({ bar: `${sorting('Grouped')}<a class="versus" href="foils">The foil room</a>`, parts: state.sort ? [['', order(index.kinds.map(k => binderOf(`kind=${k.slug}`)))]] : Object.entries(GROUPS).map(([g, name]) => [name, index.kinds.filter(k => k.group === g).map(k => binderOf(`kind=${k.slug}`))]) }),
+  kind: () => ({ bar: `${sorting('Grouped')}<a class="versus" href="foils">The foil room</a><a class="versus" href="kinds">Up close</a>`, parts: state.sort ? [['', order(index.kinds.map(k => binderOf(`kind=${k.slug}`)))]] : Object.entries(GROUPS).map(([g, name]) => [name, index.kinds.filter(k => k.group === g).map(k => binderOf(`kind=${k.slug}`))]) }),
 };
 
 // first: a promise to wait for before the tiles are drawn (the pictures of the first screen). Scrolling or choosing something ends the wait.

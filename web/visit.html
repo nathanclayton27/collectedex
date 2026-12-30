@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon cards for you to see · {{site}}</title>
+<meta name="description" content="Somebody sent you their Pokémon cards: all of them on one wall, then by year.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#090b0f">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#0a0c12}</style>
+<script>if (!/^#cards=./.test(location.hash)) location.replace('./' + location.hash);</script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/visit.css">
+</head>
+<body>
+<main class="visit" data-scene="wall">
+ <div class="bg" aria-hidden="true"></div>
+ <div class="field"><div class="flock"></div></div>
+ <canvas class="shine" aria-hidden="true"></canvas>
+ <div class="run" role="slider" tabindex="0" aria-label="The cards by year" aria-valuemin="1" hidden></div>
+ <div class="labs"></div>
+ <div class="words" aria-live="polite"><h1></h1><p></p></div>
+ <form class="out" hidden>
+  <div class="msg"><span></span><i class="shot"></i><b></b><small></small></div>
+  <div class="from"><label for="who">From</label><input id="who" maxlength="24" autocomplete="given-name" placeholder="First name" enterkeyhint="done"></div>
+  <div class="from ends" hidden><a class="soft" href="./?mine=all"></a><a class="soft theirs"></a></div>
+  <input class="hand" readonly aria-label="The link" hidden>
+ </form>
+ <header class="top"><button type="button" class="x"></button><div class="segs" role="group" aria-label="Parts"></div></header>
+ <footer class="foot"><button type="button" class="round back" aria-label="Back" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg></button><button type="button" class="white go">Go on</button><button type="button" class="round more" aria-label="Other cards" title="Other cards" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M17.500 3v4h-4"/></svg></button></footer>
+</main>
+<noscript><style>.visit{display:none}</style><p class="none">This page needs JavaScript. <a href="./">All binders</a></p></noscript>
+{{{again}}}
+<script type="application/json" id="cloud">{{{cloud}}}</script>
+<script type="module" src="web/visit.js"></script>
+{{{visits}}}
+</body>
+</html>

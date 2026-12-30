@@ -32,7 +32,7 @@ test('a page’s styles for a name the bar’s windows use as well say where the
   assert.deepEqual(bad.filter(x => !KNOWN.some(k => k.test(x))), []);
 });
 // These lay out the page's own "Add cards by number", which goes into the bar's window as it is, or say what "#quick" says again.
-const KNOWN = [/^(bento|collection)\.css: /];
+const KNOWN = [/^(bento|collection)\.css: /, /^visit\.css: /]; // visit.html has no bar
 test('the bar’s styles stay in the bar’s windows', () => {
   for (const [f, of] of [['seekwide.css', /#seek\b/], ['dock.css', /^\.hand\b/], ['dock-add.css', /#quick\b/], ['numbers.css', /^(#|:is\(#|\.pickset)/], ['numbers-any.css', /^(html\[data-room=numbers\] )?(main[ .\w]*)?(#|:is\(#|:has)/]]) assert.deepEqual(selectors(read(f)).filter(s => !of.test(s)), [], f);
   assert.deepEqual(selectors(read('places.css')).filter(s => !/\.places|\.hand|\.goback|\.darken|#seek|#quick|#app|\.home|\bmain\b|^:root$|^html|^body/.test(s)), [], 'places.css');

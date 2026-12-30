@@ -3,7 +3,7 @@
 import { $, $$, calm, clamp, esc, play, signs, usd, wait } from '../app/base.js';
 import { RATIO, table } from './table.js';
 
-const MOST = 5, CARDS = 12, ROOM = 1.18, WIDE = 900, money = c => usd(c / 100), round = T => `$${T.toLocaleString('en-US')}`, word = v => v ? money(Math.round(v)) : '$0';
+const COLORS = ['🟦', '🟪', '🟨', '🟩', '🟧'], MOST = 5, CARDS = 12, ROOM = 1.18, WIDE = 900, money = c => usd(c / 100), round = T => `$${T.toLocaleString('en-US')}`, word = v => v ? money(Math.round(v)) : '$0';
 const VERSION = { Holo: 'holo', Unlimited: 'unlimited', '1st Edition': '1st Edition', Normal: 'normal print' }, version = c => [c.rarity, VERSION[c.variant]].filter((x, i) => x && !(i && x === 'holo' && /holo/i.test(c.rarity))).join(', ');
 export const score = p => p ? `${p}%` : '–';
 export const how = `<p>Lay down up to five of the twelve cards and get as close to the amount as you can. You see a card’s price only once it’s down, and then it stays there.</p>
@@ -18,9 +18,9 @@ export function stateOf(kept, { cents, T }) {
 }
 // How it went, for the record and for a chat.
 export function resultOf({ laid, done }, { cents, T, best }) {
-  const v = laid.reduce((a, i) => a + cents[i], 0), top = best.reduce((a, i) => a + cents[i], 0), all = T * 100, over = done === 'over', part = Math.round(v / all * 10);
+  const v = laid.reduce((a, i) => a + cents[i], 0), top = best.reduce((a, i) => a + cents[i], 0), all = T * 100, over = done === 'over'; let at = 0, row = ''; laid.forEach((i, k) => { const was = Math.min(10, Math.round(at / all * 10)); at += cents[i]; row += COLORS[k].repeat(Math.min(10, Math.round(at / all * 10)) - was); }); // the amount in ten parts, a color for every card, and red for what's too much
   return { points: over ? 0 : Math.floor(v / all * 1000) / 10, tries: laid.length, won: !over && v >= all * .95, title: over ? `Over by ${money(v - all)}` : v === all ? 'To the cent' : `${money(all - v)} short`, text: v === top ? 'It can’t be done better.' : `The best ${['', 'one makes', 'two make', 'three make', 'four make', 'five make'][best.length]} ${money(top)}.`,
-    line: over ? `Over by ${money(v - all)}, with ${round(T)} to spend` : `${word(v)} of ${round(T)}`, row: over ? '🟥'.repeat(10) : '🟩'.repeat(part) + '⬜'.repeat(10 - part) };
+    line: over ? `Over ${round(T)} by ${money(v - all)}` : `${word(v)} of ${round(T)}${v === top ? ' 🎯' : ''}`, row: over ? row + '🟥'.repeat(Math.min(3, Math.max(1, Math.round((v - all) / all * 10)))) : row + '⬛'.repeat(10 - Math.round(v / all * 10)) };
 }
 
 export function start(root, env) {

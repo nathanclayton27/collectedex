@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon card rarities and kinds, and how to tell them · {{site}}</title>
+<meta name="description" content="{{kinds.about}}">
+<meta name="theme-color" content="#0b1418">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#070d10}</style>
+<link rel="preconnect" href="https://assets.tcgdex.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/lists.css">
+<link rel="stylesheet" href="web/kinds.css">
+<link rel="stylesheet" href="web/places.css">
+</head>
+<body>
+<header class="top">
+ <div class="hbar">
+  <a class="back" href="./" aria-label="All binders"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg></a>
+  <h1 class="foil">Kinds of card</h1>
+  <p id="many">{{kinds.count}}</p>
+ </div>
+ <nav class="jump" aria-label="Where to look">{{{kinds.tabs}}}</nav>
+</header>
+<main id="page">
+{{{kinds.html}}}
+</main>
+{{{kinds.more}}}
+{{{bar}}}
+{{{again}}}
+<script type="application/json" id="foils">{{{kinds.foils}}}</script>
+<script type="module" src="web/kinds.js"></script>
+<script type="module" src="web/places.js"></script>
+{{{visits}}}
+</body>
+</html>

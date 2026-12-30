@@ -24,8 +24,11 @@
 // Every part of this page is a page of its own (bento.js). Which one the address asks for is known before anything is drawn.
 window.roomOf = function (hash) { var id = hash.slice(1); return id === 'series' ? 'worth' : id === 'showing' ? 'show' : /^(leave|account)$/.test(id) ? 'settings' : /^(worth|numbers|near|shelf|wished|spare|show|settings|share|bring|safe)$/.test(id) ? id : 'home'; };
 document.documentElement.dataset.room = roomOf(location.hash);
+// December and January: the strip for "Your year in cards" (yeardoor.js) has its place from the start.
+try { var day = new Date(), many = JSON.parse(localStorage.getItem('binder-have')).length; if (many && (day.getMonth() === 11 || !day.getMonth() && day.getFullYear() > 2026)) document.documentElement.dataset.year = many > 8 ? 'story' : 'soon'; } catch (e) {}
 </script>
 <link rel="stylesheet" href="web/casedoor.css">
+<link rel="stylesheet" href="web/yeardoor.css">
 </head>
 <body>
 <div id="room" aria-hidden="true"></div>
@@ -52,6 +55,7 @@ document.documentElement.dataset.room = roomOf(location.hash);
 <main class="wrap">
  <section id="keep" class="card" hidden></section>
  <nav id="bento" aria-label="My collection">
+ <a class="yd" data-k="year" href="collection#year"><span><b></b><small></small></span><span class="yd-cards" aria-hidden="true"></span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8.500 5l11 7-11 7z"/></svg></i></a>
  <a class="bt" data-k="worth" href="#worth"><span class="deck" aria-hidden="true"></span><span><b>My collection</b><small></small></span></a>
  <a class="bt" data-k="numbers" href="#numbers"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span><b>Add cards</b><small></small></span></a>
  <a class="bt" data-k="near" href="#near"><span><b>Closest</b><small></small></span><span class="pics" aria-hidden="true"></span></a>
@@ -132,7 +136,7 @@ document.documentElement.dataset.room = roomOf(location.hash);
  </section>
  <section id="share" class="card" hidden>
   <h2>Share your cards</h2>
-  <p class="sub">Make a link that opens these cards as a binder. It holds only the cards and your name, if you add one. Cards you add later won’t show up in it.</p>
+  <p class="sub">The link holds only the cards and your name, if you add one. Cards you add later won’t show up in it.</p>
   <div class="seg" id="which" role="group" aria-label="What to share"><button type="button" data-list="have">My cards</button><button type="button" data-list="wish">My wish list</button></div>
   <form id="link"><label for="who">Your name (optional)</label><input id="who" maxlength="24" autocomplete="off"><button class="big">Make a link</button></form>
   <p id="made" hidden><input id="url" readonly aria-label="The link"><button type="button" class="big" id="copy">Copy</button><button type="button" class="big plain" id="send" hidden>Send</button></p>
@@ -190,6 +194,7 @@ document.documentElement.dataset.room = roomOf(location.hash);
 {{{again}}}
 <!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
 <!--end--><script type="module" src="web/collection.js"></script>
+<script type="module" src="web/yeardoor.js"></script>
 <script type="module" src="web/places.js"></script>
 {{{visits}}}
 </body>

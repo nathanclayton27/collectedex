@@ -1,0 +1,24 @@
+/* Card artists (artists.js): the map, where each has as much room as they have cards, and under it the list from A to Z. */
+.top{background:linear-gradient(#0a0b10 var(--solid),#0a0b1000)}
+#map{padding:0 var(--side);scroll-margin-top:90px}#tiles{--h:calc(100vh - 172px - var(--places,96px));position:relative;height:max(300px,var(--h));overflow:hidden;border-radius:12px;background:#07080c}@supports(height:100svh){#tiles{--h:calc(100svh - 172px - var(--places,96px))}}
+@media(max-width:699px){#map{padding:0 6px}#tiles{--h:calc(100vh - 188px - var(--places,96px))}@supports(height:100svh){#tiles{--h:calc(100svh - 188px - var(--places,96px))}}}
+.tile{position:absolute;overflow:hidden;border-radius:3px;background:linear-gradient(135deg,var(--a,#454b5c),var(--b,#1d212c));outline-offset:-3px}.tile::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px #07080c;border-radius:3px}.tile>i{position:absolute;inset:0}
+.tile>span{position:absolute;inset:auto 0 0;z-index:1;padding:26px 10px 8px;background:linear-gradient(#0000,#000c 62%);line-height:1.15;color:#ffffffe0;font-variant-numeric:tabular-nums}.tile>span b{display:block;font:680 1em/1.1 var(--face);color:#fff}.tile>span.low{padding-block:9px 5px}.tile>span.slim{padding-inline:7px}.tile>span.slim b{font-stretch:75%}
+@media(hover:hover){.tile:hover{z-index:3}.tile:hover::after{box-shadow:inset 0 0 0 2px #fff}}
+.tile.dot,.tile.dot::after{border-radius:0}
+/* whose card is open */
+.tile.on{z-index:4;overflow:visible}.tile.on::before{content:'';position:absolute;inset:-3px;border:3px solid var(--gold);border-radius:5px;z-index:2;box-shadow:0 0 0 2px #000,0 0 26px 6px #ffd34d99}@keyframes found{0%{inset:-90px;opacity:0}40%{opacity:1}to{inset:-3px}}.tile.on::before{animation:found .7s var(--out)}
+#tip{position:fixed;z-index:30;left:0;top:0;pointer-events:none;padding:7px 12px;border-radius:12px;background:#fff;color:var(--ink);font-weight:650;white-space:nowrap;box-shadow:0 8px 24px #0009}#tip small{font-size:14px;font-weight:500;margin-left:6px}
+.years{display:flex;align-items:center;gap:16px;height:64px}.years input{flex:1;accent-color:#fff;height:44px;margin:0;cursor:pointer;min-width:60px}#every{flex:none;min-height:44px;padding:0 16px;border-radius:22px;font-weight:600;background:#ffffff1c}#every[aria-pressed=true]{background:#fff;color:var(--ink)}#says{font:650 17px/1.2 var(--face);min-width:9.4em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:699px){.years{gap:12px;padding:0 6px}#says{min-width:4.6em;font-size:16px}#says span{display:none}}
+/* A to Z */
+#a-z{padding:26px var(--side) 0;max-width:1500px;margin:auto;scroll-margin-top:52px}.letters{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 6px -10px}.letters a{min-width:44px;height:44px;display:grid;place-items:center;padding:0 8px;border-radius:22px;text-decoration:none;font:650 17px/1 var(--face);white-space:nowrap}.letters a:hover{background:#ffffff1f}
+h3{margin:0;padding:22px 0 8px;font:760 24px/1.1 var(--face);scroll-margin-top:66px}h3:target{color:var(--gold)}
+#a-z ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:4px 14px}#a-z li>a{display:flex;align-items:center;gap:12px;min-height:58px;padding:5px;border-radius:12px;text-decoration:none;line-height:1.2}#a-z li>a:hover{background:#ffffff17}
+#a-z li i{flex:none;width:72px;height:48px;border-radius:7px;background:linear-gradient(135deg,var(--a,#454b5c),var(--b,#1d212c))}#a-z li b{font-weight:620;overflow-wrap:break-word}#a-z li small{display:block;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+@media(max-width:699px){#a-z{padding-inline:12px}#a-z ul{grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:4px 6px}#a-z li>a{gap:9px;padding:4px}#a-z li i{width:58px;height:44px}#a-z li b{font-size:15px}}
+/* one Pokémon by many */
+#walls{padding:34px var(--side) 0;max-width:1500px;margin:auto}#walls h2{margin:0 0 8px;font:760 24px/1.1 var(--face)}#walls p{display:flex;flex-wrap:wrap;gap:0 4px;margin-left:-12px}#walls a{display:flex;align-items:baseline;gap:7px;padding:11px 12px;border-radius:22px;text-decoration:none;font-weight:600;line-height:22px}#walls a:hover{background:#ffffff17}#walls small{color:var(--dim);font-size:14px;font-weight:400}
+@media(prefers-reduced-motion:reduce){.tile.on::before{animation:none}}
+@media(scripting:none){#map{display:none!important}}
+@media(scripting:none){#a-z li i{display:none}}

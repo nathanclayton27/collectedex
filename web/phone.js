@@ -2,7 +2,7 @@
 // engine.js opens and closes them and keeps the browser's history in step; their buttons are the ones a computer has in its bars, with the same names.
 import { lazy } from './get.js';
 import { $, $$, app, calm, count, esc, lead, offerTour, S, total } from './app/base.js';
-import { byId, owned, pinned, sparesOf, worth } from './app/data.js';
+import { amongAll, byId, owned, pinned, sparesOf, worth } from './app/data.js';
 import { ownForm, sketch } from './app/sizes.js';
 import { drawing, symbolsOf, wordsFor } from './app/symbols.js';
 import { have } from './pages.js';
@@ -69,6 +69,7 @@ function html() {
     <div class="lines">${some ? `<button type="button" class="row" data-wish-all>${line(ICON.heart)}<span></span></button>` : ''}
     ${marks ? `<button type="button" class="row" data-mark-all>${line(ICON.mark)}<span>${b.cards.every(owned) ? `Take the marks off all ${count(n)}` : `I have all ${count(n)}: mark them`}</span></button>` : ''}
     ${b.dex ? `<a class="row" href="wall">${line(ICON.wall)}<span>All of them on one wall</span></a>` : ''}
+    ${b.ids ? '' : amongAll(b).map(([to, t]) => `<a class="row" href="${esc(to)}">${line(ICON.wall)}<span>${esc(t)}</span></a>`).join('')}
     ${b.nums ? `<a class="row" href="collection?${esc(b.key)}#numbers">${line(ICON.nums)}<span>Enter my cards by number</span></a>` : ''}${api.others ? `<a class="row" href="${api.others}">${line(ICON.folk)}<span>Fill it together</span></a>` : ''}
     ${b.hidden?.length ? `<button type="button" class="row" data-press="[data-hidden]">${line(ICON.eye)}<span>${count(b.hidden.length)} prize and staff card${b.hidden.length > 1 ? 's' : ''} hidden</span></button>` : ''}${own}
     ${offerTour(have.any()) ? `<button type="button" class="row" data-press="[data-tour]">${line(ICON.tour)}<span>New here? Show me around</span></button>` : ''}

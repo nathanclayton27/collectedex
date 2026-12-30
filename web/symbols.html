@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon set symbols, by series and by number · {{site}}</title>
+<meta name="description" content="{{symbols.about}}">
+<meta name="theme-color" content="#23202b">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#1a1922}</style>
+<link rel="preconnect" href="https://assets.tcgdex.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/lists.css">
+<link rel="stylesheet" href="web/symbols.css">
+<link rel="stylesheet" href="web/places.css">
+</head>
+<body>
+<header class="top">
+ <div class="hbar">
+  <a class="back" href="./" aria-label="All binders"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg></a>
+  <h1 class="foil">Set symbols</h1>
+  <p id="many">{{symbols.count}}</p>
+ </div>
+ <form id="find" action="symbols"><label>Number after the slash <span>/<input name="of" inputmode="numeric" maxlength="4" placeholder="203" autocomplete="off" enterkeyhint="done"></span></label><b id="hits" role="status"></b></form>
+</header>
+<main id="page">
+{{{symbols.html}}}
+</main>
+{{{symbols.more}}}
+{{{bar}}}
+{{{again}}}
+<script type="module" src="web/symbols.js"></script>
+<script type="module" src="web/places.js"></script>
+{{{visits}}}
+</body>
+</html>

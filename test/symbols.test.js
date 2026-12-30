@@ -1,0 +1,29 @@
+// Set symbols: every set of its own once, letters since 2023, the number after the slash, where the symbol is on a card, and what has none.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import { pages } from '../build/build.js';
+import { lettersOf, slashOf, symbolsPage } from '../build/symbols.js';
+
+const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), U = 'https://assets.tcgdex.net/univ/', nos = (n, of, more = []) => [...Array.from({ length: n }, (_, i) => ({ no: `${i + 1}/${of}`, img: `https://assets.tcgdex.net/en/x/${i + 1}` })), ...more.map(no => ({ no }))];
+const set = (slug, d, o) => ({ slug, name: slug, code: 'X', era: 'original-series', d, cards: 64, symbol: `${U}base/${slug}/symbol.webp`, cover: ['https://assets.tcgdex.net/en/base/base2/11'], ...o });
+const shelved = [set('jungle', 199906, { name: 'Jungle' }), set('base-set', 199901, { name: 'Base Set', symbol: undefined, cards: 102 }), set('promos', 202303, { name: 'Scarlet & Violet Promos', era: 'scarlet-violet', code: 'SVP' }), set('paldea-evolved', 202306, { name: 'Paldea <b>Evolved', era: 'scarlet-violet', code: 'SV02 PAL' }), set('kit', 202311, { name: "McDonald's Promos 2023", era: 'scarlet-violet', code: 'M23', symbol: undefined }), set('winds', 202701, { name: 'Winds', era: 'gen-ten', code: 'WW1 WIN' }), set('decks', 200001, { mixed: true })], sets = [{ slug: 'jungle', cards: nos(64, 64) }, { slug: 'paldea-evolved', cards: nos(100, 193, ['1/200']) }, { slug: 'promos', cards: [{ no: '001' }, { no: '002' }] }], eras = [{ slug: 'original-series', name: 'Original series' }, { slug: 'scarlet-violet', name: 'Scarlet & Violet' }];
+
+test('every set once, by series and in the order they came out, as a link to its binder', () => {
+  const html = pages({ overviews: { symbols: symbolsPage({ sets, shelved, eras }) } })['symbols.html'], rooms = [...html.matchAll(/<section id="era-([\w-]+)"><h2>([^<]+)<\/h2><ul class="signs">([\s\S]*?)<\/ul>/g)].map(m => [m[1], m[2], [...m[3].matchAll(/<a class="sy" id="([^"]+)" href="set\/([^"]+)"/g)].map(x => x[1] === x[2] && x[1])]);
+  assert.deepEqual(rooms, [['original-series', 'Original series', ['jungle']], ['scarlet-violet', 'Scarlet &#38; Violet', ['promos', 'paldea-evolved']], ['gen-ten', 'New', ['winds']]], 'a series nobody has named yet stands at the end'); assert.match(html, /<p id="many">4<\/p>/);
+  assert.match(html, /<section class="none"><h2>Not pictured here<\/h2><ul><li><a href="set\/base-set">Base Set<\/a> <small>It has no symbol\.<\/small><\/li>\n<li><a href="set\/kit">McDonald’s Promos 2023<\/a> <small><\/small><\/li><\/ul>/); assert.ok(!html.includes('href="set/decks"') && !html.includes('<b>Evolved')); assert.doesNotMatch(html, /\{\{/);
+});
+test('letters instead of a symbol since 2023, only where a card has them', () => {
+  assert.deepEqual([{ d: 202306, name: 'Paldea Evolved', code: 'SV02 PAL', symbol: 'x' }, { d: 202309, name: '151', code: 'MEW', symbol: 'x' }, { d: 202609, name: '30th Celebration', code: '30C', symbol: 'x' }, { d: 202303, name: 'Scarlet & Violet Energies', code: 'SVE' }, { d: 202303, name: 'Scarlet & Violet Promos', code: 'SVP', symbol: 'x' }, { d: 202311, name: 'Trading Card Game Classic', code: 'CL' }, { d: 202308, name: "McDonald's Promos 2023", code: 'M23' }, { d: 202108, name: 'Evolving Skies', code: 'EVS', symbol: 'x' }, { d: 202701, name: 'New' }].map(lettersOf), ['PAL', 'MEW', '30C', 'SVE', '', '', '', '', '']);
+  const { html } = symbolsPage({ sets, shelved, eras }); assert.match(html, /id="paldea-evolved"[^>]*><i class="code"><b>PAL<\/b><\/i>/); assert.match(html, /id="jungle" href="set\/jungle" data-n="64" data-of="64" data-s="~base\/jungle\/symbol\.webp" data-p="base\/base2\/11"><i><\/i>/);
+});
+test('the number after the slash is what most of its cards have', () => { assert.equal(slashOf(nos(64, 64)), '64'); assert.equal(slashOf(nos(3, '072')), '72'); assert.equal(slashOf(nos(20, 'SV122')), 'SV122'); assert.equal(slashOf([{ no: '1' }, { no: '2' }, {}]), ''); assert.equal(slashOf([...nos(3, 9), ...nos(2, 8).map(c => ({ no: c.no })), ...Array(8).fill({ no: 'SWSH1' })]), ''); assert.equal(slashOf([]), ''); });
+test('where it is on the card: a part of a real card, and a word in the log when that’s gone', () => {
+  const said = [], { html } = symbolsPage({ sets, shelved, eras, log: s => said.push(s) }), l = [...html.match(/<section class="spots">[\s\S]*?<\/section>/)[0].matchAll(/<a href="#era-([\w-]+)" data-p="([^"]+)"><i><\/i><span>([^<]+)</g)].map(m => m.slice(1)); assert.deepEqual(l.map(x => [x[0], x[2]]), [['original-series', 'Jungle, 1999'], ['scarlet-violet', 'Paldea &#60;b&#62;Evolved, 2023']]);
+  for (const [, p] of l) { const [src, x, y, w] = p.split(','); assert.ok(src.startsWith('x/') && +x >= 0 && +x + +w <= 1000 && +y >= 0 && +y + w * 260 / 420 * 63 / 88 <= 1001, p); } assert.equal(said.length, 4); assert.match(said[0], /no picture of deoxys 107 any more/); assert.doesNotMatch(symbolsPage({ sets: [], shelved: [] }).html, /spots/);
+});
+test('title, description, address, the ways to it', () => {
+  const all = pages({ overviews: { symbols: symbolsPage({ sets, shelved, eras }) } }), html = all['symbols.html'], title = html.match(/<title>([^<]+)/)[1], about = html.match(/name="description" content="([^"]+)/)[1]; assert.match(title, /^Pokémon set symbols/); assert.ok(title.length <= 70); assert.ok(about.length > 80 && about.length <= 165, about); assert.match(html, /rel="canonical" href="https:\/\/[^/]+\/symbols"/); assert.doesNotMatch(pages()['symbols.html'], /\{\{/);
+  assert.match(all['404.html'], /\|symbols\|/); assert.match(read('web/app/browse.js'), /href="symbols">By number</); assert.match(read('web/app/data.js'), /`symbols#\$\{b\.slug\}`, 'All set symbols'/);
+});

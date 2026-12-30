@@ -22,9 +22,7 @@ const anew = () => { if (box?.open) { const at = document.activeElement === fiel
 export function shade(on, shuts = on) { if (!dim) { if (!on) return; dim = document.createElement('div'); dim.className = 'darken'; document.body.append(dim); dim.addEventListener('click', () => { if (up()) history.back(); else dim.shut?.(); }); dim.offsetWidth; } if (on) dim.classList.remove('far'); dim.classList.toggle('on', on); dim.classList.toggle('shuts', on && shuts); bar.classList.toggle('up', on); return dim; }
 const up = () => typeof history.state?.seek === 'string' || history.state?.add === true; // an entry of the search or of Add cards in the browser's history
 
-document.addEventListener('keydown', e => { if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.matches?.('[data-find]')) { e.preventDefault(); e.stopPropagation(); find(e.key); } }, true);
 document.addEventListener('click', e => {
-  if (e.target.closest?.('[data-find]')) { find(); return; } // the field on the front page: the search's own comes to the same place
   const b = e.target.closest?.('.places [data-place]'); if (!b || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return; const k = b.dataset.place;
   if (k === 'search') { box?.open ? history.back() : find(); return; }
   if (k === 'add') { if (phone.matches) return; e.preventDefault(); if (html.dataset.room === 'numbers') { document.getElementById('nos')?.focus(); return; } quick?.open ? history.back() : put(); return; }
@@ -45,7 +43,7 @@ function build() {
   box = document.createElement('dialog'); box.id = 'seek'; box.tabIndex = -1; box.setAttribute('aria-label', 'Search'); const id = document.getElementById('q') ? 'q-all' : 'q';
   box.innerHTML = `<form class="search" role="search"><div class="fld"><input id="${id}" type="search" aria-label="Search Pokémon, sets, trainers, artists and kinds of card" placeholder="Pokémon, set, artist, 199/165" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="x" aria-label="Close">${X}</button></div><div class="hits" hidden></div><div class="before"></div><p class="sr" role="status"></p></form>`;
   document.body.append(box); field = box.querySelector('input');
-  box.addEventListener('close', () => { if (box.open) return; /* it's open again already */ html.classList.remove('finding', 'bare', 'found'); bar?.classList.remove('away'); if (!quick?.open) shade(false); mark(); if (typeof history.state?.seek === 'string') history.back(); /* Escape can close it without asking first */ const h = box.querySelector('.hits'); field.value = h.innerHTML = ''; h.hidden = true; }); // next time it starts empty; Back brings the words along
+  box.addEventListener('close', () => { if (box.open) return; /* it's open again already */ html.classList.remove('bare'); bar?.classList.remove('away'); if (!quick?.open) shade(false); mark(); if (typeof history.state?.seek === 'string') history.back(); /* Escape can close it without asking first */ const h = box.querySelector('.hits'); field.value = h.innerHTML = ''; h.hidden = true; }); // next time it starts empty; Back brings the words along
   box.querySelector('.x').addEventListener('click', () => { if (field.value) { field.value = ''; field.dispatchEvent(new Event('input', { bubbles: true })); field.focus(); } else history.back(); });
   keyboard(box); field.addEventListener('input', () => { came?.then(m => m.typed()); if (!box.open) find(field.value); }); // also when something else has put the words there
 }
@@ -54,8 +52,7 @@ export function keyboard(box) { const v = visualViewport, fit = () => { if (v &&
 const load = () => came ??= lazy(() => import(SEEK), true).then(m => { m.start(box, phone); return m; }).catch(e => { came = null; console.warn(e); box.querySelector('.before').innerHTML = `<p>${navigator.onLine === false ? 'There’s no internet right now, and the search needs it.' : 'The search didn’t load. Please try again.'}</p>`; return { typed() {}, open() {} }; });
 const SEEK = './seek.js', QUICK = './dock-add.js', HAND = './dock.js', ENGINE = './app/engine.js', FRESH = './fresh.js'; // not written into the import: the want list keeps all files it names for offline (build/offline.js), and these are of no use there
 function show(at) {
-  box.fit(); const mine = wide.matches && document.querySelector('.home .finds'), top = app?.dataset.view === 'home' && app.scrollTop < 8, r = mine && top && mine.getBoundingClientRect(); html.classList.toggle('finding', wide.matches); html.classList.toggle('bare', !!(wide.matches && top)); // bare: the front page's first screen: its cards go, what's behind them stays
-  for (const [k, n] of [['--fr', r && document.documentElement.clientWidth - r.right], ['--ft', r?.top]]) r?.width ? box.style.setProperty(k, `${n}px`) : box.style.removeProperty(k);
+  const top = wide.matches && app?.dataset.view === 'home' && app.scrollTop < 8; box.fit(); html.classList.toggle('bare', !!top); // bare: the front page's first screen: its cards go, what's behind them stays
   if (phone.matches) box.showModal(); else box.show(); shade(!phone.matches); if (wide.matches && !top) dim.classList.add('far'); at.focus({ preventScroll: true });
 }
 export function find(words, back) {

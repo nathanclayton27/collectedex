@@ -61,7 +61,7 @@ const refresh = () => { copies(); const mine = have.list(); own?.mine(mine); }; 
 
 function draw() {
   const typed = field.value, foreign = /\b(japan|jpn|jap\b|korea|chinese|german|french|ital|span)/i.test(typed) || /[\u0400-\u04ff\u3040-\u9fff\uac00-\ud7af]/.test(typed), r = search(typed) ?? (foreign ? { list: [] } : null);
-  clearTimeout(hits.later); hits.rest = null; box.classList.toggle('some', !!r?.list.length); const any = have.any(); line.hidden = !any || !r?.list.length; box.classList.toggle('mine', any); document.documentElement.classList.toggle('found', !!r); if (!r) { hits.hidden = true; hits.innerHTML = ''; before.hidden = false; return; }
+  clearTimeout(hits.later); hits.rest = null; box.classList.toggle('some', !!r?.list.length); const any = have.any(); line.hidden = !any || !r?.list.length; box.classList.toggle('mine', any); if (!r) { hits.hidden = true; hits.innerHTML = ''; before.hidden = false; return; }
   let list = r.list, more = false; before.hidden = list.length > 0;
   if (any && list.length) {
     const me = draw.me = {}, late = () => { if (draw.me === me && box.open) draw(); };
@@ -106,7 +106,7 @@ function suggest() {
 }
 
 // ── the row on a computer ── It slides with the wheel, by dragging, with the arrows at its ends and with a finger. Whichever is on show: what's found, or what's there before.
-let back, on, skip = false; const track = () => hits.hidden ? before : hits;
+let back, on, skip = false; const track = () => before.hidden ? hits : before;
 function ends() { clearTimeout(ends.t); if (wide.matches) ends.t = setTimeout(() => { const el = track(), at = el.scrollLeft, most = el.scrollWidth - el.clientWidth; back.hidden = at < 2; on.hidden = at > most - 2; }, 60); }
 function slide(el, to) { cancelAnimationFrame(slide.f); slide.to = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, to)); if (calm.matches) { el.scrollLeft = slide.to; slide.to = null; return; } let at = el.scrollLeft, t = performance.now(); const step = n => { at += (slide.to - at) * (1 - Math.exp((t - n) / 70)); t = n; if (Math.abs(slide.to - at) < .6) { el.scrollLeft = slide.to; slide.to = null; return; } el.scrollLeft = at; slide.f = requestAnimationFrame(step); }; slide.f = requestAnimationFrame(step); }
 function slides() {
@@ -147,8 +147,8 @@ export function start(b, small) {
     const at = q => e.target.closest(q), el = at('[data-open]'), d = at('[data-door]'); if (el) { e.stopPropagation(); open(el); } else if (d) { e.stopPropagation(); door(d.dataset.door); }
     else if (at('[data-forget]')) { store.set('finds', []); suggest(); field.focus({ preventScroll: true }); }
   });
-  // The arrow keys go through what's there. On a phone the field is at the bottom, so up is on; on a computer the cards stand side by side under it. Nothing of it reaches the page under it.
-  box.addEventListener('keydown', e => { if (/^(Arrow(Left|Right)|Page)/.test(e.key)) e.stopPropagation(); const at = document.activeElement, d = (wide.matches ? at === field ? { ArrowDown: 1, ArrowUp: 1 } : { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } : { ArrowUp: 1, ArrowDown: -1 })[e.key]; if (!d) return; const l = [field, ...$$('button[data-open]', !hits.hidden ? hits : wide.matches ? before : $('.recent', before) ?? before)], i = l.indexOf(at); if (i < 0) return; e.preventDefault(); e.stopPropagation(); l[Math.max(0, Math.min(l.length - 1, i + d))].focus(); });
+  // The arrow keys go through what's there. On a phone the field is at the bottom, so up is on; on a computer the cards stand side by side over it. Nothing of it reaches the page under it.
+  box.addEventListener('keydown', e => { if (/^(Arrow(Left|Right)|Page)/.test(e.key)) e.stopPropagation(); const at = document.activeElement, d = (wide.matches ? at === field ? { ArrowDown: 1, ArrowUp: 1 } : { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } : { ArrowUp: 1, ArrowDown: -1 })[e.key]; if (!d) return; const l = [field, ...$$('button[data-open]', wide.matches ? track() : !hits.hidden ? hits : $('.recent', before) ?? before)], i = l.indexOf(at); if (i < 0) return; e.preventDefault(); e.stopPropagation(); l[Math.max(0, Math.min(l.length - 1, i + d))].focus(); });
   $('form', box).addEventListener('submit', e => { e.preventDefault(); e.stopPropagation(); $('button[data-open]', hits)?.click(); });
   // A picture that isn't there: the smaller one, or else an empty place.
   box.addEventListener('error', e => { if (e.target.srcset) e.target.removeAttribute('srcset'); else if (e.target.tagName === 'IMG') e.target.replaceWith(Object.assign(document.createElement('span'), { className: 'noimg' })); }, true);

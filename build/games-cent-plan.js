@@ -2,7 +2,7 @@
 // A good day has cards for every age, some that cost much more than they look and some that cost much less, and is worth thinking about: players that are only made up play each one, and it's taken by how they do.
 import fs from 'node:fs';
 import path from 'node:path';
-import { amount, CARDS, MOST, PARTS, sum, WAYS, weeksIn } from './games-cent.js';
+import { amount, CARDS, fair, MOST, PARTS, sum, WAYS, weeksIn } from './games-cent.js';
 import { load } from './net.js';
 
 // The same numbers for the same words.
@@ -14,8 +14,9 @@ const ERAS = [200209, 200307, 200705, 201002, 201104, 201311, 201702, 202002, 20
 const OUT = /Promo|McDonald|POP Series|Trainer Kit|Miscell|League|Deck Excl|Battle Academy|Classic|Energies|Celebr|Rumble|Best of|Base Set 2|Legendary Collection|Evolutions$|Stadium|Exclusives|First Battle|Prize Pack|Starter Set|Call of Legends|Dragon Vault|Double Crisis|Detective|Jumbo|World Championship/;
 
 export function pool(dist) {
+  const lists = {}; for (const f of fs.readdirSync(path.join(dist, 'data/facts'))) if (/^\d+\.json$/.test(f)) for (const [pid, x] of Object.entries(JSON.parse(fs.readFileSync(path.join(dist, 'data/facts', f), 'utf8')))) lists[pid] = x.lm;
   const seen = new Set(), out = []; for (const f of fs.readdirSync(path.join(dist, 'data/sets')).sort()) for (const c of JSON.parse(fs.readFileSync(path.join(dist, 'data/sets', f), 'utf8')).cards) {
-    if (seen.has(c.id) || c.sp?.length !== 1 || !c.img || OUT.test(c.set) || !(c.price >= .2) || c.odd || c.saved || c.stamp || /LEGEND|V-UNION/.test(c.name) || !/^\d+-\w+$/.test(c.id)) continue; // LEGEND: half a picture, turned
+    if (seen.has(c.id) || c.sp?.length !== 1 || !c.img || OUT.test(c.set) || !(c.price >= .2) || c.odd || c.saved || c.stamp || /LEGEND|V-UNION/.test(c.name) || !/^\d+-\w+$/.test(c.id) || !fair(c.price, lists[c.pid]?.[c.id.split('-')[1]])) continue; // LEGEND: half a picture, turned
     const first = c.variant === '1st Edition' && !c.st && !c.like; if (!first && (c.vo || !['', 'Normal', 'Holo', 'Unlimited'].includes(c.variant ?? '') || c.like && !/^The scan is of a 1st/.test(c.like))) continue;
     seen.add(c.id); out.push({ id: c.id, grp: c.grp, p: c.sp[0], name: c.name, set: c.set, e: era(c.d), k: c.type, first, cents: Math.round(c.price * 100) });
   }
@@ -39,8 +40,8 @@ export const near = (day, cards, name, R, N = 60) => { let n = 0; for (let i = 0
 
 // From Monday to Sunday: about how much there is to spend, and how often somebody who has collected since 2016 should come within 5 percent.
 const DAYS = [[25, .55], [40, .5], [60, .45], [100, .42], [160, .38], [300, .34], [1000, .3]];
-export function pick({ dist, count, keep = [], log }) {
-  const all = pool(dist), days = [], lastCard = new Map(), lastMon = new Map(), told = []; log(`${all.length} cards to choose from`);
+export function pick({ dist, count, keep = [], avoid = new Set(), log }) {
+  const all = pool(dist).filter(c => !avoid.has(c.id)), days = [], lastCard = new Map(), lastMon = new Map(), told = []; log(`${all.length} cards to choose from`);
   for (let d = 0; d < count; d++) {
     if (keep[d]) { days.push(keep[d]); for (const id of keep[d].cards) { const c = all.find(x => x.id === id); if (c) { lastCard.set(c.grp, d); lastMon.set(c.p, d); } } continue; }
     const [about, want] = DAYS[(d + 1) % 7], R = chance(`not a cent over ${d}`), found = []; // day 0 is a Tuesday
@@ -63,5 +64,5 @@ export function pick({ dist, count, keep = [], log }) {
 if (process.argv[1] === import.meta.filename) {
   const root = path.resolve(import.meta.dirname, '..'), [weeks = 60, dist = path.join(root, 'dist')] = process.argv.slice(2), was = load(path.join(root, 'site/games/cent.json'))?.days ?? [], settled = Object.keys(weeksIn(load(path.join(root, 'site/games/cent-prices.json')))).length * 7;
   const days = pick({ dist, count: weeks * 7, keep: was.slice(0, settled), log: console.log });
-  fs.writeFileSync(path.join(root, 'site/games/cent.json'), `{"about":"The cards of “Not a cent over”, one line a day from December 29, 2026 on: twelve, and two more for when one has no price. Made by node build/games-cent-plan.js.","days":[\n${days.map(d => JSON.stringify(d)).join(',\n')}\n]}\n`); console.log(`${days.length} days`);
+  fs.writeFileSync(path.join(root, 'site/games/cent.json'), `{"about":"The cards of “Not a cent over”, one line a day from November 24, 2026 on: twelve, and two more for when one has no price. Made by node build/games-cent-plan.js.","days":[\n${days.map(d => JSON.stringify(d)).join(',\n')}\n]}\n`); console.log(`${days.length} days`);
 }

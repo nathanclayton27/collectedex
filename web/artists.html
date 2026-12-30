@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon card artists, by size and from A to Z · {{site}}</title>
+<meta name="description" content="{{artists.about}}">
+<meta name="theme-color" content="#0a0b10">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#0a0b10}</style>
+<link rel="preconnect" href="https://assets.tcgdex.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/lists.css">
+<link rel="stylesheet" href="web/artists.css">
+<link rel="stylesheet" href="web/places.css">
+</head>
+<body>
+<header class="top">
+ <div class="hbar">
+  <a class="back" href="./" aria-label="All binders"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg></a>
+  <h1 class="foil">Card artists</h1>
+  <p id="many">{{artists.count}}</p>
+ </div>
+ <div class="tabs" role="group" aria-label="Order"><button type="button" data-view="map" aria-pressed="true">By size</button><button type="button" data-view="az" aria-pressed="false">A to Z</button></div>
+</header>
+<main>
+<section id="map" aria-label="By number of cards" data-last="{{artists.year}}"><div id="tiles" role="group" aria-label="Artists, the larger the more cards"></div>
+<div class="years"><button type="button" id="every" aria-pressed="true">All years</button><input type="range" id="year" min="1999" max="{{artists.year}}" value="{{artists.year}}" step="1" aria-label="Year"><output id="says" for="year"></output></div></section>
+<section id="a-z"><h2 class="sr">Artists from A to Z</h2>
+<nav class="letters" aria-label="Letters">{{{artists.letters}}}</nav>
+{{{artists.html}}}
+</section>
+{{{artists.walls}}}
+</main>
+{{{artists.more}}}
+{{{bar}}}
+{{{again}}}
+<script type="module" src="web/artists.js"></script>
+<script type="module" src="web/places.js"></script>
+{{{visits}}}
+</body>
+</html>

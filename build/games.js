@@ -1,5 +1,5 @@
 // The games: a page for each (web/games/page.html with its name in it), the list of them (web/games.html), and their puzzles.
-// The puzzles are made ahead and kept in site/games/<file>.json: { days: [one entry a day, from December 29, 2026 on] }. After the last one it starts over, so their number is a multiple of seven: the weekdays keep how hard they are.
+// The puzzles are made ahead and kept in site/games/<file>.json: { days: [one entry a day, from November 24, 2026 on] }. After the last one it starts over, so their number is a multiple of seven: the weekdays keep how hard they are.
 // They go out in files of one week each, with the cards they need, as the catalog has them today. So a page loads one small file and no lists.
 // A game that needs the catalog for its puzzles has a module of its own here: games-pockets.js, games-light.js, games-cent.js. Each exports games: { '<slug>': { days(ctx), cards(entry), files(ctx) } }, all of them optional.
 import fs from 'node:fs';

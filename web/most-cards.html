@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Pokémon has the most cards? All of them in order · {{site}}</title>
+<meta name="description" content="{{most-cards.about}}">
+<meta name="theme-color" content="#17120d">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#0b0a0c}</style>
+<link rel="preconnect" href="https://assets.tcgdex.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/lists.css">
+<link rel="stylesheet" href="web/race.css">
+<link rel="stylesheet" href="web/places.css">
+</head>
+<body>
+<header class="top">
+ <div class="hbar">
+  <a class="back" href="./" aria-label="All binders"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg></a>
+  <h1 class="foil">The most cards</h1>
+  <p id="lead">{{{most-cards.lead}}}</p>
+ </div>
+ <nav class="jump" aria-label="On this page"><a href="#race">Race</a><a href="#all">All {{most-cards.count}}</a></nav>
+</header>
+<main id="page">
+<section id="race" data-last="{{most-cards.last}}"><div id="field"><b class="year foil" aria-hidden="true"></b></div><div class="years"><button type="button" class="go">Run</button><input type="range" min="1999" max="{{most-cards.last}}" step="0.01" value="{{most-cards.last}}" aria-label="Year"></div></section>
+<section id="all"><h2>All {{most-cards.count}} Pokémon</h2><ol>
+{{{most-cards.html}}}
+</ol></section>
+</main>
+{{{most-cards.more}}}
+{{{bar}}}
+{{{again}}}
+<script type="application/json" id="run">{{{most-cards.run}}}</script>
+<script type="module" src="web/race.js"></script>
+<script type="module" src="web/places.js"></script>
+{{{visits}}}
+</body>
+</html>

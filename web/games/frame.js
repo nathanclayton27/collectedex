@@ -9,7 +9,7 @@ import { dateOf, KEY, read, record, today, withRead, withResult, withState } fro
 
 const main = $('#game'), game = GAMES.find(g => g.slug === main.dataset.game), WEEK = 7, head = $('body > header'), bNow = $('#now'), bDays = $('#days'), bHow = $('#howto'), toast = $('.g-toast'), told = $('#told'), title = document.title;
 const saved = () => read(store.get(KEY)), change = f => store.set(KEY, JSON.stringify(f(saved()))), mine = () => saved()[game.slug];
-const nf = n => n.toLocaleString('en-US'), numberIn = hash => { const n = +(hash.match(/^#no-(\d{1,5})$/)?.[1] ?? NaN); return n >= 1 && n - 1 <= today() ? n - 1 : null; }; // a day that isn't there yet, by this clock: today's
+const nf = n => n.toLocaleString('en-US'), BEFORE = 35, numberIn = hash => { const [, old, d] = hash.match(/^#(no-)?(\d{1,5})$/) ?? [], n = +(d ?? NaN) + (old ? BEFORE : 0); return n >= 1 && n - 1 <= today() ? n - 1 : null; }; // #no-1: from the first evening, when December 29 was number 1. A day that isn't there yet, by this clock: today's
 let kit = null, count = 0, day = -1, run = null, turn = 0, end = null;
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
 
@@ -59,19 +59,20 @@ function say(text) { clearTimeout(quiet); toast.textContent = text; toast.hidden
 // ── the result ── In the game itself, if it has a place for it, or on a sheet from below.
 function clearEnd() { end?.remove(); end = null; }
 const nextOne = () => { const all = saved(), now = today(); return GAMES.find(g => g !== game && !(now in (all[g.slug]?.r ?? {})) && there.includes(g.slug)); }; let there = [];
+// The newest round before this one that hasn't been played, else the newest of all: there are five weeks of them from the start.
+const earlier = n => { const r = mine()?.r ?? {}; for (const from of [Math.min(n, today()), today()]) for (let d = from - 1; d >= 0; d--) if (!(d in r) && d !== n) return d; return null; };
 async function show(m, n, r, first) {
-  clearEnd(); const g = mine(), { played, best, row } = record(g, today()), id = turn, sheet = !r.into; if (!there.length) there = Object.keys(await getJson('data/games/days.json').catch(() => ({}))); if (id !== turn) return; const next = nextOne();
+  clearEnd(); const g = mine(), { played, best, row } = record(g, today()), id = turn, sheet = !r.into; if (!there.length) there = Object.keys(await getJson('data/games/days.json').catch(() => ({}))); if (id !== turn) return; const game2 = nextOne(), old = earlier(n), next = n === today() || old === null ? game2 : null, late = next ? null : old;
   const el = end = document.createElement('section'); el.className = sheet ? 'g-end g-sheet' : 'g-end'; el.setAttribute('aria-label', 'Result');
   el.innerHTML = `${sheet ? `<button type="button" class="x" data-do="shut" aria-label="Close"></button><h2 tabindex="-1">${esc(r.title)}</h2>${r.text ? `<p>${esc(r.text)}</p>` : ''}` : ''}
-    <div class="acts"><button type="button" class="big" data-do="share">Share</button>${next ? `<a class="soft" href="games/${next.slug}">Next: ${esc(next.name)}</a>` : ''}</div>
+    <div class="acts"><button type="button" class="big" data-do="share">Share</button>${next ? `<a class="soft" href="games/${next.slug}">Next: ${esc(next.name)}</a>` : late !== null ? `<button type="button" class="soft" data-do="earlier" data-to="${late}">An earlier one</button>` : ''}</div>
     <dl><div><dt>Played</dt><dd>${nf(played)}</dd></div><div><dt>Best</dt><dd>${esc(m.score ? m.score(best) : nf(best))}</dd></div><div><dt>Days in a row</dt><dd>${nf(row)}</dd></div></dl>`;
-  el.words = wordsOf(n, r); el.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; if (b.dataset.do === 'share') share(b, el.words); else { el.classList.toggle('down'); b.setAttribute('aria-label', el.classList.contains('down') ? 'Show the result' : 'Close'); } });
+  el.words = wordsOf(n, r); el.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; if (b.dataset.do === 'share') share(b, el.words); else if (b.dataset.do === 'earlier') go(+b.dataset.to); else { el.classList.toggle('down'); b.setAttribute('aria-label', el.classList.contains('down') ? 'Show the result' : 'Close'); } });
   (r.into ?? document.body).append(el); if (sheet) { play(el, [{ transform: 'translate(-50%,110%)' }, { transform: 'translate(-50%,0)' }], { duration: first ? 460 : 0, delay: first ? 500 : 0 }); if (first) $('h2', el).focus({ preventScroll: true }); }
 }
-// What goes into a chat: the game with the number of its puzzle, how it went, the signs, and the way to the same puzzle.
-const wordsOf = (n, r) => [`${game.name}, no. ${n + 1}`, r.line, r.row, `${new URL(`games/${game.slug}`, document.baseURI).href}#no-${n + 1}`].filter(Boolean).join('\n');
+// What goes into a chat: the game with the number of its puzzle, the signs, how it went, and the way to the same puzzle.
+const wordsOf = (n, r) => [`${game.sign} ${game.name} #${n + 1}`, r.row, r.line, `${new URL(`games/${game.slug}`, document.baseURI).href}#${n + 1}`].filter(Boolean).join('\n');
 async function share(b, text) {
-  if (matchMedia('(pointer:coarse)').matches && navigator.share) try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
   const ok = await copyText(text); b.textContent = ok ? 'Copied' : 'It didn’t work'; tell(b.textContent); setTimeout(() => { b.textContent = 'Share'; }, 2000);
 }
 
@@ -95,7 +96,7 @@ function calendar() {
   $('.cal', dlg).innerHTML = `<div class="turn">${turnTo(month - 1, 'Month before', month > first)}<h3 aria-live="polite">${name}</h3>${turnTo(month + 1, 'Next month', month < last)}</div><div class="month" role="group" aria-label="${name}">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<i aria-hidden="true">${d}</i>`).join('')}${'<span></span>'.repeat(lead)}${Array.from({ length: days }, (_, i) => cell(i)).join('')}</div>`;
 }
 // To another day: the panel's entry in the history becomes that day's, so Back leads to the one before.
-function go(n) { const now = today(), own = !!history.state?.over, state = { deep: (history.state?.deep ?? 0) + (own ? 0 : 1) }; if (n === day) { shut(); return; } history[own ? 'replaceState' : 'pushState']({ deep: own ? state.deep + 1 : state.deep }, '', location.pathname + location.search + (n === now ? '' : `#no-${n + 1}`)); if (dlg.open) dlg.close(); open(n); }
+function go(n) { const now = today(), own = !!history.state?.over, state = { deep: (history.state?.deep ?? 0) + (own ? 0 : 1) }; if (n === day) { shut(); return; } history[own ? 'replaceState' : 'pushState']({ deep: own ? state.deep + 1 : state.deep }, '', location.pathname + location.search + (n === now ? '' : `#${n + 1}`)); if (dlg.open) dlg.close(); open(n); }
 bHow.addEventListener('click', () => panel('how')); bDays.addEventListener('click', () => panel('days')); bNow.addEventListener('click', () => go(today()));
 const follow = () => { const s = history.state?.over; if (!s && dlg.open) dlg.close(); const n = numberIn(location.hash) ?? today(); if (n !== day) open(n); if (s && !dlg.open) panel(s, true); };
 addEventListener('popstate', follow); addEventListener('hashchange', follow);

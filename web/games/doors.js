@@ -21,11 +21,6 @@ const SHOW = {
       await pause(el, 2600); for (const c of cards) { play(c, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(26%)' }], { duration: 320, easing: 'ease-in', fill: 'none' }).finished.then(() => { c.style.opacity = 0; }, () => {}); await pause(el, 60); } await pause(el, 900);
     }
   },
-  // Sheets of foil that change places
-  async 'mixed-up-foils'(el, list) {
-    el.innerHTML = '<div class="three"></div>'; const box = el.firstChild; box.append(...await all(list)); const film = [0, 1, 2].map(k => { const f = document.createElement('span'); f.className = `film f${k}`; f.at = k; box.append(f); return f; }), put = f => `translateX(${f.at * 112}%)`; film.forEach(f => { f.style.transform = put(f); }); if (calm.matches) return;
-    for (let n = 0; ; n++) { await pause(el, 1700); const [a, b] = [[0, 1], [1, 2], [0, 2]][n % 3].map(k => film.find(f => f.at === k)), from = [put(a), put(b)]; [a.at, b.at] = [b.at, a.at]; [a, b].forEach((f, i) => { const up = i ? 1 : -1, mid = `translateX(${(a.at + b.at) / 2 * 112}%) translateY(${up * 34}%) translateZ(${70 - i * 30}px) rotateZ(${up * -9}deg)`; f.style.transform = put(f); play(f, [{ transform: from[i] }, { transform: mid }, { transform: put(f) }], { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'none' }); }); await pause(el, 900); }
-  },
   // A card in the dark: only its foil, and then the light
   async 'lights-off'(el, list) {
     const [{ foil }, { asCards }] = await Promise.all([shine(), data()]), cards = asCards(list), dark = document.createElement('canvas'); dark.width = 63; dark.height = 88; dark.getContext('2d').fillRect(0, 0, 63, 88); const black = dark.toDataURL();
