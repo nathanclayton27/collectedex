@@ -77,7 +77,7 @@ function pageHTML(b, p) {
 export function spreadEl(b, s) {
   const el = document.createElement('div'), k = sides();
   el.className = 'spread'; el.innerHTML = leaves(b).slice(s * k, s * k + k).map(p => pageHTML(b, p)).join('');
-  for (const n of $$('[data-count]', el)) n.textContent = tally(b, n.dataset.count); wishWords(b, el); // whole before it's seen: what comes later moves the rest
+  tallies(b, el); wishWords(b, el); // whole before it's seen: what comes later moves the rest
   S.paper?.fill(el); return el;
 }
 
@@ -311,19 +311,20 @@ function wishAll() {
 // Everything that shows a count, a page number or a tick.
 // what: "versions", "cards" or "Pokémon"
 function tally(b, what) { const all = b.whole ?? b.cards, n = all.filter(owned).length; return n && n === all.length ? n === 1 ? 'You have the only one here.' : `You have all ${count(n)} ${what} here.` : `You have ${count(n)} of the ${count(all.length)} ${what} here.`; }
+function tallies(b, root = document) { for (const el of $$('[data-count]', root)) el.textContent = tally(b, el.dataset.count); for (const el of $$('[data-had]', root)) { const all = b.whole ?? b.cards; el.textContent = `${count(all.filter(owned).length)}/${count(all.length)}`; } }
 // "Add all to my wish list": on the title page, under the page and in a phone's options.
 function wishWords(b = S.b, root = document) {
   const all = $$('[data-wish-all]', root); if (all.length) { const n = toWish(b).length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key, missing = b.filter.own === 'no', some = n.toLocaleString('en-US'), whole = missing || lacking === b.cards.length;
     for (const el of all) {
       el.hidden = !lacking; el.disabled = !n && !mine;
       if (!el.matches('.enter')) { (el.matches('.row') ? $('span', el) : el).textContent = !lacking ? '' : n ? n < lacking ? `Add the other ${some} to my wish list` : whole ? 'Add all to my wish list' : 'Add the rest to my wish list' : mine ? 'All on my wish list. Undo' : 'All on my wish list'; continue; }
-      $('span', el).textContent = n ? `Wish list ${n < lacking ? `the other ${some}` : whole ? 'them all' : 'the rest'}` : mine ? 'Undo' : 'All wish listed'; el.classList.toggle('full', !n);
+      $('span', el).textContent = n ? `Wish list ${whole && n === lacking ? 'them all' : 'the rest'}` : mine ? 'Undo' : 'All wish listed'; el.classList.toggle('full', !n);
       el.setAttribute('aria-label', n ? `Add the ${some} you don’t have to my wish list` : mine ? 'Take them off my wish list again' : 'Everything you don’t have is on your wish list');
     } }
 }
 export function refresh() {
   const b = S.b;
-  for (const el of $$('[data-count]')) el.textContent = tally(b, el.dataset.count);
+  tallies(b);
   for (const el of $$('[data-got]')) { const all = b.whole ?? b.cards, n = all.filter(owned).length, what = worth(b).what, mine = b.ids && !b.slots; el.innerHTML = mine ? `${count(all.length)} ${all.length === 1 ? what.replace(/s$/, '') : what}` : `<i class="ring" style="--v:${all.length ? n / all.length * 100 : 0}"></i><span aria-hidden="true">${count(n)} of ${count(all.length)}</span><span class="sr">${tally(b, what)}</span>`; } // on phones, at the top
   for (const el of $$('.pocket[data-card]')) { const c = byId.get(el.dataset.card); el.classList.toggle('have', owned(c)); el.classList.toggle('lack', !el.dataset.paper && lacks(c)); el.setAttribute('aria-label', wordsOf(c) + (el.dataset.paper ? ', prints as a paper card' : '')); if (S.marking) el.setAttribute('aria-pressed', owned(c)); }
   for (const el of $$('button[data-mode]')) el.setAttribute('aria-pressed', el.dataset.mode === S.mode);

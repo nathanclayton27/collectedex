@@ -25,7 +25,7 @@ const files = new Map(), file = url => { if (!files.has(url)) files.set(url, get
 const tell = () => { for (const key of ['binder-have', 'binder-wish', 'binder-copies']) dispatchEvent(new StorageEvent('storage', { key })); };
 let box, own, sheet, spot = null, styles;
 
-// The set whose binder is open is most likely the one someone wants to add to.
+// The set whose binder is open is the one someone adds to there, and nowhere else.
 const setHere = () => /\/set\/([^/]+?)(?:\.html)?$/.exec(location.pathname)?.[1];
 export async function open(dialog) {
   if (!box) {
@@ -38,8 +38,8 @@ export async function open(dialog) {
   await styles; if (history.state?.add !== true || box.open) return;
   const slug = setHere(); if (own) { sheet = own; spot = document.createComment('numbers'); own.replaceWith(spot); box.prepend(own); }
   else if (!sheet) {
-    if (slug) store.set('binder-numbers', slug); box.insertAdjacentHTML('afterbegin', HTML); sheet = box.querySelector('#numbers');
+    box.insertAdjacentHTML('afterbegin', HTML); sheet = box.querySelector('#numbers');
     numbers(sheet, { file, some, usd, esc, have, wish, store, changed: tell, badge, prints: on => { if (on != null) { store.set('binder-prints', JSON.stringify(on)); if (document.getElementById('app')) lazy(() => import('./app/engine.js')).then(e => e.fromAccount(['settings'])).catch(console.warn); } return read('prints', true) !== false; } });
   } else { have.list(); sheet.adds.draw(); }
-  if (!own) sheet.adds.from(slug); box.fit?.(); box.show(); sheet.adds.open(); sheet.adds.focus();
+  sheet.adds.from(slug); box.fit?.(); box.show(); sheet.adds.open(); sheet.adds.focus();
 }

@@ -146,5 +146,5 @@ export function any(box, { file, usd, esc, have, wish, changed }) {
   }, true);
   touch.addEventListener('change', mode); mode(); set('');
   // draw: cards were marked somewhere else on the page. focus: where the next number goes.
-  return { open: ready, draw() { if ($('.n-hits')) lay(); }, focus() { if (!keyed()) field.focus({ preventScroll: true }); } };
+  return { open: ready, clear() { set(''); }, draw() { if ($('.n-hits')) lay(); }, focus() { if (!keyed()) field.focus({ preventScroll: true }); } };
 }

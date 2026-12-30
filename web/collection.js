@@ -242,6 +242,8 @@ document.addEventListener('click', e => {
 });
 const byNumber = numbers($('#numbers'), { file, some, usd, esc, have, wish, store, changed: draw, badge, prints: on => { if (on != null) { write('prints', on); settings(); } return read('prints', true) !== false; } });
 have.watch(() => { settings(); draw(); byNumber.draw(); }); wish.watch(draw); watchCopies(() => { draw(); byNumber.draw(); });
+// The set in the address is only for the page it opened.
+addEventListener('room', () => { if (document.documentElement.dataset.room !== 'numbers') byNumber.from(); });
 begin({ numbers: () => byNumber.open() }); settings(); which(); draw();
 
 // ── an account ── Only when site/cloud.json names a project. Nothing of it is loaded for someone who never signs in.

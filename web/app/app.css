@@ -260,9 +260,9 @@ img{display:block;max-width:100%}
     & dl{margin-top:auto}
     & dl div{display:flex;justify-content:space-between;align-items:baseline;padding:2.6cqw 0;border-top:1px solid var(--line)}
     & dt{color:var(--dim)}
-    & dd{font:600 clamp(20px,5.8cqw,30px)/1.1 var(--face);font-stretch:112%;font-variant-numeric:tabular-nums}
+    & :is(dd,[data-had]){font:600 clamp(20px,5.8cqw,30px)/1.1 var(--face);font-stretch:112%;font-variant-numeric:tabular-nums}
     & p{padding-top:3.4cqw;border-top:1px solid var(--line);color:var(--dim)}
-    @container (max-width:290px){& dt,& p{font-size:15px}& dd{font-size:17px}& dl div{padding:1.6cqw 0}}
+    @container (max-width:290px){& dt,& p{font-size:15px}& :is(dd,[data-had]){font-size:17px}& dl div{padding:1.6cqw 0}}
     &.last{inset:6% 7% 6% 12%;justify-content:end;& p{font:300 clamp(20px,5.4cqw,28px)/1.35 var(--text);color:#fff}}}
 
   /* cards on their way */
@@ -712,10 +712,10 @@ body:has(.marker) #say{bottom:84px}
 
 /* Title page: everything grows and shrinks with the page, so nothing runs over its edge. --u: 1% of the page's width, less on wide pages (4×3). */
 #app[data-look=art] .plate{
-  & :is(h2,dl,dl div,dt,dd,p){--u:calc(1cqw*min(1,var(--rows)/var(--cols)))}
+  & :is(h2,dl,dl div,dt,dd,p,[data-had]){--u:calc(1cqw*min(1,var(--rows)/var(--cols)))}
   & :is(dt,p){font-size:clamp(12.5px,3.7*var(--u),17px);line-height:1.4}
   & .about{font-size:clamp(12.5px,3.7*var(--u),22px);line-height:1.35;margin-bottom:calc(2.6*var(--u))}
-  & dd{font-size:clamp(15px,5.7*var(--u),30px)}
+  & :is(dd,[data-had]){font-size:clamp(15px,5.7*var(--u),30px)}
   & dl div{padding:calc(2.3*var(--u)) 0}
   & dl + p{padding-top:calc(2.8*var(--u))}
   /* Not .plate:has(.about): a :has() with only tags inside it makes the browser go through the whole page after every change anywhere. */
@@ -728,8 +728,8 @@ body:has(.marker) #say{bottom:84px}
 /* a small page: the name leaves its set's logo enough room to be read */
 @container (max-width:370px) and (max-height:500px){#app[data-look=art] .solo .plate h2:has(+ .logo){--k:.66}}
 @container (max-width:370px) and (max-height:400px){#app[data-look=art] .solo .plate h2:has(+ .logo){--k:.58}}
-@container (max-width:290px){#app[data-look=art] .plate .about ~ dl div:first-child{display:none}#app[data-look=art] .plate .mine{flex-direction:column;align-items:flex-start;gap:5px;& .enter{align-self:flex-start}}}
-@container (max-width:240px){#app[data-look=art] .solo .plate{& :is(.aside,.logo),& .about ~ dl div:nth-child(2){display:none}}}
+@container (max-width:290px){#app[data-look=art] .plate .about ~ dl div:first-child{display:none}}
+@container (max-width:240px){#app[data-look=art] .solo .plate{& .logo,& .about ~ dl div:nth-child(2){display:none}}}
 @container (max-width:240px){#app[data-look=art] .plate{inset-block:4%;& dl div{padding-block:1px;&:first-child{display:none}}& .mine{gap:3px}}}
 /* no jump between pages with and without symbols */
 #app[data-look=art] .legend{min-height:32px}
@@ -782,9 +782,9 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 @container trio (max-height:76px){.fanned{display:none}}
 /* the way from here to a page of many like it: beside "Wish list them all", under the line of text. Not on small pages, where the cards at the top need the room: there it's in the options (phone.js). */
 #app[data-look=art] .plate .enter.all{display:none}
-@container (min-width:400px){#app[data-look=art] .page:not(.solo) .plate .mine.two:has(.all:not(.face)){flex-wrap:wrap;justify-content:flex-start;gap:8px;&>span{flex:1 0 100%}& .enter.all:not(.face){display:flex}}}
-@container (min-width:640px){#app[data-look=art] .page:not(.solo) .plate .mine.two{flex-wrap:wrap;justify-content:flex-start;gap:8px;&>span{flex:1 0 100%}& .enter.all{display:flex}}}
-@container (min-height:640px){#app[data-look=art] .solo .plate .mine.two{flex-wrap:wrap;justify-content:flex-start;gap:8px;&>span{flex:1 0 100%}& .enter.all{display:flex}}}
+@container (min-width:400px){#app[data-look=art] .page:not(.solo) .plate .mine.two:has(.all:not(.face)){& .enter.all:not(.face){display:flex}}}
+@container (min-width:640px){#app[data-look=art] .page:not(.solo) .plate .mine.two{& .enter.all{display:flex}}}
+@container (min-height:640px){#app[data-look=art] .solo .plate .mine.two{& .enter.all{display:flex}}}
 .plate .every{display:none} /* the way to a Pokémon's face, in the line of its years: on phones (phone.css), and where the row of buttons has no room for it, since a second row would take the place of the three cards */
 @container (min-width:300px) and (max-width:639.9px){#app[data-look=art] .page:not(.solo) .plate .every{position:relative;display:inline-block;margin:-5px 0 -5px 12px;padding:0 13px;border-radius:15px;background:rgb(255 255 255/.16);color:#fff;font:600 15px/30px var(--text);text-decoration:none;white-space:nowrap;pointer-events:auto;&::after{content:'';position:absolute;inset:-8px -6px}&:hover{background:rgb(255 255 255/.28)}}}
 @container (min-width:300px) and (max-width:399.9px){#app[data-look=art] .page:not(.solo) .plate .every{margin:-4px 0 -4px 9px;padding:0 10px;font:600 12.5px/23px var(--text)}}
@@ -819,9 +819,11 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
   & div{display:flex;align-items:center;gap:6px;margin-top:16px} & span{margin-right:auto;color:#5a6170;font-size:15px;font-variant-numeric:tabular-nums}
   & button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:none;color:#0a0c11;font:600 16px/1 var(--text);cursor:pointer;&.next{padding:0 22px;background:#0a0c11;color:#fff}&:focus-visible{outline:2.5px solid #3b6cff;outline-offset:2px}}}
 @media(prefers-reduced-motion:reduce){#tour .light{transition:none}}
-#app[data-look=art] .plate .mine{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 10px;&>span:first-child{flex:1 1 150px}& .enter{margin-top:0;align-self:center;gap:7px;white-space:nowrap;font-family:inherit;border:0;cursor:pointer;&[hidden]{display:none}& svg{flex:none;width:1.15em;height:1.15em}&.full svg{fill:currentColor}&:disabled{cursor:default;background:none;padding-inline:0}}}
-@container (max-width:290px){#app[data-look=art] .plate .mine>span:first-child{flex:none}}
-#app[data-look=art] .plate .enter{--u:calc(1cqw*min(1,var(--rows)/var(--cols)));flex:none;align-self:flex-start;display:flex;align-items:center;min-height:clamp(36px,9.5*var(--u),44px);margin-top:calc(3*var(--u));padding:0 clamp(14px,4*var(--u),20px);border-radius:22px;background:rgb(255 255 255/.16);color:#fff;font-size:clamp(13px,3.5*var(--u),16px);font-weight:600;line-height:1.2;text-decoration:none;pointer-events:auto;transition:background .2s;&:hover{background:rgb(255 255 255/.28)}}
+#app[data-look=art] .plate .mine{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px 8px;&>span:first-child{margin-right:auto;white-space:nowrap}& [data-had]{color:#fff}& .enter{margin-top:0;align-self:center;gap:7px;white-space:nowrap;font-family:inherit;border:0;cursor:pointer;&[hidden]{display:none}& svg{flex:none;width:1.15em;height:1.15em}&.full svg{fill:currentColor}&[data-wish-all]{justify-content:center;min-width:calc(9.2em + 7px + 2*var(--pad))}&:disabled{cursor:default;background:none;padding-inline:0;justify-content:flex-end}}}
+/* for how many cards the total is: only where it fits beside the amount, else it's in a second line that isn't shown */
+#app[data-look=art] .plate .sum{gap:12px}#app[data-look=art] .plate .sum dt{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;column-gap:.3em;height:1.4em;overflow:hidden;white-space:nowrap}
+@container (max-width:240px){#app[data-look=art] .plate .mine .enter[data-wish-all]{min-width:0;width:36px;padding:0;justify-content:center;& span{display:none}}}
+#app[data-look=art] .plate .enter{--u:calc(1cqw*min(1,var(--rows)/var(--cols)));flex:none;align-self:flex-start;display:flex;align-items:center;min-height:clamp(36px,9.5*var(--u),44px);margin-top:calc(3*var(--u));--pad:clamp(14px,4*var(--u),20px);padding:0 var(--pad);border-radius:22px;background:rgb(255 255 255/.16);color:#fff;font-size:clamp(13px,3.5*var(--u),16px);font-weight:600;line-height:1.2;text-decoration:none;pointer-events:auto;transition:background .2s;&:hover{background:rgb(255 255 255/.28)}}
 
 /* the prize and staff cards a binder leaves out, in a window over it (hidden.js) */
 #hidden{--face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;width:min(calc(var(--n)*172px + (var(--n) - 1)*22px + 60px),calc(100vw - 48px));max-width:none;max-height:min(86dvh,940px);margin:auto;padding:0 30px 26px;border:1px solid rgb(255 255 255/.16);border-radius:26px;background:linear-gradient(160deg,#1b1f2af2,#0d0f15fa 60%);color:#fff;font-family:var(--text);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#fff5 #0000;box-shadow:0 50px 110px -20px #000;outline:0;

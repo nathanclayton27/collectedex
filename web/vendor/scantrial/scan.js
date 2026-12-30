@@ -19,11 +19,14 @@ function lay() { // sizes of the frame and of the picture under it
   const x = w / 2 - fw / 2, y = h / 2 - 14 - fh / 2, X = x - fw * pad, Y = y - fh * pad, W = fw * (1 + 2 * pad), H = fh * (1 + 2 * pad);
   return { sx: (X - w / 2) / k + vw / 2, sy: (Y - h / 2) / k + vh / 2, sw: W / k, sh: H / k, X, Y, W, H };
 }
+let turn = 0;
 async function start() {
   $('#start').hidden = true; $('#again').hidden = true; still.hidden = true; video.hidden = false; photo = false; cam.classList.remove('photo', 'off', 'seen', 'sure');
   if (!LIVE) { off(''); return; }
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); }
-  catch (e) { return off(e.name === 'NotAllowedError' ? 'The camera is blocked' : 'No camera here'); }
+  const me = ++turn, late = setTimeout(() => { if (me === turn && !stream && !photo) off('Waiting for the camera'); }, 2500); let got;
+  try { got = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); }
+  catch (e) { if (me === turn && !photo) off(e.name === 'NotAllowedError' ? 'The camera is blocked' : 'No camera here'); return; } finally { clearTimeout(late); }
+  if (stream || photo) { got.getTracks().forEach(t => t.stop()); return; } /* both questions were answered, or a photo came first */ stream = got; $('#start').hidden = true; cam.classList.remove('off'); say(engine ? 'Hold a card in the frame' : 'Loading');
   const t = stream.getVideoTracks()[0]; try { if (t.getCapabilities?.().focusMode?.includes('continuous')) await t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch {}
   video.srcObject = stream; await video.play().catch(() => {}); lay(); stopped = false; next();
 }
@@ -81,5 +84,5 @@ export async function fromPhoto(blob) {
   if (r.state === 'sure') { say(engine.name(r.list[0].i)); add(r.list[0].i, r); } else if (r.state === 'which') { say(engine.name(r.list[0].i)); ask(r, 'Which one is it?'); } else if (r.list.length) { say('Not sure'); ask(r, 'Is it one of these?'); } else say('No card found'); return r;
 }
 $('#start').onclick = $('#again').onclick = LIVE ? start : shoot; addEventListener('resize', lay); document.addEventListener('visibilitychange', () => { if (!document.hidden && !stopped && stream) video.play().catch(() => {}); });
-say('Loading'); lay(); const ready = load(p => { if (p < 1 && !photo && (!stopped || !LIVE)) say(`Loading ${Math.round(p * 100)} %`); }).then(e => { engine = e; if (!photo && !stopped) say('Hold a card in the frame'); if (!LIVE && !photo) say(''); return e; }).catch(e => { console.error(e); stopped = true; say('This browser can’t do it'); throw e; });
+say('Loading'); lay(); const ready = load(p => { if (p < 1 && !photo && (!stopped || !LIVE)) say(`Loading ${Math.round(p * 100)} %`); }).then(e => { engine = e; if (!photo && stream) say('Hold a card in the frame'); else if (!photo && $('#start').hidden && LIVE) say('Waiting for the camera'); if (!LIVE && !photo) say(''); return e; }).catch(e => { console.error(e); stopped = true; say('This browser can’t do it'); throw e; });
 export { ready, scanned }; start(); globalThis.scan = { state, scanned, fromPhoto, ready, lay };

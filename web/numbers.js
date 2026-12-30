@@ -88,30 +88,33 @@ export function addedWords(l, some) {
 // api: file(address), some(n, one), usd, esc, have, wish, store, changed(), badge(card): a version's symbols, prints(on?): every version, or one picture per card; with on, that's what it is from now on
 export function numbers(box, { file, some, usd, esc, have, wish, store, changed, badge, prints }) {
   const $ = q => box.querySelector(q), pick = $('select'), field = $('#nos'), grid = $('#set'), say = $('#lit'), add = $('#add'), undo = $('#unadd'), had = $('#had'), from = $('#from'), sub = $('#versions'), each = $('#each'), calm = matchMedia('(prefers-reduced-motion:reduce)');
-  let more = true, tiles = [], every = true, map = new Map(), chosen = new Set(), typed = new Map(), shown = null, undone = null, asked = 0, told = {}; // told: what the line under the field is about: { lead: what was just added, unknown, none, last, other }
+  let more = true, tiles = [], every = true, map = new Map(), chosen = new Set(), typed = new Map(), shown = null, undone = null, asks = 0, told = {}; // told: what the line under the field is about: { lead: what was just added, unknown, none, last, other }
   const found = new Map(), also = new Set(); // where else a number is, { many, hits: [{ set, list }] }, null while it's looked up. also: see readNumbers
   const n = c => typed.get(c) ?? 1, sumOf = l => l.reduce((a, c) => a + n(c), 0); // a card that was tapped is one
   // What to type for a card: 25, 25r.
   const code = (n, c) => { const l = map.get(n), k = c === l[0] ? '' : Object.keys(LETTERS).find(k => l.find(LETTERS[k]) === c) ?? ''; return short(n) + k.toLowerCase(); };
 
-  // Which of the two ways: the one used last on this device. For someone new it's any set, since there no number is taken for a card before they've seen its picture. An address with a set is about that set.
-  const HOW = 'adding', asks = new URLSearchParams(location.search).has('set'); let way = asks || setting(HOW, 'any') === 'set' ? 'set' : 'any', any = null;
+  // Which of the two ways: the one used last on this device. For someone new it's any set, since there no number is taken for a card before they've seen its picture.
+  // page: the set this page is about, by its address or because its binder is open. It comes first here and isn't remembered, and nor is what's chosen meanwhile: everywhere else it's as it was.
+  const HOW = 'adding', asked = new URLSearchParams(location.search).get('set'), usual = () => setting(HOW, 'any') === 'set' ? 'set' : 'any', keep = (key, value) => { if (!page) store.set(key, value); }; let page = asked || null, place = page, settle = () => {}, way = page ? 'set' : usual(), any = null;
   const other = () => any ??= Promise.all([lazy(() => import('./numbers-any.js')), document.querySelector('link[href*="web/numbers-any.css"]') || style(new URL('./numbers-any.css', import.meta.url))]).then(([m]) => m.any(box, { file, usd, esc, have, wish, changed })).catch(e => { any = null; console.warn(e); $('#any').innerHTML = `<p>${esc(lost('This didn’t load. Please reload the page.'))}</p>`; });
   function turn(to) { way = box.dataset.how = to; for (const b of box.querySelectorAll('[data-from]')) b.setAttribute('aria-pressed', b.dataset.from === way); }
   const show = () => way === 'any' ? other().then(a => a?.open()) : load(), focus = () => way === 'any' ? other().then(a => { if (way === 'any') a?.focus(); }) : field.focus({ preventScroll: true });
-  $('#how').addEventListener('click', e => { const to = e.target.closest('[data-from]')?.dataset.from; if (!to || to === way) return; store.set(`binder-${HOW}`, JSON.stringify(to)); turn(to); show(); if (matchMedia('(pointer:fine)').matches) focus(); }); turn(way);
+  $('#how').addEventListener('click', e => { const to = e.target.closest('[data-from]')?.dataset.from; if (!to || to === way) return; keep(`binder-${HOW}`, JSON.stringify(to)); turn(to); show(); if (matchMedia('(pointer:fine)').matches) focus(); }); turn(way);
 
   // The sets, newest first, by era.
   const sets = file('data/shelves.json').then(({ sets, eras }) => {
-    const list = sets.filter(s => !s.mixed).sort((a, b) => b.d - a.d), want = new URLSearchParams(location.search).get('set') ?? store.get('binder-numbers') ?? '', names = new Map(eras.map(e => [e.slug ?? e.id, e.name])), by = new Map(), offered = new Map(list.map(s => [s.slug, s.name]));
+    const list = sets.filter(s => !s.mixed).sort((a, b) => b.d - a.d), names = new Map(eras.map(e => [e.slug ?? e.id, e.name])), by = new Map(), offered = new Map(list.map(s => [s.slug, s.name]));
     for (const s of list) (by.get(s.era) ?? by.set(s.era, []).get(s.era)).push(s);
     pick.innerHTML = [...by].map(([e, l]) => `<optgroup label="${esc(names.get(e) ?? e)}">${l.map(s => `<option value="${esc(s.slug)}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
-    pick.value = list.some(s => s.slug === want) ? want : list[0].slug; pick.disabled = false; if (new URLSearchParams(location.search).get('set')) load(); return offered;
+    const able = new Set(list.filter(s => s.nums).map(s => s.slug));
+    settle = () => { if (page && !(page === asked ? offered : able).has(page)) { page = null; turn(usual()); show(); if (document.activeElement === field) focus(); } const want = page ?? store.get('binder-numbers'); pick.value = offered.has(want) ? want : list[0].slug; };
+    settle(); pick.disabled = false; if (page && page === asked) load(); return offered;
   }).catch(() => { say.textContent = lost('The sets didn’t load. Please reload the page.'); });
 
   async function load() {
-    await sets; const slug = pick.value; if (shown === slug) return; const me = ++asked; shown = slug; store.set('binder-numbers', slug); chosen.clear(); typed.clear(); also.clear(); found.clear(); told = {}; sub.hidden = true; $('#inbinder').href = pathOf(`set=${slug}`); $('#inbinder').hidden = false; grid.hidden = false; grid.setAttribute('aria-busy', true);
-    try { const { cards } = await file(`data/sets/${slug}.json`); if (me !== asked) return; map = byNumber(cards); } catch { if (me === asked) { shown = null; say.textContent = 'That set didn’t load. Please try again.'; } return; } finally { if (me === asked) grid.removeAttribute('aria-busy'); }
+    await sets; const slug = pick.value; if (shown === slug || way === 'any') return; const me = ++asks; shown = slug; keep('binder-numbers', slug); chosen.clear(); typed.clear(); also.clear(); found.clear(); told = {}; sub.hidden = true; $('#inbinder').href = pathOf(`set=${slug}`); $('#inbinder').hidden = false; grid.hidden = false; grid.setAttribute('aria-busy', true);
+    try { const { cards } = await file(`data/sets/${slug}.json`); if (me !== asks) return; map = byNumber(cards); } catch { if (me === asks) { shown = null; say.textContent = 'That set didn’t load. Please try again.'; } return; } finally { if (me === asks) grid.removeAttribute('aria-busy'); }
     grid.scrollTop = 0; field.placeholder = example(map); lay(); read();
   }
   // The pictures: one for each version, or one for all of a card's. What's chosen stays chosen, and the same cards stay in sight.
@@ -207,6 +210,10 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
   undo.addEventListener('click', () => { if (!undone) return; const { list, fresh, wished, text, set } = undone, o = { ...copies() }; for (const { c, was } of list) if (was > 1) o[c.id] = was; else delete o[c.id]; putCopies(o); if (fresh.length) have.markAll(fresh, false); if (wished.length) wish.markAll(wished, true); if (!set) for (const { c } of list) chosen.add(c); field.value = text; undone = null; changed(); read(); field.focus({ preventScroll: true }); });
   // The setting can also be changed further down the page.
   function redraw() { any?.then(a => a?.draw()); if (!shown || !map.size) return; if (prints() !== every) lay(); draw(); }
-  // open: what this way needs comes now. focus: where the next number goes. from: a set's own page is about that set, whichever way was used last; without one it's that way again.
-  return box.adds = { draw: redraw, open: show, focus, from(set) { turn(set || setting(HOW, 'any') === 'set' ? 'set' : 'any'); if (set && pick.value !== set && [...pick.options].some(o => o.value === set)) { pick.value = set; pick.dispatchEvent(new Event('change', { bubbles: true })); } } };
+  // open: what this way needs comes now. focus: where the next number goes. from: the set whose binder is open now, or none. Somewhere else than the last time it starts empty.
+  return box.adds = { draw: redraw, open: show, focus, from(set = null) {
+    const moved = set !== place; place = page = set; turn(page ? 'set' : usual()); settle(); // the list of sets may still be on its way: then it settles when it's there
+    if (moved || shown && shown !== pick.value) { shown = undone = null; asks++; map = new Map(); tiles = []; chosen.clear(); typed.clear(); told = {}; field.value = grid.innerHTML = say.textContent = ''; for (const x of [undo, had, from, sub, each]) x.hidden = true; draw(); }
+    if (moved) any?.then(a => a?.clear());
+  } };
 }
