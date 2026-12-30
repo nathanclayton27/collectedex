@@ -27,6 +27,26 @@ test('the two halves of a LEGEND pair stay side by side', () => {
   assert.ok(!layout(list, 2).flat().includes(null), 'no gap where none is needed');
 });
 
+test('halves are only kept together when both are there', () => {
+  const half = (id, more) => ({ id, grp: id[0], d: 200001, join: 3, ...more }), at = list => layout(list, 3).flat().map(c => c?.id ?? '-').join(' ');
+  assert.equal(at([...cards(2), half('a1', { pairStart: true }), half('b1'), half('x1', { join: undefined })]), 'c0 c1 - a1 b1 x1');
+  assert.equal(at([...cards(2), half('a1', { pairStart: true }), half('x1', { join: undefined })]), 'c0 c1 a1 x1', 'the other half isn’t shown');
+  assert.equal(at([...cards(1), half('a1', { pairStart: true }), half('a2', { pairStart: true }), half('b1'), half('b2')]), 'c0 a1 - a2 b1 b2', 'with versions of each half, the neighbors stay together');
+});
+
+test('the four pieces of a V-UNION are a block, and what follows goes beside it', () => {
+  const four = (k, more) => ['a', 'b', 'c', 'd'].map((x, i) => ({ id: k + x, grp: k + x, d: 200001, join: k, ...(!i && { pairStart: 2 }), ...more })), show = (list, ...size) => layout(list, ...size).map(p => p.map(c => c?.id ?? '-').join(' '));
+  assert.deepEqual(show([...four(1), ...cards(6)], 3), ['1a 1b c0 1c 1d c1 c2 c3 c4', 'c5']);
+  assert.deepEqual(show([...cards(2), ...four(1), ...cards(1)], 3), ['c0 c1 - 1a 1b c0 1c 1d']);
+  assert.deepEqual(show([...cards(1), ...four(1)], 3), ['c0 1a 1b - 1c 1d']);
+  assert.deepEqual(show([...cards(5), ...four(1)], 3), ['c0 c1 c2 c3 c4 - - - -', '1a 1b - 1c 1d']);
+  assert.deepEqual(show([...cards(1), ...four(1), ...four(2)]), ['c0 - - -', '1a 1b 1c 1d', '2a 2b 2c 2d']);
+  assert.deepEqual(show([...four(1), ...four(2), ...cards(1)], 4, 3), ['1a 1b 2a 2b 1c 1d 2c 2d c0']);
+  assert.deepEqual(show(four(1), 1, 1), ['1a', '1b', '1c', '1d']);
+  assert.deepEqual(show([...cards(2), ...four(1).slice(1)], 3), ['c0 c1 1b 1c 1d'], 'one of the pieces isn’t shown');
+  for (const n of [2, 3, 4]) { const list = [...cards(7), ...four(1), ...four(2), ...cards(9), ...four(3)]; assert.equal(layout(list, n).flat().filter(Boolean).length, list.length); assert.ok(layout(list, n).slice(0, -1).every(p => p.length === n * n)); }
+});
+
 test('sorts by card date, then card, then printing', () => {
   const list = [{ id: 'd', d: 201001 }, { id: 'c', grp: 'x10', d: 200001 }, { id: 'b', grp: 'x2', vo: 4, d: 200001 }, { id: 'a', grp: 'x2', vo: 0, d: 202001, gd: 200001 }];
   assert.equal(sortCards(list).map(c => c.id).join(''), 'abcd');

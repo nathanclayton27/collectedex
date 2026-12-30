@@ -33,7 +33,7 @@ function chore(f) { chores.add(f); mind(); }
 // The width is asked for once, and again after a change of size: asking makes the browser lay out the page at once.
 let across = null; addEventListener('resize', () => { across = null; }); new ResizeObserver(() => { across = app.clientWidth; }).observe(app);
 export const sides = () => (across ??= app.clientWidth) >= 860 ? 2 : 1;
-// The binder's pages: lists of cards, with null for a pocket that stays empty so the halves of a LEGEND pair sit side by side.
+// The binder's pages: lists of cards, with null for a pocket that stays empty so the pieces of one card lie together.
 const cut = new WeakMap();
 export function pagesOf(b) { let p = cut.get(b.cards); if (p?.cols !== S.cols || p.rows !== S.rows) cut.set(b.cards, p = { cols: S.cols, rows: S.rows, list: b.slots && b.cards === b.every ? slotPages(b, S.cols, S.rows) : layout(b.cards, S.cols, S.rows) }); return p.list; }
 export const pageCount = b => Math.max(1, pagesOf(b).length);
@@ -63,10 +63,10 @@ function pocket(c, behind) {
   const there = c.img && !(Date.now() - c.failed < 20000), src = there && look.flat?.() && c.page ? c.page : c.img;
   return `<button class="pocket${owned(c) ? ' have' : lacks(c) ? ' lack' : ''}" data-card="${esc(c.id)}" data-foil="${c.foil}" style="--foil-clip:${c.clip}" aria-label="${esc(wordsOf(c))}">${there ? `<img crossorigin="anonymous" src="${esc(src)}" alt="${esc([c.name, c.no, c.set].filter(Boolean).join(', '))}" draggable="false">` : `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}${c.no ? `<br>${esc(c.no)}` : ''}</span>`}<i class="tick" aria-hidden="true"></i>${badge(c, S.prints)}</button>`;
 }
-// The card that will be at the same place once this page has been turned over: on the next right page, or for a left page on the one before it.
+// The card that will be at the same place once this page has been turned over: on the next right page, or for a left page on the one before it. Under the first left page lies the one with the name: nothing shows through.
 function behind(b, p, i) {
   const all = pagesOf(b); if (sides() === 1) return all[p + 1]?.[i];
-  return p % 2 ? all[p - 2]?.[i] ?? all[p + 2]?.[i] : all[p + 2]?.[i];
+  return all[p % 2 ? p - 2 : p + 2]?.[i];
 }
 function pageHTML(b, p) {
   if (p === 'title') return `<div class="page title${sides() === 1 ? ' solo' : ''}"${sides() === 1 && b.lamp ? ` style="--paper:${b.lamp}"` : ''}>${look.titlePage(b)}</div>`;

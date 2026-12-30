@@ -6,6 +6,9 @@ import { examples, holds, outOf, said } from '../build/games-pockets-examples.js
 const root = path.join(import.meta.dirname, '..'), json = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')), sample = json('test/games-pockets.sample.json');
 const made = table({ ...sample, sets: sample.sets.map(s => ({ ...s, cards: sample.pockets.filter(c => c.set === s.name) })) }), D = R.readMoves(made.moves, R.read(made.cards)), card = (name, set) => { const l = D.all.filter(c => c.n === name && (!set || c.set === set)); assert.equal(l.length, 1, `${name} ${set ?? ''}: ${l.length}`); return l[0]; };
 
+test('the rules’ names are written like titles', async () => {
+  const { words } = await import('../web/games/pockets-rules.js'); assert.equal(words(['text', 'sleep']), 'Its Text Says “sleep”'); assert.equal(words(['art', 'sowsow']), 'Drawn by sowsow'); assert.equal(words(['crowd', 80]), 'A Pokémon with 80 Cards or More'); assert.equal(words(['first']), 'First Card of Its Pokémon Ever'); assert.equal(words(['last']), 'Last Number of Its Set');
+});
 test('every card of the site’s lists is there once, with its own number', () => {
   assert.equal(D.all.length, new Set(sample.pockets.map(c => c.grp)).size); for (const c of sample.pockets) assert.ok(D.by.has(+c.pid), c.id); assert.equal(D.by.get(42382).n, 'Charizard'); assert.equal(D.by.get(42382).no, '4/102'); assert.ok(D.all.every(c => c.v >= 0 && c.v <= 1), 'how well known: 0 to 1'); assert.ok(D.by.get(42382).v > .9 && D.by.get(263817).v < .4, 'Charizard and Wormadam');
   D.all.forEach((c, i) => assert.ok(sample.pockets.some(p => p.id === `${c.id}${VERSIONS[+made.cards.first[i]] && '-' + VERSIONS[+made.cards.first[i]]}`), `${c.n}: the version a picture of it is asked for`));

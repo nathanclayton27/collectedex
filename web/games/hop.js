@@ -4,7 +4,7 @@ import { $, $$, calm, clamp, esc, play, signs, wait } from '../app/base.js';
 import { SIGN } from './hopsigns.js';
 import { RATIO, table } from './table.js';
 
-const TRIES = 4, WIDE = 900, FIELD = { a: 'by', s: 'set', p: 'p' }, LEGEND = { a: 'Same artist', s: 'Same set', p: 'Same Pokémon', x: 'Artist or set' }, FEW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const TRIES = 4, WIDE = 900, FIELD = { a: 'by', s: 'set', p: 'p' }, LEGEND = { a: 'Same Artist', s: 'Same Set', p: 'Same Pokémon', x: 'Artist or Set' }, FEW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const tried = n => `${n} ${n === 1 ? 'try' : 'tries'}`;
 export const score = p => p ? tried(TRIES + 1 - p) : '–';
 export const how = `<p>The first and the last card are given. You pick the ones in between from the twelve on the table. Exactly one way works.</p>
@@ -25,7 +25,7 @@ export function stateOf(kept, d) {
 }
 // How it went, for the record and for a chat.
 export function resultOf({ tries, done }, d) {
-  const won = done === 'won', n = tries.length; return { points: won ? TRIES + 1 - n : 0, tries: n, won, title: won ? tried(n) : 'Not found', line: won ? `Found in ${tried(n)}` : `${linksOf(tries.at(-1), d).filter(Boolean).length} of ${d.k.length} right after ${tried(n)}`, row: tries.map(t => linksOf(t, d).map(x => x ? '🟩' : '🟥').join('')).join('\n') };
+  const won = done === 'won', n = tries.length; return { points: won ? TRIES + 1 - n : 0, tries: n, won, title: won ? tried(n) : 'Not Found', line: won ? `Found in ${tried(n)}` : `${linksOf(tries.at(-1), d).filter(Boolean).length} of ${d.k.length} right after ${tried(n)}`, row: tries.map(t => linksOf(t, d).map(x => x ? '🟩' : '🟥').join('')).join('\n') };
 }
 
 export function start(root, env) {

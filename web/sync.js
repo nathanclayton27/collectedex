@@ -1,6 +1,7 @@
 // Optional accounts: the same cards, wish list, pins and settings on every device someone signs in on. Only used when site/cloud.json names a Supabase project.
 // The browser's own copy always comes first; the account's copy follows it. Nothing is drawn here: account.js connects it to the pages.
 import { SESSION } from './pages.js';
+import { gamesIn, mergeGames } from './games/record.js';
 import { hold, NOT_NOW, spent, wait } from './often.js';
 
 const SAVE_AFTER = 700; // ms after the last change
@@ -46,14 +47,14 @@ export function merge(last, mine, theirs) {
   return {
     cards: mergeList(last?.cards ?? [], mine.cards, theirs.cards), wishes: mergeList(last?.wishes ?? [], mine.wishes, theirs.wishes),
     pins: mergePins(last?.pins, mine.pins, theirs.pins), settings: mergeSettings(last && object(last.settings), mine.settings, theirs.settings),
-    own: asOwn(mergeMap(last && byId(last.own), byId(mine.own), byId(theirs.own))), copies: mergeMap(last && object(last.copies), object(mine.copies), theirs.copies), since: mergeMap(last && object(last.since), object(mine.since), object(theirs.since)),
+    own: asOwn(mergeMap(last && byId(last.own), byId(mine.own), byId(theirs.own))), copies: mergeMap(last && object(last.copies), object(mine.copies), theirs.copies), since: mergeMap(last && object(last.since), object(mine.since), object(theirs.since)), games: mergeGames(last?.games, mine.games, theirs.games),
   };
 }
 // What isn't the same in two of them. The order of cards doesn't count, that of pins does.
-const alike = { cards: v => [...v].sort().join(), wishes: v => [...v].sort().join(), pins: v => word(Object.entries(byKey(v))), settings: word, own: v => word(byId(v)), copies: v => word(object(v)), since: v => word(object(v)) };
-const COLUMN = { pins: JSON.stringify, settings: JSON.stringify, own: JSON.stringify, copies: JSON.stringify, since: v => JSON.stringify(byDay(v)) }; // written as text
-const ROOM = { pins: 190_000, own: 290_000, copies: 290_000, since: 880_000 }; // the longest text the database takes for these, with some room
-export const differs = (a, b, but) => Object.keys(alike).filter(k => k !== but && alike[k](a[k]) !== alike[k](b[k]));
+const alike = { cards: v => [...v].sort().join(), wishes: v => [...v].sort().join(), pins: v => word(Object.entries(byKey(v))), settings: word, own: v => word(byId(v)), copies: v => word(object(v)), since: v => word(object(v)), games: v => word(object(v)) };
+const COLUMN = { pins: JSON.stringify, settings: JSON.stringify, own: JSON.stringify, copies: JSON.stringify, since: v => JSON.stringify(byDay(v)), games: v => JSON.stringify(object(v)) }; // written as text
+const ROOM = { pins: 190_000, own: 290_000, copies: 290_000, since: 880_000, games: 290_000 }; // the longest text the database takes for these, with some room
+export const differs = (a, b, but) => Object.keys(alike).filter(k => ![].concat(but).includes(k) && alike[k](a[k]) !== alike[k](b[k]));
 
 // createClient: the library's. local: get() and set(state, changed) for what's in this browser, kept(): whether the browser really stored it, bare(): whether it never stored a card. redraw(changed): after something came from the account.
 // back: what someone came back from Google with (google.js), if they did. signIn: how to get there.
@@ -67,7 +68,7 @@ export async function startSync({ createClient, cloud, back, signIn, store, loca
   const rows = () => db.from('collections');
   let user, timer, pause, matched, started = false, problem, putting = false, asking = false, crowded = [], verdict, leaving = false, queue = Promise.resolve();
   const say = state => tell({ user, state, problem, crowded });
-  const no = cloud.since ? undefined : 'since', known = ({ since, ...rest }) => no ? rest : { ...rest, since }; // an account without room for the days: they stay in this browser, and nothing is compared or remembered of them
+  const no = ['since', 'games'].filter(k => !cloud[k]), known = all => Object.fromEntries(Object.entries(all).filter(([k]) => !no.includes(k))); // an account without room for the days, or for the games: they stay in this browser, and nothing is compared or remembered of them
 
   // Kept in memory when the browser refuses to store it, or has no room left: what's stored is older then.
   function remember(value) { matched = local.kept() === false || store.set(KEY, JSON.stringify(value), false) === false ? value : undefined; return !matched; }
@@ -88,11 +89,11 @@ export async function startSync({ createClient, cloud, back, signIn, store, loca
   async function match(rest) {
     const me = user;
     if (!me) return;
-    const { data, error } = await rows().select(`cards, wishes, pins, settings, own, copies, ${cloud.since ? 'since, ' : ''}updated_at`).eq('user_id', me.id).maybeSingle();
+    const { data, error } = await rows().select(`cards, wishes, pins, settings, own, copies, ${['since', 'games'].filter(k => !no.includes(k)).map(k => k + ', ').join('')}updated_at`).eq('user_id', me.id).maybeSingle();
     if (error) throw error;
     if (user !== me) return; // signed out, or in as someone else, while waiting
 
-    const saved = remembered(), mine = local.get(), theirs = { cards: list(data?.cards), wishes: list(data?.wishes), pins: list(parsed(data?.pins)), settings: object(parsed(data?.settings)), own: list(parsed(data?.own)), copies: object(parsed(data?.copies)), since: no ? mine.since : fromDays(object(parsed(data?.since))) };
+    const saved = remembered(), mine = local.get(), theirs = { cards: list(data?.cards), wishes: list(data?.wishes), pins: list(parsed(data?.pins)), settings: object(parsed(data?.settings)), own: list(parsed(data?.own)), copies: object(parsed(data?.copies)), since: no.includes('since') ? mine.since : fromDays(object(parsed(data?.since))), games: no.includes('games') ? mine.games : gamesIn(data?.games) };
     // This browser belongs to someone else's account, or never belonged to one while this account has something already.
     const other = saved.user !== me.id && !!(saved.user || data), owned = new Set(theirs.cards), wished = new Set(theirs.wishes), pinned = byKey(theirs.pins);
     const extra = other ? { cards: [...mine.cards.filter(id => !owned.has(id)), ...mine.wishes.filter(id => !owned.has(id) && !wished.has(id))].length, pins: mine.pins.filter(p => !Object.hasOwn(pinned, p.key) && !p.key.startsWith('made=')).length, own: mine.own.filter(b => !Object.hasOwn(byId(theirs.own), b.id)).length } : {}; // the pin of an own binder goes with it
@@ -104,11 +105,11 @@ export async function startSync({ createClient, cloud, back, signIn, store, loca
       // Set aside before anything is replaced. With no room for that, nothing is replaced. (A browser that stores nothing at all keeps it in memory.)
       if (!verdict.yes) { aside = { user: saved.user ?? 'nobody', mine: verdict.then }; if (!remember({ user: aside.user, aside }) && !local.bare()) { matched = undefined; throw new Error('No room to set the cards aside.'); } }
     // An account without anything saved has nothing to compare to, whatever this browser remembers.
-    // Then what's here is the same person's, unless it came from someone else's account: a day the account doesn't have comes along.
-    } else all = other ? { ...theirs, settings: mergeSettings(null, mine.settings, theirs.settings), since: saved.user && saved.user !== 'nobody' ? theirs.since : { ...mine.since, ...theirs.since } } : merge(data && saved.user === me.id ? saved.last : null, mine, theirs);
+    // Then what's here is the same person's, unless it came from someone else's account: a day or a game the account doesn't have comes along.
+    } else all = other ? { ...theirs, settings: mergeSettings(null, mine.settings, theirs.settings), ...(saved.user && saved.user !== 'nobody' ? {} : { since: { ...mine.since, ...theirs.since }, games: mergeGames(null, mine.games, theirs.games) }) } : merge(data && saved.user === me.id ? saved.last : null, mine, theirs);
 
     // Too many pins or binders for the database stay in this browser, and don't hold up the cards.
-    const here = differs(all, mine), many = Object.keys(ROOM).filter(k => k !== no && new TextEncoder().encode(JSON.stringify(all[k])).length > ROOM[k]), there = differs(all, theirs).filter(k => !many.includes(k));
+    const here = differs(all, mine), many = Object.keys(ROOM).filter(k => !no.includes(k) && new TextEncoder().encode(JSON.stringify(all[k])).length > ROOM[k]), there = differs(all, theirs).filter(k => !many.includes(k));
     crowded = many;
     if (here.length) put(all, here);
     remember({ user: me.id, last: known(theirs), aside });

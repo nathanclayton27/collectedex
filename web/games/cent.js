@@ -4,7 +4,7 @@ import { $, $$, calm, clamp, esc, play, signs, usd, wait } from '../app/base.js'
 import { RATIO, table } from './table.js';
 
 const COLORS = ['🟦', '🟪', '🟨', '🟩', '🟧'], MOST = 5, CARDS = 12, ROOM = 1.18, WIDE = 900, money = c => usd(c / 100), round = T => `$${T.toLocaleString('en-US')}`, word = v => v ? money(Math.round(v)) : '$0';
-const VERSION = { Holo: 'holo', Unlimited: 'unlimited', '1st Edition': '1st Edition', Normal: 'normal print' }, version = c => [c.rarity, VERSION[c.variant]].filter((x, i) => x && !(i && x === 'holo' && /holo/i.test(c.rarity))).join(', ');
+const VERSION = { Holo: 'Holo', Unlimited: 'Unlimited', '1st Edition': '1st Edition', Normal: 'Normal' }, version = c => [c.rarity, VERSION[c.variant]].filter((x, i) => x && !(i && x === 'Holo' && /holo/i.test(c.rarity))).join(', ');
 export const score = p => p ? `${p}%` : '–';
 export const how = `<p>Lay down up to five of the twelve cards and get as close to the amount as you can. You see a card’s price only once it’s down, and then it stays there.</p>
   <p>One cent over and the day is lost. You can stop whenever you want, and look at the price of one card.</p>
@@ -19,20 +19,22 @@ export function stateOf(kept, { cents, T }) {
 // How it went, for the record and for a chat.
 export function resultOf({ laid, done }, { cents, T, best }) {
   const v = laid.reduce((a, i) => a + cents[i], 0), top = best.reduce((a, i) => a + cents[i], 0), all = T * 100, over = done === 'over'; let at = 0, row = ''; laid.forEach((i, k) => { const was = Math.min(10, Math.round(at / all * 10)); at += cents[i]; row += COLORS[k].repeat(Math.min(10, Math.round(at / all * 10)) - was); }); // the amount in ten parts, a color for every card, and red for what's too much
-  return { points: over ? 0 : Math.floor(v / all * 1000) / 10, tries: laid.length, won: !over && v >= all * .95, title: over ? `Over by ${money(v - all)}` : v === all ? 'To the cent' : `${money(all - v)} short`, text: v === top ? 'It can’t be done better.' : `The best ${['', 'one makes', 'two make', 'three make', 'four make', 'five make'][best.length]} ${money(top)}.`,
+  return { points: over ? 0 : Math.floor(v / all * 1000) / 10, tries: laid.length, won: !over && v >= all * .95, title: over ? `Over by ${money(v - all)}` : v === all ? 'To the Cent' : `${money(all - v)} Short`, text: v === top ? 'It can’t be done better.' : `The best ${['', 'one makes', 'two make', 'three make', 'four make', 'five make'][best.length]} ${money(top)}.`,
     line: over ? `Over ${round(T)} by ${money(v - all)}` : `${word(v)} of ${round(T)}${v === top ? ' 🎯' : ''}`, row: over ? row + '🟥'.repeat(Math.min(3, Math.max(1, Math.round((v - all) / all * 10)))) : row + '⬛'.repeat(10 - Math.round(v / all * 10)) };
 }
 
 export function start(root, env) {
   const D = env.puzzle, list = D.cards.map((id, i) => ({ ...(env.card(id) ?? { id, name: 'Card', set: '', no: '', rarity: '', variant: '' }), cents: D.cents[i] })), all = D.T * 100, s = stateOf(env.kept, D); let G = null, busy = false, sel = null, shown = 0, turn = 0, gone = false;
   root.innerHTML = `<div class="sum"><b></b><span>of ${round(D.T)}</span></div><div class="bar" aria-hidden="true"><i></i><s></s></div><div class="slots" aria-hidden="true">${'<div class="slot"></div><p class="paid"></p>'.repeat(MOST)}</div><div class="caps" aria-hidden="true">${list.map(c => `<p><b>${signs(c.name)}</b><small>${esc(c.set)}</small></p>`).join('')}</div>
-    <p class="word" aria-live="polite"></p><div class="act"><div class="row"><button type="button" class="big" data-do="lay">Lay it down</button><button type="button" class="soft" data-do="look">See its price</button><button type="button" class="soft" data-do="stop">Stop here</button></div></div>`;
+    <p class="word" aria-live="polite"></p><div class="act"><div class="row"><button type="button" class="big" data-do="lay">Lay It Down</button><button type="button" class="soft" data-do="look">See Its Price</button><button type="button" class="soft" data-do="stop">Stop Here</button></div></div>`;
   const total = $('.sum b', root), bar = $('.bar i', root), slots = $('.slots', root), caps = $('.caps', root), says = $('.word', root), act = $('.act', root), row = $('.row', act), sum = () => s.laid.reduce((a, i) => a + list[i].cents, 0), open = i => !!s.done || s.look === i || s.laid.includes(i), save = () => env.keep({ l: s.laid, k: s.look, d: s.done ? 1 : 0 }, s.done && resultOf(s, D));
   $('.bar', root).style.setProperty('--limit', `${100 / ROOM}%`); env.backdrop(list[0]);
+  // A card with its foil. The frame stops them all when the game goes; the large one makes room for the next.
+  const shiny = (c, size) => { const p = env.picture(c, size); return [p, c.area && c.area.kind !== 'none' ? env.foil(p, c) : null]; }; let large = null;
   const T = table(root, {
     grid: () => G?.cols ?? 4,
-    make: c => { const tag = document.createElement('span'); tag.className = 'tag'; return [env.picture(c), tag]; },
-    big: i => { const c = list[i], el = document.createElement('div'); el.className = 'info'; el.append(env.picture(c, 'large')); el.insertAdjacentHTML('beforeend', `<p><b>${signs(c.name)}</b>${open(i) ? `<strong>${money(c.cents)}</strong>` : ''}<span>${esc(c.set)} ${esc(c.no)}</span><span>${esc(version(c))}</span></p>`); return el; },
+    make: c => { const tag = document.createElement('span'); tag.className = 'tag'; return [shiny(c)[0], tag]; },
+    big: i => { const c = list[i], el = document.createElement('div'); el.className = 'info'; large?.stop(); const [pic, foil] = shiny(c, 'large'); large = foil; el.append(pic); el.insertAdjacentHTML('beforeend', `<p><b>${signs(c.name)}</b>${open(i) ? `<strong>${money(c.cents)}</strong>` : ''}<span>${esc(c.set)} ${esc(c.no)}</span><span>${esc(version(c))}</span></p>`); return el; },
     tap: i => { if (busy || s.done || s.laid.includes(i)) return; sel = sel === i ? null : i; draw(); tell(); },
     drop: { can: i => !busy && !s.done && !s.laid.includes(i), at: (i, x, y) => { const a = G.slots[0], b = G.slots[MOST - 1]; if (x > a.x - 20 && x < b.x + G.w + 20 && y > a.y - 40 && y < a.y + G.w * RATIO + 40) lay(i); else draw(); } },
   });
@@ -56,7 +58,7 @@ export function start(root, env) {
     $$('.slot', slots).forEach((e, i) => { e.style.transform = `translate(${G.slots[i].x.toFixed(1)}px,${G.slots[i].y.toFixed(1)}px)`; e.classList.toggle('on', !s.done && i === s.laid.length); });
     $$('.paid', slots).forEach((e, i) => { e.style.transform = `translate(${G.slots[i].x.toFixed(1)}px,${(G.slots[i].y + G.w * RATIO + 5).toFixed(1)}px)`; const k = s.laid[i]; e.classList.toggle('best', !!s.done && best.has(k)); e.textContent = k === undefined || busy === 'fly' && i === s.laid.length - 1 ? '' : money(list[k].cents); });
     [...caps.children].forEach((e, i) => { e.style.transform = `translate(${G.table[i].x.toFixed(1)}px,${(G.table[i].y + G.tw * RATIO + 5).toFixed(1)}px)`; e.classList.toggle('off', s.laid.includes(i)); });
-    const b = k => $(`[data-do=${k}]`, row); b('lay').disabled = !!busy || sel === null; b('look').disabled = !!busy || s.look !== null || sel === null; b('look').textContent = s.look === null ? 'See its price' : 'Price seen'; b('stop').disabled = !!busy || !s.laid.length; row.hidden = !!s.done;
+    const b = k => $(`[data-do=${k}]`, row); b('lay').disabled = !!busy || sel === null; b('look').disabled = !!busy || s.look !== null || sel === null; b('look').textContent = s.look === null ? 'See Its Price' : 'Price Seen'; b('stop').disabled = !!busy || !s.laid.length; row.hidden = !!s.done;
   }
   // The amount runs up to its new value, and the bar with it.
   function count(to, now) {
@@ -64,7 +66,7 @@ export function start(root, env) {
     return new Promise(done => { if (!long) { set(to); done(); return; } const step = t => { if (id !== turn || gone) return done(); const k = clamp((t - t0) / long); set(from + (to - from) * (1 - (1 - k) ** 2.4)); k < 1 ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); });
   }
   const put = html => { if (says.innerHTML === html) return; says.innerHTML = html; play(says, [{ opacity: .25 }, { opacity: 1 }], { duration: 260, fill: 'none' }); };
-  function tell() { if (s.done) return; const c = list[sel]; put(c ? `<b>${signs(c.name)}</b>${s.look === sel ? `<strong>${money(c.cents)}</strong>` : ''}<span>${esc(c.set)} ${esc(c.no)}</span><span>${esc(version(c))}</span>` : `<b>${s.laid.length ? `${money(all - sum())} to go` : 'Up to five cards'}</b>`); }
+  function tell() { if (s.done) return; const c = list[sel]; put(c ? `<b>${signs(c.name)}</b>${s.look === sel ? `<strong>${money(c.cents)}</strong>` : ''}<span>${esc(c.set)} ${esc(c.no)}</span><span>${esc(version(c))}</span>` : `<b>${s.laid.length ? `${money(all - sum())} to Go` : 'Up to Five Cards'}</b>`); }
   async function lay(i) {
     busy = 'fly'; sel = null; s.laid.push(i); const v = sum(), over = v > all; s.done = over ? 'over' : s.laid.length === MOST || v === all ? 'full' : ''; const end = s.done; save(); s.done = ''; // saved at once, whatever happens to the page while the card flies
     T.unlook(); draw(); await wait(430); if (gone) return; busy = 'count'; draw(); await count(v); if (gone) return; s.done = end; busy = false;

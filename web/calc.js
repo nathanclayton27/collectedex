@@ -73,16 +73,22 @@ const firstPrintings = cards => onePerCard(cards.map(c => ({ ...c, owned: false 
 
 export const hasPrintings = cards => new Set(cards.map(group)).size < cards.length;
 
-// Binder pages: 2×2 or 3×3 pockets. The halves of a LEGEND pair sit side by side, so the first can't be last in its row.
-// It may need an empty pocket (null) before it.
+// How many cards from i on are the pieces of one card: 2 for a LEGEND or a Stadium in two parts, 4 for a V-UNION, else 1. pairStart: how many rows they take.
+// While only some cards are shown, a piece may be missing, or another version of the same one comes first.
+export const piecesAt = (cards, i) => { const a = cards[i]; if (!a.pairStart) return 1; const n = a.pairStart === 2 ? 4 : 2, l = cards.slice(i, i + n); return l.length === n && l.every(c => c.join === a.join) && new Set(l.map(group)).size === n ? n : 1; };
+
+// Binder pages: 2×2, 3×3 or other sizes. The pieces of one card lie together: two side by side, four as a block. Where they don't fit anymore, pockets stay empty (null).
 export function layout(cards, across = 2, down = across) {
-  const pockets = [], size = across * down;
-  for (const c of cards) {
-    if (c.pairStart && across > 1 && pockets.length % across === across - 1) pockets.push(null);
-    pockets.push(c);
+  const pages = [], size = across * down; let page = [], from = 0; // from: nothing goes back in front of the card before
+  const turn = () => { for (let i = 0; i < size; i++) page[i] ??= null; pages.push(page); page = []; from = 0; };
+  for (let i = 0; i < cards.length;) {
+    let n = piecesAt(cards, i); if (n === 4 && down < 2) n = 2; if (across < 2) n = 1;
+    const spots = [0, 1, across, across + 1].slice(0, n), fits = at => (n === 1 || at % across < across - 1) && spots.every(s => at + s < size && !page[at + s]);
+    let at = from; while (at < size && !fits(at)) at++;
+    if (at >= size) { turn(); continue; }
+    spots.forEach((s, k) => { page[at + s] = cards[i + k]; }); from = at + 1; i += n;
   }
-  const pages = [];
-  for (let i = 0; i < pockets.length; i += size) pages.push(pockets.slice(i, i + size));
+  if (page.length) { for (let i = 0; i < page.length; i++) page[i] ??= null; pages.push(page); }
   return pages;
 }
 

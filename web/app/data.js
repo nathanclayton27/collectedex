@@ -1,5 +1,5 @@
 // Where binders come from. The index knows every Pokémon, set, kind of card and artist; a binder's cards are fetched when it's opened.
-import { REF, priceLabel } from '../calc.js';
+import { piecesAt, REF, priceLabel } from '../calc.js';
 import { familyName, PRIZES, shardOf } from '../names.js';
 import { getJson, have, wish } from '../pages.js';
 import { address, inked, large, marked } from '../pictures.js';
@@ -212,11 +212,11 @@ const byGroup = list => { const m = new Map(); for (const c of list) m.has(c.grp
 const firsts = list => byGroup(list).map(l => l.reduce((x, y) => y.vo < x.vo ? y : x));
 // One per card: a version you have, else the first one.
 const onePer = list => { const keep = new Set(byGroup(list).map(l => l.find(owned) ?? l.reduce((x, y) => y.vo < x.vo ? y : x))); return list.filter(c => keep.has(c)); };
-// In the order someone wants. The two halves of a LEGEND stay together.
+// In the order someone wants. The pieces of one card stay together.
 const lists = new WeakMap(), BY = { new: () => 0, dear: (a, b) => Math.max(...b.map(c => c.price ?? -1)) - Math.max(...a.map(c => c.price ?? -1)), name: (a, b) => a[0].name.localeCompare(b[0].name) };
 function inOrder(list, by) {
   if (!Object.hasOwn(BY, by ?? '')) return list; const kept = lists.get(list) ?? lists.set(list, {}).get(list); if (kept[by]) return kept[by];
-  const units = []; for (let i = 0; i < list.length; i++) units.push(list[i].pairStart && list[i + 1] ? [list[i], list[++i]] : [list[i]]);
+  const units = []; for (let i = 0, n; i < list.length; i += n) units.push(list.slice(i, i + (n = piecesAt(list, i))));
   return kept[by] = (by === 'new' ? units.reverse() : units.sort(BY[by])).flat();
 }
 export function choose(b) { if (!b?.every) return; if (!S.prints) b.one = onePer(b.every); const l = S.prints || b.slots ? b.every : b.one, own = have.any() && b.filter.own; b.base ??= b.now; b.now = b.base; b.whole = own ? l : null; b.full = own === 'no' ? inOrder(l, b.filter.by) : null; /* where a missing card's pocket really is (paper.js) */ b.cards = inOrder(own ? l.filter(c => owned(c) === (own === 'yes')) : l, b.filter.by); if (own) { const sum = b.cards.reduce((a, c) => a + (c.price ?? 0), 0), y = b.cards.map(c => c.year), g = new Set(b.cards.map(c => c.grp)); b.now = { ...b.base, count: g.size, printings: S.prints || b.slots || b.dex ? b.cards.length : b.every.filter(c => g.has(c.grp)).length, total: sum, totalAll: sum, lack: b.cards.filter(c => c.price == null).length, lackAll: b.cards.filter(c => c.price == null).length, first: y.length ? Math.min(...y) : 0, last: y.length ? Math.max(...y) : 0, filtered: true }; } }

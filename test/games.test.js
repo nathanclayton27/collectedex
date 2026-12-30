@@ -1,12 +1,24 @@
 // The games: what's saved of them, days and their dates, the pages, and "Not a cent over" with its prices.
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import test from 'node:test';
 import { pages } from '../build/build.js'; import { addresses, gameFiles, games } from '../build/games.js'; import { amount, best, CARDS, fair, MOST, settle, settled, sum, text, WAYS, weeksIn } from '../build/games-cent.js'; import { weekOf } from '../build/past.js';
-import { GAMES } from '../web/games/list.js'; import { dateOf, dayAt, read, record, withRead, withResult, withState } from '../web/games/record.js';
+import { GAMES } from '../web/games/list.js'; import { dateOf, dayAt, gamesIn, mergeGames, read, record, withRead, withResult, withState } from '../web/games/record.js';
 const root = path.join(import.meta.dirname, '..'), file = f => fs.readFileSync(path.join(root, f), 'utf8'), DAY = 864e5, FIRST = Date.UTC(2026, 10, 24);
 
 test('a day is the player’s own, and never below the first', () => {
   assert.equal(dayAt(FIRST, 0), 0); assert.equal(dayAt(FIRST - 1, 0), 0); assert.equal(dayAt(FIRST + DAY - 1, 0), 0); assert.equal(dayAt(FIRST + DAY, 0), 1);
   assert.equal(dayAt(FIRST + DAY, 480), 0, 'in Los Angeles it’s still the evening before'); assert.equal(dayAt(FIRST + 11 * 36e5, -780), 1, 'in Auckland the next day has begun'); assert.equal(dateOf(0).toISOString().slice(0, 10), '2026-11-24'); assert.equal(dayAt(Date.UTC(2026, 11, 29), 0), 35, 'five weeks of earlier rounds on the day the games came'); assert.equal(dateOf(0).getUTCDay(), 2, 'a Tuesday');
+});
+test('two devices’ games come together', async () => {
+  const of = (r, k, h) => ({ first: 20781, 'lights-off': { r, k, ...(h && { h: 1 }) } }), won = [5, 2, 3], lost = [0, 5, 1];
+  assert.deepEqual(gamesIn(null), {}); assert.deepEqual(gamesIn('{"first":20781}'), {}); assert.deepEqual(mergeGames(undefined, undefined, undefined), {}); assert.deepEqual(mergeGames(null, {}, of({ 1: won }, {})), of({ 1: won }, {}));
+  assert.deepEqual(mergeGames(null, of({ 1: won }, { 3: { t: [1] } }), of({ 2: lost }, { 4: { t: [2] } }, true)), of({ 1: won, 2: lost }, { 3: { t: [1] }, 4: { t: [2] } }, true), 'different days: all of them');
+  assert.deepEqual(mergeGames(null, of({ 1: won }, {}), of({ 1: lost }, {})), of({ 1: lost }, {}), 'the result the account has counts');
+  const was = of({}, { 3: { t: [1] } }), on = of({}, { 3: { t: [1, 2] } }), other = of({}, { 3: { t: [9] } });
+  assert.deepEqual(mergeGames(was, on, was), on, 'went on here'); assert.deepEqual(mergeGames(was, was, on), on, 'went on there'); assert.deepEqual(mergeGames(was, on, other), on, 'on both: the one that went further'); assert.deepEqual(mergeGames(was, other, on), on);
+  assert.deepEqual(mergeGames(null, of({ 3: won }, { 3: { t: [7] } }), on), of({ 3: won }, { 3: { t: [7] } }), 'the finished one before one that isn’t'); assert.deepEqual(mergeGames(null, on, of({ 3: won }, { 3: { t: [7] } })), of({ 3: won }, { 3: { t: [7] } }));
+  assert.deepEqual(mergeGames(of({ 1: won }, {}), of({ 1: won }, {}), {}), of({}, {}), 'taken out of the account, untouched here'); 
+  const many = from => of({}, Object.fromEntries(Array.from({ length: 30 }, (_, i) => [from + i, { t: [i] }]))), all = mergeGames(null, many(0), many(30)); assert.deepEqual(Object.keys(all['lights-off'].k).map(Number), Array.from({ length: 40 }, (_, i) => i + 20), 'the last 40'); assert.deepEqual(mergeGames(many(30), all, all), all);
+  const { differs, merge } = await import('../web/sync.js'), none = { cards: [], wishes: [], pins: [], settings: {}, own: [], copies: {}, since: {} }, m = merge(null, { ...none, games: on }, { ...none, games: {} }); assert.deepEqual(m.games, on); assert.deepEqual(differs(m, none), ['games']); assert.deepEqual(differs(m, none, ['since', 'games']), []); assert.deepEqual(differs(none, { ...none, games: {} }), []);
 });
 test('what’s saved survives everything that isn’t', () => {
   for (const t of [null, '', 'null', '[]', '7', '{', '{"a":1}', '{"not-a-cent-over":[]}', '{"<b>":{"r":{}}}']) assert.deepEqual(Object.entries(read(t)).filter(([k]) => k !== 'first').flatMap(([, g]) => [...Object.keys(g.r), ...Object.keys(g.k)]), [], t);

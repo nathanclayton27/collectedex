@@ -103,7 +103,9 @@ export const ALL = {
   step: { fit: l => { const at = l.findIndex(Boolean); return l.every((c, i) => !c || (c.num !== null && !c.pre && c.num === l[at].num + i - at)); }, key: c => c.pre ? null : c.num, say: () => 'Three numbers in a row', need: (p, r) => { const at = p.findIndex(Boolean); return at < 0 ? '' : `Number ${p[at].num + r - at}`; }, why: (c, l, v, p) => { const at = p.findIndex(Boolean); return at < 0 ? 'It has no plain number.' : `Its number is ${c.no.split('/')[0]}, and ${p[at].num + p.at - at} is needed here.`; }, more: () => 'The number before the slash, one higher with each card down. The sets don’t matter.' },
 };
 export const isAll = r => r[0].startsWith('all-'), rel = r => ALL[r[0].slice(4)], asksMoves = P => [...P.rows, ...P.cols].some(r => (isAll(r) ? rel(r) : ONE[r[0]]).moves);
-export const words = r => isAll(r) ? rel(r).say(r[1]) : ONE[r[0]].say(r[1]), more = r => isAll(r) ? rel(r).more(r[1]) : ONE[r[0]].more(r[1]);
+// A rule's name on the page is written like a title. Not what's in quotes, it's looked for as it stands, and not an artist: some write their name small.
+const SMALL = new Set('a an and as at by for from in of on or the to with ex'.split(' ')), titled = s => s.replace(/“[^”]*”|[\p{L}\p{N}’.+]+/gu, (w, at) => w[0] === '“' || at && SMALL.has(w) ? w : w[0].toUpperCase() + w.slice(1));
+export const words = r => isAll(r) ? titled(rel(r).say(r[1])) : r[0] === 'art' ? ONE.art.say(r[1]) : titled(ONE[r[0]].say(r[1])), more = r => isAll(r) ? rel(r).more(r[1]) : ONE[r[0]].more(r[1]);
 export const plain = c => c.n.replace(/ (ex|EX|GX|V|VMAX|VSTAR|BREAK|LV\.X|Star|Prime|δ|C|FB|GL|G|4|E4)\b.*$/, '').replace(/^(?:Dark|Light|Shining|Radiant|Mega|M|Alolan|Galarian|Hisuian|Paldean|[\w. ]+’s) (?=\S)/, '');
 // What a pocket needs now, because of the cards above and below it. '' when it's still open.
 export function need(P, D, at, i) { const rule = P.cols[i % 3]; return isAll(rule) ? rel(rule).need(down(i % 3).map(k => k === i ? null : at[k]), Math.floor(i / 3), rule[1], D) : ''; }
