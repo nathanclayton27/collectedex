@@ -89,7 +89,7 @@ export function setPrizes(on) { S.prizes = on; store.set('prizes', on); for (con
 export function binderOf(key) {
   if (known.has(key)) return known.get(key);
   const [what, slug] = key.split('='), common = x => ({ slug, name: x.name, ...figures(x), figures: x });
-  if (what === 'p') { const x = index.pokemon.find(p => p.slug === slug); return x ? make(key, { type: 'Pokémon', ...common(x), ...span(x), src: x.img, gen: x.gen, by: x.by, line: x.line, file: `data/lines/${x.line}.json` }) : null; }
+  if (what === 'p') { const x = index.pokemon.find(p => p.slug === slug); return x ? make(key, { type: 'Pokémon', ...common(x), ...span(x), src: x.img, gen: x.gen, by: x.by, face: x.face, line: x.line, file: `data/lines/${x.line}.json` }) : null; }
   if (what === 'set') { const x = index.sets.find(s => s.slug === slug) ?? index.sets.find(s => s.was?.includes(slug)); if (x && x.slug !== slug) return binderOf(`set=${x.slug}`); return x ? make(key, { soon: x.soon, type: x.mixed ? 'Collection' : 'Set', ...common(x), src: x.cover[0], logo: x.logo, symbol: x.symbol, first: Math.floor(x.d / 100), last: Math.floor((x.mixed ? x.last : x.d) / 100), byNumber: !x.mixed, nums: x.nums, file: `data/sets/${slug}.json` }) : null; }
   // One kind of card in one set (build/pairs.js): that set's own file, and of its cards only these. Which ones are pages of their own only the pages know; the app opens any.
   if (what === 'kind' && slug.includes('/')) {
@@ -240,7 +240,7 @@ function figuresOf(b) {
 // What there's more than one of among someone's own cards: totals count one of each. "plus $7,192 for 468 spares", or nothing.
 export const sparesIn = list => { const l = list.filter(c => copiesOf(c) > 1), by = new Map(l.map(c => [c.id, c.price])); return besides(worthOf(l.map(c => [c.id, copiesOf(c) - 1]), id => by.get(id)), total); };
 // Pages that have this binder among many like it: [[address, what it says]]. On its first page where there's room, in the options of a phone, and in the text under the binder (build/overviews.js).
-export const amongAll = b => b.by ? [[`artists/${b.slug}`, `By ${b.by} artists`]] : b.symbol && b.key.startsWith('set=') ? [[`symbols#${b.slug}`, 'All set symbols']] : b.key.startsWith('kind=') ? [[`kinds#${b.slug}`, 'All kinds of card']] : b.key.startsWith('artist=') ? [[`artists#${b.slug}`, 'All artists']] : b.key.startsWith('t=') && b.strip?.length ? [[`trainers#${b.slug}`, 'All photo strips']] : [];
+export const amongAll = b => b.by || b.face ? [...(b.face && !b.filter?.line ? [[`face/${b.slug}`, `Every face since ${b.face}`]] : []), ...(b.by ? [[`artists/${b.slug}`, `By ${b.by} artists`]] : [])] : b.symbol && b.key.startsWith('set=') ? [[`symbols#${b.slug}`, 'All set symbols']] : b.key.startsWith('kind=') ? [[`kinds#${b.slug}`, 'All kinds of card']] : b.key.startsWith('artist=') ? [[`artists#${b.slug}`, 'All artists']] : b.key.startsWith('t=') && b.strip?.length ? [[`trainers#${b.slug}`, 'All photo strips']] : [];
 export const sparesOf = b => b.key === 'mine=all' ? sparesIn(b.every ?? b.cards ?? []) : '';
 export const years = b => { const x = b.now ?? b; return !x.first ? '' : x.first === x.last ? `${x.first}` : `${x.first}–${x.last}`; };
 

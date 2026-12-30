@@ -162,8 +162,9 @@ html:has(dialog#seek[open]){overflow:hidden}
   & .figs{bottom:calc(var(--places) + 48px)}
   & .huge{--foot:calc(var(--places) + 101px)}
   & .first .tourist{top:auto;bottom:calc(var(--places) - 8px);z-index:3}
-  & .first:has(.tourist:not([hidden])) .more{left:18px;translate:none}
+  & .first:has(.tourist:not([hidden])) .more{left:62px;translate:none;@media(max-width:359px){left:18px}}
   & .first:has(.tourist:not([hidden])) .tourist{left:auto;right:18px;margin:0;font-size:15px}
+  & .first:not(:has(.tourist:not([hidden]))) .more{left:auto;right:18px;translate:none} /* the card of the day stands left */
   & .browse{padding-bottom:var(--places);& .up{bottom:calc(var(--places) + 6px)}}
 }
 #app[data-look=art] .home:has(.tourist:not([hidden])) .more svg{display:none}

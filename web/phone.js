@@ -10,6 +10,7 @@ import { have } from './pages.js';
 const line = (d, w = 24) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICON = {
   far: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  face: 'M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 0 0 0-17zM8.800 9v2M15.200 9v2M8 14.500q4 3.500 8 0',
   wall: 'M3.500 5h4.500v5.500H3.500zM9.750 5h4.500v5.500h-4.500zM16 5h4.500v5.500H16zM3.500 13.500h4.500V19H3.500zM9.750 13.500h4.500V19h-4.500zM16 13.500h4.500V19H16z',
   x: 'M6 6l12 12M18 6L6 18', list: 'M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5', pages: 'M5 3.500h14v17H5zM5 9.200h14M5 14.800h14M9.700 3.500v17M14.300 3.500v17', print: 'M7 8.500v-5h10v5M7 17H4.500a1 1 0 0 1-1-1v-6.500a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H17M7 14h10v6.500H7z',
   cam: 'M8 6.500L9.500 4h5L16 6.500h3.500a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM12 16.100a3.600 3.600 0 1 0 0-7.200a3.600 3.600 0 0 0 0 7.200', pin: 'M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300zM12 14.500V21', share: 'M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18',
@@ -69,7 +70,7 @@ function html() {
     <div class="lines">${some ? `<button type="button" class="row" data-wish-all>${line(ICON.heart)}<span></span></button>` : ''}
     ${marks ? `<button type="button" class="row" data-mark-all>${line(ICON.mark)}<span>${b.cards.every(owned) ? `Take the marks off all ${count(n)}` : `I have all ${count(n)}: mark them`}</span></button>` : ''}
     ${b.dex ? `<a class="row" href="wall">${line(ICON.wall)}<span>All of them on one wall</span></a>` : ''}
-    ${b.ids ? '' : amongAll(b).map(([to, t]) => `<a class="row" href="${esc(to)}">${line(ICON.wall)}<span>${esc(t)}</span></a>`).join('')}
+    ${b.ids ? '' : amongAll(b).map(([to, t]) => `<a class="row" href="${esc(to)}">${line(to.startsWith('face/') ? ICON.face : ICON.wall)}<span>${esc(t)}</span></a>`).join('')}
     ${b.nums ? `<a class="row" href="collection?${esc(b.key)}#numbers">${line(ICON.nums)}<span>Enter my cards by number</span></a>` : ''}${api.others ? `<a class="row" href="${api.others}">${line(ICON.folk)}<span>Fill it together</span></a>` : ''}
     ${b.hidden?.length ? `<button type="button" class="row" data-press="[data-hidden]">${line(ICON.eye)}<span>${count(b.hidden.length)} prize and staff card${b.hidden.length > 1 ? 's' : ''} hidden</span></button>` : ''}${own}
     ${offerTour(have.any()) ? `<button type="button" class="row" data-press="[data-tour]">${line(ICON.tour)}<span>New here? Show me around</span></button>` : ''}

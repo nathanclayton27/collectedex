@@ -1,0 +1,50 @@
+/* "Step back" (step.js): one card, its page, its binder, all 1,025. Comes with it, for whoever opens it. .wide: beside the card there's room for the words, else they're under it. */
+#step{--item:44px;--face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;--dim:#d5dae4;--pad:18px;--foot:calc(var(--places,86px) + 6px);position:fixed;inset:0;z-index:14;overflow:hidden;background:#090b0f;color:#fff;font:400 16px/1.4 var(--text);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:#0000;contain:strict;
+  &.wide{--pad:clamp(20px,3.4vw,52px)}
+  & :is(h2,p){margin:0}& a{color:inherit;text-decoration:none}& :focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .step-back{position:absolute;inset:-3%;&::after{content:'';position:absolute;inset:0;background:radial-gradient(90% 90% at 50% 30%,#0b0e1500,#0b0e15b0 88%)}& canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}}
+  &.wide .step-back::after{background:radial-gradient(80% 90% at 66% 42%,#0b0e1500,#0b0e15c4 88%)}
+  & header{position:absolute;z-index:6;inset:env(safe-area-inset-top,0px) 0 auto;height:56px;padding:0 var(--pad);display:flex;align-items:center;gap:12px;pointer-events:none;& p{display:flex;align-items:center;gap:9px;font:680 16px/1 var(--face);font-stretch:118%;text-shadow:0 1px 10px #000a}& button{pointer-events:auto}& img{width:22px;height:22px}}
+  &.wide header{height:64px;& p{font-size:18px}& img{width:24px;height:24px}}
+  .step-x{position:relative;width:44px;height:44px;margin-left:-8px;border-radius:50%;background:#12151ecc;box-shadow:inset 0 0 0 1px #ffffff38}
+  .step-binders{margin-left:auto;margin-right:-4px;height:44px;padding:0 17px;border-radius:22px;background:#12151ecc;box-shadow:inset 0 0 0 1px #ffffff38;font-weight:600;font-size:15px;white-space:nowrap}
+  .step-scroll{position:absolute;inset:0;overflow:hidden scroll;overscroll-behavior:none;scrollbar-width:none;outline-offset:-4px;&::-webkit-scrollbar{display:none}}
+  .step-track{position:relative;& >i{position:absolute;left:0;width:1px;height:1px}}
+  .step-stick{position:sticky;top:0;height:var(--h);overflow:hidden}
+  .step-world{position:absolute;inset:0;width:100%;height:100%;outline-offset:-4px}
+  .step-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0b0e1500 var(--low,60%),#0b0e15d9 calc(var(--low,60%) + 60px))}
+  &.wide .step-shade{background:linear-gradient(90deg,#0b0e15a8 8%,#0b0e1580 26%,#0b0e1500 40%)}
+  /* the nine cards of the page: a press marks one */
+  .step-nine{visibility:hidden;& button{position:absolute;border-radius:4.6%/3.3%;&:focus-visible{outline-offset:2px}& i{position:absolute;right:-5px;top:-5px;width:clamp(22px,20%,34px);aspect-ratio:1;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23122033' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") 50%/72% no-repeat;box-shadow:0 3px 10px #000c;scale:0;transition:scale .2s}&[aria-pressed=true] i{scale:1}}@media(hover:hover){& button:hover{box-shadow:0 0 0 2px #fff}}&.on{visibility:visible}}
+  .step-says{position:absolute;z-index:3;left:var(--pad);right:var(--pad);bottom:var(--foot);display:grid;pointer-events:none;& section{grid-area:1/1;align-self:end;display:grid;gap:5px;min-width:0;&[inert]{pointer-events:none}}& a{pointer-events:auto}
+    & h2{font:700 clamp(23px,6.6vw,30px)/1.12 var(--face);font-stretch:104%;text-wrap:balance}& p{font-size:16px;line-height:1.35;color:#e6e9f0}& .step-kick{font-weight:600;color:#fff}& div{display:flex;gap:8px;margin-top:9px}
+    & .step-name{font-weight:760;line-height:1.02;font-stretch:118%;white-space:nowrap;overflow:hidden;padding-bottom:.1em;margin-bottom:-.06em;& span{display:inline-block;padding-bottom:.12em;margin-bottom:-.12em;background:linear-gradient(100deg,#ffa9c0,#ffd9a0 24%,#fdf6d8 40%,#e7f6ff 54%,#8fe3ff 72%,#a9b7ff 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:#0000;& .sign{height:.72em;width:auto;fill:#8fe3ff;-webkit-text-fill-color:currentColor;color:#bfeaff}}}}
+  &.wide .step-says{right:auto;width:min(33vw,480px);bottom:calc(var(--foot) + 22px);& section{gap:10px}& h2{font-size:clamp(26px,2.9vw,42px);line-height:1.08}& p{font-size:18px}& div{flex-wrap:wrap;gap:10px;margin-top:10px}}
+  .step-door{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;min-height:54px;padding:7px 13px 7px 12px;border-radius:16px;background:#1b202cd9;box-shadow:inset 0 0 0 1px #ffffff2b;line-height:1.2;transition:scale .25s;& >svg{flex:none}& >span{min-width:0}& b{display:block;font-weight:650;font-size:15px;text-wrap:balance}& small{display:block;color:var(--dim);font-size:13.5px;margin-top:2px;white-space:nowrap}&:active{scale:.97}@media(hover:hover){&:hover{background:#2b3242}}}
+  &.wide .step-door{flex:0 1 auto;min-height:58px;padding:8px 19px 8px 15px;gap:12px;border-radius:18px;& b{font-size:16px}& small{font-size:14.5px}}
+  .step-spark{width:38px;overflow:visible;& path{fill:none;stroke:#8ff0c0;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}& circle{fill:#fff}}&.wide .step-spark{width:72px}
+  .step-rail{position:absolute;z-index:4;right:5px;top:var(--rail,30%);display:grid;&::before{content:'';position:absolute;right:22px;top:calc(var(--item)/2);bottom:calc(var(--item)/2);width:2px;border-radius:2px;background:#ffffff4d}& >i{position:absolute;right:16px;top:calc(var(--item)/2 - 7px);width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #ffffff38;transform:translateY(calc(var(--z,0)*3*var(--item)))}
+    & button{position:relative;display:flex;align-items:center;justify-content:flex-end;height:var(--item);min-width:46px;padding:0 42px 0 0;font-weight:600;font-size:15px;&::after{content:'';position:absolute;right:20px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#fff}& span{padding:7px 12px;border-radius:99px;background:#12151ee6;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}&:focus-visible span{opacity:1;visibility:visible}}
+    @media(hover:hover){&:hover span{opacity:1;visibility:visible}}}
+  &:not(.wide) .step-rail button:not(:focus-visible){width:46px;& span{position:absolute}}
+  &.wide .step-rail{right:8px;& [aria-current=true] span{opacity:1;visibility:visible}}
+  .step-on{position:absolute;z-index:4;right:5px;top:calc(var(--rail,30%) + var(--item)*4 + 8px);width:46px;height:46px;display:grid;place-items:center;&::before{content:'';position:absolute;inset:1px;border-radius:50%;background:#fff;box-shadow:0 8px 22px #000a;transition:scale .2s}& svg{position:relative;color:#12151e;transition:rotate .4s}&.up svg{rotate:180deg}&:active::before{scale:.93}}
+  &.wide .step-on{right:8px}
+  .step-tip{position:absolute;left:0;top:0;z-index:5;padding:9px 15px;border-radius:99px;background:#fff;color:#12151e;font-weight:600;font-size:15px;line-height:1.15;white-space:nowrap;box-shadow:0 10px 30px #000b;pointer-events:none}
+  .step-tip.waiting{animation:step-wait .7s .5s ease-in-out infinite alternate}
+  .step-tile{position:absolute;z-index:4;opacity:0;& img{width:100%;height:100%;display:block;border-radius:4.6%/3.3%}}
+  /* from the small card of the front page, and back to it */
+  &:is(.coming,.going){background:#0000}&.coming :is(.step-back,header,.step-says,.step-shade,.step-rail,.step-on),&.going :is(.step-back,header,.step-says,.step-shade,.step-rail,.step-on){opacity:0}&.fades{opacity:0}
+  &,& :is(.step-back,header,.step-shade,.step-rail,.step-on){transition:background-color .42s,opacity .42s}&.going{pointer-events:none}
+  @media(prefers-reduced-motion:reduce){&,& *{transition:none!important}}
+}
+@keyframes step-wait{to{opacity:.55}}
+#step .step-x::before,#step .step-x::after{content:'';position:absolute;left:14px;top:21px;width:16px;height:2px;border-radius:2px;background:#fff;rotate:45deg}#step .step-x::after{rotate:-45deg}
+@media(pointer:coarse){#step .step-scroll{scroll-snap-type:y mandatory;& .step-track>i{scroll-snap-align:start;scroll-snap-stop:always}}}
+/* the search opens over it, with its own field and its row of cards (places.css): only what's behind the card stays */
+html.bare #step :is(header,.step-scroll,.step-says,.step-rail,.step-on,.step-tip){opacity:0;visibility:hidden}
+/* a phone lying down: the words beside a low card */
+@media(max-height:520px){#step.wide{.step-says{bottom:calc(var(--foot) + 2px);width:min(38vw,400px);& section{gap:3px}& h2{font-size:22px}& p{font-size:15px}& div{flex-wrap:nowrap;margin-top:5px}}.step-door{min-height:46px;padding:5px 12px;gap:8px;& b{font-size:14.5px}& small{font-size:13px}}.step-spark{width:40px}.step-rail [aria-current=true] span:not(:hover){opacity:0;visibility:hidden}}}
+/* three ways in one narrow row have no signs */
+@media(max-width:379px){#step .step-door{padding-inline:10px;gap:8px}}@media(max-width:359px){#step .step-spark{display:none}#step .step-says section:nth-child(3) .step-door{justify-content:center;padding-inline:8px;text-align:center;& svg{display:none}}}
+@media(forced-colors:active){#step .step-x::before,#step .step-x::after{background:ButtonText}#step{:is(.step-rail,.step-on){forced-color-adjust:none}:is(.step-x,.step-binders,.step-door,.step-on,.step-rail button span){border:1px solid ButtonText}.step-name span{-webkit-text-fill-color:CanvasText;background:none}}}

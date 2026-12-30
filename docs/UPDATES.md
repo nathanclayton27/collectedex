@@ -68,6 +68,7 @@ All of it is in `site/`. The number in a card's TCGplayer address is its product
 | Artist, texts, HP | `facts/<set>.json` | One line per card |
 | A scan whose copy at Scrydex shows something else | `twins.json`, under `not` | The folder and number from TCGdex's address: `"en/me/me06":"012"` |
 | The color of a set’s little bar on “Every set by year” | `years.json`, under `logos` | `"hidden-legends": "red"`, or `gold`, `green`, `blue`, `pink`, `gray`. New sets get theirs from their logo by themselves (`build/years.js`) |
+| A new card in a Pokémon’s face (`/face/pikachu`), or a face for another Pokémon | `eyes.json` | `"106521": [363, 282, 449, 287]`: the left eye, then the right one, as one sees them, in thousandths of the card’s width and height. `0`: can’t be used (one eye, from behind, two of them). Another product number: the same picture. A Pokémon drawn from the side (`"pins": "eye-snout"`) has eye and snout there. Cards that would turn by more than 60° or whose face is very small stay out by themselves. From 15 cards on a Pokémon has a page. The build’s log names cards that aren’t in there yet |
 | The first lists on the front page | `popular.json` | `set=newest` is always the newest set |
 
 If a file isn't valid afterwards, the build fails, you get a mail, and the site stays as it was.

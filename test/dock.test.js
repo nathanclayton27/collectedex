@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { bar, PLACE } from '../build/bar.js';
 import { shelfOf, sign, some, usd, words } from '../web/dock-told.js';
-const WEB = path.join(import.meta.dirname, '../web'), read = f => fs.readFileSync(path.join(WEB, f), 'utf8'), pages = fs.readdirSync(WEB).filter(f => f.endsWith('.html') && !['404.html', 'visit.html', 'cross.html', 'match.html'].includes(f)); // someone's cards (visit.html) stand alone; the last two fill the window over an opened card and have an X
+const WEB = path.join(import.meta.dirname, '../web'), read = f => fs.readFileSync(path.join(WEB, f), 'utf8'), pages = fs.readdirSync(WEB).filter(f => f.endsWith('.html') && !['404.html', 'visit.html', 'cross.html', 'match.html', 'faceone.html'].includes(f)); // someone's cards (visit.html) stand alone; the last three fill the window and have a way back of their own
 
 test('every page has the bar in its HTML, and the build knows where each belongs', () => {
   for (const f of pages) { const t = read(f); assert.equal(t.split('{{{bar}}}').length, 2, f); assert.match(t, /<link rel="stylesheet" href="web\/places\.css">/, f); assert.match(t, /src="web\/places\.js"/, f); assert.ok(f in PLACE || ['about.html', 'privacy.html'].includes(f), `${f}: which of the four is lit?`); }

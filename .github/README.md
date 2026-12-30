@@ -23,7 +23,7 @@ Needs Node 22 or newer and nothing else. No packages, no bundler.
 
 ## Addresses
 
-`/pokemon/charizard`, `/pokemon/charizard?line=1&kind=gold`, `/set/delta-reign`, `/trainer/misty`, `/artist/mitsuhiro-arita`, `/kind/gold-star`, `/kind/illustration-rare/paldea-evolved` (one kind of card in one set, `build/pairs.js` says which have a page), `/theme/e-reader-series`, and `/?n=bill` for every print of one card title. The older form (`?p=charizard`, `?set=…`) still works. `/games` has the games, `/games/not-a-cent-over` is one of them. `?mine=all` is someone's own collection, `#cards=…` a shared one (behind `#`, so no server sees the cards; it opens on `/visit`, and with `&binder=1` as a binder). `/checklist/delta-reign` is that set's checklist to print (`build/checklists.js`), `/checklist` lists them all.
+`/pokemon/charizard`, `/pokemon/charizard?line=1&kind=gold`, `/set/delta-reign`, `/trainer/misty`, `/artist/mitsuhiro-arita`, `/kind/gold-star`, `/kind/illustration-rare/paldea-evolved` (one kind of card in one set, `build/pairs.js` says which have a page), `/theme/e-reader-series`, and `/?n=bill` for every print of one card title. The older form (`?p=charizard`, `?set=…`) still works. `/games` has the games, `/games/not-a-cent-over` is one of them. `?mine=all` is someone's own collection, `#cards=…` a shared one (behind `#`, so no server sees the cards; it opens on `/visit`, and with `&binder=1` as a binder). `/checklist/delta-reign` is that set's checklist to print (`build/checklists.js`), `/checklist` lists them all. `/face/gengar` is one Pokémon's face through all its cards (`build/face.js`), `/face` lists who has one.
 
 ## What's stored about visitors
 

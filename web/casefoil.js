@@ -41,6 +41,8 @@ export function hold(c) {
 }
 // The large picture, for a card that's near the middle.
 export function sharpen(c) { const k = hold(c); if (k.large || !c.big || c.big === c.img) return; k.large = true; picture(c.big).then(i => { if (i) { k.image = i; k.gone = false; k.n++; } else k.large = false; }); }
+// Lets go of every card but these: a page that shows many of them, one after the other, would fill a phone's memory (step.js).
+export function keep(ids) { for (const [id, k] of cards) if (!ids.has(id)) { cards.delete(id); if (gl) for (const t of [k.map, k.logo, k.mask]) if (t) gl.deleteTexture(t); } }
 export const isThere = c => { const k = hold(c); return !!k.image || !!k.gone; };
 
 function send(k) {

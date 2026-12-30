@@ -14,6 +14,7 @@ import { foilOn, Glass } from './later.js';
 import { under } from './under.js';
 import { resting as lying, through } from './through.js';
 import { lay, part as cutRings, shape, slide } from './rings.js';
+import { ahead as cardFirst, cover, dailyButton } from '../stepdoor.js';
 
 import { rest } from './base.js';
 import { part as portion, store as kept } from './base.js';
@@ -264,7 +265,7 @@ function backdrop() {
 const bd = backdrop(), room = backdrop();
 // What can't be seen rests: the page behind an opened card, and the first screen once it has been scrolled away.
 let covered = false;
-function settle() { const quiet = rest.on || covered || !!S.far || !!H?.low; bd.rest(quiet); room.rest(rest.on || !dlg.open || !!S.over); app.classList.toggle('still', quiet); app.classList.toggle('covered', covered); }
+function settle() { const quiet = rest.on || covered || !!S.far || !!H?.low || !!H?.covered; bd.rest(quiet); room.rest(rest.on || !dlg.open || !!S.over); app.classList.toggle('still', quiet); app.classList.toggle('covered', covered); }
 rest.with(() => settle());
 
 // ── landing page ──
@@ -363,13 +364,13 @@ function layout() {
   });
   bd.shift(-mx * 54, -my * 34);
   const a = clamp(Math.floor(x), 0, last);
-  bd.mix(artOf(H.sets[a].b), artOf(H.sets[Math.min(a + 1, last)].b), clamp(x - a));
+  if (!H.under) bd.mix(artOf(H.sets[a].b), artOf(H.sets[Math.min(a + 1, last)].b), clamp(x - a));
   if (at !== H.at) {
     const first = H.at < 0; H.at = at;
     H.sets.forEach((s, i) => { s.root.classList.toggle('on', i === at); s.tile.tabIndex = i === at ? 0 : -1; });
     $$('[data-go]', H.view).forEach((g, i) => { g.setAttribute('aria-current', i === at); if (i === at) requestAnimationFrame(() => g.isConnected && lead(g, !first)); }); // at the start of a frame, when the page is laid out already
     $('.go.prev', H.view).disabled = !at; $('.go.next', H.view).disabled = at === last;
-    clearTimeout(H.soon); H.soon = setTimeout(rested, first ? 900 : 260, H, at); if (first) sharpen(H.sets[at]);
+    clearTimeout(H.soon); if (H.under) return; H.soon = setTimeout(rested, first ? 900 : 260, H, at); if (first) sharpen(H.sets[at]);
   }
 }
 // A list's five pictures. A card shows once its picture is there.
@@ -726,7 +727,7 @@ export const look = {
   // Where the front page stands: how far down, and which list is in front.
   nudge, pull,
   // What the first screen needs, so it can open complete: the five cards in front, or the first page of a binder.
-  firstPictures(b) { const list = b ? (sides() === 1 && b.cards && !history.state?.first ? b.logo ? [] : trio(b) : b.cards?.slice(0, S.cols * S.rows)) ?? [] : fanOf(front()[clamp(history.state?.place?.at || 0, 0, front().length - 1)]); return Promise.all(list.filter(c => c.img).map(c => picture(c.img))); },
+  firstPictures(b) { const one = !b && cardFirst(); if (one) return one; const list = b ? (sides() === 1 && b.cards && !history.state?.first ? b.logo ? [] : trio(b) : b.cards?.slice(0, S.cols * S.rows)) ?? [] : fanOf(front()[clamp(history.state?.place?.at || 0, 0, front().length - 1)]); return Promise.all(list.filter(c => c.img).map(c => picture(c.img))); },
   keepPlace: () => H ? back = { browse: app.scrollTop > H.h * .3, top: Math.round(app.scrollTop), at: clamp(H.goal || Math.max(H.at, 0) || 0, 0, H.sets.length - 1) } : back,
   setPlace(p) { back = p ?? null; },
   forget() { if (back) back.q = undefined; },
@@ -747,7 +748,7 @@ export const look = {
       <div class="reel">${list.map(b => `<div class="slide"><button data-open="${esc(b.key)}" aria-label="${esc(`Open ${nameOf(b)}: ${brief(b)}`)}"></button></div>`).join('')}</div>
       <button class="go prev" data-by="-1" aria-label="Previous binder">${arrow(-1)}</button><button class="go next" data-by="1" aria-label="Next binder">${arrow(1)}</button>
       <nav class="index" aria-label="Popular binders" style="--n:${list.length}">${list.map((b, i) => `<button data-go="${i}">${pinned(b) ? `${pinIcon}<span class="sr">Pinned: </span>` : ''}${esc(nameOf(b))}</button>`).join('')}</nav>
-      <button class="more" data-more><span class="full">Every Pokémon, set, trainer and artist</span><span class="brief">All binders</span> ${down}</button>${offerTour(have.any())}</section>${browseHTML()}`;
+      <button class="more" data-more><span class="full">Every Pokémon, set, trainer and artist</span><span class="brief">All binders</span> ${down}</button>${offerTour(have.any())}${dailyButton()}</section>${browseHTML()}`;
   },
 
   homeReady(view) {
@@ -758,12 +759,15 @@ export const look = {
     measure(space); // before anything else asks where something is
     browseReady(view, below ? null : new Promise(r => { me.first = r; }));
     if (!below && (keepShut || !calm.matches)) s.open = 0;
-    go(start, true);
-    if (!keepShut && !below && !calm.matches) { // the cards come flying out of the depth
+    const fly = () => { // the cards come flying out of the depth
       bd.push(1.7, 1, 1500); s.deep = 1; layout();
       swing(s, 1, { k: 60, d: 12 }); spring(1, 0, v => { s.deep = v; soon(); }, { k: 62, d: 13.5 });
       setTimeout(() => H === me && bd.burst(.7), 330);
-    }
+    };
+    // The card of the day may lie over all this (stepdoor.js): it rests then, and asks for no pictures before it's seen.
+    me.under = cover(view, { rest(on) { if (H === me) { me.covered = on; settle(); } }, lift() { if (H !== me || !me.under) return; me.under = false; me.at = -1; go(start, true); fillAll(me, start); if (!calm.matches && !below) fly(); } });
+    go(start, true);
+    if (!keepShut && !below && !calm.matches && !me.under) fly();
 
     // Pinned ones can change places in the row at the bottom. What's in front stays in front.
     const row = $('.index', view), own = list.filter(pinned).length; if (own > 1) lazy(() => import('./pinrow.js')).then(m => { if (H === me) me.pins = m.start(row, own, order => {
@@ -792,8 +796,8 @@ export const look = {
     me.watch = new ResizeObserver(() => { if (H !== me || !view.isConnected || (me.w === app.clientWidth && me.h === app.clientHeight)) return; const i = me.goal; measure(); go(i, true); });
     me.watch.observe(app); setTimeout(() => H === me && Glass.trim(), 1500);
     // The 3D pages are got ready in a quiet moment, not in the middle of a swipe.
-    const ahead = () => { if (H !== me) return; if (me.raf || me.run || performance.now() - (me.moved ?? 0) < 900) setTimeout(ahead, 400); else (window.requestIdleCallback ?? setTimeout)(() => Glass.prepare(), { timeout: 3000 }); }; setTimeout(ahead, 1200);
-    fillAll(me, start);
+    const ahead = () => { if (H !== me) return; if (me.under || me.raf || me.run || performance.now() - (me.moved ?? 0) < 900) setTimeout(ahead, 400); else (window.requestIdleCallback ?? setTimeout)(() => Glass.prepare(), { timeout: 3000 }); }; setTimeout(ahead, 1200);
+    if (!me.under) fillAll(me, start);
     if (below) comeBack(view);
     if (document.activeElement === document.body) (back && S.b && $$('.browse [data-open]', view).find(x => x.dataset.open === S.b.key) || app).focus({ preventScroll: true });
   },
@@ -816,8 +820,8 @@ export const look = {
   titlePage(b) {
     const w = worth(b), x = b.now ?? b, all = b.whole ?? b.cards, what = b.dex ? 'Pokémon' : S.prints && !b.slots ? 'versions' : 'cards';
     if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(onlyThose(b))}</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
-    const strip = taped(b), wall = strip || b.ids || b.nums /* a set's page is full */ ? '' : amongAll(b).map(([to, t]) => `<a class="enter all" href="${esc(to)}">${esc(t)}</a>`).join(''); return `<div class="plate${strip ? ' hung' : ''}">${plateName(b)}${onlyThose(b) ? `<p class="about">${esc(onlyThose(b))}</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}${fanned(b)}
-      <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
+    const strip = taped(b), wall = strip || b.ids || b.nums /* a set's page is full */ ? '' : amongAll(b).map(([to, t]) => `<a class="enter all${to.startsWith('face/') ? ' face' : ''}" href="${esc(to)}">${esc(t)}</a>`).join(''); return `<div class="plate${strip ? ' hung' : ''}">${plateName(b)}${onlyThose(b) ? `<p class="about">${esc(onlyThose(b))}</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}${fanned(b)}
+      <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}${b.face && !b.filter.line && !b.ids ? `<a class="every" href="face/${esc(b.slug)}">Every face</a>` : ''}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}</dt><dd>${total(w.total)}</dd></div></dl>
       <p${b.ids ? '' : ` class="mine${wall ? ' two' : ''}"`}><span><span data-count="${what}"></span>${unpriced(b) ? `<span class="aside"><br>${count(unpriced(b))} ${unpriced(b) === 1 ? 'has' : 'have'} no price yet.</span>` : ''}${sparesOf(b) ? `<span class="aside"><br>Not in the total: ${sparesOf(b).replace('plus ', '')}.</span>` : ''}</span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}${wall}</p>${b.nums ? `<a class="enter" href="collection?${esc(b.key)}#numbers">Enter by number for this set</a>` : ''}${strip}</div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,

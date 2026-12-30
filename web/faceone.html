@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><!--title--></title>
+<meta name="description" content="<!--about-->">
+<meta name="theme-color" content="#080a10">
+<!--address-->
+{{{icons}}}
+<style>html{background:#080a10}</style>
+<link rel="preconnect" href="https://assets.tcgdex.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<!--head-->
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/face.css">
+</head>
+<body data-face="<!--slug-->">
+<header class="f-head">
+ <a class="f-back" href="face" aria-label="Back" draggable="false"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg></a>
+ <h1><!--name--></h1>
+ <div class="f-which f-seg" role="group" aria-label="Which cards" hidden></div>
+ <a class="f-others" href="face"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Other faces</span></a>
+</header>
+<main>
+<section class="f-stage" aria-label="The cards on top of each other">
+ <div class="f-pile" aria-hidden="true"></div>
+ <p class="f-wait" role="status" hidden></p>
+ <div class="f-say"><b>1999</b><p></p><div class="f-acts"><button type="button" class="f-soft f-whole"></button><a class="f-soft f-on" hidden>Open in the binder</a></div></div>
+ <div class="f-line"><button type="button" class="f-soft f-go"></button><div class="f-track" tabindex="0" role="slider" aria-label="Year" aria-valuemin="1"><div class="f-marks" aria-hidden="true"></div><div class="f-ticks" aria-hidden="true"></div><i></i></div><button type="button" class="f-soft f-film" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 7.500a1.500 1.500 0 0 1 1.500-1.500h9a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H5a1.500 1.500 0 0 1-1.500-1.500zM15.500 10.800l5-3v8.400l-5-3"/></svg><span>Make a video</span></button></div>
+</section>
+<article class="f-text">
+<!--cards-->
+</article>
+</main>
+<noscript><style>.f-stage{display:none}</style></noscript>
+{{{again}}}
+<script type="module" src="web/face.js"></script>
+{{{visits}}}
+</body>
+</html>

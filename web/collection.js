@@ -29,6 +29,7 @@ let near = read('near', 'set'), long = false, now = null;
 async function draw() {
   const ids = have.list(), wants = wish.list(); part('count', { cards: ids.length, wishes: wants.length }); $('.hero').classList.toggle('full', ids.length > 0);
   copies(); for (const id of ['showing', 'worth', 'near', 'series', 'acts', 'spare']) show(id, ids.length); show('share', ids.length || wants.length); show('wished', wants.length); show('none', !ids.length && !wants.length); show('which', ids.length && wants.length); for (const id of ['sheet', 'clear']) document.getElementById(id).disabled = !ids.length; $('#save').disabled = !ids.length && !wants.length && !made().length;
+  lazy(() => import('./facedoor.js')).then(m => m.door([$('[data-k=face]'), $('#toface')], ids)).catch(e => console.warn(e));
   if (wants.length) wishes(wants).catch(() => {}); if (ids.length) extra().catch(e => console.warn(e));
   const chosen = made().length > 0 || read('pins', []).length > 0; if (chosen || !ids.length) stand(); // otherwise it shows the sets with the most cards, which come with the figures
   warn(ids.length, someone ?? store.get(SESSION));
