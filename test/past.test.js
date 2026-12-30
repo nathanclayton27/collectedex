@@ -9,7 +9,7 @@ import { gather, readDay, soFar, wrong, yearly } from '../build/backfill.js';
 import { learned } from '../build/keep.js';
 import { forgetSites, pace } from '../build/net.js';
 import { addToday, byDay, dayOf, join, loadPast, nothing, pastFiles, read, tableOf, weekOf, write } from '../build/past.js';
-import { cents, changed, cut, datesFor, figures, lineOf, rowsOf, scaleOf, spansFor, valuesOf, worthOf } from '../web/past.js';
+import { cents, changed, cut, datesFor, figures, footOf, lineOf, rowsOf, scaleOf, spansFor, valuesOf, worthOf } from '../web/past.js';
 import { sample } from './past.sample.js';
 
 const folders = [], folder = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'past-test-')); folders.push(d); return d; }, quiet = () => {}, table = (days, of) => ({ days, of: new Map(Object.entries(of)) });
@@ -25,6 +25,13 @@ test('prices are kept the way the site shows them, and only market prices', () =
   assert.deepEqual([cents(0.07), cents(12.345), cents(817.16), cents(999.99), cents(1048.2)], [7, 1235, 81716, 99999, 104800]);
   const { days, of } = tableOf('2026-12-24T20:05:00Z', [[5, 'Holofoil', 1, 2, 3], [5, 'Reverse Holofoil', 1, 2, null], [6, 'Normal', 100, 200, 1.5], [7, 'Some New Foil', 1, 2, 4]]);
   assert.deepEqual(days, ['2026-12-24']); assert.deepEqual([...of], [['5-h', [300]], ['7-somenewfoil', [400]]], 'no price and an absurd one are left out');
+});
+
+test('the lowest price always has room for its word under the line', () => {
+  for (const bottom of [124, 158, 264]) for (const [low, high] of [[10, 5200], [99, 410], [310, 345], [24100, 35200], [3, 98], [50000, 1200000]]) {
+    const s = scaleOf(low, high), foot = footOf((s.max - low) / (s.max - s.min), 20, bottom), y = 20 + (s.max - low) / (s.max - s.min) * (foot - 20);
+    assert.ok(y <= bottom - 22 + 1e-9 && foot <= bottom && foot >= bottom - 22 - 1e-9, JSON.stringify({ low, high, bottom, y, foot }));
+  }
 });
 
 test('a table comes back the way it was written, gaps too', () => {

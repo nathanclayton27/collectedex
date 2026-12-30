@@ -64,6 +64,8 @@ export function scaleOf(low, high) {
   const min = Math.max(0, Math.floor(bottom / step) * step), ticks = []; for (let v = min; v <= top; v += step) ticks.push(v);
   return { min, max: top, step, ticks };
 }
+// How far down the scale's lowest line is: at the bottom, or as much higher as the word under the lowest price needs. share: how far down the scale that price is, 0 to 1.
+export const footOf = (share, top, bottom, room = 22) => Math.min(bottom, top + (bottom - room - top) / (share || 1));
 const say = (d, o) => new Date(at(d)).toLocaleDateString('en-US', { timeZone: 'UTC', ...o });
 export const dated = (day, today) => say(day, { month: 'short', day: 'numeric', ...(day.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }) });
 export const money = (c, whole = c >= WHOLE) => (c / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
@@ -125,8 +127,8 @@ function chart(box, { title, what, today, length, from = WHOLE, get }) {
 
   function lay(ms = 0, delay = 0) {
     width = plot.clientWidth; if (!width || !real.length) return;
-    const H = plot.clientHeight - 26, all = figures(points), { first, last, high, low } = all, scale = scaleOf(low.v, high.v), labels = scale.ticks.map(v => short(v, scale)), left = Math.max(...labels.map(l => l.length)) * 7.4 + 12, right = 9, top = 20;
-    const t0 = at(first.day), t1 = at(last.day), X = day => left + (at(day) - t0) / (t1 - t0 || 1) * (width - left - right), Y = v => top + (scale.max - v) / (scale.max - scale.min) * (H - top), px = n => n.toFixed(1);
+    const H = plot.clientHeight - 26, all = figures(points), { first, last, high, low } = all, scale = scaleOf(low.v, high.v), labels = scale.ticks.map(v => short(v, scale)), left = Math.max(...labels.map(l => l.length)) * 7.4 + 12, right = 9, top = 20, foot = high.v > low.v ? footOf((scale.max - low.v) / (scale.max - scale.min), top, H) : H;
+    const t0 = at(first.day), t1 = at(last.day), X = day => left + (at(day) - t0) / (t1 - t0 || 1) * (width - left - right), Y = v => top + (scale.max - v) / (scale.max - scale.min) * (foot - top), px = n => n.toFixed(1);
     for (const s of [back, front]) { s.setAttribute('viewBox', `0 0 ${width} ${H + 26}`); s.replaceChildren(); }
     scale.ticks.forEach((v, i) => back.append(draw('path', { d: `M${px(left)} ${px(Y(v))}H${width}` }), draw('text', { x: px(left - 10), y: px(Y(v) + 4.5), 'text-anchor': 'end' }, labels[i])));
     for (const [d, word] of datesFor(real.map(p => p.day), X)) back.append(draw('text', { x: px(X(d)), y: H + 21, 'text-anchor': 'middle' }, word));
@@ -139,13 +141,13 @@ function chart(box, { title, what, today, length, from = WHOLE, get }) {
     [['0', '#ff9ecf'], ['.3', '#ffe08a'], ['.55', '#9dffc4'], ['.78', '#8fd3ff'], ['1', '#d5b3ff']].forEach(([offset, color]) => foil.append(draw('stop', { offset, 'stop-color': color })));
     [['0', .17], ['1', 0]].forEach(([offset, o]) => wash.append(draw('stop', { offset, 'stop-color': '#fff', 'stop-opacity': o })));
     const defs = draw('defs', {}); defs.append(foil, wash);
-    front.append(defs, draw('path', { class: 'wash', fill: `url(#${id}w)`, d: parts.filter(r => r.length > 1).map(r => `M${px(r[0][0])} ${H}L${r.map(p => p.map(px).join(' ')).join('L')}L${px(r.at(-1)[0])} ${H}Z`).join('') }), draw('path', { class: 'glow', stroke: `url(#${id}f)`, d: path }), draw('path', { class: 'ink', stroke: `url(#${id}f)`, d: path }));
+    front.append(defs, draw('path', { class: 'wash', fill: `url(#${id}w)`, d: parts.filter(r => r.length > 1).map(r => `M${px(r[0][0])} ${px(foot)}L${r.map(p => p.map(px).join(' ')).join('L')}L${px(r.at(-1)[0])} ${px(foot)}Z`).join('') }), draw('path', { class: 'glow', stroke: `url(#${id}f)`, d: path }), draw('path', { class: 'ink', stroke: `url(#${id}f)`, d: path }));
     if (real.length < 9) for (const [x, y] of spots = real.map(p => [X(p.day), Y(p.v)])) front.append(draw('circle', { class: 'dot', cx: px(x), cy: px(y), r: 3 }));
     // The highest and the lowest, unless it never moved.
     if (high.v > low.v) for (const [p, word, up] of [[high, 'High', true], [low, 'Low', false]]) {
-      const x = X(p.day), y = Y(p.v), text = `${word} ${cash(p.v)}`, half = text.length * 3.7, below = !up && y + 24 < H + 2;
+      const x = X(p.day), y = Y(p.v), text = `${word} ${cash(p.v)}`, half = text.length * 3.7;
       if (p !== last) front.append(draw('circle', { class: 'mark', cx: px(x), cy: px(y), r: 4 }));
-      back.append(draw('text', { class: 'peak', x: px(Math.max(left + half, Math.min(width - half - 2, x))), y: px(below ? y + 21 : Math.max(13, y - 11)), 'text-anchor': 'middle' }, text));
+      back.append(draw('text', { class: 'peak', x: px(Math.max(left + half, Math.min(width - half - 2, x))), y: px(up ? Math.max(13, y - 11) : y + 21), 'text-anchor': 'middle' }, text));
     }
     spots = real.map(p => [X(p.day), Y(p.v)]); const [ex, ey] = spots.at(-1); end.style.transform = `translate(${px(ex)}px,${px(ey)}px)`;
     point(on >= real.length ? -1 : on);

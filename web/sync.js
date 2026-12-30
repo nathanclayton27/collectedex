@@ -192,7 +192,7 @@ export async function startSync({ createClient, cloud, back, signIn, store, loca
       say(soon() > 5000 ? LATER : 'saving');
     },
     // These three give the reason when they don't work.
-    async signIn() { await signIn(cloud); },
+    async signIn() { try { await signIn(cloud); } catch (e) { problem = 'failed'; /* what's said next about nobody being signed in would wipe it otherwise */ throw e; } },
     // One of the database's own functions, as the person who's signed in. For the binders several people fill (ours-store.js).
     async call(name, args) { const { data, error } = await db.rpc(name, args); if (error) throw error; return data; },
     async signOut() { leaving = true; if (timer) run(); await settled(); leaving = false; return (await db.auth.signOut({ scope: 'local' })).error?.message; },
