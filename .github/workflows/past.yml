@@ -2,10 +2,8 @@ name: past
 # Fetches old price lists from tcgcsv.com's archive: every day of the last month and one a week before that, since February 2024. The newest come first, and after every run the site is built with what's there.
 # When it has them all it adds the weeks to the project as site/prices/<year>.txt.gz.
 # About 180 downloads of 2 to 4 MB, ten in a run, 90 seconds apart: tcgcsv.com turns away whoever is faster. None is fetched twice: what was taken from them is kept between runs. docs/UPDATES.md says more.
-# When the files are in the project it has nothing left to do: then the timetable below can go.
+# The files have been in the project since December 29, 2026, so it only runs when somebody starts it, and then has nothing to do unless they were taken out.
 on:
-  schedule:
-    - cron: '7 0-18/2 * * *' # not around 20:00 UTC, when the day's prices come
   workflow_dispatch:
     inputs:
       most:
@@ -66,7 +64,7 @@ jobs:
   # Makes the files once more from what was kept, without fetching anything.
   commit:
     needs: fetch
-    if: (inputs.commit || github.event_name == 'schedule') && needs.fetch.outputs.done == 'true'
+    if: inputs.commit && needs.fetch.outputs.done == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

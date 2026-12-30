@@ -74,14 +74,6 @@ jobs:
           path: cache
           key: feed-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: feed-
-      # As long as the workflow "past" is fetching old prices: what it has so far. Only its two summaries, not every day it was made from.
-      - uses: actions/cache/restore@v6
-        continue-on-error: true
-        with:
-          path: cache/backfill
-          key: past-none
-          restore-keys: past-
-      - run: if [ -d cache/backfill ]; then find cache/backfill -type f ! -name '*-so-far.txt.gz' -delete; fi
       - run: npm test
       - run: npm run regression
       - id: build

@@ -2571,20 +2571,30 @@
     ]
    }
   ],
-  "swsh-secret": [
+  "swsh-alternate": [
    {
-    "title": "Secret rares: alternate VMAX, and Charizard V 79",
-    "look": "The same glitter; black print stays black",
+    "title": "Alternate art VMAX",
+    "look": "A fine grain in colors, bright and dark side by side, under broad fields of blue, green and gold that move; black print stays black",
     "where": "whole card",
     "sure": "photo",
     "sources": [
      {
       "url": "https://www.elitefourum.com/t/65010/1",
-      "shows": "Two of them at an angle, the left one a print with more foil: every grain in its own color"
-     },
+      "shows": "Umbreon VMAX 215 in several photos, regular prints and a misprint without its white layer, which sparkles far more; ours is the regular one. The other alternate VMAX are of the same kind; no photo of them so far"
+     }
+    ]
+   }
+  ],
+  "swsh-secret": [
+   {
+    "title": "Secret rare: Charizard V 79",
+    "look": "Fine glitter; black print stays black",
+    "where": "whole card",
+    "sure": "photo",
+    "sources": [
      {
       "url": "https://bleedingcool.com/wp-content/uploads/2021/08/IMG_3905.jpeg",
-      "shows": "Charizard V 79, Champion’s Path: the same glitter"
+      "shows": "Charizard V 79, Champion’s Path: fine glitter"
      }
     ]
    }

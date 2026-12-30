@@ -405,10 +405,12 @@
   {"id":"232411-h","name":"Galarian Corsola SV49","no":"SV49/SV122","set":"Shining Fates: Shiny Vault","d":202102,"type":"Shiny Holo Rare","sp":[222],"tags":["shiny","galarian","holo","psychic-type"],"img":"https://assets.tcgdex.net/en/swsh/swsh4.5/SV049","where":"window plain"},
   {"id":"232485-h","name":"Bunnelby SV97","no":"SV97/SV122","set":"Shining Fates: Shiny Vault","d":202102,"type":"Shiny Holo Rare","sp":[659],"tags":["shiny","holo","colorless-type"],"img":"https://assets.tcgdex.net/en/swsh/swsh4.5/SV097","where":"window plain"}
  ],
- "swsh-secret": [
+ "swsh-alternate": [
   {"id":"246723-h","name":"Umbreon VMAX 215","no":"215/203","set":"Evolving Skies","d":202108,"type":"Secret Rare","sp":[197],"tags":["full-art","alt-art","secret-rare","vmax","holo","darkness-type"],"img":"https://assets.tcgdex.net/en/swsh/swsh7/215","where":"full"},
-  {"id":"223078-h","name":"Charizard V 79","no":"79/73","set":"Champion's Path","d":202009,"type":"Secret Rare","sp":[6],"tags":["secret-rare","v","holo","fire-type"],"img":"https://assets.tcgdex.net/en/swsh/swsh3.5/79","where":"full"},
   {"id":"246754-h","name":"Duraludon VMAX 220","no":"220/203","set":"Evolving Skies","d":202108,"type":"Secret Rare","sp":[884],"tags":["full-art","alt-art","secret-rare","vmax","holo","dragon-type"],"img":"https://assets.tcgdex.net/en/swsh/swsh7/220","where":"full"}
+ ],
+ "swsh-secret": [
+  {"id":"223078-h","name":"Charizard V 79","no":"79/73","set":"Champion's Path","d":202009,"type":"Secret Rare","sp":[6],"tags":["secret-rare","v","holo","fire-type"],"img":"https://assets.tcgdex.net/en/swsh/swsh3.5/79","where":"full"}
  ],
  "swsh-rainbow": [
   {"id":"223073-h","name":"Charizard VMAX 74","no":"74/73","set":"Champion's Path","d":202009,"type":"Secret Rare","sp":[6],"tags":["full-art","rainbow","secret-rare","vmax","holo","fire-type"],"img":"https://assets.tcgdex.net/en/swsh/swsh3.5/74","where":"full"},

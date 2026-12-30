@@ -98,24 +98,44 @@ function to(v) {
 }
 
 // ── the camera ──
-const live = () => !!navigator.mediaDevices?.getUserMedia, as = m => { mode = box.dataset.mode = m; }; let mode = 'wait', stream = null, turn = 0, frame = null, busy = false, quad = null, empty = 0, zoom = 0, awake = null, asked = 0, shown = false; // mode: wait for the camera, late when it takes long, live, off, or photo. quad: the card's corners on the screen. asked: questions the browser hasn't answered yet. shown: the first picture is there
+const live = () => !!navigator.mediaDevices?.getUserMedia, as = m => { mode = box.dataset.mode = m; }; let mode = 'wait', stream = null, turn = 0, frame = null, busy = false, quad = null, empty = 0, zoom = 0, awake = null, asked = 0, shown = false, trying = false; // mode: wait for the camera, late when it takes long, live, off, or photo. quad: the card's corners on the screen. asked: questions the browser hasn't answered yet. shown: the first picture is there. trying: one gave no picture, others are asked
 // again: pressed while the browser hasn't answered yet. Some never show their question the first time (Firefox, opened from another app), so whichever is answered first counts, and what comes after it is switched off.
 async function start(again) {
-  const dark = again && stream; if (!again || dark) { turn++; stop(); as('wait'); quiet(); draw(); if (!live()) return off(''); } const me = turn, late = setTimeout(() => { if (me === turn && !stream && mode === 'wait') tell('Waiting for the camera'); }, 2500);
-  let s; asked++; try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: dark ? 1280 : 1920 }, height: { ideal: dark ? 720 : 1080 } } }); } catch (e) { console.warn(e); if (me === turn && view && !stream) off(WHY[e.name] ?? 'No camera here'); return; } finally { asked--; clearTimeout(late); }
+  const dark = again && (stream || trying); if (!again || dark) { turn++; stop(); as('wait'); quiet(); draw(); if (!live()) return off(''); } const me = turn, late = setTimeout(() => { if (me === turn && !stream && mode === 'wait') tell('Waiting for the camera'); }, 2500);
+  let s; asked++; try { s = await navigator.mediaDevices.getUserMedia(dark ? WANT(1280, 720) : WANT(1920, 1080)); } catch (e) { console.warn(e); if (me === turn && view && !stream) off(WHY[e.name] ?? 'No camera here'); return; } finally { asked--; clearTimeout(late); }
   if (stream || !view || view === 'leave' || mode === 'photo' || !here()) { for (const t of s.getTracks()) t.stop(); if (!stream && !here() && mode === 'wait') tell('Waiting for the camera'); return; } // closed while the browser was still asking, or a photo came first
-  stream = s; as('wait'); quiet(); const video = $('video'), [t] = s.getVideoTracks(), began = Date.now(), set = t.getSettings?.() ?? {}; t.addEventListener('ended', () => { if (stream !== s) return; if (Date.now() - began > 3000) start(); else off('Another app is using the camera'); });
+  stream = s; as('wait'); quiet(); wire(s); if (!await picture(s, 3500)) { if (stream !== s) return; s = await another(s, me); if (!s) return; }
+  if (stream !== s) return; quiet(); as('live'); for (const t of s.getTracks()) t.enabled = view === 'camera'; rules?.forget(); empty = 0; draw(); lay(); next();
+  try { awake = await navigator.wakeLock?.request('screen'); if (stream !== s) sleep(); } catch {}
+}
+const WANT = (w, h) => ({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: w }, height: { ideal: h } } });
+function wire(s) {
+  const video = $('video'), [t] = s.getVideoTracks(), began = Date.now(), set = t.getSettings?.() ?? {}; shown = false; t.addEventListener('ended', () => { if (stream !== s || trying) return; if (Date.now() - began > 3000) start(); else off('Another app is using the camera'); });
   try { if (t.getCapabilities?.().focusMode?.includes('continuous')) t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch {}
   $('.sc-view').classList.toggle('turned', !touch.matches && set.facingMode !== 'environment'); // as in a mirror, where the camera is above the screen
-  // The picture itself says when it's there. play() isn't waited for: on some phones it never answers.
-  const run = () => { video.muted = true; video.srcObject = s; video.play().catch(e => { console.warn(e); }); }; run(); video.requestVideoFrameCallback?.(() => { if (stream === s) shown = true; });
-  for (let again = false; stream === s && (video.paused || !video.videoWidth || !(shown || video.readyState > 1)); await rest(50)) { const ms = Date.now() - began; if (ms > 1200 && !again) { again = true; video.srcObject = null; run(); } if (ms > 2500 && mode === 'wait') tell('No picture from the camera'); }
-  if (stream !== s) return; quiet(); as('live'); t.enabled = view === 'camera'; rules?.forget(); empty = 0; draw(); lay(); next();
-  try { awake = await navigator.wakeLock?.request('screen'); if (stream !== s) sleep(); } catch {}
+  video.muted = true; video.srcObject = s; video.play().catch(e => { console.warn(e); }); video.requestVideoFrameCallback?.(() => { if (stream === s) shown = true; });
+}
+// The picture itself says when it's there. play() isn't waited for: on some phones it never answers.
+async function picture(s, ms) {
+  const video = $('video'), began = Date.now(); let again = false;
+  for (;; await rest(50)) { if (stream !== s) return false; if (!video.paused && video.videoWidth && (shown || video.readyState > 1)) return true; const at = Date.now() - began; if (at > ms || trying && s.getVideoTracks()[0].readyState === 'ended') return false; if (at > 1200 && !again) { again = true; video.srcObject = null; video.srcObject = s; video.play().catch(() => {}); } if (at > 2500 && mode === 'wait') tell('Waiting for the camera'); }
+}
+// Firefox on Android can hold on to a camera that was switched off under another tab or app. It says yes and stays black until the browser is restarted, but the phone's other cameras still work.
+async function another(s, me) {
+  const on = () => me === turn && view && view !== 'leave' && mode !== 'photo' && here(), used = s.getVideoTracks()[0].getSettings?.().deviceId, drop = s => { for (const t of s.getTracks()) t.stop(); }; trying = true; asked++; tell('Waiting for the camera');
+  try {
+    let ids = []; try { ids = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId && d.deviceId !== used && /back|rear|environment/i.test(d.label)).map(d => d.deviceId).slice(0, 3); } catch (e) { console.warn(e); }
+    for (const id of ['', ...ids]) {
+      if (me !== turn) return null; drop(s); $('video').srcObject = null; stream = null; await rest(500); if (!on()) return null; const want = WANT(1280, 720); if (id) { delete want.video.facingMode; want.video.deviceId = { exact: id }; }
+      let n; try { n = await navigator.mediaDevices.getUserMedia(want); } catch (e) { console.warn(e); continue; } if (!on()) { drop(n); return null; }
+      stream = s = n; wire(s); if (await picture(s, 2000)) return s; if (stream !== s) return null;
+    }
+    if (me === turn) { stop(); tell('No picture. Please restart your browser.'); } return null;
+  } finally { asked--; if (me === turn) trying = false; else if (!stream && !asked && view === 'camera' && mode === 'wait' && here()) start(); } // hidden and back again meanwhile
 }
 const tell = why => { as('late'); $('[data-do=start]').hidden = false; words(why); }, here = () => !document.hidden || document.hasFocus();
 const sleep = () => { awake?.release().catch(() => {}); awake = null; };
-function stop() { for (const t of stream?.getTracks() ?? []) t.stop(); stream = null; shown = false; const v = $('video'); if (v.srcObject) v.srcObject = null; sleep(); hide(); }
+function stop() { trying = false; for (const t of stream?.getTracks() ?? []) t.stop(); stream = null; shown = false; const v = $('video'); if (v.srcObject) v.srcObject = null; sleep(); hide(); }
 // No live picture: a photo for each card, with the phone's own camera or from the computer.
 function off(why) { stop(); as('off'); quiet(); words(why); }
 function words(why) { const b = $('[data-do=shoot]'); b.hidden = false; b.textContent = touch.matches ? 'Take a photo' : 'Choose a photo'; $('.sc-why').hidden = !why; $('.sc-why').textContent = why; draw(); if (why) say(why); }

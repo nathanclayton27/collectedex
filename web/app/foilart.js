@@ -650,4 +650,14 @@ export const ART = {
       float joint = 1. - .62 * smoothstep(.62, .92, f.x + f.y) * (1. - smoothstep(.30, .60, px));
       F = fxSpec(big * .75 + dot(H, vec2(.35, .75)) + .10) * mix(.05, .80 + .30 * l, on) * mix(1., joint, on) * (.90 + .20 * e); tone = .66 + .20 * on;
     ` },
+
+  // grains as fine as sugar, each turned its own way, so bright ones lie next to dark ones; over them broad fields of light in blue, green and gold that move when it's tilted. Alternate art VMAX of Sword & Shield. Black print stays black
+  flitter: { name: 'Colored glitter', rest: 0.78, tint: .85, words: 1, last: '{ float k = max(c.r, max(c.g, c.b)); lit += F * mix(vec3(1.), c / max(k, .06), .22) * 2.05 * smoothstep(.07, .19, k) * fxDown(.62, .30, k) * (1. - lit); }', draw: `
+      float pitch = .0036, px = .6 / (pitch * fxW), seen = 1. - smoothstep(.48, .90, px), wide = fxNoise(u * vec2(1.9, 2.5) + H * 1.5 + 4.), far = fxNoise(u * vec2(3.4, 4.6) - H * 2.2 + 11.);
+      float base = dot(H, vec2(.62, .84)) + .62 * wide + .20 * far + .34, field = .09 + .91 * smoothstep(.26, .96, fxLit(dot(H, vec2(.66, .92)) + .55 * wide + .34 * far + .12, 1.));
+      vec2 g = fxTurn(.42) * u / pitch, id = floor(g); float a = fxH(id + 1.7), b = fxH(id + 4.1), e = fxH(id + 9.3), d = length(fract(g) - .5 - (vec2(b, e) - .5) * .44);
+      float m = fxDown(.52 + px, max(0., .40 - px), d), up = fxLit(a * 5.3 + b * 3.1 + dot(H, (vec2(b, e) - .5) * 7.), .80); up *= up; float grain = mix(.26, m * up, seen), star = step(.90, e) * m * up * seen;
+      vec3 hu = fxSpec(base + (b - .5) * .46 * seen);
+      F = mix(vec3(1.), hu, .88) * field * (.10 + 1.34 * grain) + vec3(.72) * star * (.25 + .75 * field); tone = .72 + .10 * field + .40 * (grain - .26);
+    ` },
 };

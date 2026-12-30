@@ -161,6 +161,7 @@ export const KINDS = [
   ['celebrations-metal', 'metal', { ...SWSH, set: /^Miscellaneous Cards & Products$/, version: /metal/i }],
   ['shining-fates-v', 'dust', { ...SWSH, set: /: Shiny Vault$/, part: 'full' }],
   ['shining-fates', 'rays', { ...SWSH, set: /: Shiny Vault$/ }],
+  ['swsh-alternate', 'flitter', { ...SWSH, part: 'full', rarity: /^Secret Rare$/, tag: ['alt-art'], name: /\bVMAX\b/ }],
   ['swsh-secret', 'dust', { ...SWSH, part: 'full', rarity: /^Secret Rare$/, without: ['gold', 'rainbow'], name: /\bV(MAX)?\b/ }],
   ['swsh-rainbow', 'dust', { ...SWSH, part: 'full', tag: ['rainbow'] }], ['swsh-rainbow', 'dust', { ...SWSH, part: 'full', rarity: /Rainbow/ }],
   ['amazing', 'dust', { ...SWSH, tag: ['amazing'] }], ['amazing', 'dust', { ...SWSH, rarity: /Amazing/ }],
