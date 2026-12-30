@@ -32,7 +32,7 @@ export const LAYOUTS = {
   hgsswide: { p: [7.3, 10.4, 92.7, 52.2], t: [9.4, 15.8, 90.6, 53], s: [4, 10, 96, 68.5], e: [3.8, 2.8, 95.9, 97.3], b: ['top', 19, 11.8, 11.8] },
   bw: { p: [8.8, 10.4, 91.1, 49.6], t: [10.4, 16.2, 89.6, 51], s: [4.7, 9.8, 95.2, 62.9], e: [3.9, 2.8, 95.8, 97.2], b: ['top', 18.8, 16, 11.4] },
   bwclose: { p: [7, 9.6, 93.1, 49.6], t: [8.3, 15.1, 91.4, 51], s: [2.5, 8.8, 97.5, 63], e: [2.2, 1.6, 97.9, 98.4], b: ['top', 17.5, 15.2, 10.6] },
-  evolutions: { p: [11.4, 12.9, 88.2, 52.5], t: [9.8, 23.6, 90.2, 55.8], s: [4.3, 15.4, 95.3, 72], e: [3.8, 2.8, 95.9, 97.3] },
+  evolutions: { p: [11.4, 12.9, 88.2, 52.5], t: [9.8, 23.6, 90.2, 55.8], s: [4, 15.2, 95.9, 97.1], e: [3.8, 2.8, 95.9, 97.3] },
   classic: { p: [11.4, 12.9, 88.2, 52.3], t: [9, 15.5, 91, 52], s: [4.3, 15.4, 95.3, 72.8], e: [3.8, 2.8, 95.9, 97.3] },
   sm: { p: [8.2, 10, 91.9, 47.2], t: [8.1, 14.8, 91.8, 51.7], s: [4.4, 13.8, 95.5, 65.6], e: [3.8, 2.8, 96, 97.3], b: ['top', 17, 18, 11.3] },
   smclose: { p: [6.2, 8.4, 93.7, 47.1], t: [6.1, 13.7, 93.5, 51.6], s: [2.3, 12.8, 97.6, 66], e: [1.5, 1.3, 98.4, 98.8], b: ['top', 16, 16, 9.9] },
@@ -111,7 +111,7 @@ const fitted = (box, from, to) => box.map((v, i) => { const a = i % 2; return to
 // Basic Energy since Sword & Shield: foil only in the picture; the border, both bars, the white field with the name and the ball are flat. So on all ten that somebody has shown: 151 (photos of all eight, elitefourum.com, topic 43848), and on
 // magicmadhouse.co.uk Prize Packs in both designs, Champion's Path, Crown Zenith 158, Shrouded Fable, White Flare, Cracked Ice, and the plain ones of 2024 and 2025. The others are taken to be alike. The letters in the bar on top shine too; only the
 // hexagons of Shrouded Fable draw them (foilart.js, chains, which finds the parts by itself). Golden and futuristic ones are foil all over.
-const ENERGY_NOW = ({ name, set, d, type, variant = '' }) => d >= 202002 && BASIC_ENERGY.test(name) && (type === 'Common' || set === 'Crown Zenith' && type === 'Ultra Rare') && !(set === 'Scarlet & Violet Energies' && /reverse/i.test(variant) && / [1-8]$/.test(name)), ENERGY_BOX = name => /^Basic /.test(name) ? [3.9, 13.6, 96, 92.5] : [3.9, 6.8, 95.8, 93]; // since 2023, before
+const ENERGY_NOW = ({ name, set, d, type, variant = '' }) => d >= 202002 && BASIC_ENERGY.test(name) && (/^(Common|Promo)$/.test(type) || set === 'Crown Zenith' && type === 'Ultra Rare') && !(set === 'Scarlet & Violet Energies' && /reverse/i.test(variant) && / [1-8]$/.test(name)), ENERGY_BOX = name => /^Basic /.test(name) ? [3.9, 13.6, 96, 92.5] : [3.9, 6.8, 95.8, 93]; // since 2023, before
 
 // Energy from the League, 2002: foil only under the bar with the name, and the ball is flat (photos of all six, poke-collect.com).
 const ENERGY_LEAGUE = ({ name, set = '', d }) => /^League & Championship/.test(set) && d < 200300 && BASIC_ENERGY.test(name) ? [5, 16, 94.8, 95.9] : null;
@@ -174,6 +174,7 @@ function shapeOf(card, how, key) {
   if (/^Victory Cup\b/.test(name)) return 'reverse'; // foil everywhere but in the picture (photo of a graded BW30)
   if (BASIC_ENERGY.test(name) && !SPECIAL_DM(card)) return ENERGY_NOW(card) || ENERGY_LEAGUE(card) ? 'window' : key === 'sv' || (how === 'r' && foilBorder(d)) ? 'full' : 'inner';
   if (how === 'r') {
+    if (key === 'evolutions' && ENERGY.test(name)) return 'window'; // its picture goes down behind the text, and is foil (photos of three Double Colorless Energy 90)
     if (d < 200406 || d >= 200705) return 'reverse';
     return type === 'Holo Rare' && /δ/.test(name) ? 'frame' : 'window'; // from Hidden Legends to Power Keepers the foil is in the picture
   }

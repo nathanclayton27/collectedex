@@ -254,7 +254,8 @@ export function buildCatalog({ groups, prices, species, pictures = [], fixed }) 
   }
   // The set size printed on the card has to agree too. A few sets are listed without one, and a few titles are one off.
   const agrees = (a, b) => total(a.number) === total(b.number) || (total(a.number) && !/-P$/.test(total(a.number)) && (!total(b.number) || Math.abs(total(a.number) - total(b.number)) <= 1));
-  const plainest = list => list.reduce((a, b) => b.tags.length < a.tags.length || (b.tags.length === a.tags.length && b.pid < a.pid) ? b : a);
+  // Fewest words in the title; then the one that says no more than a year ("2016" next to "2016 Champion"); then the one listed first.
+  const plainest = list => list.toSorted((a, b) => a.tags.length - b.tags.length || !a.tags.every(t => /^\d{4}$/.test(t)) - !b.tags.every(t => /^\d{4}$/.test(t)) || a.pid - b.pid)[0];
   const words = s => plain(s).replace(/ and /g, ' ').replace(/^(ex|dp|dppt|hgss|bw|xy|sm|swsh\d*|sv\d*|me\d*|wotc) /, '').replace(/^(ex|sm|xy) /, '');
   const setNamed = (tag, group) => { const t = words(tag), g = words(group.name); return t.length > 2 && (g === t || g.endsWith(` ${t}`) || t.endsWith(` ${g}`)); };
   for (const c of cards) if (!c.main) {

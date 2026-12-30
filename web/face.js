@@ -93,6 +93,7 @@ function open(push = true) { if (whole || !n) return; hand(); want = clamp(Math.
 // It has a step of its own in the browser's history, so the phone's Back closes it too.
 function close(popped = false) { if (!whole) return; whole = false; foil(false); label(); if (!popped && history.state?.over) { away = card(Math.round(want ?? at)).id; history.back(); } wake(); }
 let away = null; addEventListener('popstate', () => {
+  if (history.state?.film && !$('.f-video')) { history.back(); return; } // Forward: that window is closed, its video gone
   const s = history.state?.face; if (away) { away = null; keep(); return; } if (!s || !n) return; if (whole && !s.whole) { close(true); keep(); return; }
   if (!!s.mine !== mine) take(!!s.mine); const i = list.findIndex(c => c.id === s.id); if (i > -1) { to(i); at = want; } if (s.whole) open(false); wake();
 });
@@ -121,7 +122,7 @@ function measure() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; const slim = h >= w && w < 1180, roomy = slim && w >= 600, low = h < 520; stage.classList.toggle('slim', slim); stage.classList.toggle('roomy', roomy); const foot = stage.getBoundingClientRect().bottom - $('b', said).getBoundingClientRect().top + (slim && !roomy ? 18 : 0) /* one more line of words */, head = $('.f-head').getBoundingClientRect().height; W = w; H = h;
   // slim: a phone or a tablet, upright. The words are at the bottom, the card above them. Else they're at the left, and the card beside them.
   const top = slim ? head + 8 : low ? 10 : Math.max(24, head * .5), room = slim ? h - top - foot - 10 : h - top - (low ? 74 : 104), wide = slim ? w * (roomy ? .74 : .86) : w * .42, cw = Math.max(120, Math.min(wide, room / (88 / 63))), cx = slim ? w / 2 : w * (low ? .6 : .57);
-  place = { cx, cy: slim ? h * .37 : h * .43, apart: slim ? clamp(w * .16, 54, roomy ? 108 : 78) : low ? clamp(h * .16, 48, 66) : clamp(w * .062, 66, 96), x: cx, y: top + cw * 88 / 126 + Math.max(0, (room - cw * 88 / 63) / 2), w: cw };
+  place = { cx, cy: slim ? h * .37 : h * .43, apart: slim ? clamp(w * .128, 43, roomy ? 86 : 62) : low ? clamp(h * .128, 38, 53) : clamp(w * .05, 53, 77), x: cx, y: top + cw * 88 / 126 + Math.max(0, (room - cw * 88 / 63) / 2), w: cw };
   lies.lay(place, Math.min(devicePixelRatio || 1, 3)); lies.again(j => imageOf(card(j))); marks(); few(); if (shine) foil(false); wake();
 }
 
@@ -165,7 +166,7 @@ new ResizeObserver(() => measure()).observe(stage); calm.addEventListener('chang
 new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; wake(); }).observe(stage);
 document.fonts?.ready.then(() => measure());
 export const ready = getFile(`data/face/${slug}.json`, r => r.json()).then(d => {
-  all = Object.assign(d.cards, { name: d.name }); own(); const s = history.state?.face, was = s && all.find(c => c.id === s.id); label(); film.hidden = !(globalThis.MediaRecorder && HTMLCanvasElement.prototype.captureStream && ['video/mp4', 'video/webm'].some(t => MediaRecorder.isTypeSupported(t)));
+  all = Object.assign(d.cards, { name: d.name }); own(); if (history.state?.film) history.back(); /* loaded anew while the window with the video was open */ const s = history.state?.face, was = s && all.find(c => c.id === s.id); label(); film.hidden = !(globalThis.MediaRecorder && HTMLCanvasElement.prototype.captureStream && ['video/mp4', 'video/webm'].some(t => MediaRecorder.isTypeSupported(t)));
   measure(); take((s ? !!s.mine : location.hash === '#mine') && all.filter(c => c.mine).length > 1, was); if (was) { if (s.whole) open(false); } else if (!calmly) run(); label();
 }).catch(e => { console.error(e); sorry(); });
 addEventListener('pageshow', e => { if (e.persisted) { have.list(); wake(); } });

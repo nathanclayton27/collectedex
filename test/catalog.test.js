@@ -156,6 +156,11 @@ test('a card that only exists as a version says which one it is', () => {
   assert.deepEqual([got.get('3').variant, got.get('4').variant, got.get('3').grp === got.get('4').grp], ['League Challenge · 1st Place', 'League Challenge · 2nd Place', true]);
 });
 
+test('the ordinary card is the one whose title says no more than its year, wherever it is in the list', () => {
+  const got = catalog([[1, 'Gible', '6/50'], [3, 'Champions Festival (2016 Champion)', '9/50', trainer], [4, 'Champions Festival (2016 Finalist)', '9/50', trainer], [5, 'Champions Festival (2016) [Staff]', '9/50', trainer], [6, 'Champions Festival (2016)', '9/50', trainer]]), label = id => (got.get(id) ?? got.get(id + '-n')).variant;
+  assert.deepEqual(['6', '3', '4', '5'].map(label), ['', 'Champion · 2016', 'Finalist · 2016', 'Staff']);
+});
+
 test('dates of promos', () => {
   const dates = { ...nothing, promos: { 1: [[1, 200503], [11, 200601]] }, numbers: { 1: { 5: 200512 } } };
   const got = catalog([[1, 'Gible', '1'], [2, 'Gible', '6'], [3, 'Gible', '5'], [4, 'Gible (World Championships 2005)', '7']], [], { set: 'Test Promos', dates });

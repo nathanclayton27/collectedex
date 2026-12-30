@@ -17,7 +17,7 @@
     /* the first page has the whole screen to itself: its words are as large as on a computer's */
     .page.solo{container-type:size;& .plate{inset:4.5% 5.5% 4% 10%;--u:1cqw;& h2{font-size:clamp(40px,17cqw,76px)}& :is(dt,p){font-size:clamp(14px,4.2cqw,16px)}& dd{font-size:clamp(18px,6cqw,23px)}& dl div{padding:clamp(4px,1.65cqh,9px) 0}& dl + p{padding-top:12px}& .enter{min-height:44px;font-size:clamp(14px,3.9cqw,15px)}}}
     @container (max-height:480px){.page.solo .plate .about ~ dl div:first-child{display:none}}
-    @container (max-width:330px){.page.solo .plate{& .mine{flex-direction:column;align-items:flex-start;gap:6px;& .enter{align-self:flex-start}}& a.enter{margin-top:6px}}}
+    @container (max-width:330px){.page.solo .plate{& .mine{flex-direction:column;align-items:flex-start;gap:6px;&>span:first-child{flex:none}& .enter{align-self:flex-start}}& a.enter{margin-top:6px}}}
     /* the way to a Pokémon's face (face.js) stands in the line of its years, where it takes no room from the cards. Narrower than this the years would need a second line; then it's only in the options. */
     @container (max-height:639.9px) and (min-width:328px){.page.solo .plate .every{position:relative;display:inline-block;margin:-5px 0 -5px 12px;padding:0 13px;border-radius:15px;background:rgb(255 255 255/.16);color:#fff;font:600 15px/30px var(--text);text-decoration:none;white-space:nowrap;pointer-events:auto;&::after{content:'';position:absolute;inset:-8px -6px}&:active{background:rgb(255 255 255/.3)}}}
     .ring{width:26px;height:26px;border-radius:50%;background:conic-gradient(#ffe08a calc(var(--v)*1%),rgb(255 255 255/.24) 0);-webkit-mask:radial-gradient(circle,#0000 56%,#000 60%);mask:radial-gradient(circle,#0000 56%,#000 60%)}

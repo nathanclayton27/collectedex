@@ -87,6 +87,10 @@ test('reverse holos: everything but the picture, with or without the border', ()
   assert.equal(kind(pocket('Fennel 82|Black Bolt|202507|Uncommon|h|Poké Ball pattern', trainer)), 'reverse');
 });
 
+test('the reverse holo Double Colorless Energy of Evolutions: the picture is foil, down behind the text, the bar above it is flat', () => {
+  const of = (set, variant, d = 201611) => foilOf({ id: '1-r', name: 'Double Colorless Energy 90', set, d, type: 'Uncommon', variant, sp: [] }), at = of('Evolutions', 'Reverse Holo'); assert.equal(at.kind, 'window'); assert.equal(at.how, 'r'); assert.ok(at.box[1] > .15 && at.box[3] > .96, JSON.stringify(at.box)); assert.deepEqual(of('Evolutions', 'Oceania Championships · Reverse Holo').box, at.box);
+  assert.equal(of('Fates Collide', 'Reverse Holo', 201605).kind, 'reverse', 'everywhere else it is the field with the text'); assert.equal(foilOf({ id: '1-r', name: 'Potion 83', set: 'Evolutions', d: 201611, type: 'Common', variant: 'Reverse Holo', sp: [] }).kind, 'reverse');
+});
 test('from Hidden Legends to Power Keepers, reverse holos have their foil in the picture', () => {
   for (const c of ['Claydol 31|Hidden Legends|200406|Uncommon|r|Reverse Holo', 'Wooper 81|Team Rocket Returns|200411|Common|r|Reverse Holo', 'Primeape δ 50|Holon Phantoms|200605|Uncommon|r|Reverse Holo', 'Raichu 12|Power Keepers|200702|Holo Rare|r|Reverse Holo']) assert.equal(kind(pocket(c)), 'window', c);
 });
@@ -106,6 +110,8 @@ test('foil all over', () => {
   assert.deepEqual([kind(pocket('Mimikyu 245|Cosmic Eclipse|201911|Secret Rare|h')), foilOf(pocket('Mimikyu 245|Cosmic Eclipse|201911|Secret Rare|h')).edge[0] > .02], ['full', true]);
   // Basic Energy since Sword & Shield shines only in its picture; those of Shrouded Fable find their parts by themselves (foilart.js, chains).
   const sve = (variant, how = 'h') => foilOf({ ...pocket(`Basic Grass Energy 1|Scarlet & Violet Energies|202303|Common|${how}|${variant}`, trainer), no: '1' }); for (const v of ['Cosmos holo', 'Play! Pokémon stamp · Cosmos holo']) assert.deepEqual([sve(v).kind, sve(v).subject, sve(v).box[1]], ['window', 'plain', .136], v); assert.equal(sve('Shrouded Fable · Reverse Holo', 'r').kind, 'full');
+  // The Lightning Energy of the Prize Packs is filed as Promo, its seven sisters as Common: all eight alike.
+  const pack = type => foilOf({ ...pocket(`Lightning Energy|Prize Pack Series Cards|202402|${type}|h|Play! Pokémon stamp · Cosmos holo`, trainer), no: '' }); assert.equal(pack('Common').kind, 'window'); assert.deepEqual(pack('Promo'), pack('Common'));
   // photo of Voltaic Lightning Energy 84, reverse: only the field with the text
   assert.deepEqual([['Voltaic Lightning Energy 84|Pitch Black|202607|Uncommon|r', 1], ['Jet Energy 190|Paldea Evolved|202306|Uncommon|r', 1], ['Jet Energy 190|Paldea Evolved|202306|Uncommon|n', undefined], ['Misty’s Vitality 80|Pitch Black|202607|Uncommon|r', undefined]].map(([p, low]) => [foilOf(pocket(p, trainer)).low, low]).filter(([a, b]) => a !== b), []);
   { const f = foilOf(pocket('Darkness Energy 158|Crown Zenith|202301|Ultra Rare|h', trainer)); assert.deepEqual([f.kind, f.subject, f.box[1]], ['window', 'plain', .068]); }

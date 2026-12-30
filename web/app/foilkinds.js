@@ -82,10 +82,12 @@ export const KINDS = [
     'XY Promos': '5 6 11 12 14-16 22-24 26 40 47-52 56-59 64 65 67 88-90 92 93 95 96 100 101 109 131 132 137-143 152 160-165 178 179 184 187-197',
     'SM Promos': '6-9 15 22-31 40-45 51-55 61 64 65 76 77 81 85-89 92 93 98 99 105-107 119 120 123 124 135 136 140 142-145 153 154 157 162-165 170 177 183-185 194 198-200 206-209 214 215 222-227 234 235 243',
   }) }],
+  ['promos-cosmos', 'cosmos', { print: 'holo', name: /\bEX\b/, among: among({ [BLACK_WHITE]: '36-38' }) }], // from the tins of spring 2012, all over: the dots are in the bar with the EX rule, too (scans); BW45, 83 and 96 are smooth there
   ['promos-cosmos', 'cosmos', { ...PICTURE, pokemon: true, set: /^Alternate Art Promos$/, from: 201801, before: 202002 }], // new pictures of cards of Sun & Moon, from blisters and small boxes
   ['promos-line', 'line', { ...PICTURE, among: among({ [SWORD]: '1-3 6-9 22-25 35-38 66-69 88-91 112-115 122-125 168-171 178 185-188 205-208 240-243 269-272' }) }],
   ['full-art', 'etched', { print: 'holo', among: among({ [SWORD]: '260' }) }], // Charizard V, which the lists don't call full art
   ['swsh-promos-smooth', 'sheen', { ...PICTURE, among: among({ [SWORD]: '220-222' }) }], // the starters of Pokémon GO. With cosmos in blisters, which their label says
+  ['given-away', 'cosmos', { ...PICTURE, among: among({ 'Scarlet & Violet Promos': '221-223' }) }], // Professor's Research for the Professor Program (pokumon.com; its scan of 221)
   ['sv-promos-shiny', 'slant', { ...PICTURE, among: among({ 'Scarlet & Violet Promos': '69-71 76 77 79 80 82 83' }) }], // shiny Pokémon on silver, like the Shiny Rares of Paldean Fates
   ['promos-mirage', 'mirage', { ...PICTURE, among: among({ 'Scarlet & Violet Promos': '1-3 5-8 19-22 36-39 57-60 89-92 115-118 133-136 151-154 181-184', 'Mega Evolution Promos': '1-4 14-17 64-67 74-77 82-85 111-114' }) }],
   ['promos-2003-2010', 'cosmos', { print: 'holo', set: /^((Nintendo|Diamond & Pearl|HGSS|Pikachu World Collection) Promos|Rumble)$/ }], // Lapras HGSS14 is in no list, but its scan shows the dust; of Rumble, Venusaur, Pikachu and Mewtwo are holo, with the discs in their scans, the other 13 aren't

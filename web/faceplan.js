@@ -34,9 +34,22 @@ export function film(n, years = null) {
   const most = Math.floor((FILM - FIRST - LAST) / QUICK) + 2, m = Math.min(n, most), list = m < 2 ? [0] : years && n > m ? picked(years, m) : Array.from({ length: m }, (_, i) => Math.round(i * (n - 1) / (m - 1))), each = m > 2 ? Math.min(SLOW, (FILM - FIRST - LAST) / (m - 2)) : 0;
   return { list, holds: list.map((_, i) => (i === 0 ? FIRST : i === m - 1 ? LAST : each) - STEP) };
 }
+// The same film faster or slower: half to twice the speed. What flickers has its limit: three flashes a second, each there and back. Where a quarter of the picture would do that more often, the film slows down.
+export const SPEEDS = [.5, .75, 1, 1.25, 1.5, 1.75, 2];
+export function paced(holds, speed = 1, turns = []) {
+  const step = STEP / speed, each = holds.map(h => (h + STEP) / speed), parts = turns[0]?.length ?? 0;
+  if (speed > 1 && parts) for (let calm = false, n = 0; !calm && n < 200; n++) { calm = true;
+    for (let i = 1; i < each.length; i++) { const often = Array(parts).fill(0); let j = i, t = 0; for (; j > 0 && t < 1000; t += each[--j]) turns[j].forEach((on, k) => { if (on) often[k]++; }); if (often.filter(k => k > 6).length >= parts / 4) { calm = false; for (let k = j; k < i; k++) each[k] *= 1.04; } } }
+  return { step, holds: each.map(x => x - step) };
+}
+// Which parts of the picture turn with each card. lights: for each card how light they are, 0 to 1. A part turns when it goes the other way than the last time by a tenth or more, and not between two light ones.
+export function flips(lights) {
+  const last = [...(lights[0] ?? [])], way = last.map(() => 0);
+  return lights.map((l, i) => l.map((x, k) => { if (!i) return false; const d = x - last[k], to = Math.sign(d); if (to === way[k]) { last[k] = x; return false; } if (Math.abs(d) < .1 || Math.min(x, last[k]) >= .8) return false; const turned = way[k] !== 0; way[k] = to; last[k] = x; return turned; }));
+}
 // Where the film is after t ms: which card, with parts for the way to the next.
-export function at(holds, t) { let k = 0; while (k < holds.length - 1 && t >= holds[k] + STEP) t -= holds[k++] + STEP; return k === holds.length - 1 ? k : k + clamp((t - holds[k]) / STEP); }
-export const long = holds => holds.reduce((a, h) => a + h + STEP, 0);
+export function at(holds, t, step = STEP) { let k = 0; while (k < holds.length - 1 && t >= holds[k] + step) t -= holds[k++] + step; return k === holds.length - 1 ? k : k + clamp((t - holds[k]) / step); }
+export const long = (holds, step = STEP) => holds.reduce((a, h) => a + h + step, 0);
 
 // ── what to load ── The pictures somebody is about to see, the most important first: [place, large]. at: where they are, to: where they're going, dir: which way, sweep: the finger is on the years, so any card can be next.
 // Going slowly, all in full: this one, the next ones, and what lies below it. Sweeping, the small ones, from coarse to fine around the finger. loop: after the last one it begins again.

@@ -1847,11 +1847,15 @@
   ],
   "reverse-evolutions": [
    {
-    "title": "Double Colorless Energy for championships, 2016 to 2017",
-    "look": "Plain mirror foil without signs.",
-    "where": "all but the picture",
-    "sure": "text",
+    "title": "Double Colorless Energy of Evolutions, also those for championships",
+    "look": "Mirror foil without signs, in upright streaks.",
+    "where": "the whole field under the bar, down behind the text; the front ball, the bar and the border are flat, the two signs in the bar are foil",
+    "sure": "photo",
     "sources": [
+     {
+      "url": "https://www.pokecardvalues.co.uk/sets/xy12/evolutions/",
+      "shows": "photos of those for North America (also the champion’s), Europe, Latin America and Oceania"
+     },
      {
       "url": "https://www.elitefourum.com/t/20835",
       "shows": "reverse holo with a stamp; “the International stamped cards are glossy as compared to the other three which resemble a normal reverse Evolutions DCE”"
@@ -4712,6 +4716,22 @@
    }
   ],
   "promos-cosmos": [
+   {
+    "title": "Pokémon-EX from the tins of spring 2012",
+    "look": "The dots and little stars of cosmos.",
+    "where": "all over the card, also in the bar with the EX rule; flat: the Pokémon",
+    "sure": "photo",
+    "sources": [
+     {
+      "url": "https://assets.tcgdex.net/en/bw/bwp/BW36/high.webp",
+      "shows": "a scan of Reshiram EX BW36: dots in the green of the rule’s bar; the same on Kyurem EX BW37 and Zekrom EX BW38"
+     },
+     {
+      "url": "https://pokumon.com/wp-content/uploads/2021/05/EN_36BW.jpg",
+      "shows": "another scan of Reshiram EX BW36, with a little star behind the rule"
+     }
+    ]
+   },
    {
     "title": "Promos and blister holos, 2011 to 2013",
     "look": "Cosmos in small squares (\"pixel cosmos\"); reprints after November 2013 with round dots.",

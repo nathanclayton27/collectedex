@@ -1,6 +1,6 @@
 // One face through all its cards (web/faceone.html → face/gengar.html), and the page that lists every Pokémon that has one (web/face.html). The cards lie on each other so that the eyes are always in the same place.
 // Where the eyes are stands in site/eyes.json: { "gengar": { "106521": [363, 282, 449, 287], … } }. A card's product number, then its left eye x, y and its right eye x, y as one sees them, in thousandths of the card. Set by hand and looked at, card by card.
-// 0: this card can't be used (one eye hidden, from behind, several of them). Another product number: the same picture, whose eyes are there.
+// 0: this card can't be used (no eye to be seen, from behind, several of them). Another product number: the same picture, whose eyes are there.
 // A Pokémon that's almost always drawn from the side has its eye and its snout there instead: "pins": "eye-snout", "looks": "left" (or "right"), and "slope": by how many degrees the eye lies higher when the card stands upright.
 import { address, large } from '../web/pictures.js';
 import { HIGH, LEAST, pinned } from '../web/faceplan.js';
@@ -12,11 +12,14 @@ import { nameOf } from './written.js';
 
 const text = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), year = d => Math.floor(d / 100), place = no => parseInt(String(no ?? '').replace(/^\D+/, '')) || 0, n2 = x => +x.toFixed(2), called = c => nameOf(c).replaceAll("'", '’');
 const stamped = c => (c.st ?? '').split(';').some(s => s && !/^(heal|logo|print),/.test(s)); // something's drawn onto its picture that the plain card doesn't have
-const usable = e => Array.isArray(e) && e.length === 4 && e.every(x => Number.isFinite(x) && x >= 0 && x <= 1000) && e[0] < e[2];
+// A side view on which only one eye is seen has a fifth number. Its other point is where the second eye would come out if the head turned a little towards us, at the distance that makes the head as large as on the other cards; it may lie outside the card. The number: 0, or for a Pokémon with pins that looks the other way (or straight at us) how much the line between the points leans on this card.
+const on = (x, y) => x >= 0 && x <= 1000 && y >= 0 && y <= 1000, usable = e => Array.isArray(e) && (e.length === 4 ? on(e[0], e[1]) && on(e[2], e[3]) : e.length === 5 && Math.abs(e[4]) < 60 && (on(e[0], e[1]) || on(e[2], e[3])) && e.every(x => x >= -400 && x <= 1400)) && e.every(Number.isFinite) && e[0] < e[2];
 // Two kinds of card stay out although their eyes are known: one that would have to turn by more than TILT degrees lies almost on its side, and one with its eyes closer together than SMALL (thousandths of the card's width) would only be a blur.
 export const TILT = 60, SMALL = 36, clear = e => { const p = pinned(e, 0, 0, SMALL / 1000 * Math.cos((e[4] ?? 0) * Math.PI / 180)); return Math.abs(p.turn) <= TILT * Math.PI / 180 && p.w <= 1; };
 
-// → [{ slug, id, name, from, to, cards: [{ c, e, pids }] }], the cards by date. c: the version whose picture it takes; pids: every product with that picture. least: fewer cards than that and there's none.
+const leaning = (e, lean) => lean && e.length < 5 ? [...e, lean] : e;
+
+// → [{ slug, id, name, from, to, cards: [{ c, e, pids }] }], the cards by date. side: one eye seen. c: the version whose picture it takes; pids: every product with that picture. least: fewer cards than that and there's none.
 // odd: what's in the file and can't be right, for the build's log.
 // left: cards of these Pokémon that aren't in the file yet, for the log too.
 export function facesOf({ eyes, pockets, species, least = LEAST }) {
@@ -28,7 +31,7 @@ export function facesOf({ eyes, pockets, species, least = LEAST }) {
     for (const [pid, e] of Object.entries(all)) {
       if (!Array.isArray(e)) continue; const l = by.get(+pid), own = l?.filter(x => x.img && !x.soon).sort((a, b) => a.vo - b.vo) ?? [], twins = (same.get(+pid) ?? []).flatMap(([p]) => by.get(+p) ?? []).filter(x => x.img && x.img === own[0]?.img && !x.soon).sort((a, b) => a.d - b.d || a.pid - b.pid || a.vo - b.vo);
       const c = own.find(x => !stamped(x)) ?? twins.find(x => !stamped(x)) ?? own[0]; // rather the card as it was in the packs than the one with a stamp on it
-      if (!usable(e)) odd.push(`${slug} ${pid}: eyes ${e}`); else if (!l) odd.push(`${slug} ${pid}: no such card`); else if (!l[0].sp.includes(s.id)) odd.push(`${slug} ${pid}: that’s ${l[0].name}`); else if (c && clear(lean ? [...e, lean] : e)) cards.push({ c, e: lean ? [...e, lean] : e, pids: [+pid, ...(same.get(+pid) ?? []).map(([p]) => +p)] });
+      if (!usable(e)) odd.push(`${slug} ${pid}: eyes ${e}`); else if (!l) odd.push(`${slug} ${pid}: no such card`); else if (!l[0].sp.includes(s.id)) odd.push(`${slug} ${pid}: that’s ${l[0].name}`); else if (c && clear(leaning(e, lean))) cards.push({ c, e: leaning(e, lean), side: e.length > 4 || undefined, pids: [+pid, ...(same.get(+pid) ?? []).map(([p]) => +p)] });
     }
     cards.sort((a, b) => a.c.d - b.c.d || parseInt(a.c.grp) - parseInt(b.c.grp) || place(a.c.no) - place(b.c.no) || a.c.pid - b.c.pid); if (cards.length < least) continue; out.push({ slug, id: s.id, name: s.name, from: year(cards[0].c.d), to: year(cards.at(-1).c.d), cards, side: !!pins || undefined });
     const fresh = new Set(pockets.filter(c => c.img && !c.soon && c.sp.includes(s.id) && !(c.pid in all)).map(c => c.pid)); if (fresh.size) left.push(`${s.name} ${[...fresh].slice(0, 12).join(', ')}${fresh.size > 12 ? ` and ${fresh.size - 12} more` : ''}`);
@@ -68,7 +71,7 @@ export const EYES = { x: .5, y: .44, apart: .3 }, TALL = 1.12; // of the tile's 
 export function faceTiles(faces) {
   const share = e => Math.hypot(e[2] - e[0], (e[3] - e[1]) * HIGH), at = e => pinned(e, EYES.x, EYES.y * TALL, EYES.apart), on = (p, X, Y) => { const c = Math.cos(p.turn), s = Math.sin(p.turn), x = ((X - p.x) * c + (Y - p.y) * s) / p.w, y = ((Y - p.y) * c - (X - p.x) * s) / p.w; return x >= 0 && x <= 1 && y >= 0 && y <= HIGH; };
   const fills = e => Math.min(3, [[0, 0], [1, 0], [0, TALL], [1, TALL]].filter(([x, y]) => on(at(e), x, y)).length), tile = f => {
-    const { c, e } = f.cards.reduce((a, b) => (fills(b.e) - fills(a.e) || share(b.e) - share(a.e)) > 0 ? b : a), p = at(e), small = text(address(c.img)), big = text(large(c.img)), wide = small.includes('/low.') ? 245 : 0;
+    const both = f.cards.filter(x => !x.side), { c, e } = (both.length ? both : f.cards).reduce((a, b) => (fills(b.e) - fills(a.e) || share(b.e) - share(a.e)) > 0 ? b : a), p = at(e), small = text(address(c.img)), big = text(large(c.img)), wide = small.includes('/low.') ? 245 : 0;
     return `<li><a href="face/${f.slug}"><span class="f-tile"><img crossorigin="anonymous" loading="lazy" decoding="async" src="${small}"${wide ? ` srcset="${small} ${wide}w, ${big} 600w" sizes="(max-width:559px) ${Math.round(p.w * 46)}vw, ${Math.round(p.w * 290)}px"` : ''} alt="" style="width:${n2(p.w * 100)}%;left:${n2(p.x * 100)}%;top:${n2(p.y / TALL * 100)}%;rotate:${n2(p.turn * 180 / Math.PI)}deg"></span><b>${text(f.name)}</b><small>${f.cards.length} cards since ${f.from}</small></a></li>`;
   };
   return `<ul class="f-all">${faces.map(tile).join('\n')}</ul>`;

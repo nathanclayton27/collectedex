@@ -304,9 +304,9 @@
   {"id":"520084","pid":520084,"name":"Cosmoem 101","no":"101/236","set":"Cosmic Eclipse","d":201911,"type":"Uncommon","variant":"League promo","sp":[790],"tags":["stamped","championship","psychic-type","uncommon"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/sm/sm12/101","foil":"r","where":"reverse"}
  ],
  "reverse-evolutions": [
-  {"id":"174486-r","name":"Double Colorless Energy 90","no":"90/108","set":"Evolutions","d":201611,"type":"Uncommon","variant":"North America Championships · Staff · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","staff","prize","championship","special-energy","uncommon"],"img":"https://assets.tcgdex.net/en/xy/xy12/90","where":"reverse"},
+  {"id":"174486-r","name":"Double Colorless Energy 90","no":"90/108","set":"Evolutions","d":201611,"type":"Uncommon","variant":"North America Championships · Staff · Reverse Holo","sp":[],"tags":["reverse-holo","promo","stamped","staff","prize","championship","special-energy","uncommon"],"img":"https://assets.tcgdex.net/en/xy/xy12/90","where":"window"},
   {"id":"124094-r","name":"Pidgeot Spirit Link 81","no":"81/108","set":"Evolutions","d":201611,"type":"Uncommon","variant":"Reverse Holo","sp":[],"tags":["reverse-holo","tool","trainer","uncommon"],"img":"https://assets.tcgdex.net/en/xy/xy12/81","where":"reverse"},
-  {"id":"539120","name":"Double Colorless Energy 90","no":"90/108","set":"Evolutions","d":201611,"type":"Uncommon","variant":"Latin America Championships · Staff","sp":[],"tags":["promo","stamped","staff","prize","championship","special-energy","uncommon"],"foil":"r","img":"https://assets.tcgdex.net/en/xy/xy12/90","where":"reverse"}
+  {"id":"539120","name":"Double Colorless Energy 90","no":"90/108","set":"Evolutions","d":201611,"type":"Uncommon","variant":"Latin America Championships · Staff","sp":[],"tags":["promo","stamped","staff","prize","championship","special-energy","uncommon"],"foil":"r","img":"https://assets.tcgdex.net/en/xy/xy12/90","where":"window"}
  ],
  "reverse-bw-xy": [
   {"id":"126184-r","name":"Lucario 63","no":"63/124","set":"Fates Collide","d":201605,"type":"Holo Rare","variant":"Pokémon League · 1st Place · Reverse Holo","sp":[448],"tags":["reverse-holo","promo","stamped","championship","metal-type","holo-rare"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/xy/xy10/63","where":"reverse"},

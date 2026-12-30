@@ -56,7 +56,7 @@ export function foilFx(c) {
   if (key === 'confetti') a[1] = set === 'Trading Card Game Classic' ? 1 : 0;
   if (key === 'sheen' && c.area?.kind === 'full') a[1] = /\bEX\b/.test(c.name) ? 1 : /\bV\b/.test(c.name) || (c.d >= 202001 && c.d < 202303) ? (/\bV(MAX|STAR)?\b/.test(c.name) ? 2 : 3) : 0;
   if ((key === 'crosshatch' || key === 'mirror') && c.d < 201401 && c.tags?.includes('basic-energy')) a[1] = 1; // the ball and the bar with the name are flat
-  else if (key === 'mirror' && c.d >= 201502 && c.d < 201702) a[1] = set === 'Evolutions' ? 3 : 2;
+  else if (key === 'mirror' && c.d >= 201502 && c.d < 201702) a[1] = set !== 'Evolutions' ? 2 : c.tags?.includes('special-energy') ? 9 : 3;
   // Reverse holo Trainers and special Energy of 2007 to 2011: which bars are printed on white (fxHead)
   else if ((key === 'crosshatch' || key === 'mirror') && rev && c.d >= 200705 && c.d <= 201104 && c.sp?.length === 0) a[1] = c.tags?.includes('special-energy') ? (c.d < 201002 ? 5 : 6) : c.tags?.includes('trainer') ? (c.d < 201002 ? 4 : c.d < 201104 ? 7 : 8) : 0;
   if (key === 'sheen' && a[1] === 1) a[2] = !/\bEX\b/.test(c.name) || /^Double Crisis$/.test(set) ? 1 : /^(M|Mega|Primal) /.test(c.name) ? 3 : 2; // the fields that are flat there; Double Crisis has its text on the picture
@@ -257,7 +257,7 @@ export const FOILFX = `
   // Ink on metal: light goes through it twice, so colors get deeper where it shines, not grayer.
   // Trainers and special Energy, reverse holo: the bars that aren't foil. fxa.y 4: Trainers of Diamond & Pearl to Arceus, the field with the word TRAINER, but not its letters. 5: special Energy of that time, the whole bar at the top but the word ENERGY. 6: special Energy of HeartGold & SoulSilver,
   // the bar from the slant on, and the one at the bottom. 7: Trainers of that time, the bar from the slant on. 8: Trainers of Black & White, the bar from the slant on, the name and the rule at the bottom. (scans of Energy Search 117, Roseanne's Research, Cynthia's Feelings, Darkness Energy 119, 99 and 86, Double Colorless Energy 103, Energy Switch 91 and 94, crystalcommerce.com)
-  float fxHead(vec3 c, vec2 u){ if (fxa.y < 3.5) return 0.; float l = dot(c, vec3(.3, .59, .11)), bar = step(.036, u.y) * fxDown(.133, .129, u.y);
+  float fxHead(vec3 c, vec2 u){ if (fxa.y < 3.5 || fxa.y > 8.5) return 0.; float l = dot(c, vec3(.3, .59, .11)), bar = step(.036, u.y) * fxDown(.133, .129, u.y);
     if (fxa.y < 4.5) { float e = .645 - .080 * smoothstep(.055, .134, u.y); return bar * fxDown(e + .003, e - .003, u.x) * (1. - .45 * fxDown(.030, .018, abs(u.y - .091)) * smoothstep(.055, .080, u.x) * fxDown(.540, .400, u.x)); }
     if (fxa.y < 5.5) return bar * (1. - step(u.x, .455) * fxDown(.80, .62, l));
     if (fxa.y < 6.5) { float e = .590 - .140 * smoothstep(.045, .128, u.y); return max(bar * smoothstep(e - .003, e + .003, u.x), smoothstep(1.281, 1.285, u.y) * step(u.y, 1.352)); }

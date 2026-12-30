@@ -87,13 +87,15 @@ html[data-me] #app[data-look=art] .home:has(.me-in){--in:62px;@media(max-width:5
 /* "All pages" (allpages.js) stands at the right end of that line. Up to here it's only its symbol, as in narrower windows. */
 @container app (min-width:1240px) and (max-width:1439px) and (max-height:760px){#app[data-look=art] .binder .foot:has(.far-it):not(:has(.marker)){padding-right:calc(3.4cqw + 60px);& .far-it{width:46px;padding:0;justify-content:center;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}}
 /* tablets: both arrows are at the right then, the bar is at the left, and between them page number and slider */
-@container app (min-width:560px) and (max-width:1099px) and (min-height:521px){
+@container app (min-width:560px) and (max-width:1099px) and (min-height:601px){
   body:not(.papering,.postering) #app[data-look=art] .binder{& .side.next{justify-self:end;margin-right:3cqw}& .side.prev{grid-area:4/3;justify-self:end;margin-right:calc(3cqw + 54px)}& .foot :is(.at,.thread){margin-left:calc(236px + 3.4vw - 3.4cqw);margin-right:104px}& .thread{--bar:min(460px,100cqw - 356px - 6.8vw)}
     & .under{flex-wrap:nowrap;& .left{flex:none;white-space:nowrap;& span{display:none}}}}
 }
 /* lower still (a window at 200 %, a phone on its side), everything stands beside the page (app.css): the bar is at the bottom of what's on the left, and makes room while cards are marked */
-@media(min-width:560px) and (max-width:1099px) and (max-height:520px){:is(#app[data-view=binder]:not([data-mode=list])~.places,.places.corner){width:198px}}
-@media(min-width:560px) and (max-width:1099px) and (max-height:520px){#app[data-view=binder]:not([data-mode=list])~.places{bottom:8px}#app[data-view=binder]:has(.marker)~.places{opacity:0;visibility:hidden}#app[data-view=binder]:not([data-mode=list])~dialog#seek{bottom:70px;& .search{max-height:calc(100dvh - 82px)}}
+@media(min-width:560px) and (max-width:1099px) and (max-height:600px){:is(#app[data-view=binder]:not([data-mode=list])~.places,.places.corner){width:198px}}
+@media(min-width:560px) and (max-width:1099px) and (max-height:600px){#app[data-view=binder]:not([data-mode=list])~.places{bottom:8px}#app[data-view=binder]:has(.marker)~.places{opacity:0;visibility:hidden}}
+@media(min-width:560px) and (max-width:1099px) and (max-height:520px){#app[data-view=binder]:not([data-mode=list])~dialog#seek{bottom:70px;& .search{max-height:calc(100dvh - 82px)}}}
+@media(min-width:560px) and (max-width:1099px) and (max-height:600px){
   #app[data-look=art][data-view=binder][data-mode=list] :is(.binder,.binder:has(.filters)):not(.marking) .list{min-height:0;max-height:calc(100cqh - var(--top) - 6px - var(--places))}
   #app[data-look=art][data-view=binder][data-mode=list] .binder.binder.marking{& .foot{padding-bottom:8px}& .list{min-height:0;max-height:calc(100cqh - var(--top) - 68px)}}}
 /* the panels for printing and for a picture take the room of the bar: it's back when they're closed */
