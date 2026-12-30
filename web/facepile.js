@@ -1,4 +1,4 @@
-// The cards of "One face" on top of each other. Each one lies in an element of its own and is drawn into it once, corners and shadow too; after that the graphics chip only moves it. There are never more than MOST of them, so a hundred cards take as much memory as thirty.
+// The cards of a flipbook on top of each other. Each one lies in an element of its own and is drawn into it once, corners and shadow too; after that the graphics chip only moves it. There are never more than MOST of them, so a hundred cards take as much memory as thirty.
 // Cards are counted on without end while it plays: after the last one the first lies on top of it. So j here is a place in the pile, and whoever uses this knows which card that is.
 import { between, grown, HIGH, pinned, upright } from './faceplan.js';
 

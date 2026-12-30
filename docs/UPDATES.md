@@ -18,6 +18,8 @@ The same goes for a new series of sets, new promos, sets sold inside another set
 
 When TCGdex is slow, a visitor's browser takes the same scan from Scrydex. For a new set the build checks up to 40 cards a day until every card is covered (`site/twins.json`).
 
+To recognize cards held up to the camera, the build looks at the picture of every new card once and turns it into 64 numbers (`site/scan/prints.txt`): up to 400 pictures a day, the newest cards first. Without a picture a card can't be recognized yet.
+
 **When a source fails**, the site uses what it had:
 
 | What | If it's away or sends nonsense |

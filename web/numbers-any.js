@@ -22,6 +22,12 @@ export function printedIn({ sets }, set, id) {
   const same = new RegExp(`(?:^|;)[^|;]+\\|${n}\\|`); return sets.filter(([s, row]) => s !== set && same.test(row)).map(s => s[0]);
 }
 
+// A card's special prints, wherever they are: stamped, deck exclusive, prize pack. own: its versions in its set's file. Prize packs come last.
+export async function printsOf(file, set, own) {
+  const ids = new Set(own.map(c => c.id)), more = [], l = await Promise.all(printedIn(await file('data/all.json'), set, own[0].id).map(async s => (await file(`data/sets/${s}.json`)).cards)); for (const c of l.flat()) if (c.grp === own[0].grp && !ids.has(c.id)) { ids.add(c.id); more.push(c); }
+  return more.sort((a, b) => !!a.tags?.includes('prize') - !!b.tags?.includes('prize') || a.vo - b.vo || label(a).localeCompare(label(b)));
+}
+
 // box and api: as numbers() in numbers.js has them
 export function any(box, { file, usd, esc, have, wish, changed }) {
   const host = box.querySelector('#any'), calm = matchMedia('(prefers-reduced-motion:reduce)'), touch = matchMedia('(pointer:coarse),(max-width:559px)');
@@ -112,8 +118,7 @@ export function any(box, { file, usd, esc, have, wish, changed }) {
   // The card's special prints, behind its other versions. They come later than those, and nothing moves for them.
   async function prints(x) {
     try {
-      const ids = new Set(x.own.map(c => c.id)), l = await Promise.all(printedIn(await file('data/all.json'), x.set, x.own[0].id).map(async s => (await file(`data/sets/${s}.json`)).cards)); for (const c of l.flat()) if (c.grp === x.own[0].grp && !ids.has(c.id)) { ids.add(c.id); x.more.push(c); }
-      if (!x.more.length) return; x.more.sort((a, b) => !!a.tags?.includes('prize') - !!b.tags?.includes('prize') || a.vo - b.vo || label(a).localeCompare(label(b))); const l2 = $('.n-vers'), top = l2?.scrollTop; put(x); if (l2) l2.scrollTop = top;
+      x.more = await printsOf(file, x.set, x.own); if (!x.more.length) return; const l2 = $('.n-vers'), top = l2?.scrollTop; put(x); if (l2) l2.scrollTop = top;
     } catch (e) { console.warn(e); }
   }
   function version(i) {

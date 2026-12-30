@@ -18,7 +18,7 @@ let W = 0, H = 0, r = 1, w = 10, at = new Map(), t0 = -1e5, fresh = false, id = 
 let v = { z: 1, x: 0, y: 0 }, fly = null, glide = null, lens = 0, wants = 0, px = -1e3, py = -1e3, mx = 0, my = 0, D = 0, R = 0, ox = 0, oy = 0, near = null, chosen = null, seen = []; // chosen: where the keys are
 const wake = () => { id ||= requestAnimationFrame(step); }, redraw = () => { fresh = false; wake(); }, wide = () => w * v.z, most = () => clamp((finger ? 150 : 180) / w, 3, 18);
 
-// ── pictures ── At first every card is its small preview (dots), all of them from one file. Then someone's own cards get their pictures: up to 9 MB of them on a computer and 2.5 MB on a tablet or phone, and none for someone who saves data. On a phone, where a card is smaller than a letter, the previews are enough: only cards without one (another card than the Pokémon’s first) get a picture. What's closer comes on top of that. The ones from an earlier visit that the browser still has don't count, so with every visit there are more.
+// ── pictures ── At first every card is its small preview (dots), all of them from one file. Then someone's own cards get their pictures: up to 9 MB of them on a computer and 2.5 MB on a tablet or phone, and none for someone who saves data. On a phone, where a card is smaller than a letter, the previews are enough: only cards without one (another card than the Pokémon’s first) get a picture. What's closer comes on top of that, and so do all the others on a computer with a sharp screen, where the previews would be blown up. The ones from an earlier visit that the browser still has don't count, so with every visit there are more.
 // Their files are only asked for with the pictures: full has the cards that came with them.
 const before = new Set(Object.keys(looks)); // whose pictures were here on an earlier visit
 const P = pics({ size: finger ? 64 : 90, lanes: finger ? 6 : 12, free: navigator.connection?.saveData ? 0 : finger ? 2500 : 9000, came(url, img) {
@@ -33,6 +33,7 @@ function look() {
   if (lens > .5) for (const [t, k] of [...seen].sort((x, y) => y[1] - x[1]).slice(0, 18)) if (a * k >= 34) ask(t, { close: true, big: big(a * k) });
   if (v.z > 1.01) { const mid = t => Math.hypot(v.x + t.x * v.z - W / 2, v.y + t.y * v.z - H / 2), here = T.filter(inside).sort((x, y) => mid(x) - mid(y)), few = here.length <= (finger ? 56 : 130); for (const t of few ? here : a > 18 ? here.filter(t => lit.has(t)).slice(0, finger ? 56 : 160) : []) ask(t, { close: true, big: big(a) }); } // those in gray only once few are left
   let few = 60; for (const t of order) if ((a >= 13 || !t.first1) && (t.src || P.spent < P.free) && (!t.first1 || !lack.length || few-- > 0)) ask(t); // on a phone only the ones without a preview; and while their data is still on its way, only a few of the others
+  if (!finger && a * r >= 27 && !navigator.connection?.saveData && !/[23]g/.test(navigator.connection?.effectiveType)) for (const t of T) if (!t.card) ask(t, { close: true }); // the previews are 22 dots wide
   P.want(l); if (lack.length) details(lack);
 }
 const inside = t => { const x = v.x + t.x * v.z, y = v.y + t.y * v.z, a = wide(); return x > -a && x < W + a && y > -a && y < H + a; };

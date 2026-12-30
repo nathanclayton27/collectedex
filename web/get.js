@@ -2,10 +2,10 @@
 const AGAIN = [700, 2500], rest = ms => new Promise(r => setTimeout(r, ms)), away = () => globalThis.navigator?.onLine === false;
 
 // A file, and what read(response) makes of it. It's asked for again, twice at most, when the line or the server failed: not after the whole wait (ms), not for a file that isn't there, and not without internet.
-export async function getFile(url, read, ms = 30_000) {
+export async function getFile(url, read, ms = 30_000, o = {}) {
   for (let n = 0; ; n++) {
     let bad, over = false;
-    try { const res = await fetch(url, { signal: AbortSignal.timeout(ms) }); if (res.ok) return await read(res); bad = new Error(`${url}: HTTP ${res.status}`); over = res.status < 500 && res.status !== 429; } catch (e) { bad = e; over = ['TimeoutError', 'AbortError', 'SyntaxError'].includes(e?.name); }
+    try { const res = await fetch(url, { ...o, signal: AbortSignal.timeout(ms) }); if (res.ok) return await read(res); bad = new Error(`${url}: HTTP ${res.status}`); over = res.status < 500 && res.status !== 429; } catch (e) { bad = e; over = ['TimeoutError', 'AbortError', 'SyntaxError'].includes(e?.name); }
     if (over || n === AGAIN.length || away()) throw bad;
     await rest(AGAIN[n]);
   }
@@ -25,3 +25,5 @@ const added = (tag, o) => lazy(() => new Promise((ok, no) => { const e = Object.
 export const style = url => added('link', { rel: 'stylesheet', href: String(url) });
 // A library that isn't a module.
 export const script = url => added('script', { src: String(url) });
+// Something is about to happen on the front page: the card of the day, which may lie over it (step.js), goes. Whether it was there.
+export const uncover = () => !dispatchEvent(new Event('uncover', { cancelable: true }));

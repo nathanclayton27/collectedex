@@ -60,15 +60,15 @@ export const isOpen = () => !!el;
 let el = null, api, cur = null, own = false, under = 0, scroll, cv, g, says, rail, tip, nines, backs, P, V = [], book, wall, w = 0, h = 0, r = 1, wide = true;
 let z = 0, near = 0, was = 0, dirty = true, id = 0, last = 0, moved = 0, way = 0, runs = false, held = 0, hover = -1, fly = null, waiting = 0, falling = false, watch = null, still = 0, noted = '';
 const icon = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const IC = { foil: 'M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900zM18.500 16.500v4M16.500 18.500h4', book: 'M5 4h10.500a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5zM8 4v16', print: 'M7 9V4h10v5M7 17H4.500V9.500h15V17H17M7 14h10v6H7z', show: 'M12 3v3M5.500 5.500l2 2M18.500 5.500l-2 2M8 10h8l1.500 7.500h-11zM5 20.500h14', trade: 'M4 8.500h14.500M15 5l3.500 3.500L15 12M20 15.500H5.500M9 12l-3.500 3.500L9 19', wall: 'M4 4.500h4.500v6H4zM10 4.500h4.500v6H10zM16 4.500h4v6h-4zM4 13h4.500v6.500H4zM10 13h4.500v6.500H10zM16 13h4v6.500h-4z', years: 'M4 6h16v14H4zM4 10h16M8 3.500v4M16 3.500v4', down: 'M12 5v14M6.500 13.500L12 19l5.500-5.500', price: 'M4 17l5-6 4 3.500L20 6M15.500 6H20v4.500' };
+const IC = { foil: 'M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900zM18.500 16.500v4M16.500 18.500h4', book: 'M5 4h10.500a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5zM8 4v16', print: 'M7 9V4h10v5M7 17H4.500V9.500h15V17H17M7 14h10v6H7z', show: 'M12 3v3M5.500 5.500l2 2M18.500 5.500l-2 2M8 10h8l1.500 7.500h-11zM5 20.500h14', trade: 'M4 8.500h14.500M15 5l3.500 3.500L15 12M20 15.500H5.500M9 12l-3.500 3.500L9 19', wall: 'M4 4.500h4.500v6H4zM10 4.500h4.500v6H10zM16 4.500h4v6h-4zM4 13h4.500v6.500H4zM10 13h4.500v6.500H10zM16 13h4v6.500h-4z', years: 'M4 6h16v14H4zM4 10h16M8 3.500v4M16 3.500v4', down: 'M12 5v14M6.500 13.500L12 19l5.500-5.500', go: 'M5 12h14M13.500 6.500L19 12l-5.500 5.500', price: 'M4 17l5-6 4 3.500L20 6M15.500 6H20v4.500' };
 const door = (to, k, name, fact = '', does = '') => `<a class="step-door" href="${esc(to)}"${does && ` data-step-does="${does}"`}>${k.startsWith('<') ? k : icon(IC[k])}<span><b>${name}</b>${fact && `<small>${fact}</small>`}</span></a>`;
 
 // state: { p, c, at, own }. own: a first visit, which starts with it. from the front page: { page, door }, and push: it gets an entry of its own in the browser's history. fade: it comes over a page that's seen already.
 export function open(state, lent) {
   if (el) return; api = lent; own = !!state.own; under = lent.push ? 1 : history.state?.step?.under ?? 0; const s = pick(state); if (!s) return; el = document.createElement('section'); el.id = 'step'; el.setAttribute('aria-label', 'Card of the day'); el.classList.toggle('own', own); near = was = clamp(state.at ?? 0, 0, 3); z = near;
-  el.innerHTML = `<div class="step-back" aria-hidden="true"></div><header>${own ? '' : '<button type="button" class="step-x" aria-label="Close"></button>'}<p><img src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</p>${own ? '<button type="button" class="step-binders">All binders</button>' : ''}</header>
+  el.innerHTML = `<div class="step-back" aria-hidden="true"></div><header>${own ? '' : '<button type="button" class="step-x" aria-label="Close"></button>'}<p><img src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</p></header>
     <div class="step-scroll" tabindex="0" role="region" aria-label="One card, its page, its binder, all Pokémon. Scroll to step back."><div class="step-track"><i></i><i></i><i></i><i></i><div class="step-stick"><canvas class="step-world" tabindex="-1" role="application" aria-label="The wall. The arrow keys go from Pokémon to Pokémon, Enter goes down to one."></canvas><div class="step-shade"></div><div class="step-nine" role="group" aria-label="The cards on this page"></div>
-    <div class="step-says">${NAMES.map(() => '<section></section>').join('')}</div><nav class="step-rail" aria-label="How far away"><i></i>${NAMES.map((n, i) => `<button type="button" data-to="${i}"><span>${n}</span></button>`).join('')}</nav><button type="button" class="step-on">${icon(IC.down)}</button><p class="step-tip" aria-hidden="true" hidden></p></div></div></div>`;
+    <div class="step-says">${NAMES.map(() => '<section></section>').join('')}</div><nav class="step-rail" aria-label="How far away"><i></i>${NAMES.map((n, i) => `<button type="button" data-to="${i}"><span>${n}</span></button>`).join('')}</nav>${own ? `<button type="button" class="step-start">Get started${icon(IC.go)}</button>` : ''}<button type="button" class="step-on">${icon(IC.down)}</button><p class="step-tip" aria-hidden="true" hidden></p></div></div></div>`;
   $('#app').after(el); app.inert = true; api.page?.rest(true);
   scroll = $('.step-scroll', el); cv = $('.step-world', el); g = cv.getContext('2d'); says = $$('.step-says section', el); rail = $('.step-rail', el); tip = $('.step-tip', el); nines = $('.step-nine', el); backs = $('.step-back', el); P = null; w = 0; V = []; cur = null; falling = false; noted = '';
   if (lent.push) history.pushState({ step: entry(s) }, '', hash(s));
@@ -83,7 +83,7 @@ async function more(s) {
 }
 // The files and pictures of the next step, as soon as somebody sets out for it.
 let got = 0; function ahead(n) {
-  if (!cur) return; const s = cur, all = Promise.all([getFar(), fill(s)]); all.then(() => { for (const c of page(s)) if (c?.img) picture(c.img); if (n > 1 && cur === s && V.length) far.want(s.list, s.at, PW * V[2].S); }).catch(lost); if (n > 2) getFar().then(m => m.loadWall()).then(() => { if (cur === s && V.length) lay(); }).catch(lost); got = Math.max(got, n);
+  if (!cur) return; const s = cur, all = Promise.all([getFar(), fill(s)]); all.then(() => { for (const c of page(s)) if (c?.img) picture(c.img); if (n > 1 && cur === s && V.length) far.want(s.list, s.at, PW * V[2].S); }).catch(lost); if (n > 2) getFar().then(m => m.loadWall()).then(() => { if (cur === s && V.length) { lay(); if (was === 3) closer(3); } }).catch(lost); got = Math.max(got, n);
 }
 let told = false; const lost = e => { console.warn(e); if (told) return; told = true; say('Some of the cards didn’t load. Please try again.'); setTimeout(() => { told = false; }, 6000); };
 const page = s => { const from = Math.floor(s.at / 9) * 9; return s.list ? s.list.slice(from, from + 9) : []; };
@@ -163,8 +163,8 @@ function draw(v, now) {
   if (z > 2 && all && !fly) {
     const a = smooth((190 - tw) / 110) * clamp((now - all.since) / 400); if (a < 1) wake(true); if (a > 0) {
       const o = wall.places[s.no], cx = v.x + book.w / 2 * S, cy = v.y + book.h / 2 * S, at = p => [cx + (p.x - o.x) * kx, cy + (p.y - o.y) * kx], tall = tw * TALL; g.globalAlpha = a; g.imageSmoothingQuality = moved > now - 200 ? 'medium' : 'high';
-      for (let i = 0; i < wall.places.length && i < all.of.length; i++) { const [x, y] = at(wall.places[i]); if (x < -tw || y < -tall || x > w + tw || y > h + tall) continue; g.globalAlpha = i === s.no ? a * (1 - gone) : a; if (g.globalAlpha) far.tile(g, i, x, y, tw); }
-      const f = smooth((z - 2.75) / .2); if (f > 0) { const ring = (i, big) => { const [x, y] = at(wall.places[i]), q = tw * big, X = clamp(x, q / 2 + 4, w - q / 2 - 4), Y = clamp(y, q * TALL / 2 + 4, h - q * TALL / 2 - 4); g.save(); g.globalAlpha = f; g.shadowColor = '#000c'; g.shadowBlur = 18; g.fillStyle = '#fff'; g.beginPath(); if (g.roundRect) g.roundRect(X - q / 2 - 2, Y - q * TALL / 2 - 2, q + 4, q * TALL + 4, 5); else g.rect(X - q / 2 - 2, Y - q * TALL / 2 - 2, q + 4, q * TALL + 4); g.fill(); g.shadowBlur = 0; far.tile(g, i, X, Y, q / .94); g.restore(); }; if (hover !== s.no) ring(s.no, 1.5 + (calm.matches ? 0 : .3 * Math.sin((now - moved) / 230) * clamp(1 - (now - moved) / 2900))); if (hover >= 0) ring(hover, Math.max(2, 44 / tw)); }
+      for (let i = 0; i < wall.places.length && i < all.of.length; i++) { const [x, y] = at(wall.places[i]); if (x < -tw || y < -tall || x > w + tw || y > h + tall) continue; g.globalAlpha = i === s.no ? a * (1 - gone) : a; if (g.globalAlpha) far.tile(g, i, x, y, tw, r); }
+      const f = smooth((z - 2.75) / .2); if (f > 0) { const ring = (i, big) => { const [x, y] = at(wall.places[i]), q = tw * big, X = clamp(x, q / 2 + 4, w - q / 2 - 4), Y = clamp(y, q * TALL / 2 + 4, h - q * TALL / 2 - 4); g.save(); g.globalAlpha = f; g.shadowColor = '#000c'; g.shadowBlur = 18; g.fillStyle = '#fff'; g.beginPath(); if (g.roundRect) g.roundRect(X - q / 2 - 2, Y - q * TALL / 2 - 2, q + 4, q * TALL + 4, 5); else g.rect(X - q / 2 - 2, Y - q * TALL / 2 - 2, q + 4, q * TALL + 4); g.fill(); g.shadowBlur = 0; far.tile(g, i, X, Y, q / .94, r); g.restore(); }; if (hover !== s.no) ring(s.no, 1.5 + (calm.matches ? 0 : .3 * Math.sin((now - moved) / 230) * clamp(1 - (now - moved) / 2900))); if (hover >= 0) ring(hover, Math.max(2, 44 / tw)); }
       g.globalAlpha = 1; } }
   // its binder, page by page
   if (gone <= 0) return; const here = Math.floor(s.at / 9), others = smooth((z - .12) / .75), pages = smooth((z - 1.15) / .7);
@@ -189,8 +189,9 @@ function tellNear() {
 }
 const apart = () => { says.forEach((s, i) => { s.inert = i !== near; }); };
 // With a finger the browser itself comes to rest at a step (step.css). With a wheel or a trackpad it goes on to the next one as soon as they stop.
+const closer = at => far?.nearer(at === 3 && V.length ? wall.w * r : 0, wall?.places, cur?.no);
 function settle() {
-  still = 0; if (!el || falling) return; if (held || fly) { still = setTimeout(settle, 150); return; } if (flight) return; if (Math.abs(where() - z) > .001) { wake(); return; } /* the last movement isn’t drawn yet: a slow browser would go on from where it was before */ const to = settled(was, z, way || undefined, Math.min(.09, FEW / one)); if (Math.abs(z - to) > .004 && !finger.matches && !calm.matches) return go(to); if (Math.abs(z - to) > .02) return; was = to; beside(to); note();
+  still = 0; if (!el || falling) return; if (held || fly) { still = setTimeout(settle, 150); return; } if (flight) return; if (Math.abs(where() - z) > .001) { wake(); return; } /* the last movement isn’t drawn yet: a slow browser would go on from where it was before */ const to = settled(was, z, way || undefined, Math.min(.09, FEW / one)); if (Math.abs(z - to) > .004 && !finger.matches && !calm.matches) return go(to); if (Math.abs(z - to) > .02) return; was = to; beside(to); note(); closer(to);
 }
 // Somebody scrolls on while it's on its way: it counts from where they set out, or a second turn of the wheel would lead back.
 // landed: where it came to rest, and when. When Firefox takes over again it may go back at once to the step it rested at before; that's undone (step).
@@ -212,10 +213,10 @@ export async function follow(state) {
 let missed = false; const again = () => { if (!missed) return false; missed = false; follow(history.state?.step ?? fromHash(location.hash)); return true; };
 
 // ── to somewhere ──
-// Down to another Pokémon, through its binder and its page.
+// Down to all cards of another Pokémon.
 async function fall(i) {
-  if (falling || !far?.wall) return; const t = far.wall.of[i]; if (!t) return; if (i === cur.no) { go(0); return; } falling = true; point(i); tip.classList.add('waiting'); tell(`${t.name}. ${t.cards === 1 ? '1 card' : `${count(t.cards)} cards`}`, 0);
-  try { const s = await spotOf({ p: t.slug }); await Promise.all([first(s), fill(s), Promise.race([facts(s), limit(700)])]); if (!el) return; s.is = true; note(true); if (under) under++; history.pushState({ step: entry(s, 0) }, '', hash(s, 0)); use(s); reach(3); z = 3; point(-1); more(s); await go(0, .9); } catch (e) { lost(e); point(-1); } finally { falling = false; tip?.classList.remove('waiting'); if (el && !again()) { atStep(); wake(true); } }
+  if (falling || !far?.wall) return; const t = far.wall.of[i]; if (!t) return; if (i === cur.no) { go(2); return; } falling = true; closer(0); point(i); tip.classList.add('waiting'); tell(`${t.name}. ${t.cards === 1 ? '1 card' : `${count(t.cards)} cards`}`, 0);
+  try { const s = await spotOf({ p: t.slug }); await Promise.all([first(s), fill(s), Promise.race([facts(s), limit(700)])]); if (!el) return; s.is = true; note(true); if (under) under++; history.pushState({ step: entry(s, 2) }, '', hash(s, 2)); use(s); reach(3); z = 3; point(-1); more(s); await go(2, .9); } catch (e) { lost(e); point(-1); } finally { falling = false; tip?.classList.remove('waiting'); if (el && !again()) { atStep(); wake(true); } }
 }
 function point(i) {
   if (i === hover) return; hover = i; tip?.classList.remove('waiting'); dirty = true; wake(); if (tip) tip.hidden = i < 0; if (i < 0 || !far?.wall) return; tip.textContent = far.label(far.wall.of[i]); const p = wall.places[i], big = Math.max(wall.w * 2, 44) * TALL / 2, half = tip.offsetWidth / 2 + 8, y = wall.y + p.y, up = y - big > 60; tip.style.transform = `translate(${clamp(wall.x + p.x, half, w - half).toFixed(1)}px,${(up ? y - big - 8 : y + big + 8).toFixed(1)}px) translate(-50%,${up ? '-100%' : '0'})`;
@@ -236,6 +237,7 @@ function shut(now) {
 // ── hands ──
 const heard = [], hear = (t, f, o) => { addEventListener(t, f, o); heard.push([t, f, o]); };
 function listeners() {
+  hear('uncover', e => { e.preventDefault(); leave(); });
   scroll.addEventListener('scroll', () => wake(), { passive: true }); for (const t of ['wheel', 'touchstart', 'pointerdown']) scroll.addEventListener(t, () => { if (!falling) stop(); }, { passive: true });
   scroll.addEventListener('touchstart', () => { held = 1; if (!falling) beside(near); }, { passive: true }); for (const t of ['touchend', 'touchcancel']) scroll.addEventListener(t, e => { held = e.touches.length; }, { passive: true });
   const stick = $('.step-stick', el), aim = e => { const q = el.getBoundingClientRect(); lit.tx = (e.clientX - q.left) / w; lit.ty = (e.clientY - q.top) / h; if (calm.matches) wake(true); return [e.clientX - q.left, e.clientY - q.top]; }, on = (x, y) => near === 3 && z > 2.85 && !falling && far?.wall ? whoAt(wall, x, y) : -1;
@@ -243,7 +245,7 @@ function listeners() {
   for (const t of ['pointerleave', 'pointerup', 'pointercancel']) stick.addEventListener(t, e => { if (e.pointerType !== 'mouse' || t === 'pointerleave') { lit.tx = lit.ty = null; if (!falling && t !== 'pointerup') point(-1); } });
   const pageAt = (x, y) => { const v = view(V, z), X = (x - v.x) / v.S, Y = (y - v.y) / v.S; for (let p = 0; p < book.many; p++) { const [a, b] = book.page(p); if (X > a && X < a + PAGEW && Y > b && Y < b + PAGEH) return p; } return -1; };
   el.addEventListener('click', e => {
-    const at = q => e.target.closest(q), plain = !(e.ctrlKey || e.metaKey || e.shiftKey || e.button); let b; if (b = at('[data-to]')) { go(+b.dataset.to); return; } if (at('.step-on')) { go(near === 3 ? 0 : near + 1); return; } if (at('.step-x,.step-binders')) { leave(); return; } if (b = at('[data-step-have]')) { mark(b); return; }
+    const at = q => e.target.closest(q), plain = !(e.ctrlKey || e.metaKey || e.shiftKey || e.button); let b; if (b = at('[data-to]')) { go(+b.dataset.to); return; } if (at('.step-on')) { go(near === 3 ? 0 : near + 1); return; } if (at('.step-x,.step-start')) { leave(); return; } if (b = at('[data-step-have]')) { mark(b); return; }
     if (b = at('[data-step-does]')) { if (!plain) return; e.preventDefault(); enter(cur.c, b.dataset.stepDoes); return; } if (at('a,button,header')) { if (at('a')) note(true); return; } const q = el.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top;
     if (z < .6) { const v = view(V, z), [cx, cy] = book.card(cur.at); if (x > v.x + cx * v.S && x < v.x + (cx + PW) * v.S && y > v.y + cy * v.S && y < v.y + (cy + PH) * v.S) go(1); return; } if (z > 1.4 && z < 2.4) { const p = pageAt(x, y); if (p < 0) return; if (p === Math.floor(cur.at / 9) || !cur.list) go(1); else enter(cur.list[p * 9]); return; } if (z >= 2.6) { const i = on(x, y); if (i >= 0) fall(i); }
   });

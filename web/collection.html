@@ -70,7 +70,7 @@ try { var day = new Date(), many = JSON.parse(localStorage.getItem('binder-have'
  <a class="bt wide-only" data-k="case" href="case"><span><b>Display case</b><small>Your best, in the light</small></span><span class="few" aria-hidden="true"></span></a>
  <a class="bt wide-only" data-k="wall" href="wall"><span><b>The wall</b><small>One card for every Pokémon</small></span><canvas aria-hidden="true"></canvas></a>
  <a class="bt" data-k="settings" href="#settings"><span><b>Settings</b><small></small></span><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.200a3.200 3.200 0 1 0 0-6.400a3.200 3.200 0 0 0 0 6.400zM12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/></svg></i></a>
- <a class="bt" data-k="face" href="face" hidden><span class="f-own" aria-hidden="true"></span><b>Faces</b><span class="f-row" aria-hidden="true"></span></a>
+ <a class="bt" data-k="face" href="face" hidden><span class="f-own" aria-hidden="true"></span><b>Flipbooks</b><span class="f-row" aria-hidden="true"></span></a>
  </nav>
  <section id="none" hidden>
   <h2>No cards yet</h2>
@@ -89,11 +89,11 @@ try { var day = new Date(), many = JSON.parse(localStorage.getItem('binder-have'
   <h2>Show them off</h2>
   <div class="doors"><a class="door" id="todisplay" href="case"><i class="few" aria-hidden="true"></i><span><b>Display case</b><small>Your best cards on a stage, to show with a link</small></span></a>
    <a class="door" id="towall" href="wall"><canvas aria-hidden="true"></canvas><span><b>All 1,025 on one wall</b><small>One card for every Pokémon, yours in color</small></span></a>
-   <a class="door" id="toface" href="face" hidden><span class="f-own" aria-hidden="true"></span><span><b>Faces</b><small></small></span></a></div>
+   <a class="door" id="toface" href="face" hidden><span class="f-own" aria-hidden="true"></span><span><b>Flipbooks</b><small></small></span></a></div>
   <p class="under"><a class="big plain" href="#share">Send a link to your cards</a></p>
  </section>
  <section id="numbers" class="card" data-how="any">
-  <div class="n-top"><h2>Add cards</h2><div id="how" class="seg" role="group" aria-label="Add cards"><button type="button" data-from="any" aria-pressed="true">From any set</button><button type="button" data-from="set" aria-pressed="false">From one set</button></div></div>
+  <div class="n-top"><h2>Add cards</h2><div id="how" class="seg" role="group" aria-label="Add cards"><button type="button" data-from="any" aria-pressed="true">Any set</button><button type="button" data-from="set" aria-pressed="false">One set</button><button type="button" data-scan aria-label="Scan with the camera"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500A2.5 2.5 0 0 1 6.5 6H8l1.3-2h5.400L16 6h1.500A2.5 2.5 0 0 1 20 8.500v8a2.5 2.5 0 0 1-2.5 2.500h-11A2.5 2.5 0 0 1 4 16.500z"/><circle cx="12" cy="12.5" r="3.6"/></svg></button></div></div>
   <div id="any"></div>
   <form><label class="pickset"><span class="sr">Set</span><select disabled><option>Loading…</option></select></label>
    <input id="nos" placeholder="25 173 25r 175 to 178" aria-label="Card numbers" aria-describedby="lit" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">

@@ -16,7 +16,7 @@
 #quick .big{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:120px;height:52px;padding:0 20px;border:0;border-radius:26px;background:#fff;color:#0a0c11;font:600 16px/1 var(--text);cursor:pointer}#quick .big:disabled{opacity:.45;cursor:default}
 #quick .soft{border:0;background:none;color:#ffffffd9;font:500 16px/1.4 var(--text);text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:0;cursor:pointer}
 #quick .seg{display:inline-flex;flex:none;overflow:visible;align-self:flex-start;gap:2px;padding:3px;border-radius:22px;background:#ffffff1f}#quick .seg button{height:36px;padding:0 15px;border:0;border-radius:18px;background:none;color:#ffffffe0;font:600 15px/1 var(--text);cursor:pointer}#quick .seg [aria-pressed=true]{background:#fff;color:#0a0c11}
-#quick :focus-visible{outline:2px solid #fff;outline-offset:2px}#quick #nos:focus-visible{outline:0}
+#quick .n-lost{flex:none}#quick :focus-visible{outline:2px solid #fff;outline-offset:2px}#quick #nos:focus-visible{outline:0}
 @media(max-width:640px){#quick{left:10px!important;width:calc(100% - 20px)}#quick .pickset{flex-basis:130px}#quick .big{min-width:0}}
 @media(max-height:520px){#quick #set{min-height:40px}#quick:has(#from:not([hidden])) #each{display:none}}
 @media(prefers-reduced-motion:reduce){#quick[open]{animation:none}}@media print{#quick{display:none!important}}

@@ -4,9 +4,9 @@
 const EDGE = 6, SEAM = 4; // around the pockets of a page, and between them
 // width: what there is. sub: a pocket also says which set its card is from. → across: how many pages side by side; page, tall: one page; pitch: from one row to the next; pocket: [width, height]; head: the line with its number.
 export function shape({ width, cols, rows, narrow = false, sub = false }) {
-  const gap = narrow ? 14 : 16, below = narrow ? 20 : 18, head = 24, seams = n => EDGE * 2 + (n - 1) * SEAM, least = Math.max(narrow ? 0 : 96, cols * (narrow ? 96 : 70) + seams(cols));
-  const across = Math.max(1, Math.floor((width + gap) / (least + gap))), page = (width - (across - 1) * gap) / across, wide = (page - seams(cols)) / cols, need = sub ? 98 : 84;
-  const high = narrow ? need : Math.max(need, (page / (.75 * cols / rows) - seams(rows)) / rows), tall = high * rows + seams(rows);
+  const gap = narrow ? 14 : 16, below = narrow ? 20 : 18, head = 24, seams = n => EDGE * 2 + (n - 1) * SEAM, least = Math.max(narrow ? 90 : 96, cols * (narrow ? 38 : 70) + seams(cols));
+  const across = Math.max(1, Math.floor((width + gap) / (least + gap))), page = (width - (across - 1) * gap) / across, wide = (page - seams(cols)) / cols;
+  const high = (page / (.75 * cols / rows) - seams(rows)) / rows, tall = high * rows + seams(rows);
   return { across, page, gap, head, tall, pitch: head + tall + below, pocket: [wide, high] };
 }
 export const rowsOf = (pages, s) => Math.ceil(pages / s.across);

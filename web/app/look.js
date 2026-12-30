@@ -390,18 +390,17 @@ async function fillAll(me, at) {
     await Promise.race([fill(next), limit(260)]);
   }
 }
-// The fan in front gets the large pictures, once they've loaded.
-async function sharpen(s) {
-  if (s.sharp) return; s.sharp = true; await fill(s);
-  s.cards.forEach(async (c, j) => { const i = s.list[j].big && await picture(s.list[j].big); if (i) { await i.decode?.().catch(() => {}); $('img', c).src = i.src; } });
-}
+// A fan gets the large pictures once they've loaded, the front one first: the one someone is at, then its neighbors, so they're sharp already when someone gets there.
+const spare = () => !navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType ?? ''), middle = l => l.map((_, j) => j).sort((a, b) => Math.abs(a - (l.length >> 1)) - Math.abs(b - (l.length >> 1)));
+const sharpen = s => s.sharp ??= (async () => { await fill(s); await Promise.all(middle(s.list).map(async j => { const i = s.list[j].big && await picture(s.list[j].big); if (i) { await i.decode?.().catch(() => {}); $('img', s.cards[j]).src = i.src; } })); })();
 // Someone stays at a list: now it gets its large pictures and its cards, and the lists beside it their backdrops. One thing at a time, never during a swipe.
 const idly = f => new Promise(r => (window.requestIdleCallback ?? setTimeout)(() => r(f()), { timeout: 1500 }));
 async function rested(me, at) {
   const here = () => H === me && me.at === at, quiet = async () => { while (here() && (me.run || performance.now() - (me.moved ?? 0) < 240)) await limit(120); return here(); };
-  if (!await quiet()) return; sharpen(me.sets[at]);
+  if (!await quiet()) return; const now = sharpen(me.sets[at]);
   const s = me.sets[at], front = s.list[s.list.length >> 1];
   if (!light && front?.area && await idly(() => foilOn(s.hero, front, s.hero, picture)) && here() && !calm.matches) glint(me, s);
+  await Promise.race([now, limit(3000)]); if (spare()) for (const i of [at + 1, at - 1]) if (me.sets[i] && await quiet()) await Promise.race([sharpen(me.sets[i]), limit(2500)]);
   for (const i of [at + 1, at - 1, at + 2]) if (me.sets[i] && await quiet()) await idly(() => bd.ready(artOf(me.sets[i].b)));
   await limit(250); if (await quiet()) prepare(me.sets[at].b);
 }
@@ -415,7 +414,7 @@ function soon() { if (H) H.moved = performance.now(); if (H && !H.raf) H.raf = r
 function go(i, jump) {
   if (!H) return;
   i = clamp(i, 0, H.sets.length - 1);
-  H.run?.stop(); H.goal = i;
+  H.run?.stop(); H.goal = i; if (!H.sets[i].sharp && spare()) for (const j of middle(H.sets[i].list)) if (H.sets[i].list[j].big) picture(H.sets[i].list[j].big);
   const reel = H.reel, to = i * H.w;
   if (jump || calm.matches) { H.run = null; reel.style.scrollSnapType = ''; reel.scrollLeft = to; H.sx = reel.scrollLeft; return layout(); }
   reel.style.scrollSnapType = 'none';
@@ -823,7 +822,7 @@ export const look = {
     const w = worth(b), x = b.now ?? b, all = b.whole ?? b.cards, what = b.dex ? 'Pokémon' : S.prints && !b.slots ? 'versions' : 'cards';
     if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(onlyThose(b))}</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
     const strip = taped(b), wall = strip || b.ids || b.nums /* a set's page is full */ ? '' : amongAll(b).map(([to, t]) => `<a class="enter all${to.startsWith('face/') ? ' face' : ''}" href="${esc(to)}">${esc(t)}</a>`).join(''); return `<div class="plate${strip ? ' hung' : ''}">${plateName(b)}${onlyThose(b) ? `<p class="about">${esc(onlyThose(b))}</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}${fanned(b)}
-      <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}${b.face && !b.filter.line && !b.ids ? `<a class="every" href="face/${esc(b.slug)}">Every face</a>` : ''}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}${w.part ? ` <span class="part">${w.part}</span>` : ''}</dt><dd>${total(w.total)}</dd></div></dl>
+      <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}${b.face && !b.filter.line && !b.ids ? `<a class="every" href="face/${esc(b.slug)}">Flipbook</a>` : ''}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}${w.part ? ` <span class="part">${w.part}</span>` : ''}</dt><dd>${total(w.total)}</dd></div></dl>
       ${/^(mine|wish)=/.test(b.key) ? sparesOf(b) ? `<p>Not in the total: ${sparesOf(b).replace('plus ', '')}</p>` : '' : `<p class="mine${wall ? ' two' : ''}"><span><b data-had aria-hidden="true"></b><span class="sr" data-count="${what}"></span></span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}${wall}</p>`}${strip}</div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,

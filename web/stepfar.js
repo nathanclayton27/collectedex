@@ -2,6 +2,7 @@
 import { kindOf, numberOf } from './allpagesplan.js';
 import { getFile } from './get.js';
 import { getJson } from './pages.js';
+import { address } from './pictures.js';
 import { BLOCK, blockOf, CARD, dotsOf, lookOf, TALL } from './walldata.js';
 import { pics } from './wallpics.js';
 
@@ -28,6 +29,13 @@ export const loadWall = () => coming ??= (async () => {
   if (!navigator.connection?.saveData) getFile('data/wall-dots.bin', r => r.arrayBuffer()).then(b => { const dots = new Uint8Array(b); of.forEach((t, i) => { const d = dotsOf(dots, i); if (d) put(i, d); }); news(); }).catch(() => {});
   return wall;
 })().catch(e => { coming = null; throw e; });
-// The i-th card of it, w wide, with x, y in its middle.
-export const tile = (g, i, x, y, w) => { const a = w * CARD, b = a * TALL; g.drawImage(wall.sheet, i % ROW * BW + 1, Math.floor(i / ROW) * BH + 1, BW - 2, BH - 2, x - a / 2, y - b / 2, a, b); };
+// The previews are 22 dots wide. Where a card is wider than that (a computer with a sharp screen), the cards get their pictures once someone rests here, from card no outward. px: how wide a place is on the screen; 0: nobody is here any more.
+let real = null; const REAL = 27;
+export function nearer(px, places, no) {
+  const line = navigator.connection; if (!px || !wall) { real?.want([]); return; } if (finger || px * CARD < REAL || line?.saveData || /[23]g/.test(line?.effectiveType)) return;
+  real ??= pics({ size: 90, lanes: 12, free: Infinity, came() { due ||= setTimeout(() => { due = 0; news(); }, 120); } }); const o = places[no];
+  real.want(wall.of.map((t, i) => [address(t.first?.img), places[i] ? Math.hypot(places[i].x - o.x, places[i].y - o.y) : 1e9]).filter(x => x[0]).sort((a, b) => a[1] - b[1]).map(([url]) => ({ url })));
+}
+// The i-th card of it, w wide, with x, y in its middle. ratio as in pocket.
+export const tile = (g, i, x, y, w, ratio) => { const a = w * CARD, b = a * TALL, p = real && a * ratio > REAL * .8 && real.of(address(wall.of[i].first?.img), a * ratio, true); if (p) { g.drawImage(p.from, p.x, p.y, p.w, p.h, x - a / 2, y - b / 2, a, b); return; } g.drawImage(wall.sheet, i % ROW * BW + 1, Math.floor(i / ROW) * BH + 1, BW - 2, BH - 2, x - a / 2, y - b / 2, a, b); };
 export const label = t => `${t.name}, ${t.cards === 1 ? '1 card' : `${t.cards.toLocaleString('en-US')} cards`}`;

@@ -1,4 +1,4 @@
-// One face through all the cards of a Pokémon. They lie on each other so that the two eyes are always in the same place; one pulls along the years, lets it run, or stops and looks at the whole card. The page is face/<Pokémon> (build/face.js).
+// Flipbook: one face through all the cards of a Pokémon. They lie on each other so that the two eyes are always in the same place; one pulls along the years, lets it run, or stops and looks at the whole card. The page is face/<Pokémon> (build/face.js).
 // What it works out is in faceplan.js, the cards on the screen are in facepile.js, the video in facefilm.js.
 import { getFile, lazy } from './get.js';
 import { getJson, have, lost } from './pages.js';

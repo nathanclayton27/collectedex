@@ -1,4 +1,4 @@
-/* One face (face.js): the stage of a Pokémon with everything on it, the list of its cards below, the video, and the page of all faces. */
+/* Flipbook (face.js): the stage of a Pokémon with everything on it, the list of its cards below, the video, and the page of all faces. */
 :root{color-scheme:dark;--night:#080a10;--ink:#0a0c12;--dim:#ccd2dd;--gold:#ffd34d;--face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;--out:cubic-bezier(.16,.9,.24,1);--side:max(20px,3.4vw,env(safe-area-inset-left,0px));--glass:#10131cdb}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--night)}

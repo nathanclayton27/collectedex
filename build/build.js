@@ -43,6 +43,7 @@ import { addTwins, codesOf, readTwins, secondJs } from './twins.js';
 import { writer } from './written.js';
 import { findCovers, tilesFile, tilesOf } from './covers.js';
 import { findColors, yearsPage } from './years.js';
+import { findPrints, knownPrints, learnedFrom, scanFiles } from './scan.js';
 import { findColors as findMatches, known as matched, matchFile, once as reader } from './match.js';
 import { lastChanged, mark } from './changed.js';
 import { addresses as gameAddresses, gameFiles, gameOf, gamePages, listOf as gameList, saidOf as gameWords } from './games.js';
@@ -90,7 +91,7 @@ export function early(html, f) {
 
 // Scripts go out without the lines that are nothing but a comment: a sixth less to load. The comments in the pieces of shader go the same way.
 // Which scripts, styles and pages these are, and what made the data they read: tells a tab that was open before an update that it's an older one (web/fresh.js).
-export const VERSION = (() => { const h = createHash('sha256'); for (const d of ['web', 'web/app', 'web/games', 'build']) for (const f of fs.readdirSync(path.join(ROOT, d)).sort()) if (/\.(js|css|html)$/.test(f)) h.update(`${d}/${f}\n`).update(read(`${d}/${f}`)); return h.digest('hex').slice(0, 12); })();
+export const VERSION = (() => { const h = createHash('sha256'); for (const d of ['web', 'web/app', 'web/games', 'web/scan', 'build']) for (const f of fs.readdirSync(path.join(ROOT, d)).sort()) if (/\.(js|css|html)$/.test(f)) h.update(`${d}/${f}\n`).update(read(`${d}/${f}`)); return h.digest('hex').slice(0, 12); })();
 export const light = (file, text) => file.endsWith('.js') ? text.replace(/^[ \t]*\/\/.*\n/gm, '') : text;
 
 async function firstThatLoads(list, loads) {
@@ -218,7 +219,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   const write = (file, data) => {
     const to = path.join(out, file);
     fs.mkdirSync(path.dirname(to), { recursive: true });
-    fs.writeFileSync(to, typeof data === 'string' ? data : JSON.stringify(data));
+    fs.writeFileSync(to, typeof data === 'string' || Buffer.isBuffer(data) ? data : JSON.stringify(data));
   };
 
   // The pages, once more when the first list on the front page is known.
@@ -233,6 +234,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   for (const f of fs.readdirSync(path.join(ROOT, 'web/app'))) write(`web/app/${f}`, light(f, read(`web/app/${f}`)));
   for (const f of fs.readdirSync(path.join(ROOT, 'web'))) if (/\.(js|css)$/.test(f)) write(`web/${f}`, light(f, read(`web/${f}`)));
   for (const f of fs.readdirSync(path.join(ROOT, 'web/games'))) if (/\.(js|css)$/.test(f)) write(`web/games/${f}`, light(f, read(`web/games/${f}`)));
+  for (const f of fs.readdirSync(path.join(ROOT, 'web/scan'))) write(`web/scan/${f}`, light(f, read(`web/scan/${f}`)));
 
   // Every English card. foils: the cards whose foil area doesn't follow from set, rarity and printing (see web/foil.js).
   // printings: pockets with a picture of just that printing. likeness: what a picture shows when it isn't quite the card.
@@ -325,10 +327,12 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     const first = json('site/covers.json'), given = { leather: first.leather, tiles: tilesOf(Buffer.from(first.tiles, 'base64')) }, picture = reader(), covers = online ? await findCovers({ sets: shelves.sets, pockets, known: given, dir, picture, log }) : given; write('data/covers.json', covers.leather); fs.writeFileSync(path.join(out, 'data/covers.bin'), tilesFile(covers.tiles));
     // The colors of every card's picture, for pages of cards that go together.
     { const mine = matched(json('site/match.json')), colors = online ? await findMatches({ pockets, known: mine, dir, picture, log }) : mine; fs.writeFileSync(path.join(out, 'data/match.bin'), matchFile({ pockets, colors })); }
+    // What recognizes a card held up to the camera.
+    { const learned = learnedFrom(ROOT), prints = online ? await findPrints({ pockets, root: ROOT, dir, learned, log }) : knownPrints(ROOT); for (const [file, data] of Object.entries(scanFiles({ pockets, prints, learned, sets }))) write(`data/scan/${file}`, data); }
     // The other pages with lists.
     const overviews = overviewsOf({ shelves, sets, trainers, artists, pokemon: index.pokemon, pockets, facts, tones: covers.tiles, log }); for (const p of index.pokemon) if (overviews.by.has(p.slug)) p.by = overviews.by.get(p.slug);
     write('data/groups.json', prices.cache.sets.map(g => [g.name, (sets.find(s => !s.mixed && s.groups.includes(g.groupId)) ?? sets.find(s => s.groups.includes(g.groupId)))?.slug]).filter(g => g[1]));
-    for (const f of faces) { write(`data/face/${f.slug}.json`, faceFile(f, facts)); write(`data/face/cards/${f.slug}.json`, faceCards(f)); } write('data/face.json', faceIndex(faces)); log(`one face: ${faces.map(f => `${f.name} ${f.cards.length}`).join(', ')}`);
+    for (const f of faces) { write(`data/face/${f.slug}.json`, faceFile(f, facts)); write(`data/face/cards/${f.slug}.json`, faceCards(f)); } write('data/face.json', faceIndex(faces)); log(`flipbooks: ${faces.map(f => `${f.name} ${f.cards.length}`).join(', ')}`);
     // One card for each Pokémon, for the wall.
     const wall = wallOf({ pockets, first: collections.find(c => c.slug === 'first-cards').cards, pokemon: index.pokemon, looks: json('site/wall.json').looks }); write('data/wall.json', { asOf, of: wall }); fs.writeFileSync(path.join(out, 'data/wall-dots.bin'), dotsFile(wall, json('site/wall-dots.json')));
     // The puzzles of the games.

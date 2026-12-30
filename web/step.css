@@ -7,7 +7,11 @@
   & header{position:absolute;z-index:6;inset:env(safe-area-inset-top,0px) 0 auto;height:56px;padding:0 var(--pad);display:flex;align-items:center;gap:12px;pointer-events:none;& p{display:flex;align-items:center;gap:9px;font:680 16px/1 var(--face);font-stretch:118%;text-shadow:0 1px 10px #000a}& button{pointer-events:auto}& img{width:22px;height:22px}}
   &.wide header{height:64px;& p{font-size:18px}& img{width:24px;height:24px}}
   .step-x{position:relative;width:44px;height:44px;margin-left:-8px;border-radius:50%;background:#12151ecc;box-shadow:inset 0 0 0 1px #ffffff38}
-  .step-binders{margin-left:auto;margin-right:-4px;height:44px;padding:0 17px;border-radius:22px;background:#12151ecc;box-shadow:inset 0 0 0 1px #ffffff38;font-weight:600;font-size:15px;white-space:nowrap}
+  /* A first visit's way in: always at the same place, under what each step says. In a low window at the top right. */
+  .step-start{position:absolute;z-index:6;left:var(--pad);right:var(--pad);bottom:calc(var(--foot) + 2px);height:52px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 24px;border-radius:26px;background:#fff;color:#0b0e14;font:700 17.5px/1 var(--text);white-space:nowrap;box-shadow:0 10px 30px #0009;transition:scale .2s;& svg{width:22px;height:22px;stroke-width:2.2}&:active{scale:.97}@media(hover:hover){&:hover{scale:1.03}}}
+  &.own .step-says{bottom:calc(var(--foot) + 64px)}
+  &.own.wide{.step-start{right:auto;bottom:calc(var(--foot) + 18px);height:58px;padding:0 30px 0 32px;border-radius:29px;font-size:19px}.step-says{bottom:calc(var(--foot) + 96px)}}
+  @media(max-height:599px){&.own{.step-start,&.wide .step-start{left:auto;right:var(--pad);top:calc(env(safe-area-inset-top,0px) + 6px);bottom:auto;height:46px;padding:0 16px 0 19px;font-size:16px}.step-says{bottom:var(--foot)}&.wide .step-says{bottom:calc(var(--foot) + 22px)}}}
   .step-scroll{position:absolute;inset:0;overflow:hidden scroll;overscroll-behavior:none;scrollbar-width:none;outline-offset:-4px;&::-webkit-scrollbar{display:none}}
   .step-track{position:relative;& >i{position:absolute;left:0;width:1px;height:1px}}
   .step-stick{position:sticky;top:0;height:var(--h);overflow:hidden}
@@ -34,7 +38,7 @@
   .step-tip.waiting{animation:step-wait .7s .5s ease-in-out infinite alternate}
   .step-tile{position:absolute;z-index:4;opacity:0;& img{width:100%;height:100%;display:block;border-radius:4.6%/3.3%}}
   /* from the small card of the front page, and back to it */
-  &:is(.coming,.going){background:#0000}&.coming :is(.step-back,header,.step-says,.step-shade,.step-rail,.step-on),&.going :is(.step-back,header,.step-says,.step-shade,.step-rail,.step-on){opacity:0}&.fades{opacity:0}
+  &:is(.coming,.going){background:#0000}&.coming :is(.step-back,header,.step-says,.step-shade,.step-rail,.step-on,.step-start),&.going :is(.step-back,header,.step-says,.step-shade,.step-rail,.step-on,.step-start){opacity:0}&.fades{opacity:0}
   &,& :is(.step-back,header,.step-shade,.step-rail,.step-on){transition:background-color .42s,opacity .42s}&.going{pointer-events:none}
   @media(prefers-reduced-motion:reduce){&,& *{transition:none!important}}
 }
@@ -42,9 +46,10 @@
 #step .step-x::before,#step .step-x::after{content:'';position:absolute;left:14px;top:21px;width:16px;height:2px;border-radius:2px;background:#fff;rotate:45deg}#step .step-x::after{rotate:-45deg}
 @media(pointer:coarse){#step .step-scroll{scroll-snap-type:y mandatory;& .step-track>i{scroll-snap-align:start;scroll-snap-stop:always}}}
 /* the search opens over it, with its own field and its row of cards (places.css): only what's behind the card stays */
-html.bare #step :is(header,.step-scroll,.step-says,.step-rail,.step-on,.step-tip){opacity:0;visibility:hidden}
+html.bare #step :is(header,.step-scroll,.step-says,.step-rail,.step-on,.step-start,.step-tip){opacity:0;visibility:hidden}
 /* a phone lying down: the words beside a low card */
-@media(max-height:520px){#step.wide{.step-says{bottom:calc(var(--foot) + 2px);width:min(38vw,400px);& section{gap:3px}& h2{font-size:22px}& p{font-size:15px}& div{flex-wrap:nowrap;margin-top:5px}}.step-door{min-height:46px;padding:5px 12px;gap:8px;& b{font-size:14.5px}& small{font-size:13px}}.step-spark{width:40px}.step-rail [aria-current=true] span:not(:hover){opacity:0;visibility:hidden}}}
+@media(max-height:520px){#step.wide{&,&.own{.step-says{bottom:calc(var(--foot) + 2px)}}.step-says{width:min(38vw,400px);& section{gap:3px}& h2{font-size:22px}& p{font-size:15px}& div{flex-wrap:nowrap;margin-top:5px}}.step-door{min-height:46px;padding:5px 12px;gap:8px;& b{font-size:14.5px}& small{font-size:13px}}.step-spark{width:40px}.step-rail [aria-current=true] span:not(:hover){opacity:0;visibility:hidden}}}
 /* three ways in one narrow row have no signs */
+@media(max-height:520px) and (max-width:760px){#step.wide .step-door{padding-inline:11px;& >svg{display:none}}#step.wide .step-says div{gap:7px}}
 @media(max-width:379px){#step .step-door{padding-inline:10px;gap:8px}}@media(max-width:359px){#step .step-spark{display:none}#step .step-says section:nth-child(3) .step-door{justify-content:center;padding-inline:8px;text-align:center;& svg{display:none}}}
-@media(forced-colors:active){#step .step-x::before,#step .step-x::after{background:ButtonText}#step{:is(.step-rail,.step-on){forced-color-adjust:none}:is(.step-x,.step-binders,.step-door,.step-on,.step-rail button span){border:1px solid ButtonText}.step-name span{-webkit-text-fill-color:CanvasText;background:none}}}
+@media(forced-colors:active){#step .step-x::before,#step .step-x::after{background:ButtonText}#step{:is(.step-rail,.step-on){forced-color-adjust:none}:is(.step-x,.step-start,.step-door,.step-on,.step-rail button span){border:1px solid ButtonText}.step-name span{-webkit-text-fill-color:CanvasText;background:none}}}

@@ -1,4 +1,4 @@
-// What "One face" (face.js) has to work out: where a card lies so that its two eyes are on the same two points as those of every other card, how long each one stays, which cards the video takes. Nothing in here needs a page: the build uses it too (build/face.js), and test/face.test.js checks it.
+// What a flipbook (face.js) has to work out: where a card lies so that its two eyes are on the same two points as those of every other card, how long each one stays, which cards the video takes. Nothing in here needs a page: the build uses it too (build/face.js), and test/face.test.js checks it.
 export const HIGH = 88 / 63, LEAST = 15; // a card's height, as a part of its width; and how many cards a face needs to have a page
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 export const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };

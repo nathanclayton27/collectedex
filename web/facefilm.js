@@ -1,4 +1,4 @@
-// "Make a video" for One face: seven seconds, or faster or slower, upright, made in the browser from the cards' own pictures while one watches. Nothing leaves the device. face.js shows the button only where a browser can do this.
+// "Make a video" for a flipbook: seven seconds, or faster or slower, upright, made in the browser from the cards' own pictures while one watches. Nothing leaves the device. face.js shows the button only where a browser can do this.
 import { $, calm, esc } from './app/base.js';
 import { at, film, flips, grown, long, paced, pinned, smooth, SPEEDS } from './faceplan.js';
 import { drawCard } from './facepile.js';

@@ -1,10 +1,11 @@
-// All pages of a binder at once: the book gets smaller until every page is on the screen, and the pockets carry number and name instead of pictures. There it can be searched, and a tap on a pocket leads to its page.
+// All pages of a binder at once: the book gets smaller until every page is on the screen. A card without a picture carries number, name and price instead. There it can be searched, and a tap on a pocket leads to its page.
 // engine.js opens and closes it like Print and Picture, with a step of its own in the browser's history, and lends it what it needs. Loaded when it's first asked for.
 // A binder can have thousands of pages, so only those near the screen are in the document. What can be worked out without a page is in allpagesplan.js.
 import { style } from './get.js';
 import { $, $$, app, calm, count, esc, limit, ownSwipe, phone, picture, play, S, signs } from './app/base.js';
 import { owned, titleOf, worth } from './app/data.js';
-import { badgePicture, symbolsOf } from './app/symbols.js';
+import { badgePicture, legend, meaning, symbolsOf } from './app/symbols.js';
+import { other } from './pictures.js';
 import { fit, slim, finder, kindOf, near, numberOf, placeOf, rowsOf, shape, spotOf } from './allpagesplan.js';
 import { have } from './pages.js';
 
@@ -26,7 +27,17 @@ const tight = () => size.pocket[0] < 74; // the symbols stand beside the number 
 function cell(c, n) {
   if (!c) return '<i class="gap"></i>'; const key = c.name; let f = types.get(key); if (!f) types.set(key, f = fit(key, [size.pocket[0] - 11, size.pocket[1] - (sub ? 60 : 44)], phone.matches ? 16 : 14.5));
   const no = numberIn(c), signsOf = S.prints ? symbolsOf(c.variant) : [], lack = have.any() && !owned(c), cash = c.price == null ? '' : usd(c.price), crowded = signsOf.length * 18 + cash.length * 7 > size.pocket[0] - 11, thin = no.length > 3 ? slim(no, size.pocket[0] - 11 - (tight() ? signsOf.length * 16 : 0)) : 86, words = [no, c.name, sub && c.set, c.variant, cash, have.any() && !lack && 'you have it'].filter(Boolean).join(', ');
-  return `<button type="button" class="nm k-${kindOf(c)}${lack ? ' lack' : ''}${crowded ? ' full' : ''}${on.has(n) ? snug(n) ? ' hit snug' : ' hit' : ''}" data-n="${n}" style="--j:${tint(c)}" aria-label="${esc(words)}"><b${thin < 86 ? ` style="font-stretch:${thin}%"` : ''}>${esc(no)}</b><span style="font-size:${f.size}px;font-stretch:${f.stretch}%;-webkit-line-clamp:${f.lines}">${signs(c.name)}</span>${sub ? `<small>${esc(c.set)}</small>` : ''}<em>${signsOf.map(k => `<i class="v-${k}"></i>`).join('')}${cash}</em></button>`;
+  const pic = c.img && !(Date.now() - c.failed < 20000);
+  return `<button type="button" class="nm${pic ? ' coming' : ''} k-${kindOf(c)}${lack ? ' lack' : ''}${crowded ? ' full' : ''}${on.has(n) ? snug(n) ? ' hit snug' : ' hit' : ''}" data-n="${n}" style="--j:${tint(c)}" aria-label="${esc(words)}"><b${thin < 86 ? ` style="font-stretch:${thin}%"` : ''}>${esc(no)}</b><span style="font-size:${f.size}px;font-stretch:${f.stretch}%;-webkit-line-clamp:${f.lines}">${signs(c.name)}</span>${sub ? `<small>${esc(c.set)}</small>` : ''}<em>${signsOf.map(k => `<i class="v-${k}"></i>`).join('')}<u>${cash}</u></em></button>`;
+}
+// ── the pictures ── Those near the screen, once it isn't rushing by: a binder can have thousands. One that was there a moment ago is there again at once, others fade in. While one is late, its words are there.
+function feed(more = high * .5) {
+  if (!list) return; const [a, z] = near(far.scrollTop - off, high, more, list.length, size), eye = near(far.scrollTop - off, high, 0, list.length, size), l = [...items].filter(([p]) => p >= a && p <= z).sort((x, y) => (x[0] < eye[0] || x[0] > eye[1]) - (y[0] < eye[0] || y[0] > eye[1]) || x[0] - y[0]);
+  for (const [p, li] of l) if (!li.dataset.fed) { li.dataset.fed = 1; for (const el of $$('.coming', li)) hang(el, list[p][el.dataset.n - p * per]); }
+}
+function hang(el, c) {
+  const i = new Image(), t = performance.now(); i.crossOrigin = 'anonymous'; i.alt = ''; i.draggable = false; i.decoding = 'async'; el.append(i);
+  i.addEventListener('load', () => { if (el.matches('.there')) return; if (performance.now() - t < 90) el.classList.add('quick'); el.classList.replace('coming', 'there'); }); i.addEventListener('error', () => { if (i.dataset.again && !el.matches('.there') || !other(i.src)) { i.remove(); el.classList.remove('coming', 'there'); } }); i.src = c.img;
 }
 const mini = p => { const [x, y] = placeOf(p, size), l = list[p] ?? []; return `<li class="mini${seek ? l.some((c, i) => on.has(p * per + i)) ? ' has' : '' : ''}${p === openPage() ? ' here' : ''}" data-p="${p}" aria-setsize="${list.length}" aria-posinset="${p + 1}" style="left:${x.toFixed(2)}px;top:${y - base}px"><h3>Page ${count(p + 1)}</h3><div class="g3">${Array.from({ length: per }, (_, i) => cell(l[i], p * per + i)).join('')}</div></li>`; };
 // The open page of the book: of two the left one, as long as that isn't the title page.
@@ -44,17 +55,37 @@ function draw(more = 0) {
   // Empty pages where the drawn ones end, for a finger that's faster than the drawing.
   const rows = rowsOf(list.length, size), from = Math.floor(a / size.across), to = Math.floor(z / size.across) + 1, whole = Math.floor(list.length / size.across); const [over, under] = $$('.blank', space); over.style.height = from * size.pitch + 'px'; under.style.top = Math.min(to, whole) * size.pitch + 'px'; under.style.bottom = Math.max(0, rows - whole) * size.pitch + 'px'; // not as variables: every pocket would be styled anew
 }
-let idle = 0; const later = () => { clearTimeout(idle); idle = setTimeout(() => panel && !going && draw(high), 140); };
+let idle = 0; const later = () => { clearTimeout(idle); idle = setTimeout(() => { if (panel && !going) { draw(high); feed(high); } }, 140); };
 
 // Everything anew: another binder size, other cards, or another window. stay: the page that stays in the middle.
 function lay(stay) {
-  const w = space.clientWidth, narrow = phone.matches, now = shape({ width: w, cols: S.cols, rows: S.rows, narrow, sub }); if (!w) return; high = far.clientHeight; off = space.offsetTop; list = api.pages(); per = S.cols * S.rows; flat = null; seek = null; size = now; types.clear(); on = new Set(); items.clear(); all.replaceChildren(); all.classList.toggle('tight', tight()); /* no room for symbol and price side by side */
-  for (const [k, v] of [['--w', now.page.toFixed(2) + 'px'], ['--cols', S.cols], ['--ph', now.pocket[1].toFixed(2) + 'px'], ['--pitch', now.pitch.toFixed(2) + 'px'], ['--tall', now.tall.toFixed(2) + 'px']]) panel.style.setProperty(k, v);
-  size.pitch = +now.pitch.toFixed(2); space.style.height = rowsOf(list.length, size) * size.pitch + 'px'; for (const x of $$('.blank', space)) x.style.backgroundImage = frame(now); center(stay); base = Math.round(Math.max(0, far.scrollTop - off)); all.style.top = base + 'px'; if (asked) find(true); draw();
+  const w = space.clientWidth, narrow = phone.matches, now = shape({ width: w, cols: S.cols, rows: S.rows, narrow, sub }); if (!w) return; high = far.clientHeight; off = space.offsetTop; list = api.pages(); per = S.cols * S.rows; flat = null; seek = null; size = now; types.clear(); on = new Set(); items.clear(); all.replaceChildren(); all.classList.toggle('tight', tight()); all.classList.toggle('tiny', now.pocket[0] < 60); /* no room for symbol and price side by side */
+  for (const [k, v] of [['--w', now.page.toFixed(2) + 'px'], ['--cols', S.cols], ['--ph', now.pocket[1].toFixed(2) + 'px'], ['--pitch', now.pitch.toFixed(2) + 'px'], ['--tall', now.tall.toFixed(2) + 'px'], ['--sign', Math.min(22, Math.max(10, now.pocket[0] * .19)).toFixed(1) + 'px']]) panel.style.setProperty(k, v);
+  size.pitch = +now.pitch.toFixed(2); space.style.height = rowsOf(list.length, size) * size.pitch + 'px'; for (const x of $$('.blank', space)) x.style.backgroundImage = frame(now); center(stay); base = Math.round(Math.max(0, far.scrollTop - off)); all.style.top = base + 'px'; if (asked) find(true); draw(); put();
 }
 const center = p => { const y = placeOf(p, size)[1]; far.scrollTop = size.head + size.tall > high - off ? y : Math.max(0, y + size.head + size.tall / 2 + off - high / 2); }; // one that's too tall starts below the search
 // The outline of an empty page, as a picture that repeats.
 const frame = s => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${s.page + s.gap}" height="${s.pitch}"><rect x=".5" y="${s.head + .5}" width="${s.page - 1}" height="${s.tall - 1}" rx="12" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".3"/></svg>`)}")`;
+
+// ── what the symbols mean ── At the bottom, in the window's middle or where there's room between the bar and the way back; those two are measured, they have several places (places.css). In the open where it fits in two rows (one in a low window), else as a button that opens it.
+const KEY = `<div class="what"><button type="button" class="key" aria-expanded="false" aria-controls="what">Legend${line('M5 12.500l5-5 5 5')}</button><ul class="legend" id="what" inert></ul></div>`;
+function put() {
+  const el = $('.what', panel), html = legend(list.flat().filter(Boolean), S.prints); el.hidden = !html; if (!html) return; const ul = $('.legend', el), key = $('.key', el);
+  if (ul.was !== html) { ul.innerHTML = ul.was = html; ul.style.setProperty('--rows', ul.children.length > 5 ? Math.ceil(ul.children.length / 2) : ul.children.length); }
+  const r = document.querySelector('.places')?.getBoundingClientRect(), z = $('.zoom', panel).getBoundingClientRect(), W = panel.clientWidth, from = r?.width ? r.right + 12 : 12, to = z.left - 12, by = r?.width && r.top > z.top - 40 ? r : z, H = panel.clientHeight, mid = (by.top + by.bottom) / 2;
+  // in the open
+  const even = 2 * Math.min(W / 2 - from, to - W / 2) - 16, all = to - from - 16; tell(false); el.style.cssText = ''; let row = 0; if (!phone.matches) { panel.classList.add('told'); for (const w of [even, all]) if (w > 200 && !row) { ul.style.maxWidth = w + 'px'; if (ul.offsetHeight < (H > 760 ? 70 : 36)) row = w; } }
+  panel.classList.toggle('told', !!row); ul.inert = !row; far.style.paddingBottom = ''; if (row) { el.style.left = (row === even ? W / 2 : (from + to) / 2) + 'px'; el.style.bottom = Math.max(4, H - mid - ul.offsetHeight / 2) + 'px'; far.style.paddingBottom = H - mid + ul.offsetHeight / 2 + 24 + 'px'; return; } ul.style.maxWidth = '';
+  key.classList.remove('slim'); key.classList.toggle('slim', key.offsetWidth > to - from); const half = key.offsetWidth / 2, x = Math.max(from + half, Math.min(to - half, W / 2)), wide = ul.offsetWidth / 2 + 12;
+  el.style.left = x.toFixed(1) + 'px'; el.style.bottom = (H - mid - key.offsetHeight / 2).toFixed(1) + 'px'; ul.style.setProperty('--x', (Math.max(wide, Math.min(W - wide, x)) - x).toFixed(1) + 'px');
+}
+const settled = e => { if (panel && list && !going && e.target.matches?.('.places') && /left|width|bottom|height/.test(e.propertyName)) put(); };
+const told = () => $('.what.open', panel), tell = yes => { const el = $('.what', panel); el.classList.toggle('open', yes); $('.key', el).setAttribute('aria-expanded', yes); $('.legend', el).inert = !yes; };
+function listen() {
+  $('.what', panel).addEventListener('click', e => { if (e.target.closest('.key')) return tell(!told()); const k = e.target.closest('[data-symbol]')?.dataset.symbol; if (k) api.say(meaning(k)); });
+  // a tap beside it only closes it
+  let shut = false; panel.addEventListener('pointerdown', e => { shut = told() && !e.target.closest('.what'); if (shut) tell(false); }); panel.addEventListener('click', e => { if (shut && !e.target.closest('.zoom')) e.stopPropagation(); shut = false; }, true); panel.addEventListener('focusin', e => { if (told() && !e.target.closest('.what')) tell(false); });
+}
 
 // ── the movement ── The page of the book and the same page here lie exactly on each other when it starts, and move as one. What a slow phone needs to get ready comes off its time.
 async function move(out, p) {
@@ -74,14 +105,14 @@ async function move(out, p) {
 export function open(lent) {
   began = performance.now(); api = lent; const b = S.b, name = titleOf(b); dex = !!b.dex; sub = !b.byNumber && !dex; asked = ''; seek = null; on = new Set(); items = new Map(); list = null; extra = 0; S.far = { refresh };
   panel = document.createElement('section'); panel.id = 'allpages'; panel.tabIndex = -1; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', `All pages of ${name}`);
-  const face = b.face && !b.filter.line ? `<a class="to-face" href="face/${esc(b.slug)}">Every face since ${b.face}</a>` : ''; // beside the field; on a phone above the first page, and it goes up with it
-  panel.innerHTML = `<div class="far"><div class="seek"><div><label class="find">${line('M10.500 17a6.500 6.500 0 1 0 0-13a6.500 6.500 0 0 0 0 13zM15.500 15.500l5 5')}<input type="search" placeholder="Find a name or number in ${esc(name)}" aria-label="Find a card in this binder" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>${face}<p role="status"></p></div></div>${face}<div class="space"><i class="blank"></i><i class="blank"></i><ol class="all" role="list"></ol></div></div><button type="button" class="zoom">${line('M20 12H4.500M11 5.500L4.500 12l6.500 6.500')}<span>Back to the book</span></button>${SIGNS}`;
-  document.body.append(panel); far = $('.far', panel); all = $('.all', panel); space = $('.space', panel); input = $('input', panel); said = $('.seek p', panel); far.before($('.zoom', panel)); lay(openPage()); app.inert = true;
-  $('.zoom', panel).addEventListener('click', () => leave()); far.addEventListener('scroll', () => { if (!going) { draw(high * .5); later(); } }, { passive: true }); all.addEventListener('click', e => { const n = e.target.closest('[data-n]')?.dataset.n; if (n) pick(+n); });
+  const face = b.face && !b.filter.line ? `<a class="to-face" href="face/${esc(b.slug)}">Flipbook</a>` : ''; // beside the field; on a phone above the first page, and it goes up with it
+  panel.innerHTML = `<div class="far"><div class="seek"><div><label class="find">${line('M10.500 17a6.500 6.500 0 1 0 0-13a6.500 6.500 0 0 0 0 13zM15.500 15.500l5 5')}<input type="search" placeholder="Find a name or number in ${esc(name)}" aria-label="Find a card in this binder" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>${face}<p role="status"></p></div></div>${face}<div class="space"><i class="blank"></i><i class="blank"></i><ol class="all" role="list"></ol></div></div><button type="button" class="zoom">${line('M20 12H4.500M11 5.500L4.500 12l6.500 6.500')}<span>Back to the book</span></button>${KEY}${SIGNS}`;
+  document.body.append(panel); far = $('.far', panel); all = $('.all', panel); space = $('.space', panel); input = $('input', panel); said = $('.seek p', panel); far.before($('.zoom', panel), $('.what', panel)); listen(); lay(openPage()); app.inert = true;
+  $('.zoom', panel).addEventListener('click', () => leave()); let last = [0, 0]; far.addEventListener('scroll', () => { if (going) return; const now = [performance.now(), far.scrollTop], calm = Math.abs(now[1] - last[1]) < 2.5 * Math.max(8, now[0] - last[0]); last = now; draw(high * .5); if (calm) feed(); later(); }, { passive: true }); all.addEventListener('click', e => { const n = e.target.closest('[data-n]')?.dataset.n; if (n) pick(+n); });
   input.addEventListener('focus', () => setTimeout(() => { if (panel && list && !going) ask(); }, 80)); input.addEventListener('input', () => { asked = input.value; find(); }); said.addEventListener('click', e => { const n = e.target.closest('[data-go]')?.dataset.go; if (n) pick(+n); });
   panel.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target === input) { e.preventDefault(); if (seek?.first >= 0) { input.blur(); pick(seek.first); } }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (e.target === input && input.value) { input.value = asked = ''; find(); } else leave(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (told()) { tell(false); $('.key', panel).focus(); } else if (e.target === input && input.value) { input.value = asked = ''; find(); } else leave(); }
     else if (e.key.startsWith('Arrow')) e.stopPropagation(); // else the pages of the book would turn
   });
   ownSwipe(panel);
@@ -89,8 +120,8 @@ export function open(lent) {
   let two = 0; const apart = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   panel.addEventListener('touchstart', e => { two = e.touches.length === 2 && !(window.visualViewport?.scale > 1.01) ? apart(e.touches) : 0; }, { passive: true });
   panel.addEventListener('touchmove', e => { const t = e.touches; if (!two || t.length !== 2 || apart(t) < two * 1.25) return; two = 0; const p = document.elementFromPoint((t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2)?.closest?.('.mini')?.dataset.p; leave(p && +p); }, { passive: true });
-  watch = new ResizeObserver(() => { if (panel && !going && (far.clientHeight !== high || Math.abs(space.clientWidth - (size.page + size.gap) * size.across + size.gap) > 1)) { const p = middle(); lay(p); later(); } }); watch.observe(far);
-  const me = panel; still = nap(0).then(async () => { if (panel !== me || !S.far) return; api.far(); await move(true, openPage()); if (panel !== me || !S.far) return; (matchMedia('(pointer:fine)').matches ? input : panel).focus({ preventScroll: true }); draw(high * .5); later(); });
+  watch = new ResizeObserver(() => { if (panel && !going && (far.clientHeight !== high || Math.abs(space.clientWidth - (size.page + size.gap) * size.across + size.gap) > 1)) { const p = middle(); lay(p); later(); } }); watch.observe(far); document.addEventListener('transitionend', settled);
+  const me = panel; still = nap(0).then(async () => { if (panel !== me || !S.far) return; api.far(); feed(0); { const p = items.get(openPage()); for (let n = 0; n < 9 && $('.coming', p ?? panel) && p; n++) await nap(16); } /* the open page has its cards from the start: they're there from the book */ if (panel !== me || !S.far) return; await move(true, openPage()); if (panel !== me || !S.far) return; (matchMedia('(pointer:fine)').matches ? input : panel).focus({ preventScroll: true }); draw(high * .5); feed(); later(); });
 }
 const middle = () => { const s = size, y = far.scrollTop - off + high / 2; return Math.min(list.length - 1, Math.max(0, Math.floor(y / s.pitch)) * s.across); };
 // The versions' symbols, each as one picture, so a pocket stays light.
@@ -113,7 +144,7 @@ function find(quiet) {
   const more = r ? Math.max(0, said.offsetTop + said.offsetHeight - 62) : 0; if (more !== extra) { const y = far.scrollTop + more - extra; space.style.marginTop = more + 'px'; off += more - extra; extra = more; far.scrollTop = y; }
   if (quiet || r?.first < 0 || !r) return;
   // In the middle of what can be seen: a phone's keyboard covers the lower half. Near ones are scrolled to, for far ones the way would only be a blur.
-  const eye = window.visualViewport, seen = eye ? Math.min(high, Math.round(eye.height * eye.scale)) : high, free = seen - off - (seen < high - 120 || !extra ? 0 : 60), row = 6 + (Math.floor(r.first % per / S.cols) + .5) * (size.pocket[1] + 4), top = Math.max(0, placeOf(Math.floor(r.first / per), size)[1] + size.head + (size.tall > free - 30 ? row : size.tall / 2) - free / 2), jump = calm.matches || Math.abs(top - far.scrollTop) > high * 2.5; far.scrollTo({ top, behavior: jump ? 'instant' : 'smooth' }); if (jump) { draw(high * .5); later(); }
+  const eye = window.visualViewport, seen = eye ? Math.min(high, Math.round(eye.height * eye.scale)) : high, free = seen - off - (seen < high - 120 || !extra ? 0 : 60), row = 6 + (Math.floor(r.first % per / S.cols) + .5) * (size.pocket[1] + 4), top = Math.max(0, placeOf(Math.floor(r.first / per), size)[1] + size.head + (size.tall > free - 30 ? row : size.tall / 2) - free / 2), jump = calm.matches || Math.abs(top - far.scrollTop) > high * 2.5; far.scrollTo({ top, behavior: jump ? 'instant' : 'smooth' }); if (jump) { draw(high * .5); feed(); later(); }
 }
 
 // ── back to the book ──
@@ -125,7 +156,7 @@ async function pick(n) {
   await Promise.race([Promise.all(list[p].filter(x => x?.img).map(x => picture(x.img))), limit(260)]); if (!S.far) { to = null; return; } api.show(p); api.close();
 }
 export function close() {
-  const me = panel; if (!S.far) return; began = performance.now(); S.far = null; const goal = to; to = null; watch.disconnect(); clearTimeout(idle); app.inert = false; if (me.contains(document.activeElement)) document.activeElement.blur(); me.inert = true;
+  const me = panel; if (!S.far) return; began = performance.now(); S.far = null; const goal = to; to = null; watch.disconnect(); document.removeEventListener('transitionend', settled); clearTimeout(idle); app.inert = false; if (me.contains(document.activeElement)) document.activeElement.blur(); me.inert = true;
   const end = () => { me.remove(); if (panel === me) { panel = null; list = flat = null; items = new Map(); } document.body.classList.remove('far-in', 'stepback'); };
   if (S.view !== 'binder' || S.mode === 'list') return end(); S.busy = true; document.body.classList.add('stepback');
   still = nap(0).then(async () => {

@@ -6,7 +6,7 @@ import { numbers } from './numbers.js';
 import { getJson, have, read, store, wish } from './pages.js';
 
 const HTML = `<section id="numbers" class="card" data-how="any">
- <div class="n-top"><h2>Add cards</h2><div id="how" class="seg" role="group" aria-label="Add cards"><button type="button" data-from="any" aria-pressed="true">From any set</button><button type="button" data-from="set" aria-pressed="false">From one set</button></div></div>
+ <div class="n-top"><h2>Add cards</h2><div id="how" class="seg" role="group" aria-label="Add cards"><button type="button" data-from="any" aria-pressed="true">Any set</button><button type="button" data-from="set" aria-pressed="false">One set</button><button type="button" data-scan aria-label="Scan with the camera"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500A2.5 2.5 0 0 1 6.5 6H8l1.3-2h5.400L16 6h1.500A2.5 2.5 0 0 1 20 8.500v8a2.5 2.5 0 0 1-2.5 2.500h-11A2.5 2.5 0 0 1 4 16.500z"/><circle cx="12" cy="12.5" r="3.6"/></svg></button></div></div>
  <div id="any"></div>
  <form><label class="pickset"><span class="sr">Set</span><select disabled><option>Loading…</option></select></label>
   <input id="nos" placeholder="25 173 25r 175 to 178" aria-label="Card numbers" aria-describedby="lit" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">

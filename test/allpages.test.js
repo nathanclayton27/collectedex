@@ -10,10 +10,10 @@ const SCREENS = [[332, true], [362, true], [402, true], [531, true], [552], [772
 
 test('the small pages fill the width, whatever their size, and have the shape of the binder’s own', () => {
   for (const [width, narrow] of SCREENS) for (const [cols, rows] of SIZES) for (const sub of [false, true]) {
-    const s = shape({ width, cols, rows, narrow, sub }), what = `${width} ${cols}×${rows}`; assert.ok(Math.abs(s.across * s.page + (s.across - 1) * s.gap - width) < .01, what); assert.ok(s.pocket[0] > (narrow ? 26 : 50), `${what}: ${s.pocket[0]}`); assert.ok(s.pocket[1] >= (sub ? 98 : 84), what); assert.ok(s.pitch > s.head + s.tall, what);
-    if (!narrow && s.pocket[1] > 98) assert.ok(Math.abs(s.page / s.tall - .75 * cols / rows) < .01, what);
+    const s = shape({ width, cols, rows, narrow, sub }), what = `${width} ${cols}×${rows}`; assert.ok(Math.abs(s.across * s.page + (s.across - 1) * s.gap - width) < .01, what); assert.ok(s.pocket[0] > (narrow ? 26 : 50), `${what}: ${s.pocket[0]}`); assert.ok(s.pocket[0] >= (narrow ? 38 : 70) || s.across === 1, `${what}: ${s.pocket[0]}`); assert.ok(s.pitch > s.head + s.tall, what);
+    assert.ok(Math.abs(s.page / s.tall - .75 * cols / rows) < .01, what);
   }
-  assert.equal(shape({ width: 1277, cols: 3, rows: 3 }).across, 5); assert.equal(shape({ width: 772, cols: 3, rows: 3 }).across, 3); assert.equal(shape({ width: 362, cols: 3, rows: 3, narrow: true }).across, 1); assert.equal(shape({ width: 362, cols: 1, rows: 1, narrow: true }).across, 3);
+  assert.equal(shape({ width: 1277, cols: 3, rows: 3 }).across, 5); assert.equal(shape({ width: 772, cols: 3, rows: 3 }).across, 3); assert.equal(shape({ width: 322, cols: 3, rows: 3, narrow: true }).across, 2); assert.equal(shape({ width: 362, cols: 1, rows: 1, narrow: true }).across, 3);
 });
 
 test('what’s near the screen is drawn, and never more than there is', () => {

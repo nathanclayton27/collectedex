@@ -1,6 +1,6 @@
 // The bar with the five places: Binders, Search, Add, Games, Profile. It's in the HTML of every page (build/bar.js); this makes it work. On a phone it isn't on a binder's page, which has a bar of its own.
 // Search and Add open above it, and the page stays. On a phone the search is the whole screen and Add a page. Binders and Profile have a hand of cards behind them: dock.js, loaded when the pointer comes near or a finger holds.
-import { lazy } from './get.js';
+import { lazy, uncover } from './get.js';
 import { keepPlace } from './keepplace.js';
 const phone = matchMedia('(max-width:559px)'), wide = matchMedia('(min-width:560px) and (min-height:521px)'), app = document.getElementById('app'), html = document.documentElement, bar = document.querySelector('.places'), still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const X = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -28,7 +28,7 @@ document.addEventListener('click', e => {
   if (k === 'add') { if (phone.matches) return; e.preventDefault(); if (html.dataset.room === 'numbers') { document.getElementById('nos')?.focus(); return; } quick?.open ? history.back() : put(); return; }
   if (k !== 'binders' || !app) return; e.preventDefault(); if (up()) { history.back(); return; }
   // On the front page already: back up, or to the first binder of the fan. From a binder to the front page, as its own arrow does.
-  if (app.dataset.view === 'binder') document.querySelector('[data-home]')?.click(); else if (app.scrollTop > 4) app.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); else document.querySelector('.index [data-go]')?.click();
+  if (uncover()) return; if (app.dataset.view === 'binder') document.querySelector('[data-home]')?.click(); else if (app.scrollTop > 4) app.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); else document.querySelector('.index [data-go]')?.click();
 });
 // The way back at the top left: where someone came from within the site, or else what its address says. On Profile it's bento.js that knows.
 const goback = document.querySelector('.goback'); if (goback) addEventListener('scroll', e => { const s = e.target === document ? document.scrollingElement : e.target; if (s.clientHeight > innerHeight * .6) goback.classList.toggle('over', s.scrollTop > 8); }, { capture: true, passive: true });
@@ -70,9 +70,10 @@ export function put(back) {
 }
 const shutQuick = () => { if (quick?.open) quick.close(); };
 addEventListener('popstate', () => { const s = history.state; if (typeof s?.seek !== 'string') leave(); else if (!box?.open) find(s.seek, true); if (s?.add !== true) { if (quick?.open) shutQuick(); else if (!box?.open && dim?.classList.contains('shuts')) { shade(false); mark(); } } else if (!quick?.open && !phone.matches) put(true); });
+const over = () => document.getElementById('scanner')?.open; // the camera is a screen of its own above Add cards (scan.js)
 // Escape closes them, before the page under them hears of it. And whoever leaves with Tab has left.
-addEventListener('keydown', e => { const d = [box, quick].find(x => x?.open); if (!d || phone.matches || e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); const k = d === box ? 'search' : 'add'; d.close(); bar.querySelector(`[data-place=${k}]`).focus({ preventScroll: true }); }, true);
-addEventListener('focusin', e => { const d = [box, quick].find(x => x?.open); if (d && !phone.matches && !d.contains(e.target) && !bar.contains(e.target) && e.target !== document.body && e.target.matches?.(':focus-visible')) d.close(); });
+addEventListener('keydown', e => { const d = [box, quick].find(x => x?.open); if (!d || phone.matches || e.key !== 'Escape' || over()) return; e.preventDefault(); e.stopPropagation(); const k = d === box ? 'search' : 'add'; d.close(); bar.querySelector(`[data-place=${k}]`).focus({ preventScroll: true }); }, true);
+addEventListener('focusin', e => { const d = [box, quick].find(x => x?.open); if (d && !phone.matches && !over() && !d.contains(e.target) && !bar.contains(e.target) && e.target !== document.body && e.target.matches?.(':focus-visible')) d.close(); });
 
 // Tab in Firefox: what's partly in sight already stays where it is, and that can be a strip above the bar. It's brought up here, as other browsers do it.
 let tab = -1e4; if (/Firefox/.test(navigator.userAgent)) { addEventListener('keydown', e => { if (e.key === 'Tab') tab = performance.now(); }, true); addEventListener('focusin', e => { if (performance.now() - tab < 300 && !e.target.closest?.('dialog,.places,.hand')) e.target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }); }

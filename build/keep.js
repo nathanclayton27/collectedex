@@ -5,6 +5,7 @@
 //   site/masks.json    outlines found for the foil of new cards
 //   site/history.json  what each set cost at that time
 //   site/prices/       what every card cost, one price a week (past.js)
+//   site/scan/prints.txt what the camera knows new cards by (scan.js)
 //   site/games/cent-prices.json  what the cards of “Not a cent over” cost (games-cent.js)
 // daily.js puts the new files together after a build (learned). In a job of its own, which may write to the project, node build/keep.js puts them in their place and the workflow commits them.
 // That's also what tells GitHub this project is alive: it switches off the timer of a public project in which nothing has happened for 60 days.
@@ -14,6 +15,7 @@ import { gzipSync } from 'node:zlib';
 import { text as centText, weeksIn } from './games-cent.js';
 import { load, save } from './net.js';
 import { read as readPast } from './past.js';
+import { printsFile, printsFrom } from './scan.js';
 import { twinsFile } from './twins.js';
 
 const FACTS = ['artist', 'flavor', 'hp', 'types', 'sub'];
@@ -73,6 +75,8 @@ export function learned({ root, dir = path.join(root, 'cache'), dist = path.join
   // What the cards of the game “Not a cent over” cost, settled for each week (games-cent.js).
   const cent = weeksIn(load(path.join(dir, 'cent.json'))), settled = weeksIn(site('games/cent-prices.json')), more = Object.keys(cent).filter(k => !(k in settled)).length;
   if (more) { write('games/cent-prices.json', centText({ ...cent, ...settled })); said.push(`prices for ${more} ${more === 1 ? 'week' : 'weeks'} of “Not a cent over”`); }
+  const prints = printsFile({ root, dir });
+  if (prints) { write('scan/prints.txt', prints.text); said.push(`the numbers of ${prints.count} new pictures`); }
   return { files, said: said.join(', ') };
 }
 
@@ -81,6 +85,7 @@ if (process.argv[1] === import.meta.filename) {
   for (const [f, text] of Object.entries(files)) {
     // Only what's meant to change, and only if it can be read back.
     if (/^site\/prices\/\d{4}-\d\d\.txt\.gz$/.test(f) && !fs.existsSync(path.join(root, f))) { readPast(text); fs.mkdirSync(path.join(root, 'site/prices'), { recursive: true }); fs.writeFileSync(path.join(root, f), gzipSync(text, { level: 9 })); continue; }
+    if (f === 'site/scan/prints.txt') { printsFrom(text); fs.writeFileSync(path.join(root, f), text); continue; }
     if (!/^site\/(facts\/\w+|species|twins|masks|history|games\/cent-prices)\.json$/.test(f)) throw new Error(`not a file to write: ${f}`);
     JSON.parse(text);
     save(path.join(root, f), `${text}\n`);

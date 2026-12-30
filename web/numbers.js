@@ -85,6 +85,16 @@ export function addedWords(l, some) {
   return old === all ? `${some(all, 'spare')} added: ${list}.` : `${some(all, 'card')} added: ${list}.${old ? ` ${old === 1 ? 'One of them is a spare' : `${old.toLocaleString('en-US')} of them are spares`}.` : ''}`;
 }
 
+// Into the collection. list: [{ c, by: how many come in, was: how many are here }] → what takeBack needs
+export function enter(list, { have, wish }) {
+  const fresh = list.filter(x => !x.was).map(x => x.c), wished = fresh.filter(wish.has), o = { ...copies() }; for (const { c, by, was } of list) if (was + by > 1) o[c.id] = was + by;
+  if (fresh.length) have.markAll(fresh, true); if (wished.length) wish.markAll(wished, false); putCopies(o); return { list, fresh, wished };
+}
+export function takeBack({ list, fresh, wished }, { have, wish }) { const o = { ...copies() }; for (const { c, was } of list) if (was > 1) o[c.id] = was; else delete o[c.id]; putCopies(o); if (fresh.length) have.markAll(fresh, false); if (wished.length) wish.markAll(wished, true); }
+
+// The button for the camera is always there on a phone. On a computer only if it has a camera, or if the browser doesn't say: then it's for a photo.
+async function camera(b) { let there = !navigator.mediaDevices?.enumerateDevices; if (!there) try { there = (await navigator.mediaDevices.enumerateDevices()).some(d => d.kind === 'videoinput'); } catch {} b.classList.toggle('there', there); }
+
 // api: file(address), some(n, one), usd, esc, have, wish, store, changed(), badge(card): a version's symbols, prints(on?): every version, or one picture per card; with on, that's what it is from now on
 export function numbers(box, { file, some, usd, esc, have, wish, store, changed, badge, prints }) {
   const $ = q => box.querySelector(q), pick = $('select'), field = $('#nos'), grid = $('#set'), say = $('#lit'), add = $('#add'), undo = $('#unadd'), had = $('#had'), from = $('#from'), sub = $('#versions'), each = $('#each'), calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -100,7 +110,15 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
   const other = () => any ??= Promise.all([lazy(() => import('./numbers-any.js')), document.querySelector('link[href*="web/numbers-any.css"]') || style(new URL('./numbers-any.css', import.meta.url))]).then(([m]) => m.any(box, { file, usd, esc, have, wish, changed })).catch(e => { any = null; console.warn(e); $('#any').innerHTML = `<p>${esc(lost('This didn’t load. Please reload the page.'))}</p>`; });
   function turn(to) { way = box.dataset.how = to; for (const b of box.querySelectorAll('[data-from]')) b.setAttribute('aria-pressed', b.dataset.from === way); }
   const show = () => way === 'any' ? other().then(a => a?.open()) : load(), focus = () => way === 'any' ? other().then(a => { if (way === 'any') a?.focus(); }) : field.focus({ preventScroll: true });
-  $('#how').addEventListener('click', e => { const to = e.target.closest('[data-from]')?.dataset.from; if (!to || to === way) return; keep(`binder-${HOW}`, JSON.stringify(to)); turn(to); show(); if (matchMedia('(pointer:fine)').matches) focus(); }); turn(way);
+  camera($('#how [data-scan]')); $('#how').addEventListener('click', e => { if (e.target.closest('[data-scan]')) { scan(); return; } const to = e.target.closest('[data-from]')?.dataset.from; if (!to || to === way) return; keep(`binder-${HOW}`, JSON.stringify(to)); turn(to); show(); if (matchMedia('(pointer:fine)').matches) focus(); }); turn(way);
+
+  // The camera (scan.js), as a screen of its own over this. What it leaves in the browser's history goes when the page was loaded again.
+  if (history.state?.scan) history.go(history.state.scan === 2 ? -2 : -1);
+  async function scan() {
+    const b = $('#how [data-scan]'); if (b.getAttribute('aria-busy')) return; b.setAttribute('aria-busy', true); box.querySelector('.n-lost')?.remove();
+    try { const [m] = await Promise.all([lazy(() => import('./scan.js'), true), document.querySelector('link[href*="web/scan.css"]') || style(new URL('./scan.css', import.meta.url))]); m.open({ file, some, usd, esc, have, wish, changed() { changed(); redraw(); } }); }
+    catch (e) { console.warn(e); $('.n-top').insertAdjacentHTML('afterend', `<p class="n-lost" role="alert">${esc(lost('The camera part didn’t load. Please try again.'))}</p>`); } finally { b.removeAttribute('aria-busy'); }
+  }
 
   // The sets, newest first, by era.
   const sets = file('data/shelves.json').then(({ sets, eras }) => {
@@ -194,10 +212,9 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
   });
   // Into the collection. set: where they're from, if that isn't the chosen set. text: what stood in the field, for Undo.
   function put(list, { set, text, ...more }) {
-    const fresh = list.filter(x => !x.was).map(x => x.c), wished = fresh.filter(wish.has), o = { ...copies() }; for (const { c, by, was } of list) if (was + by > 1) o[c.id] = was + by;
-    if (fresh.length) have.markAll(fresh, true); if (wished.length) wish.markAll(wished, false); putCopies(o);
+    const into = enter(list, { have, wish });
     if (!set) addedFrom(shown); const lit = new Set(list.map(x => x.c)); for (const { t, l } of tiles) if (l.some(c => lit.has(c))) t.classList.add('new'); setTimeout(() => { for (const t of grid.querySelectorAll('.new')) t.classList.remove('new'); }, 1500);
-    draw(); changed(); undone = { list, fresh, wished, text, set };
+    draw(); changed(); undone = { ...into, text, set };
     const words = list.map(({ c, by, was }) => { const l = set ? [] : [...map.values()].find(l => l.includes(c)) ?? []; return [name(c) + (l.length && c !== l[0] ? ` (${label(c)})` : '') + (set ? ` from ${set}` : ''), by, was ? 0 : 1]; });
     tellAll({ ...more, lead: have.kept() ? addedWords(words, some) : 'This browser isn’t saving your cards. They’ll be gone when you close this page.' });
   }
@@ -207,7 +224,7 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
     field.value = text.replace(/([a-z]*\d+[a-z]?)\s*\/\s*([a-z]*\d+)(\s?[rpmh](?![a-z\d]))?(\s*[x×*]\s*\d{1,2})?/gi, (all, n, of) => same(`${n}/${of}`) ? '' : all).trim();
     const r = readNumbers(field.value, map, also); sync(r); put([{ c, by: o.times, was: copiesOf(c) }], { set: h.set, text, unknown: r.unknown, other: told.other.filter(x => x !== o) }); field.focus({ preventScroll: true });
   });
-  undo.addEventListener('click', () => { if (!undone) return; const { list, fresh, wished, text, set } = undone, o = { ...copies() }; for (const { c, was } of list) if (was > 1) o[c.id] = was; else delete o[c.id]; putCopies(o); if (fresh.length) have.markAll(fresh, false); if (wished.length) wish.markAll(wished, true); if (!set) for (const { c } of list) chosen.add(c); field.value = text; undone = null; changed(); read(); field.focus({ preventScroll: true }); });
+  undo.addEventListener('click', () => { if (!undone) return; const { list, text, set } = undone; takeBack(undone, { have, wish }); if (!set) for (const { c } of list) chosen.add(c); field.value = text; undone = null; changed(); read(); field.focus({ preventScroll: true }); });
   // The setting can also be changed further down the page.
   function redraw() { any?.then(a => a?.draw()); if (!shown || !map.size) return; if (prints() !== every) lay(); draw(); }
   // open: what this way needs comes now. focus: where the next number goes. from: the set whose binder is open now, or none. Somewhere else than the last time it starts empty.

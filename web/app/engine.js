@@ -226,7 +226,7 @@ function drawSums(b) {
 }
 
 // ── switches ── Shared by the bar of every binder.
-export const farButton = (b, cls = 'far-it') => b?.cards?.length ? `<button type="button" class="${cls}" data-far aria-haspopup="dialog" title="Every page at once, with names to search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>All pages</span></button>` : '';
+export const farButton = (b, cls = 'far-it') => b?.cards?.length ? `<button type="button" class="${cls}" data-far aria-haspopup="dialog" title="Every page at once, with a search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>All pages</span></button>` : '';
 export const viewSwitch = b => `<div class="views" role="group" aria-label="Show as"><button data-mode="pages">Pages</button><button data-mode="list">List</button>${farButton(b, 'far-in')}${b?.dex ? '<a href="wall" aria-label="All of them on one wall">Wall</a>' : ''}</div>${b?.dex || b?.slots ? '' : `
   <div class="views" role="group" aria-label="Which cards"><button data-prints="1">Every version</button><button data-prints="0">One per card</button></div>`}`;
 const PIN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300z"/><path d="M12 14.500V21"/></svg>';

@@ -1,5 +1,5 @@
 // The search (places.js opens it, on any page). On a phone it's the whole screen: what's found is a list that grows up from the field, the best match nearest to it. On a computer it's a row of large cards over the whole window (seekwide.css), the best match first. Before anything is typed there's what was opened from here last, popular binders, and a way to all of them.
-import { lazy, style } from './get.js';
+import { lazy, style, uncover } from './get.js';
 import { address, large } from './pictures.js';
 import { kind as toKind, KINDS } from './places.js';
 import { pathOf } from './share.js';
@@ -136,7 +136,7 @@ async function open(el) {
   const at = new URL(pathOf(key), document.baseURI); if (kind) at.searchParams.set('kind', kind);
   if (set && !id) { el.html = null; el.classList.add('waiting'); await one(el); } const card = el.dataset.id; if (set && card) at.searchParams.set('card', card); location.href = at.href;
 }
-function door(k) { const name = Object.keys(KINDS).find(x => KINDS[x] === k); if (!app) { location.href = `./#${name}`; return; } addEventListener('popstate', () => setTimeout(() => toKind(name), 60), { once: true }); history.back(); }
+function door(k) { const name = Object.keys(KINDS).find(x => KINDS[x] === k); if (!app) { location.href = `./#${name}`; return; } addEventListener('popstate', () => setTimeout(() => toKind(name), uncover() ? 360 : 60), { once: true }); history.back(); }
 
 export function start(b, small) {
   box = b; ownSwipe(box); phone = small; field = $('input', box); hits = $('.hits', box); before = $('.before', box); say = $('[role=status]', box);
