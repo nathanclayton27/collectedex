@@ -199,8 +199,8 @@ export function narrow(b) {
   if (b.dex) f.kind = ''; else if (kinds.length > 1) b.choices.kind = [['', 'All kinds of card'], ...kinds.map(k => [k.slug, `${k.name} (${tally.get(k.slug).toLocaleString('en-US')})`])];
   if (f.kind && !kinds.some(k => k.slug === f.kind)) f.kind = '';
   if (f.kind) list = list.filter(c => c.tags.includes(f.kind));
-  if (list.length > 9) b.choices.by = [['', b.dex ? 'Pokédex order' : b.byNumber ? 'By number' : 'Oldest first'], ['new', b.dex ? 'Last ones first' : b.byNumber ? 'Highest number first' : 'Newest first'], ['dear', 'Most expensive first'], ['name', 'A to Z']];
-  if (f.by && !Object.hasOwn(BY, f.by)) f.by = '';
+  if (list.length > 9) b.choices.by = b.key === MINE ? [['', 'Most expensive first'], ['old', 'Oldest first'], ['new', 'Newest first'], ['name', 'A to Z']] : [['', b.dex ? 'Pokédex order' : b.byNumber ? 'By number' : 'Oldest first'], ['new', b.dex ? 'Last ones first' : b.byNumber ? 'Highest number first' : 'Newest first'], ['dear', 'Most expensive first'], ['name', 'A to Z']];
+  if (f.by && !(b.key === MINE ? ['old', 'new', 'name'].includes(f.by) : Object.hasOwn(BY, f.by))) f.by = '';
   if (b.slots) b.choices = {}; // they stand where someone put them
   b.every = list; b.one = onePer(list);
   const filtered = Object.entries(f).some(([k, v]) => v && k !== 'era' && k !== 'by' && k !== 'size') || b.large;
@@ -213,13 +213,17 @@ const firsts = list => byGroup(list).map(l => l.reduce((x, y) => y.vo < x.vo ? y
 // One per card: a version you have, else the first one.
 const onePer = list => { const keep = new Set(byGroup(list).map(l => l.find(owned) ?? l.reduce((x, y) => y.vo < x.vo ? y : x))); return list.filter(c => keep.has(c)); };
 // In the order someone wants. The pieces of one card stay together.
+// Someone's own cards begin with the dearest; there "old" is the order every other binder has.
+const MINE = 'mine=all', orderOf = b => b.filter.by || (b.key === MINE ? 'dear' : '');
+export const byDate = b => ['', 'old'].includes(orderOf(b));
+export const oldest = b => b.key === MINE ? 'old' : '';
 const lists = new WeakMap(), BY = { new: () => 0, dear: (a, b) => Math.max(...b.map(c => c.price ?? -1)) - Math.max(...a.map(c => c.price ?? -1)), name: (a, b) => a[0].name.localeCompare(b[0].name) };
 function inOrder(list, by) {
   if (!Object.hasOwn(BY, by ?? '')) return list; const kept = lists.get(list) ?? lists.set(list, {}).get(list); if (kept[by]) return kept[by];
   const units = []; for (let i = 0, n; i < list.length; i += n) units.push(list.slice(i, i + (n = piecesAt(list, i))));
   return kept[by] = (by === 'new' ? units.reverse() : units.sort(BY[by])).flat();
 }
-export function choose(b) { if (!b?.every) return; if (!S.prints) b.one = onePer(b.every); const l = S.prints || b.slots ? b.every : b.one, own = have.any() && b.filter.own; b.base ??= b.now; b.now = b.base; b.whole = own ? l : null; b.full = own === 'no' ? inOrder(l, b.filter.by) : null; /* where a missing card's pocket really is (paper.js) */ b.cards = inOrder(own ? l.filter(c => owned(c) === (own === 'yes')) : l, b.filter.by); if (own) { const sum = b.cards.reduce((a, c) => a + (c.price ?? 0), 0), y = b.cards.map(c => c.year), g = new Set(b.cards.map(c => c.grp)); b.now = { ...b.base, count: g.size, printings: S.prints || b.slots || b.dex ? b.cards.length : b.every.filter(c => g.has(c.grp)).length, total: sum, totalAll: sum, lack: b.cards.filter(c => c.price == null).length, lackAll: b.cards.filter(c => c.price == null).length, first: y.length ? Math.min(...y) : 0, last: y.length ? Math.max(...y) : 0, filtered: true }; } }
+export function choose(b) { if (!b?.every) return; if (!S.prints) b.one = onePer(b.every); const l = S.prints || b.slots ? b.every : b.one, own = have.any() && b.filter.own; b.base ??= b.now; b.now = b.base; b.whole = own ? l : null; b.full = own === 'no' ? inOrder(l, orderOf(b)) : null; /* where a missing card's pocket really is (paper.js) */ b.cards = inOrder(own ? l.filter(c => owned(c) === (own === 'yes')) : l, orderOf(b)); if (own) { const sum = b.cards.reduce((a, c) => a + (c.price ?? 0), 0), y = b.cards.map(c => c.year), g = new Set(b.cards.map(c => c.grp)); b.now = { ...b.base, count: g.size, printings: S.prints || b.slots || b.dex ? b.cards.length : b.every.filter(c => g.has(c.grp)).length, total: sum, totalAll: sum, lack: b.cards.filter(c => c.price == null).length, lackAll: b.cards.filter(c => c.price == null).length, first: y.length ? Math.min(...y) : 0, last: y.length ? Math.max(...y) : 0, filtered: true }; } }
 // The pages of a binder with pockets of its own, for this many across and down. null: an empty pocket.
 export function slotPages(b, cols, rows) { const now = cols === rows ? String(cols) : `${cols}x${rows}`, by = new Map(b.every.map(c => [c.id, c])); return slotsOf(now === b.size ? b.slots : resize(b.slots, b.size, now), perPage(now)).map(p => p.map(id => by.get(id) ?? null)); }
 export const titleOf = b => b.title ?? b.name;

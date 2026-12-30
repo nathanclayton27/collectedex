@@ -59,6 +59,7 @@ export async function findPrints({ pockets, root, dir, learned, most = 400, minu
 // ── what the page loads ──
 // Cards with the same drawing: the same name and numbers this near. (Tried on real photos: as good as laying the pictures over each other.) Basic Energy cards all look alike, whatever their name, and in foil their color says little: the other ones of the same set always count, too.
 export const SAME = { card: .65, energy: .85, beside: .5 };
+// cents.json: what the cheapest version of each card with a twin costs today, for which of them is meant (cards.js). It's a file of its own, as it changes every day and the others don't.
 // sets: [{ slug, cards }], every set's file. → cards.json, and the other file under a name made of what's in it: the two only work together, and a browser may still have yesterday's list.
 export function scanFiles({ pockets, prints, learned, sets = [] }) {
   const L = { img: [], name: [], set: [], sets: [], no: [], first: [], where: [], files: sets.map(s => s.slug), twins: {} }, seen = new Set(), rows = [], names = new Map();
@@ -76,6 +77,7 @@ export function scanFiles({ pockets, prints, learned, sets = [] }) {
   const twins = rows.map(() => []); for (const [family, l] of names) for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) { const s = near(rows[l[a]], rows[l[b]]), beside = family === 'energy' && L.set[l[a]] === L.set[l[b]] && s > SAME.beside; if (beside || s > SAME[family === 'energy' ? 'energy' : 'card']) { twins[l[a]].push([l[b], s, beside]); twins[l[b]].push([l[a], s, beside]); } }
   twins.forEach((l, i) => { if (!l.length) return; l.sort((a, b) => b[1] - a[1]); // the page looks at the first dozen: in turns one from another set and one from the same
     const there = l.filter(x => !x[2]), here = l.filter(x => x[2]), order = there.flatMap((x, n) => here[n] ? [x, here[n]] : [x]).concat(here.slice(there.length)); L.twins[i] = order.slice(0, 40).map(x => x[0]); });
+  const low = new Map(); for (const p of pockets) if (p.price != null) { const k = card(p); low.set(k, Math.min(low.get(k) ?? Infinity, p.price)); } const cents = L.img.map((_, i) => L.twins[i] ? Math.round((low.get(`${L.name[i]}|${L.sets[L.set[i]]}|${L.no[i]}`) ?? 0) * 100) : 0);
   const D = Buffer.concat(rows.map(v => Buffer.from(v.buffer, v.byteOffset, SIZE))), all = Buffer.concat([learned.bytes, D]), text = JSON.stringify(L), file = `${createHash('sha256').update(all).update(text).digest('hex').slice(0, 12)}.bin`;
-  return { [file]: all, 'cards.json': JSON.stringify({ file, bytes: all.length, match: [...learned.about.match, ['D', 'c', D.length]], sizes: { ...learned.about.sizes, base: { ...learned.about.sizes.base, n: rows.length } }, ...L }) };
+  return { [file]: all, 'cents.json': JSON.stringify({ file, cents }), 'cards.json': JSON.stringify({ file, bytes: all.length, match: [...learned.about.match, ['D', 'c', D.length]], sizes: { ...learned.about.sizes, base: { ...learned.about.sizes.base, n: rows.length } }, ...L }) };
 }

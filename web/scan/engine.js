@@ -30,5 +30,6 @@ export async function load(tell) {
     w.postMessage({ kind: 'begin', url: DATA + list.file, bytes: list.bytes, match: list.match, sizes: list.sizes, list: { name: list.name, set: list.set, no: list.no, twins: list.twins } });
   });
   // The list and the numbers belong together. A browser that still has yesterday's list doesn't find its numbers any more, and gets today's.
-  try { return await begin(await get()); } catch (e) { if (!e.gone) throw e; return begin(await get({ cache: 'reload' })); }
+  const cents = getFile(`${DATA}cents.json`, r => r.json(), 20_000).catch(e => { console.warn(e); }), priced = list => { cents.then(c => { if (c?.file === list.file) list.cents = c.cents; }); return list; }; // nothing waits for it, and it works without
+  try { return await begin(priced(await get())); } catch (e) { if (!e.gone) throw e; return begin(priced(await get({ cache: 'reload' }))); }
 }

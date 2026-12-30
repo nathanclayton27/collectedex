@@ -7,7 +7,7 @@ import { nowOf } from '../moved.js';
 import { CONDITIONS, rel, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
 import { $, $$, app, calm, clamp, copyText, count, dlg, esc, flicked, icon, limit, mix, offerTour, ownSwipe, phone, picture, S, signs, slim, spring, store, tell, usd, total } from './base.js';
-import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, narrow, owned, pin, pinned, pinsAgain, setPrizes, slotPages, sparesIn, sparesOf, symbolOf, tagOn, titleOf, worth } from './data.js';
+import { binderOf, byDate, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, narrow, oldest, owned, pin, pinned, pinsAgain, setPrizes, slotPages, sparesIn, sparesOf, symbolOf, tagOn, titleOf, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, holdCard, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
 import { hiddenOpen, isHidden, openHidden, refreshHidden, shutHidden, tileOf } from './hidden.js';
@@ -207,7 +207,7 @@ function rowHTML(c) {
 }
 function sorted(b) { const by = SORT[S.sort.by]; return by ? [...b.cards].sort((x, y) => by(x, y) * S.sort.dir) : S.sort.dir < 0 ? [...b.cards].reverse() : b.cards; }
 function listHTML(b) {
-  const head = (key, name, cls) => `<th class="${cls}"${S.sort.by === key && !(key === 'date' && b.filter.by) ? ` aria-sort="${S.sort.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-sort="${key}">${name}</button></th>`;
+  const head = (key, name, cls) => `<th class="${cls}"${S.sort.by === key && !(key === 'date' && !byDate(b)) ? ` aria-sort="${S.sort.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-sort="${key}">${name}</button></th>`;
   return `<div class="rows"><table aria-label="Cards"><thead><tr>${head('have', 'Have', 'tk')}${head('name', 'Card', 'cd')}${head('date', b.byNumber ? 'Number' : 'Released', 'dt')}<th class="ty">Rarity</th>${head('price', 'Price', 'pr')}<th class="by"><span class="sr">Buy</span></th></tr></thead><tbody></tbody></table></div><div class="sums"></div>`;
 }
 // Long lists are drawn as they're scrolled.
@@ -727,7 +727,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-tick]')) { const c = byId.get(el.dataset.tick); mark(c, !owned(c)); }
   else if (el = at('button[data-mode]')) { if (el.dataset.mode !== S.mode) { const panel = panelNow(); redraw(() => { S.mode = el.dataset.mode; store.set('mode', S.mode); }).then(() => { if (panel) stepOut(); }); } }
   else if (el = at('[data-prints]')) { const on = el.dataset.prints === '1'; if (on !== S.prints) redraw(() => { S.prints = on; store.set('prints', on); S.spread = top(); }); }
-  else if (el = at('[data-sort]')) redraw(() => { const by = el.dataset.sort, again = S.sort.by === by && !(by === 'date' && S.b.filter.by); S.sort = { by, dir: again ? -S.sort.dir : by === 'price' ? -1 : 1 }; S.b.filter.by = ''; });
+  else if (el = at('[data-sort]')) redraw(() => { const by = el.dataset.sort, again = S.sort.by === by && !(by === 'date' && !byDate(S.b)); S.sort = { by, dir: again ? -S.sort.dir : by === 'price' ? -1 : 1 }; S.b.filter.by = by === 'date' ? oldest(S.b) : ''; });
   else if (at('[data-frame]')) redraw(() => { S.b.filter.frame = !S.b.filter.frame; S.spread = top(); narrow(S.b); });
   else if (el = at('button[data-filter=line]')) redraw(() => { S.b.filter.line = el.dataset.value === '1'; S.b.filter.form = ''; S.spread = top(); narrow(S.b); });
   else if (el = at('button[data-filter]')) filterBy(el.dataset.filter, el.dataset.value);

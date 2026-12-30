@@ -52,6 +52,13 @@ test('a binder: just the Pokémon or its family, every version or one per card, 
   assert.equal(b.filter.kind, '', 'an unknown filter is dropped'); S.prints = true;
 });
 
+test('someone’s own cards begin with the dearest; every other binder with the oldest', () => {
+  S.prints = true; const b = data.binderOf('mine=all'), all = files['data/lines/charmander.json'].cards.map(c => ({ ...c, year: 1999 })); Object.assign(b, { all }); const ids = by => { b.filter.by = by; data.narrow(b); return b.cards.map(c => c.id).join(' '); };
+  assert.equal(ids(''), '2-1 2 3 1'); assert.ok(!data.byDate(b)); assert.equal(ids('old'), '1 2 2-1 3'); assert.ok(data.byDate(b)); assert.equal(data.oldest(b), 'old'); assert.equal(ids('new'), '3 2-1 2 1'); assert.equal(ids('dear'), '2-1 2 3 1', 'an address from before'); assert.equal(b.filter.by, ''); assert.equal(ids('nonsense'), '2-1 2 3 1');
+  b.all = [...all, ...all.map((c, i) => ({ ...c, id: `9${i}`, grp: `9${i}` })), ...all.map((c, i) => ({ ...c, id: `8${i}`, grp: `8${i}` }))]; ids(''); assert.deepEqual(b.choices.by.map(x => x[0]), ['', 'old', 'new', 'name']); assert.equal(b.choices.by[0][1], 'Most expensive first');
+  const w = data.binderOf('wish=all'); w.all = all; data.narrow(w); assert.equal(w.cards.map(c => c.id).join(' '), '1 2 2-1 3'); assert.ok(data.byDate(w)); assert.equal(data.oldest(w), '');
+});
+
 test('a tag on one card is in the singular', () => {
   assert.deepEqual(['gold', 'first-edition'].map(data.tagOn), ['Gold card', '1st Edition']);
 });

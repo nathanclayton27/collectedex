@@ -9,4 +9,9 @@ export const cardsOf = L => ({
   card: i => ({ i, id: L.first[i], file: L.files[L.where[i]], name: L.name[i], set: L.sets[L.set[i]], no: L.no[i], src: srcOf(L.img[i]) }),
   name: i => L.name[i],
   energy: i => ENERGY.test(L.name[i]),
+  // Which of these it is when nobody says: the cheapest today, as that's the one there's most of (cents, by build/scan.js). A basic Energy: of its type the one that looks most like it. l: [{ i, score }], the likeliest first
+  usual(l) {
+    const type = i => ENERGY.exec(L.name[i])?.[2], energy = type(l[0].i), best = (l, f) => l.reduce((a, x) => f(x) > f(a) ? x : a).i;
+    return energy ? best(l.filter(x => type(x.i) === energy), x => x.score ?? 0) : best(l, x => -(L.cents?.[x.i] || Infinity));
+  },
 });

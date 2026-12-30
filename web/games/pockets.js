@@ -144,7 +144,7 @@ export function start(root, env) {
   let lit = []; const shut = () => { lit.forEach(f => f.stop()); lit = []; };
   function over(what) {
     const l = +(what.match(/^rule:([0-5])$/)?.[1] ?? -1), r = rules[l]; if (!r) return undefined; shut(); const { c: ids = [], s = [], w = '' } = env.puzzle.ex?.[l] ?? {}, l1 = ids.map(env.card).filter(Boolean), own = c => D?.by.get(parseInt(c.id)) ?? { n: c.name, set: c.set, no: c.no }, body = document.createElement('div'); body.className = `np-what${l1.length > 1 ? ' three' : ''}`;
-    body.innerHTML = `<p>${esc(more(r))}</p>${l1.length ? `<div>${l1.map(own).map((c, i) => `<figure><s></s><figcaption>${l1.length > 1 && s[i] ? `<i>${esc(s[i])}</i>` : ''}<b>${esc(c.n)}</b><small>${esc(c.set)} ${esc(c.no)}</small>${l1.length < 2 && s[i] ? `<span>${esc(s[i])}</span>` : ''}</figcaption></figure>`).join('')}</div>${w ? `<p>${esc(w)}</p>` : ''}<p class="np-not">${l1.length > 1 ? 'None of them fits' : 'It doesn’t fit'} on this page.</p>` : ''}`;
+    body.innerHTML = `<p>${esc(more(r))}</p>${l1.length ? `<div>${l1.map(own).map((c, i) => `<figure><s></s><figcaption>${l1.length > 1 && s[i] ? `<i>${esc(s[i])}</i>` : ''}<b>${esc(c.n)}</b><small>${esc(c.set)} ${esc(c.no)}</small>${l1.length < 2 && s[i] ? `<span>${esc(s[i])}</span>` : ''}</figcaption></figure>`).join('')}</div>${w ? `<p>${esc(w)}</p>` : ''}` : ''}`;
     $$('s', body).forEach((x, i) => { const p = env.picture(l1[i], 'large'); x.replaceWith(p); if (l1[i].area?.kind !== 'none') lit.push(env.foil(p, l1[i])); }); return { name: words(r), body };
   }
 

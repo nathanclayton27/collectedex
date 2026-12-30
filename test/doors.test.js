@@ -33,11 +33,13 @@ test('every binder gets a page with its own title, text and picture, and the app
   assert.match(all['pokemon/mew.html'], /og:image" content="https:\/\/assets\.tcgdex\.net\/en\/base\/basep\/9\/high\.jpg"/); assert.match(all['pokemon/mew.html'], /data\/lines\/151\.json/); assert.match(all['theme/gold.html'], /content="All that glitters\. 1 Pokémon card in 1 version /); assert.doesNotMatch(all['kind/reverse.html'], /data\/kinds/);
   assert.match(x, /og:title" content="All 3 Pokémon cards by &#60;b&#62;&#34;\$&#38;"/); assert.ok(!x.includes('<b>"')); for (const html of Object.values(all)) assert.doesNotMatch(html, /\{\{|<!--(title|about|address|preview|data)-->/);
   assert.match(all['index.html'], /<base href="\.\/">/); assert.match(all['404.html'], /"pokemon":"p"/);
+  assert.equal(all['index.html'].match(/<link rel="canonical" href="https:\/\/[^/"]+\/">/g)?.length, 1, 'the front page says where it is, once'); for (const [f, html] of Object.entries(all)) assert.ok((html.match(/rel="canonical"/g) ?? []).length <= 1, f);
 });
 test('a page that isn’t there sends people on within the site, never to another one', () => {
   const [, code] = pages()['404.html'].match(/<script>([\s\S]*?)<\/script>/), go = at => { let to = null; const u = new URL(at, 'https://site.test'); new Function('location', code)({ pathname: u.pathname, search: u.search, hash: u.hash, replace: x => { to = x; } }); return to === null ? null : new URL(to, u).href; };
   for (const x of ['//example.com/About', '//example.com/set/x', '//example.com/c/a/b', '///example.com/About', '/%2F/example.com/About', '/.//example.com/set/x']) { const to = go('https://site.test' + x); assert.ok(to === null || to.startsWith('https://site.test/'), `${x} → ${to}`); }
   assert.equal(go('/About'), 'https://site.test/about'); assert.equal(go('/SET/Jungle'), 'https://site.test/?set=jungle'); assert.equal(go('/c/jungle/42382-h'), 'https://site.test/?set=jungle&card=42382-h'); assert.equal(go('/nothing'), null);
+  for (const [x, to] of [['/pokemon/umbreon/', '/pokemon/umbreon'], ['/set/jungle//?by=dear#x', '/set/jungle?by=dear#x'], ['/nothing/', '/nothing'], ['//example.com/', '/example.com']]) assert.equal(go('https://site.test' + x), 'https://site.test' + to, 'without the slash at its end');
 });
 test('the other pages say what they are when their link is posted', () => {
   const all = pages(); for (const f of ['about', 'case', 'wall', 'foils', 'compare', 'trade', 'plan', 'want', 'privacy', 'collection']) { assert.match(all[`${f}.html`], /og:title" content="[^"]{4,}"/, f); assert.match(all[`${f}.html`], /og:description" content="[^"{]{20,}"/, f); assert.match(all[`${f}.html`], /og:image" content="https:/, f); assert.equal(all[`${f}.html`].match(/og:title/g).length, 1, f); }

@@ -4,8 +4,8 @@ import { plain, edges, W, H, PLAIN, EDGES } from './desc.js';
 import { template, align, grey, local, tell, over, flat, tint, shade } from './align.js';
 const TW = 60, TH = 84, FW = 400, FH = 560;
 // How sure is sure (chosen on the practice photos, tools/exam.mjs)
-// score: how well the whole card agrees with the picture, art: its drawing alone, plain and ahead: enough without the drawing if it's this good and this far ahead of every other drawing, close: others within this are compared where they differ, lean: how much clearer one of those must be, there: is a card there at all, like: a fingerprint this near is nearly always the right drawing
-export const SURE = { score: .36, art: .42, plain: .5, ahead: .14, close: .15, lean: .15, against: .3, there: .4, like: .75 };
+// score: how well the whole card agrees with the picture, art: its drawing alone, plain and ahead: enough without the drawing if it's this good and this far ahead of every other drawing, close: others within this are compared where they differ, lean: how much clearer one of those must be, there: is a card there at all, like: a fingerprint this near is nearly always the right drawing, least: under this it's no card at all but a table or a carpet (.06 on boards; the vaguest of 630 photos of cards had .10)
+export const SURE = { score: .36, art: .42, plain: .5, ahead: .14, close: .15, lean: .15, against: .3, there: .4, like: .75, least: .09 };
 // net: only for comparing (tests): a network's values instead of the plain ones, { frame, card } → values
 export function recognizer({ net, base, corners, picture, twins = () => [], equal = (a, b) => a === b }) {
   // base: { n, k, P (values × k), off (k), D (n × k, 8 bits), twins (i → those with the same art) }
@@ -60,8 +60,8 @@ export function recognizer({ net, base, corners, picture, twins = () => [], equa
   const STARTS = [[.92, 1, 'held'], [1, 2, 'held'], [.97, 1, 'fine'], [1, 1, 'coarse'], [.82, 1, 'held']];
   async function look(s, area, starts = STARTS) {
     const l = []; let there = 0, seen = 0; for (const [z, rounds, kind] of starts) { const f = await find(s, wider(area, z / 2), rounds, kind); seen++; there = Math.max(there, f.there); if (f.there < SURE.there) { if (seen > 1 && !l.length) break; continue; } const near = await nearest(s, f.q); l.push({ ...f, near }); if (near[0][1] > SURE.like) break; }
-    if (!l.length) return { state: 'none', q: null, list: [], there }; l.sort((a, b) => b.near[0][1] - a.near[0][1]); const r = await decide(s, l[0].q, l[0].near); if (r.state !== 'unsure' || l.length < 2) return { ...r, there };
-    const t = await decide(s, l[1].q, l[1].near); return { ...(t.state !== 'unsure' || t.list[0].score > r.list[0].score ? t : r), there };
+    const none = { state: 'none', q: null, list: [], there }, card = r => r.state === 'unsure' && r.list[0].score && r.list[0].score < SURE.least ? none : { ...r, there }; if (!l.length) return none; l.sort((a, b) => b.near[0][1] - a.near[0][1]); const r = await decide(s, l[0].q, l[0].near); if (r.state !== 'unsure' || l.length < 2) return card(r);
+    const t = await decide(s, l[1].q, l[1].near); return card(t.state !== 'unsure' || t.list[0].score > r.list[0].score ? t : r);
   }
   // A whole photo: the card can be anywhere, and on its side. Large windows first, then smaller ones.
   function windows(w, h) { const o = [], A = W / H, add = (cx, cy, hh, turn) => { const c = turn * Math.PI / 2, ww = hh * A; o.push({ size: hh, turn, q: [[-ww / 2, -hh / 2], [ww / 2, -hh / 2], [ww / 2, hh / 2], [-ww / 2, hh / 2]].map(([x, y]) => [cx + x * Math.cos(c) - y * Math.sin(c), cy + x * Math.sin(c) + y * Math.cos(c)]) }); };
