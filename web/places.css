@@ -186,7 +186,8 @@ html:has(dialog#seek[open]){overflow:hidden}
   & .first:has(.tourist:not([hidden])) .more{left:62px;translate:none;@media(max-width:359px){left:18px}}
   & .first:has(.tourist:not([hidden])) .tourist{left:auto;right:18px;margin:0;font-size:15px}
   & .first:not(:has(.tourist:not([hidden]))) .more{left:auto;right:18px;translate:none} /* the card of the day stands left */
-  & .browse{padding-bottom:var(--places);& .up{bottom:calc(var(--places) + 6px)}}
+  & .browse{margin-top:calc(10px - var(--places));padding-bottom:var(--places);& .up{bottom:calc(var(--places) + 6px)}} /* right after the row above it; what of it is on the first screen lies behind the bar and isn't shown until the page moves */
+  & .tabs{transition:opacity .2s}&:not(.moved) .tabs:not(:focus-within){opacity:0}
 }
 #app[data-look=art] .home:has(.tourist:not([hidden])) .more svg{display:none}
 #app[data-look=art] .home.tight{& .first .tourist{bottom:calc(var(--places) + 37px);max-width:calc(100% - 36px);white-space:normal;line-height:1.25;text-align:right;min-height:44px}& .figs{bottom:calc(var(--places) + 43px + var(--tour,44px))}& .huge{--foot:calc(var(--places) + 96px + var(--tour,44px))}}
