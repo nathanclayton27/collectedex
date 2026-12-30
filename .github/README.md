@@ -27,8 +27,14 @@ Needs Node 22 or newer and nothing else. No packages, no bundler.
 
 ## What's stored about visitors
 
-Nothing here. The cards someone marks, their pins and settings are in their own browser (`localStorage`, keys starting with `binder-`).
+Without an account nothing: the cards someone marks, their pins and settings are in their own browser (`localStorage`, keys starting with `binder-`). Whoever signs in has them in the site's database as well (`web/privacy.html` says what and for how long).
 
 ## Sources
 
-Prices and card data come from TCGplayer through tcgcsv.com. Pictures aren't copied: they load from [TCGdex](https://tcgdex.dev), [pokemontcg.io](https://pokemontcg.io) and [Scrydex](https://scrydex.com), and a card none of them has shows as text. The fonts Anybody and Hanken Grotesk are under the SIL Open Font License, three.js under the MIT License. Not affiliated with Nintendo, The Pokémon Company or TCGplayer.
+Prices and card data come from TCGplayer through tcgcsv.com. Pictures aren't copied: they load from [TCGdex](https://tcgdex.dev), [pokemontcg.io](https://pokemontcg.io) and [Scrydex](https://scrydex.com), and a card none of them has shows as text. Not affiliated with Nintendo, The Pokémon Company or TCGplayer.
+
+## License
+
+Copyright (C) 2026 nathanclayton27. The code is free software under the [GNU Affero General Public License, version 3](../LICENSE), without any warranty. Whoever runs a changed version of it as a website has to offer its visitors the full source under the same license.
+
+Not included: the name CollecteDex and its logo, and the card pictures and Pokémon names, which belong to their owners. Libraries and fonts by others keep their own licenses, see [THIRD-PARTY.txt](../THIRD-PARTY.txt).
