@@ -70,3 +70,10 @@ test('every face has a page, one page lists them all, and wrong addresses find t
   assert.ok(one); assert.match(one, /<base href="\.\.\/">/); assert.match(one, /rel="modulepreload" href="web\/facepile\.js"/); assert.doesNotMatch(one, /\{\{|<!--(title|about|address|cards|slug|name|head)-->/); assert.match(one, /data-face="gengar"/); assert.match(all['face.html'], /href="face\/gengar"/); assert.ok(!('faceone.html' in all));
   const [, code] = all['404.html'].match(/<script>([\s\S]*?)<\/script>/), go = p => { let to = null; new Function('location', code)({ pathname: p, search: '', hash: '', replace: x => { to = x; } }); return to; }; assert.equal(go('/face/Porygon'), '/?p=porygon', 'one that has no face: its binder'); assert.equal(go('/Face'), '/face');
 });
+test('the video has every year there are cards of', () => {
+  const pikachu = Object.entries({ 1999: 2, 2000: 10, 2002: 1, 2003: 1, 2004: 4, 2005: 2, 2006: 6, 2007: 4, 2008: 3, 2009: 5, 2010: 3, 2011: 1, 2012: 3, 2013: 1, 2014: 2, 2015: 6, 2016: 3, 2017: 10, 2018: 6, 2019: 15, 2020: 12, 2021: 10, 2022: 10, 2023: 10, 2024: 8, 2025: 4, 2026: 35 }).flatMap(([y, n]) => Array(n).fill(+y));
+  for (const years of [pikachu, pikachu.filter(y => y > 2015), pikachu.filter(y => y < 2005 || y > 2018), Array(60).fill(2026), [...Array(50).fill(1999), 2026]]) {
+    const { list, holds } = film(years.length, years), seen = new Set(list.map(i => years[i])); assert.equal(seen.size, new Set(years).size, 'every year'); assert.equal(list[0], 0); assert.equal(list.at(-1), years.length - 1);
+    assert.ok(list.every((v, i) => !i || v > list[i - 1]), 'in order, none twice'); assert.deepEqual(holds, film(years.length).holds); }
+  const many = Array.from({ length: 90 }, (_, i) => 1950 + i), { list } = film(90, many); assert.equal(list[0], 0); assert.equal(list.at(-1), 89); assert.equal(new Set(list).size, list.length);
+});

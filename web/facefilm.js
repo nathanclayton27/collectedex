@@ -28,7 +28,7 @@ export async function start({ host, name, slug, list, picture }) {
 
   async function make() {
     // The cards it takes, with their pictures. One that doesn't come is left out.
-    const cv = sheet(), g = cv.getContext('2d', { alpha: false }); g.fillStyle = NIGHT; g.fillRect(0, 0, W, H); $('.f-screen', box).append(cv); let n = 0; const some = film(list.length).list.map(i => list[i]), queue = [...some.entries()], got = [];
+    const cv = sheet(), g = cv.getContext('2d', { alpha: false }); g.fillStyle = NIGHT; g.fillRect(0, 0, W, H); $('.f-screen', box).append(cv); let n = 0; const some = film(list.length, list.map(c => c.y)).list.map(i => list[i]), queue = [...some.entries()], got = [];
     await Promise.all([document.fonts?.load("800 124px Anybody", '1999').catch(() => {}), document.fonts?.load("600 31px 'Hanken Grotesk'", 'a').catch(() => {}), ...Array.from({ length: 4 }, async () => { while (queue.length && !over) { const [i, c] = queue.shift(), image = await picture(c); if (image) got[i] = { ...c, image }; far(++n / some.length); } })]); if (over) return;
     const cards = got.filter(Boolean), { holds } = film(cards.length), total = long(holds), frame = painter(g, cards, location.host.replace(/^www\./, '')), parts = []; if (cards.length < 2) throw new Error('no pictures'); frame(0);
     rec = new MediaRecorder(cv.captureStream(30), { ...(type && { mimeType: type }), videoBitsPerSecond: 9e6 }); rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const ended = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = e => no(e.error ?? new Error('recording')); });

@@ -21,10 +21,17 @@ export const spot = (p, u, v) => { const c = Math.cos(p.turn), s = Math.sin(p.tu
 // How long card i of n stays, in ms, and how long the next one takes to lie down: slower at both ends, so one sees where it starts and what it looks like today. Light and dark cards can take turns, so there are never more than five changes a second (three flashes, each there and back, are the limit for people with epilepsy).
 export const STEP = 130, pause = (i, n) => i === 0 ? 900 : i < 3 ? 520 : i === n - 1 ? 1900 : Math.round(clamp(310 - (n - 40) * 2, 210, 310));
 
-// ── the video ── Seven seconds. With more cards than fit in there at that pace it takes some of them, evenly from the first to the last. → { list: which cards, holds: how long each one stays }
+// ── the video ── Seven seconds. With more cards than fit in there at that pace it takes some of them (picked). → { list: which cards, holds: how long each one stays }
 export const FILM = 7000, FIRST = 700, LAST = 1300, QUICK = 190, SLOW = 620;
-export function film(n) {
-  const most = Math.floor((FILM - FIRST - LAST) / QUICK) + 2, m = Math.min(n, most), list = m < 2 ? [0] : Array.from({ length: m }, (_, i) => Math.round(i * (n - 1) / (m - 1))), each = m > 2 ? Math.min(SLOW, (FILM - FIRST - LAST) / (m - 2)) : 0;
+// One card of every year first, the first and the last card among them. What room is left goes to the years with the most cards. (Evenly by number, Pikachu's 35 cards of 2026 took the places of ten years.)
+function picked(years, m) {
+  const n = years.length, spread = (from, count, k) => Array.from({ length: k }, (_, i) => from + (k === count ? i : Math.floor((i + .5) * count / k))), by = []; years.forEach((y, i) => { if (i && years[i - 1] === y) by.at(-1).n++; else by.push({ at: i, n: 1, k: 1 }); });
+  if (by.length > m) return Array.from({ length: m }, (_, i) => i === m - 1 ? n - 1 : by[Math.round(i * (by.length - 1) / (m - 1))].at);
+  for (let left = m - by.length; left > 0; left--) by.reduce((a, b) => b.k < b.n && (a.k >= a.n || b.n / (b.k + 1) > a.n / (a.k + 1)) ? b : a).k++;
+  const list = by.flatMap(y => spread(y.at, y.n, y.k)); list[0] = 0; list[m - 1] = n - 1; return list;
+}
+export function film(n, years = null) {
+  const most = Math.floor((FILM - FIRST - LAST) / QUICK) + 2, m = Math.min(n, most), list = m < 2 ? [0] : years && n > m ? picked(years, m) : Array.from({ length: m }, (_, i) => Math.round(i * (n - 1) / (m - 1))), each = m > 2 ? Math.min(SLOW, (FILM - FIRST - LAST) / (m - 2)) : 0;
   return { list, holds: list.map((_, i) => (i === 0 ? FIRST : i === m - 1 ? LAST : each) - STEP) };
 }
 // Where the film is after t ms: which card, with parts for the way to the next.
