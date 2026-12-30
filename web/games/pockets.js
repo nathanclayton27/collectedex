@@ -3,7 +3,7 @@
 import { $, $$, count, esc, play } from '../app/base.js';
 import { getJson } from '../pages.js';
 import { address, large } from '../pictures.js';
-import { goal, isAll, meets, more, need, open, points, pool, read, readMoves, test, words } from './pockets-rules.js';
+import { goal, isAll, meets, more, need, open, points, pool, read, readMoves, SHOWN, test, words } from './pockets-rules.js';
 import { finder, flat, HAND, LAST, packed, signOf, signsOf, stateOf, sumOf } from './pockets-state.js';
 
 const OWN = 2, FULL = 100, NAMES = ['', 'Easy', 'Fair', 'Tricky', 'Hard', 'Very hard'], EMPTY = () => Array(9).fill(null), VERSIONS = ['-n', '-h', '-u', '-uh', '-1', '-1h', '-r', '']; // as in build/games-pockets.js
@@ -13,7 +13,7 @@ export const how = `<p>Every row and every column has a rule. Put a card in each
   <p>The number in a pocket is how many cards still fit there.</p>
   <p>A card gets 1 to 10 points. The fewer people would think of it, the more. A card you own gets 2 more, on top.</p>
   <p>Once the page is full, the cards you have left are for one last card, for ${LAST} points.</p>
-  <p>Par is what someone gets who’s been collecting since 2016. Tap a rule to read more about it.</p>`;
+  <p>Par is what someone gets who’s been collecting since 2016. Tap a rule to see what it means, on a card that isn’t one of the answers.</p>`;
 const some = (n, one) => `${count(n)} ${one}${n === 1 ? '' : 's'}`;
 
 // The address of a card's picture: the part it shares with others, and its number.
@@ -25,7 +25,7 @@ const coarse = matchMedia('(pointer:coarse)'), small = matchMedia('(max-width:69
 export function start(root, env) {
   const P = { rows: env.puzzle.rows, cols: env.puzzle.cols }, par = env.puzzle.par, name = NAMES[env.puzzle.level], calm = env.calm; let O, D, look, s, own = new Set(), view = 'rest', spot = -1, held = null, q = '', only = false, shown = 0, hits = [], note = null, side = '', gone = false, foils = [], ended = false;
   const at = () => s.at, left = () => HAND - s.used, full = () => s.at.every(Boolean), yours = c => own.has(c), bonus = () => OWN * [...s.at, s.last].filter(c => c && yours(c)).length, keep = () => env.keep(packed(s), s.done || s.last || !left() ? result() : undefined), moves = [...P.rows, ...P.cols].some(r => r[0] === 'atk' || r[0] === 'all-move');
-  const rule = r => esc(words(r)), ruleOf = l => l < 3 ? P.rows[l] : P.cols[l - 3], here = i => `Row ${Math.floor(i / 3) + 1}, column ${i % 3 + 1}`;
+  const rule = r => esc(words(r)), rules = [...P.rows, ...P.cols], ruleOf = l => rules[l], here = i => `Row ${Math.floor(i / 3) + 1}, column ${i % 3 + 1}`;
 
   root.innerHTML = `<div class="np-top"><p class="np-hand"><span aria-hidden="true">${'<i></i>'.repeat(HAND)}</span><b></b></p><p class="np-sum"><b>0</b> <span>points</span><i>Par ${par}</i></p></div>
     <section class="np-page" aria-label="The page">${[0, 1, 2].map(j => `<button type="button" class="np-rule np-col" data-r="${3 + j}" style="--j:${j}"></button>`).join('')}${[0, 1, 2].map(r => `<button type="button" class="np-rule np-row" data-r="${r}" style="--r:${r}"></button>${[0, 1, 2].map(j => `<button type="button" class="np-pocket waits" data-i="${r * 3 + j}" style="--r:${r};--j:${j}" aria-label="${here(r * 3 + j)}"></button>`).join('')}`).join('')}</section>
@@ -37,7 +37,7 @@ export function start(root, env) {
   const cardOf = c => c.shop ??= { id: `${c.id}${VERSIONS[+O.first[c.i]]}`, name: c.n, no: c.no, set: c.set, img: address(pictureOf(O, c.i)), big: large(pictureOf(O, c.i)) };
   const face = (c, size) => { const el = document.createElement('span'); el.className = `np-face${yours(c) ? ' own' : ''}`; el.append(env.picture(cardOf(c), size)); return el; }, slot = (c, size = 'small') => `<s data-face="${c.i}" data-size="${size}"></s>`; // slot: where fill() puts the picture
   const fill = el => { for (const x of $$('s[data-face]', el)) x.replaceWith(face(D.all[+x.dataset.face], x.dataset.size)); };
-  const chip = (r, on) => `<li class="${on === undefined ? '' : on ? 'yes' : 'no'}">${rule(r)}</li>`, tell = (html, d, text) => { say.innerHTML = html; act.hidden = !d; act.dataset.do = d ?? ''; act.textContent = text ?? ''; };
+  const chip = (r, on) => `<li class="${on === undefined ? '' : on ? 'yes' : 'no'}"><button type="button" data-r="${rules.indexOf(r)}">${rule(r)}</button></li>`, tell = (html, d, text) => { say.innerHTML = html; act.hidden = !d; act.dataset.do = d ?? ''; act.textContent = text ?? ''; };
   const still = () => s.done ? tell('Tap a pocket to see what else fits.', 'end', 'Your result') : full() ? tell(`${some(left(), 'card')} left`, 'full', 'The last card') : tell('Tap a pocket.', ...(s.used ? ['stop', 'Give up'] : []));
   // Up from the old number to the new one.
   function run(el, to, word = v => count(Math.round(v))) { const from = el.now ?? to, t0 = performance.now(), id = el.turn = (el.turn ?? 0) + 1, f = t => { if (el.turn !== id || gone) return; const k = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 460)), v = from + (to - from) * (1 - (1 - k) ** 3); el.now = v; el.textContent = word(v); if (k < 1) requestAnimationFrame(f); }; f(t0); }
@@ -106,7 +106,7 @@ export function start(root, env) {
   }
   const tried = c => view === 'find' ? s.wrong.some(w => w.i === spot && w.c === c) : s.tries.includes(c);
   const tile = c => { const b = document.createElement('button'); b.type = 'button'; b.className = `np-tile${tried(c) ? ' out' : ''}`; b.dataset.c = c.i; b.setAttribute('aria-pressed', held === c); b.append(face(c)); b.insertAdjacentHTML('beforeend', `<b>${esc(c.n)}</b><small>${esc(c.set)}</small><small>${esc(c.no)}</small>`); return b; };
-  const twice = c => { const o = s.at.find((x, i) => x && (view === 'last' || i !== spot) && (x.s === c.s || (x.mon && c.mon && x.sp.some(p => c.sp.includes(p))))); return !o ? '' : o === c ? 'It’s on the page already.' : o.s === c.s ? `${c.set} is taken by ${o.n}.` : `There’s a ${o.n} on the page already.`; };
+  const twice = c => { if (P.out?.has(c)) return SHOWN; const o = s.at.find((x, i) => x && (view === 'last' || i !== spot) && (x.s === c.s || (x.mon && c.mon && x.sp.some(p => c.sp.includes(p))))); return !o ? '' : o === c ? 'It’s on the page already.' : o.s === c.s ? `${c.set} is taken by ${o.n}.` : `There’s a ${o.n} on the page already.`; };
   function foot() { const f = $('.np-put', panel); if (!f) return; if (!held && f.contains(document.activeElement)) (coarse.matches ? $('.x', panel) : $('input', panel)).focus({ preventScroll: true }); f.hidden = !held; if (!held) return; const stop = tried(held) ? 'You tried that one.' : s.at[spot] === held ? 'It’s in here already.' : twice(held); f.innerHTML = `${slot(held)}<p><b>${esc(held.n)}</b>${stop ? esc(stop) : `${esc(held.set)} ${esc(held.no)}`}</p><button type="button" class="big" data-do="put"${stop ? ' disabled' : ''}>Put it in</button>`; fill(f); }
   function remark(shake) { const n = $('.np-note', panel); if (!n) return; n.innerHTML = note ? `${note.c ? slot(note.c) : ''}<span>${note.html}</span>` : ''; fill(n); n.classList.toggle('bad', !!note?.bad); if (shake) play(n, [{ transform: 'none' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-4px)' }, { transform: 'none' }], { duration: 380, fill: 'none' }); }
   // Six cards, one of them fits. Of the wrong ones half fit the row and half the column, so neither rule alone gives it away.
@@ -140,10 +140,18 @@ export function start(root, env) {
   // The frame's buttons and record stand in the result (frame.js). It's told once more when the result is opened again: only the first one counts.
   const result = () => ({ points: sumOf(s), tries: s.used, won: s.at.every(Boolean), title: `${sumOf(s)} of ${FULL}`, line: `${sumOf(s)} of ${FULL}, par ${par}${bonus() ? `, + ${bonus()} for my own cards` : ''}`, row: signsOf(s) }), finishIn = () => env.done({ ...result(), into: $('.np-into', panel) });
 
+  // ── a rule ── What it means and a card it's true for, or three. They come with the page, and none of them is an answer on it (build/games-pockets-examples.js).
+  let lit = []; const shut = () => { lit.forEach(f => f.stop()); lit = []; };
+  function over(what) {
+    const l = +(what.match(/^rule:([0-5])$/)?.[1] ?? -1), r = rules[l]; if (!r) return undefined; shut(); const { c: ids = [], s = [], w = '' } = env.puzzle.ex?.[l] ?? {}, l1 = ids.map(env.card).filter(Boolean), own = c => D?.by.get(parseInt(c.id)) ?? { n: c.name, set: c.set, no: c.no }, body = document.createElement('div'); body.className = `np-what${l1.length > 1 ? ' three' : ''}`;
+    body.innerHTML = `<p>${esc(more(r))}</p>${l1.length ? `<div>${l1.map(own).map((c, i) => `<figure><s></s><figcaption>${l1.length > 1 && s[i] ? `<i>${esc(s[i])}</i>` : ''}<b>${esc(c.n)}</b><small>${esc(c.set)} ${esc(c.no)}</small>${l1.length < 2 && s[i] ? `<span>${esc(s[i])}</span>` : ''}</figcaption></figure>`).join('')}</div>${w ? `<p>${esc(w)}</p>` : ''}<p class="np-not">${l1.length > 1 ? 'None of them fits' : 'It doesn’t fit'} on this page.</p>` : ''}`;
+    $$('s', body).forEach((x, i) => { const p = env.picture(l1[i], 'large'); x.replaceWith(p); if (l1[i].area?.kind !== 'none') lit.push(env.foil(p, l1[i])); }); return { name: words(r), body };
+  }
+
   // ── pressing ──
   const press = async e => {
-    const b = e.target.closest('button'); if (!b || !root.contains(b) || !D) return;
-    if (b.classList.contains('np-rule')) { const r = ruleOf(+b.dataset.r), h = `<b>${rule(r)}.</b> ${esc(more(r))}`; tell(h); if (!small.matches) { if (view === 'find' || view === 'last') { note = { html: h }; remark(); } else { panel.innerHTML = `<div class="np-rest"><h2>${rule(r)}</h2><p>${esc(more(r))}</p></div>`; side = ''; } } return; }
+    const b = e.target.closest('button'); if (!b || !root.contains(b) || !(D || b.dataset.r)) return;
+    if (b.dataset.r !== undefined) return env.over(`rule:${b.dataset.r}`);
     if (b.dataset.i !== undefined && page.contains(b)) return go(s.done || s.at[+b.dataset.i] ? 'card' : 'find', +b.dataset.i);
     if (b.dataset.c !== undefined) { const c = D.all[+b.dataset.c]; if (held === c && e.detail !== 1) return put(); held = c; $$('.np-tile', panel).forEach(t => t.setAttribute('aria-pressed', t === b)); foot(); if (coarse.matches) $('input', panel).blur(); return; }
     const d = b.dataset.do; if (d === 'back') home(); else if (d === 'put') put(); else if (d === 'six') six(); else if (d === 'swap') go('find', spot); else if (d === 'last' || d === 'full' || d === 'end') go(d);
@@ -168,12 +176,12 @@ export function start(root, env) {
   // ── the cards come ── The rules stand there at once.
   tell('');
   const load = () => Promise.all([env.file('cards'), moves ? env.file('moves') : null]).then(([o, m]) => {
-    if (gone) return; O = o; D = read(o); if (m) readMoves(m, D); look = finder(D); s = stateOf(env.kept, D.by); const versions = new Map(); for (const id of env.mine) { const c = D.by.get(parseInt(id)); if (c) { own.add(c); (versions.get(c) ?? versions.set(c, []).get(c)).push(id); } }
+    if (gone) return; O = o; D = read(o); if (m) readMoves(m, D); P.out = new Set((env.puzzle.out ?? []).map(id => D.by.get(parseInt(id))).filter(Boolean)); look = finder(D); s = stateOf(env.kept, D.by); const versions = new Map(); for (const id of env.mine) { const c = D.by.get(parseInt(id)); if (c) { own.add(c); (versions.get(c) ?? versions.set(c, []).get(c)).push(id); } }
     // The version someone owns, a shining one if there is one; else the first.
     env.version = c => (versions.get(c) ?? []).toSorted((a, b) => /-(h|r|1h|uh)$/.test(b) - /-(h|r|1h|uh)$/.test(a))[0] ?? cardOf(c).id;
     for (let i = 0; i < 9; i++) dress(i); top(); counts(); const pretty = D.all.filter(c => c.sir || c.ir), art = s.at.findLast(Boolean) ?? pretty[env.day * 7919 % Math.max(1, pretty.length)]; if (art) env.backdrop(cardOf(art));
     const p = small.matches && inside() ? valid(history.state.pocket) : null; if (p) go(p[0], p[1], true); else { view = calmly(); show(); } still();
   }).catch(e => { if (gone) return; console.error(e); tell('The cards didn’t load.', 'again', 'Try again'); const again = () => { act.onclick = null; tell(''); panel.innerHTML = ''; load(); }; act.onclick = again; if (!small.matches) { panel.innerHTML = '<div class="np-rest"><h2>The cards didn’t load</h2><button type="button" class="big" data-do="again">Try again</button></div>'; $('.big', panel).onclick = again; } });
   load();
-  return { stop() { gone = true; bar?.removeAttribute('inert'); clearTimeout(wait); removeEventListener('popstate', follow); removeEventListener('keydown', escape); small.removeEventListener('change', resized); foils.forEach(f => f.stop()); } };
+  return { over, shut, stop() { gone = true; shut(); bar?.removeAttribute('inert'); clearTimeout(wait); removeEventListener('popstate', follow); removeEventListener('keydown', escape); small.removeEventListener('change', resized); foils.forEach(f => f.stop()); } };
 }

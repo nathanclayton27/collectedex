@@ -1,11 +1,13 @@
 // Nine pockets: makes pages ahead and writes them to site/games/pockets.json. Needs a finished build, for the list of cards.
 //   node build/games-pockets-make.js <folder of a build> <weeks> <folder for the pages> [levels]      makes the pages (nice -n 19 …), about two hours for a year. With "1,2" behind it only those of these levels, so several can run side by side; with 0 it only puts together what's there
 //   node build/games-pockets-make.js <folder of a build> show       every page in a line, the way thrown.txt wants it
-//   node build/games-pockets-make.js <folder of a build> check        looks through the pages there are, with the cards of today
+//   node build/games-pockets-make.js <folder of a build> check        looks through the pages there are and their examples, with the cards of today
+//   node build/games-pockets-make.js <folder of a build> examples     keeps the examples of a build with the pages, so they stay the same (build/games-pockets-examples.js)
 // What makes a page good is written down in docs/GAMES-POCKETS.md; faults() below is the same as a program.
 import fs from 'node:fs';
 import path from 'node:path';
-import { AGE, fits, goal, isAll, ONE, open, read, readMoves, REGION, ERA, rel, TEXT, WORDS, words } from '../web/games/pockets-rules.js';
+import { AGE, fits, goal, isAll, ONE, open, read, readMoves, REGION, ERA, rel, test, TEXT, WORDS, words } from '../web/games/pockets-rules.js';
+import { holds } from './games-pockets-examples.js';
 import { dice, measure } from './games-pockets-play.js';
 
 const FILE = path.join(import.meta.dirname, '../site/games/pockets.json');
@@ -67,10 +69,16 @@ export function faults(P, D, { loose = false, first = false } = {}) {
   const all = P.cols.filter(isAll).map(r => r[0]); if (new Set(all).size < all.length) out.push('the same rule for two columns'); if (all.includes('all-artist') && one.some(r => r[0] === 'art')) out.push('two rules about artists'); if (all.includes('all-move') && v.some(x => x.topic === 'attack')) out.push('two rules about attacks'); if (drier(P) > 1) out.push('more than one rule that’s only a number');
   if (P.rows.some(isAll)) out.push('a row for three cards'); let odd = 0; const e = empty();
   for (let i = 0; i < 9; i++) {
-    if (first && out.length) return out; const a = P.rows[Math.floor(i / 3)], b = P.cols[i % 3], n = open(P, D, e, i), here = `pocket ${i + 1}`; if (!isAll(b)) { const x = crossing(D, ruleOf(D, a), ruleOf(D, b)); if (surprising(x)) odd++; if (x.n !== n.length) out.push(`${here}: counted twice, ${x.n} and ${n.length}`); }
+    if (first && out.length) return out; const a = P.rows[Math.floor(i / 3)], b = P.cols[i % 3], n = open(P, D, e, i), here = `pocket ${i + 1}`; if (!isAll(b)) { const x = crossing(D, ruleOf(D, a), ruleOf(D, b)); if (loose ? x.odd <= .7 : surprising(x)) odd++; if (x.n !== n.length) out.push(`${here}: counted twice, ${x.n} and ${n.length}`); }
     if (n.length < min) out.push(`${here}: only ${n.length} cards`); if (n.length > (isAll(b) ? L.first * (loose ? 1.5 : 1) : max)) out.push(`${here}: ${n.length} cards`); if (!n.some(c => c.v >= L.known - (loose ? .06 : 0))) out.push(`${here}: no well-known card`);
   }
   if (!odd) out.push('no surprising pocket'); if (first && out.length) return out; if (!solve(P, D, dice(P.rows.join().length * 31 + P.cols.join().length), loose ? 60 : 30)) out.push('can’t be filled'); if (goal(P, D).need < 2) out.push('nothing for the last card'); return out;
+}
+
+// The examples as a build gives them: is each rule true for its card, and is none of them a card that could be put in? Q: the page in the build's own file.
+export function wrongExamples(P, Q, D) {
+  const out = [], card = id => D.by.get(parseInt(id)), page = { rows: P.rows, cols: P.cols, out: new Set((Q?.out ?? []).map(card)) };
+  [...P.rows, ...P.cols].forEach((r, l) => { const c = Q?.ex?.[l]?.c.map(card) ?? []; if (!holds(page, D, l, c)) out.push(`no example for “${words(r)}”`); else for (const x of c) if (empty().some((_, i) => test(page, D, empty(), i, x).ok !== false)) out.push(`${x.n} for “${words(r)}” could be put in`); }); for (let i = 0; i < 9; i++) if (page.out.size && !open(page, D, empty(), i, 3).length) out.push(`pocket ${i + 1}: nothing fits next to the examples`); return out;
 }
 
 // For a level: which rules can be crossed with which, and the pairs that hardly ever meet.
@@ -168,7 +176,9 @@ export function plan(pages, weeks, first = [], roll = dice(29)) {
 
 if (process.argv[1] === import.meta.filename) {
   const [dir, what] = process.argv.slice(2), D = load(dir);
-  if (what === 'check') { const { days } = JSON.parse(fs.readFileSync(FILE, 'utf8')); let bad = 0; days.forEach((P, i) => { const l = faults(P, D, { loose: true }); if (l.length) { bad++; console.log(i, l.join('; ')); } }); console.log(`${days.length} pages, ${bad} with something wrong`); process.exit(bad ? 1 : 0); }
+  const made = n => fs.readdirSync(path.join(dir, 'data/games/nine-pockets')).filter(f => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b)).flatMap(f => JSON.parse(fs.readFileSync(path.join(dir, 'data/games/nine-pockets', f), 'utf8')).days)[n];
+  if (what === 'check') { const { days } = JSON.parse(fs.readFileSync(FILE, 'utf8')); let bad = 0; days.forEach((P, i) => { const l = [...faults(P, D, { loose: true }), ...wrongExamples(P, made(i), D)]; if (l.length) { bad++; console.log(i, l.join('; ')); } }); console.log(`${days.length} pages, ${bad} with something wrong`); process.exit(bad ? 1 : 0); }
+  if (what === 'examples') { const { days } = JSON.parse(fs.readFileSync(FILE, 'utf8')); fs.writeFileSync(FILE, `{"days":[\n${days.map((P, i) => JSON.stringify({ ...P, ex: made(i).ex.map(x => x?.c.map(id => parseInt(id)) ?? []) })).join(',\n')}\n]}\n`); console.log(`${days.length} pages have their examples`); process.exit(); }
   if (what === 'show') { JSON.parse(fs.readFileSync(FILE, 'utf8')).days.forEach((P, i) => console.log(i + 1, LEVELS[P.level].name, P.par, nameOf(P))); process.exit(); }
   const folder = process.argv[4] ?? 'pockets-pages', levels = process.argv[5]?.split(',').map(Number); if (levels?.[0] !== 0) many(D, +what || 40, folder, levels ?? ALLOF); if (!levels || levels[0] === 0) finish(D, +what || 40, folder);
 }

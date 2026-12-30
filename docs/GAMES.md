@@ -10,7 +10,7 @@
 | `web/games.html`, `web/games.js`, `web/games/doors.js` | The list and its moving pictures. Their cards are in `site/games/doors.json`. |
 | `web/games/page.html`, `web/games/frame.js` | The page around a game: X, name, "Earlier days", "How it works", result, Share, record. |
 | `web/games/record.js` | What's saved: one entry in the browser, `binder-games`. |
-| `web/games/<file>.js` and `.css` | The game itself: `cent` is "Not a cent over", `pockets` is "Nine pockets" ([GAMES-POCKETS.md](GAMES-POCKETS.md)). |
+| `web/games/<file>.js` and `.css` | The game itself: `cent` is "Not a cent over", `pockets` is "Nine pockets" ([GAMES-POCKETS.md](GAMES-POCKETS.md)), `lights` is "Lights off", `hop` is "From card to card". |
 | `site/games/<file>.json` | Its days: `{ "days": [ … ] }`, one entry a day, the first one for November 24, 2026. |
 | `build/games.js`, `build/games-*.js` | Puts the days into files of one week each, with the cards they need. |
 
@@ -27,6 +27,7 @@ It exports `how` (HTML for "How it works"), `score(points)` (how the best result
 - `kept` and `keep(state, result)`: the game as it stands, so a reload or Back loses nothing. With the last move give the result as well (the same as for `done`): then it counts even if the page is left before `done`
 - `done({ points, tries, won, title, text, line, row, into })`: the first result of a day counts. `row` (signs, one or more lines) and `line` (one short line) go into the shared text and never give the answer away. The text starts with the game’s `sign` and the number, ends with the address of that day (`#36`), and is copied at once. A link to a game shows its picture `web/icons/games/<slug>.jpg`, 1200×630
 - `say(text)` for a notice, `tell(text)` for screen readers only
+- `over(what)` opens a window over the game, with an entry in the browser's history. What's in it comes from the game: `start()` also gives back `over(what)` → `{ name, body }`, and `shut()` for when it closes
 
 ## "Not a cent over" and its prices
 
@@ -52,3 +53,21 @@ It draws with the site's own foil (`web/games/foils-gl.js`, from the patterns in
 - `foil`: for the name at the end
 
 `build/games-light.js` adds the foils with their names and years, and the names to answer with. A new foil or outline can't break a day: `test/games-light.test.js` checks every entry.
+
+## "From card to card"
+
+The first and the last card are given, twelve lie on the table, and four or five of those lead from one to the other. Two neighbors share the artist, the set or the Pokémon. A check uncovers the cards that are laid down and says which links are right. The fourth one ends it.
+
+In a wide window the way goes right for artist and set and down for the Pokémon, and the table is beside it. On a phone the way is two rows of four, the second one from right to left, and all cards are cut off below: that's where artist and set are printed. From mid 2003 to early 2007 the artist stood under the picture, so that spot is blurred until the card has been checked.
+
+`site/games/hop.json`, one entry a day:
+
+- `k`: what each two neighbors share. `a` the artist, `s` the set, `p` the Pokémon, `x` the artist or the set (from Friday on)
+- `cards`: fourteen ids, the first and the last card outside, the table between them. `by`, `set` and `p`: artist, set and Pokémon of each. They're kept with the day, so a correction in the catalog can't break it
+- `way`: which cards lead there, in order
+
+What makes a day fair is in `faults()` in `build/games-hop-make.js`, and `test/games-hop.test.js` checks every day with it: exactly one way holds, two neighbors share one thing only, and no two cards show the same Pokémon by the same artist. The seven or eight other cards are true dead ends: they fit after the first card or before the last one, and then nothing goes on.
+
+An artist is only asked for if the hand can be recognized: `site/games/hop-artists.json` has a mark for each (3 at a glance, 2 with a good look), what the pictures look like, and the years in which they do. An artist is only believed if a second list of cards says the same.
+
+More days: `node build/games-hop-make.js 350 dist <folder>`, with a copy of [github.com/PokemonTCG/pokemon-tcg-data](https://github.com/PokemonTCG/pokemon-tcg-data) as the folder. The days that are there stay as they are. To make single days again, name them at the end: `3,17`, with `SEED=2` before the command. Then look at them: the program can't see whether two pictures look alike.

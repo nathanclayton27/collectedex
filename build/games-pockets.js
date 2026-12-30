@@ -5,7 +5,8 @@ import path from 'node:path';
 import { buildCollections } from './collections.js';
 import { foilRooms } from './foilrooms.js';
 import { ERAS } from './tags.js';
-import { TEXT } from '../web/games/pockets-rules.js';
+import { read as readCards, readMoves, TEXT } from '../web/games/pockets-rules.js';
+import { examples, holds, outOf, said } from './games-pockets-examples.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const LETTER = { Grass: 'G', Fire: 'R', Water: 'W', Lightning: 'L', Psychic: 'P', Fighting: 'F', Darkness: 'D', Metal: 'M', Colorless: 'C', Dragon: 'N', Fairy: 'Y' };
@@ -70,6 +71,20 @@ export function table({ pockets, facts, species, sets, moves = read('site/games/
   Object.assign(out, { names: [...N.m.keys()], who: [...N.m.keys()].map(n => { const l = who.get(n); return l.length === 1 ? l[0] : l.length ? l : 0; }), artists: [...A.m.keys()], pics: [...P.m.keys()], sets: [...S].map(([name, [, d]]) => [curly(name), d, eraOf.get(name) ?? '']), eras: ERAS.map(e => [e.from, e.slug]), dex: Object.fromEntries(species.map(s => [s.id, [s.from ?? 0, s.line]])) });
   // The attacks in the order of the cards, the most common ones with the shortest numbers.
   const often = new Map(); for (const c of cards) for (const m of c.moves ?? []) often.set(m, (often.get(m) ?? 0) + 1); const order = [...often].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(x => x[0]), at = new Map(order.map((m, i) => [m, i.toString(36)]));
-  return { cards: out, moves: { names: order.map(m => curly(moves.names[m])), cards: cards.map(c => !c.moves ? '' : c.moves.length ? c.moves.map(m => at.get(m)).join('.') : '-').join(' ') } };
+  return { versions: cards.map(c => c.l), cards: out, moves: { names: order.map(m => curly(moves.names[m])), cards: cards.map(c => !c.moves ? '' : c.moves.length ? c.moves.map(m => at.get(m)).join('.') : '-').join(' ') } };
 }
-export const games = { 'nine-pockets': { files: async ctx => { if (!ctx.species) { ctx.log?.('Nine pockets: no list of Pokémon, so no cards'); return {}; } const { cards, moves } = table(ctx); ctx.log?.(`Nine pockets: ${cards.n.length} cards, ${moves.names.length} attacks`); return { cards, moves }; } } };
+// Which version shows a rule about foils and stamps. The others show the card's first one.
+const shows = { ...Object.fromEntries(Object.entries(ANY).map(([k, t]) => [k, v => v.tags.includes(t)])) };
+const once = new WeakMap(), tableOf = ctx => once.get(ctx.pockets) ?? once.set(ctx.pockets, table(ctx)).get(ctx.pockets); // days() and files() ask for the same one
+// The pages with an example for each of their rules: ex: [{ c: [id, …], s, w }, …] in the order of the rules, out: ids that aren't in the game.
+function withExamples(ctx) {
+  const { cards, moves, versions } = tableOf(ctx), D = readMoves(moves, readCards(cards)), rooms = new Map(foilRooms({ pockets: ctx.pockets, rooms: read('site/foilrooms.json').rooms, kinds: read('site/foils.json').kinds }).map(r => [r.key, new Set(r.list.map(c => c.id))])); let fresh = 0;
+  const has = c => versions[c.i].some(v => v.img), first = c => versions[c.i].find(v => v.img), versionOf = (c, r) => { const room = ROOM[r[0]] && rooms.get(ROOM[r[0]]), is = room ? v => room.has(v.id) : shows[r[0]]; return (is && versions[c.i].find(v => v.img && is(v)) || first(c)).id; };
+  const flavorOf = c => versions[c.i].map(v => ctx.facts[v.gid]?.[v.pid]?.flavor).find(Boolean) ?? '', cardOf = id => D.by.get(parseInt(id)), uses = new Map();
+  const days = ctx.stored.map(({ ex: old, ...P }, day) => {
+    const kept = (old ?? []).map((l, i) => { const x = l.map(cardOf); return x.every(c => c && has(c)) && holds(P, D, i, x) ? x : null; }), all = kept.length === 6 && kept.every(Boolean); if (!all) fresh++;
+    const { ex, out } = all ? { ex: kept, out: outOf(P, D, kept) } : examples(P, D, { day, has, kept, uses }), rules = [...P.rows, ...P.cols];
+    return { ...P, ex: ex.map((l, i) => l.length ? { c: l.map(c => versionOf(c, rules[i])), ...said(rules[i], l, D, flavorOf) } : null), ...(out.length && { out: out.map(c => first(c).id) }) };
+  }); if (fresh) ctx.log?.(`Nine pockets: new examples for ${fresh} pages`); return days;
+}
+export const games = { 'nine-pockets': { days: ctx => ctx.species ? withExamples(ctx) : ctx.stored, cards: e => (e.ex ?? []).flatMap(x => x?.c ?? []), files: async ctx => { if (!ctx.species) { ctx.log?.('Nine pockets: no list of Pokémon, so no cards'); return {}; } const { cards, moves } = tableOf(ctx); ctx.log?.(`Nine pockets: ${cards.n.length} cards, ${moves.names.length} attacks`); return { cards, moves }; } } };

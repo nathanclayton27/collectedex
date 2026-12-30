@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import test from 'node:test';
 import { table, VERSIONS } from '../build/games-pockets.js'; import { deeds, matched } from '../build/games-pockets-moves.js'; import { LEVELS, plan, WEEK } from '../build/games-pockets-make.js'; import { dice, measure } from '../build/games-pockets-play.js';
 import * as R from '../web/games/pockets-rules.js'; import * as S from '../web/games/pockets-state.js';
+import { examples, holds, outOf, said } from '../build/games-pockets-examples.js';
 const root = path.join(import.meta.dirname, '..'), json = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')), sample = json('test/games-pockets.sample.json');
 const made = table({ ...sample, sets: sample.sets.map(s => ({ ...s, cards: sample.pockets.filter(c => c.set === s.name) })) }), D = R.readMoves(made.moves, R.read(made.cards)), card = (name, set) => { const l = D.all.filter(c => c.n === name && (!set || c.set === set)); assert.equal(l.length, 1, `${name} ${set ?? ''}: ${l.length}`); return l[0]; };
 
@@ -63,6 +64,16 @@ test('the search: name, set and number, in any order, and never what fits', () =
 });
 test('what’s shared says how it went and not what it was', () => { const s = S.stateOf(null, D.by); full.forEach((c, i) => { s.at[i] = i === 8 ? null : c; s.pt[i] = [1, 3, 4, 7, 8, 10, 2, 5, 0][i]; }); assert.equal(S.signsOf(s), '🟧🟧🟨\n🟨🟩🟩\n🟧🟨⬛'); });
 
+test('an example fits its rule and can’t be put in anywhere', () => {
+  const Q = { rows: [['yr', 1999], ['gx'], ['ed1']], cols: [['gen', 1], ['coin'], ['all-type']] }, { ex, out } = examples(Q, D, { day: 3 }), none = Array(9).fill(null); Q.out = new Set(out); assert.equal(ex.length, 6);
+  [...Q.rows, ...Q.cols].forEach((r, l) => { if (!ex[l].length) return; assert.ok(holds(Q, D, l, ex[l]), R.words(r)); assert.equal(ex[l].length, R.isAll(r) ? 3 : 1); for (const c of ex[l]) for (let i = 0; i < 9; i++) assert.equal(R.test(Q, D, none, i, c).ok, false, `${c.n} in ${i}`); }); assert.ok(ex.slice(0, 3).every(l => l.length), 'the rows have one');
+  const c = [...Q.out][0]; if (c) { assert.equal(R.test(Q, D, none, 0, c).free, true, 'it costs nothing to try'); assert.ok(!R.pool(Q, D, 2).includes(c)); } assert.deepEqual(outOf(Q, D, ex), out); assert.equal(holds(Q, D, 1, [D.all.find(c => c.n === 'Charizard')]), false);
+});
+test('what’s said about an example', () => {
+  const c = D.all.find(c => c.n === 'Charizard'); assert.deepEqual(said(['gen', 1], [c], D), { s: ['Number 6 in the Pokédex.'] }); assert.deepEqual(said(['ed1'], [c], D), {}); assert.deepEqual(said(['text', 'egg'], [c], D, () => 'It sleeps. When its egg hatches, it cries. It runs.'), { s: ['“When its egg hatches, it cries.”'] });
+  assert.equal(said(['all-sum', 360], [c, c, c], D).w, `${c.h} + ${c.h} + ${c.h} = ${3 * c.h}`); assert.deepEqual(said(['all-year'], [c, c, c], D), { s: ['1999', '1999', '1999'] });
+});
+
 // ── the pages of all days ──
 const { days } = json('site/games/pockets.json'), KNOWN = new Set([...Object.keys(R.ONE), ...Object.keys(R.ALL).map(k => `all-${k}`)]), key = r => r.join();
 test('at least 200 days, in whole weeks, harder towards Sunday', () => { assert.ok(days.length >= 200, `${days.length}`); assert.equal(days.length % 7, 0); days.forEach((d, i) => assert.equal(d.level, WEEK[i % 7], `day ${i}`)); assert.equal(WEEK[6], 1, 'Monday'); assert.equal(WEEK[5], 5, 'Sunday'); const par = L => days.filter(d => d.level === L).reduce((a, d, _, l) => a + d.par / l.length, 0); assert.ok([1, 2, 3, 4].every(L => par(L) > par(L + 1)), [1, 2, 3, 4, 5].map(par).join()); });
@@ -81,4 +92,12 @@ test('what an attack does, read from its words', () => {
 test('a card is only taken for the same one with the same number, name and set', () => {
   const ours = [{ pid: 1, name: 'Charizard', no: '4/102', set: 'Base Set', hp: 120, artist: 'Mitsuhiro Arita', d: 199901 }, { pid: 2, name: 'Clefairy', no: '5/102', set: 'Base Set', hp: 40, artist: 'Ken Sugimori', d: 199901 }], theirs = [{ s: 'base1', number: '4', name: 'Charizard', hp: '120', artist: 'Mitsuhiro Arita' }, { s: 'base1', number: '5', name: 'Clefairy', hp: '40', artist: 'Ken Sugimori' }, { s: 'x', number: '5', name: 'Clefable', hp: '40', artist: 'Ken Sugimori' }], m = matched(ours, theirs);
   assert.equal(m.get(1), theirs[0]); assert.equal(m.get(2), theirs[1]); assert.equal(matched([{ ...ours[0], name: 'Blastoise' }], theirs).size, 0);
+});
+test('the reason is true for the card: an EX of 2014 isn’t “no ex”', () => {
+  const D = { first: new Map(), dex: { 265: [0, 265], 266: [265, 265], 269: [268, 265] } }, card = (n, y, more) => ({ n, y, mon: true, sp: [6], t: 'R', no: '1/100', k: 0, set: 'X', ...more }), say = (k, c, v) => R.ONE[k].why(c, v, D);
+  assert.equal(say('exs', card('Charizard EX', 2014)), 'It’s from 2014.'); assert.equal(say('exs', card('Charizard ex', 2023)), 'It’s from 2023.'); assert.equal(say('exs', card('Charizard', 1999)), 'It’s no ex.');
+  assert.equal(say('EX', card('Charizard ex', 2004)), 'It’s one with a small ex, from 2004.'); assert.equal(say('EX', card('Charizard', 1999)), 'It’s no EX.'); assert.equal(say('ir', card('Charizard ex', 2023, { sir: true })), 'It’s a special illustration rare.'); assert.equal(say('sir', card('Charmander', 2023, { ir: true })), 'It’s an illustration rare, but not a special one.');
+  assert.equal(say('legendary', card('Mew', 2000, { mythical: true })), 'It’s Mythical, not Legendary.'); assert.equal(say('gen', card('Alolan Raichu', 2017, { sp: [26], reg: true }), 7), 'It’s number 26 in the Pokédex, so it counts for Kanto.'); assert.equal(say('gen', card('Raichu', 1999, { sp: [26] }), 7), 'It’s from Kanto.');
+  assert.equal(say('sec', card('Pikachu', 2022, { no: 'TG05/TG30', tot: null })), 'TG05/TG30 is within the set.'); assert.equal(say('dexno', card('Pikachu', 2022, { no: '' })), 'It has no number.'); assert.equal(R.fits(card('X', 2022, { no: 'TG30/TG30', num: 30, tot: null }), ['last'], D), true); assert.equal(R.fits(card('X', 1999, { no: '102/102', num: 102, tot: 102 }), ['last'], D), true); assert.equal(R.fits(card('X', 1999, { no: '10/102', num: 10, tot: 102 }), ['last'], D), false); assert.equal(R.fits(card('X', 1999, { no: 'SWSH050', num: 50, tot: null }), ['last'], D), false);
+  assert.equal(R.ALL.type.why(card('Rayquaza δ', 2006, { t: 'WM' }), [card('Squirtle', 1999, { t: 'W' })]), 'It’s Water and Metal, and the column is Water now.'); const p = [null, card('Silcoon', 2003, { sp: [266], k: 1 }), null]; p.at = 2; assert.equal(R.ALL.line.why(card('Dustox', 2003, { sp: [269], k: 2 }), [p[1]], null, p, D), 'It’s the right family, but they don’t evolve into each other.');
 });

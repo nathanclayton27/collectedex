@@ -3,6 +3,7 @@ import { calm, esc, picture, play, usd } from '../app/base.js';
 import { lazy, style } from '../get.js';
 import { getJson } from '../pages.js';
 import { address, marked } from '../pictures.js';
+import { SIGN } from './hopsigns.js';
 
 const ready = Promise.all([getJson('data/games/doors.json'), style(new URL('./doors.css', import.meta.url))]), OUT = 'cubic-bezier(.16,.9,.24,1)';
 const shine = () => lazy(() => import('./foil.js')), data = () => lazy(() => import('../app/data.js'));
@@ -36,6 +37,14 @@ const SHOW = {
     for (;;) {
       let now = 0; for (const [k, c] of cards.entries()) { c.style.opacity = 1; play(c, [{ transform: 'translateY(130%) rotate(9deg)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: OUT, fill: 'none' }); await pause(el, 420); const from = now, to = now += cents[k], t0 = performance.now(); await new Promise(done => { const step = t => { const p = Math.min(1, Math.max(0, (t - t0) / 620)); set(from + (to - from) * (1 - (1 - p) ** 2.4)); p < 1 ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); }); await pause(el, 420); }
       await pause(el, 2600); cards.forEach((c, i) => play(c, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-30%)' }], { duration: 300, delay: i * 50, fill: 'forwards' }).finished.then(a => { c.style.opacity = 0; a.cancel(); }, () => {})); await pause(el, 700); set(0); await pause(el, 700);
+    }
+  },
+  // A row of cards that grows, and what each two of them share
+  async 'from-card-to-card'(el, list) {
+    el.innerHTML = '<div class="chain"><div></div></div>'; const box = el.querySelector('.chain>div'), cards = await all(list), ties = ['p', 's', 'a', 'p'].map(k => { const t = document.createElement('i'); t.innerHTML = SIGN[k]; return t; }); cards.forEach((c, i) => box.append(...i ? [ties[i - 1], c] : [c])); const at = k => { box.style.transform = `translateX(calc(var(--step)*${-k}))`; }; if (calm.matches) return; cards.forEach(c => { c.style.opacity = 0; }); ties.forEach(t => { t.style.opacity = 0; });
+    for (;;) {
+      for (const [k, c] of cards.entries()) { at(Math.max(0, k - 1)); await pause(el, k ? 260 : 0); c.style.opacity = 1; play(c, [{ transform: 'translate(40%,110%) rotate(12deg)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: OUT, fill: 'none' }); await pause(el, 460); if (k) { ties[k - 1].style.opacity = 1; play(ties[k - 1], [{ scale: 0 }, { scale: 1.45, offset: .55 }, { scale: 1 }], { duration: 380, fill: 'none' }); } await pause(el, 900); }
+      await pause(el, 1700); const all = [...cards, ...ties]; await Promise.all(all.map(c => play(c, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'none' }).finished.then(() => { c.style.opacity = 0; }, () => {}))); at(0); await pause(el, 700);
     }
   },
 };

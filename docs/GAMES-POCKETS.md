@@ -9,11 +9,12 @@ A page of nine pockets with a rule for every row and every column. How the games
 | `web/games/pockets.js`, `pockets.css` | The screen. |
 | `web/games/pockets-rules.js` | Every rule: its words, what fits, why something doesn't, the points. The build uses the same file. |
 | `web/games/pockets-state.js` | What's saved of a page, the signs to share, the search. |
-| `site/games/pockets.json` | The pages, one a day: level, par, three rules for the rows, three for the columns. No cards, so a new set only adds answers. |
+| `site/games/pockets.json` | The pages, one a day: level, par, three rules for the rows, three for the columns, an example for each. No answers, so a new set only adds some. |
 | `site/games/pockets-moves.json` | The attacks of every card and what they do. |
 | `build/games-pockets.js` | Makes `cards.json` and `moves.json` with every build: all cards with what the rules ask for. |
 | `build/games-pockets-moves.js` | Makes `site/games/pockets-moves.json` from the open card list. By hand, after a few new sets. |
 | `build/games-pockets-make.js` | Makes pages and checks them. By hand. |
+| `build/games-pockets-examples.js` | Finds the examples: what a rule looks like on a card that isn't an answer. |
 | `build/games-pockets-play.js` | Three made-up players who show how hard a page is. |
 | `test/games-pockets.test.js` | Every rule on cards that were looked up by hand, and the pages of all days. |
 
@@ -25,6 +26,15 @@ Attacks come from [pokemon-tcg-data](https://github.com/PokemonTCG/pokemon-tcg-d
 
 ```
 node build/games-pockets-moves.js <folder of the list> <folder of a build>
+```
+
+## The examples
+
+A tap on a rule shows what it means and a card it's true for, three for a column about three cards. None of them can be put in on that page. If one could be, it's taken out of the page (`out`). They're kept with the pages by the number of the card. A build looks for others where one doesn't fit any more or is missing, so new pages get theirs by themselves. After that:
+
+```
+node build/games-pockets-make.js <folder of a build> examples
+node build/games-pockets-make.js <folder of a build> check
 ```
 
 ## What makes a page good

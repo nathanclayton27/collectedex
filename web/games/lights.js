@@ -46,7 +46,7 @@ export function start(stage, env) {
     input.blur(); s.over = true; await known; if (stopped) return; stage.classList.add('l-over'); env.backdrop?.(card); const name = nameOf(mon) || card.name, n = s.tries.length, { title } = result(); end.hidden = false;
     end.innerHTML = `<h2 tabindex="-1">${esc(title)}</h2><p class="l-how">${s.won ? `${['', 'First', 'Second', 'Third', 'Fourth', 'Fifth'][n]} try` : 'Not found'}</p><p class="l-what">${card.name === name ? '' : `<b>${esc(card.name)}</b><br>`}${esc(card.set)} ${esc(card.no)}, ${Math.floor(card.d / 100)}${foil ? `<br>Foil: <a href="foils#${esc(P.foil)}">${esc(foil.n)}</a>` : ''}</p><div class="l-acts"></div>`;
     board.setAttribute('aria-label', `${card.name}, ${card.set}, in full light`); if (!again) { play(end, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 500, fill: 'backwards' }); } layout();
-    env.done({ ...result(), into: end.querySelector('.l-acts') });
+    await env.done({ ...result(), into: end.querySelector('.l-acts') }); layout();
   }
 
   // ── where the card is ── In the dark one looks at its upper part, as large as there's room. While someone types on a phone it makes room for the keyboard. In the end it's all there.
@@ -54,7 +54,7 @@ export function start(stage, env) {
   const LOW = card.area.kind === 'full' ? .66 : Math.min(.66, card.area.box[3] + .075); let view = null, room = 0, above = 62;
   function layout() {
     if (stopped) return; const phone = PHONE.matches, w = board.clientWidth, free = phone ? 0 : board.clientHeight; if (!w) return; if (!typing) above = clamp(board.getBoundingClientRect().top, 0, 160); const near = LOW * K, slim = stage.clientWidth < 720, last = slim ? 330 : 440; let wide, tall, cut = near;
-    if (phone) { const whole = Math.min(w, (stage.clientHeight * .62) / K, last); if (s.over) { wide = whole; tall = whole * K; } else { const spare = typing ? seenHigh() - above - 12 - 46 - 10 - 56 - most() * 46 - 18 : stage.clientHeight - SIDE; tall = clamp(spare, 96, w * (slim ? K : near)); wide = Math.min(w, tall / near); cut = tall / wide; } board.style.height = `${Math.round(tall)}px`; }
+    if (phone) { if (s.over) { const e = end.querySelector('.l-acts'), below = end.offsetHeight + (e?.childElementCount ? 0 : 114), whole = Math.min(w, Math.max(200, (innerHeight - above - below - 28) / K), last); wide = whole; tall = whole * K; } else { const spare = typing ? seenHigh() - above - 12 - 46 - 10 - 56 - most() * 46 - 18 : stage.clientHeight - SIDE; tall = clamp(spare, 96, w * (slim ? K : near)); wide = Math.min(w, tall / near); cut = tall / wide; } board.style.height = `${Math.round(tall)}px`; }
     else { wide = s.over ? Math.min(w, free / K, 560) : Math.min(w, free / near, 760); tall = s.over ? wide * K : wide * near; }
     room = phone ? Math.max(room, Math.ceil(tall), Math.ceil(Math.min(w, last) * K)) : free; const to = { wide, left: (w - wide) / 2, top: phone ? 0 : (free - tall) / 2, cut: s.over ? K * 1.02 : cut };
     if (W !== w || H !== room) { W = w; H = room; canvas.style.height = `${H}px`; } if (!view || calm) view = { ...to }; view.to = to; drawn = '';

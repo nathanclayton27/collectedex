@@ -31,7 +31,7 @@ function envOf(m, n, puzzle, by) {
     picture, image: (c, size) => { const src = c && (size === 'large' ? c.big : c.img); return src ? load(src) : Promise.resolve(null); }, foil: (el, c) => { const f = lazyFoil(el, c); foils.push(f); return f; }, backdrop, file: name => getJson(`data/games/${game.slug}/${name}.json`),
     keep(state, result) { if (!on()) return; change(all => withState(all, game.slug, n, state)); if (result) enter(result); }, // result: with the last move, so it counts whatever happens to the page before done()
     async done(result) { if (!on()) return; enter(result); const first = fresh; fresh = false; await show(m, n, result, first); },
-    say, tell,
+    say, tell, over: what => panel(what), // a window of the game's own over it: over(what) of what start() gives back says what's in it
   };
   const enter = result => { if (n in (mine()?.r ?? {})) return; fresh = true; change(all => withResult(all, game.slug, n, result, today())); };
   run = null; const stop = () => foils.forEach(f => f.stop()); (envOf.last?.()); envOf.last = stop; return env;
@@ -62,11 +62,11 @@ const nextOne = () => { const all = saved(), now = today(); return GAMES.find(g 
 // The newest round before this one that hasn't been played, else the newest of all: there are five weeks of them from the start.
 const earlier = n => { const r = mine()?.r ?? {}; for (const from of [Math.min(n, today()), today()]) for (let d = from - 1; d >= 0; d--) if (!(d in r) && d !== n) return d; return null; };
 async function show(m, n, r, first) {
-  clearEnd(); const g = mine(), { played, best, row } = record(g, today()), id = turn, sheet = !r.into; if (!there.length) there = Object.keys(await getJson('data/games/days.json').catch(() => ({}))); if (id !== turn) return; const game2 = nextOne(), old = earlier(n), next = n === today() || old === null ? game2 : null, late = next ? null : old;
+  clearEnd(); const g = mine(), { played, best, row } = record(g, today()), id = turn, sheet = !r.into; if (!there.length) there = Object.keys(await getJson('data/games/days.json').catch(() => ({}))); if (id !== turn) return; const game2 = nextOne(), old = earlier(n), next = n === today() || old === null ? game2 : null, before = old === null ? '' : `<button type="button" class="soft" data-do="earlier" data-to="${old}">An earlier one</button>`;
   const el = end = document.createElement('section'); el.className = sheet ? 'g-end g-sheet' : 'g-end'; el.setAttribute('aria-label', 'Result');
   el.innerHTML = `${sheet ? `<button type="button" class="x" data-do="shut" aria-label="Close"></button><h2 tabindex="-1">${esc(r.title)}</h2>${r.text ? `<p>${esc(r.text)}</p>` : ''}` : ''}
-    <div class="acts"><button type="button" class="big" data-do="share">Share</button>${next ? `<a class="soft" href="games/${next.slug}">Next: ${esc(next.name)}</a>` : late !== null ? `<button type="button" class="soft" data-do="earlier" data-to="${late}">An earlier one</button>` : ''}</div>
-    <dl><div><dt>Played</dt><dd>${nf(played)}</dd></div><div><dt>Best</dt><dd>${esc(m.score ? m.score(best) : nf(best))}</dd></div><div><dt>Days in a row</dt><dd>${nf(row)}</dd></div></dl>`;
+    <div class="acts"><button type="button" class="big" data-do="share">Share</button>${next ? `<a class="soft" href="games/${next.slug}">Next: ${esc(next.name)}</a>` : ''}${next ? '' : before}</div>
+    <div class="tally"><dl><div><dt>Played</dt><dd>${nf(played)}</dd></div><div><dt>Best</dt><dd>${esc(m.score ? m.score(best) : nf(best))}</dd></div><div><dt>Days in a row</dt><dd>${nf(row)}</dd></div></dl>${next ? before : ''}</div>`;
   el.words = wordsOf(n, r); el.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; if (b.dataset.do === 'share') share(b, el.words); else if (b.dataset.do === 'earlier') go(+b.dataset.to); else { el.classList.toggle('down'); b.setAttribute('aria-label', el.classList.contains('down') ? 'Show the result' : 'Close'); } });
   (r.into ?? document.body).append(el); if (sheet) { play(el, [{ transform: 'translate(-50%,110%)' }, { transform: 'translate(-50%,0)' }], { duration: first ? 460 : 0, delay: first ? 500 : 0 }); if (first) $('h2', el).focus({ preventScroll: true }); }
 }
@@ -76,16 +76,17 @@ async function share(b, text) {
   const ok = await copyText(text); b.textContent = ok ? 'Copied' : 'It didn’t work'; tell(b.textContent); setTimeout(() => { b.textContent = 'Share'; }, 2000);
 }
 
-// ── what opens over the game: how it works, and earlier days ── Each with an entry in the browser's history, so Back closes it.
+// ── what opens over the game: how it works, earlier days, and what a game has to say itself ── Each with an entry in the browser's history, so Back closes it.
 const dlg = document.createElement('dialog'); dlg.className = 'g-panel'; dlg.setAttribute('aria-labelledby', 'over-name'); document.body.append(dlg); let from = null, month = null;
 async function panel(what, back) {
-  const m = await loadAll(); if (dlg.open) return; const at = turn; if (!back) history.pushState({ ...history.state, over: what }, ''); dlg.dataset.what = what; from = what === 'how' ? bHow : bDays; from.setAttribute('aria-expanded', true);
+  const m = await loadAll(); if (dlg.open) return; const at = turn, own = /^(how|days)$/.test(what) ? null : run?.over?.(what); if (own === undefined) return; if (!back) history.pushState({ ...history.state, over: what }, ''); dlg.dataset.what = what; from = { how: bHow, days: bDays }[what] ?? null; from?.setAttribute('aria-expanded', true);
   if (what === 'how') dlg.innerHTML = `<button type="button" class="x" data-shut aria-label="Close"></button><h2 id="over-name">How it works</h2><div class="rules">${m.how}</div><button type="button" class="big" data-shut>Play</button>`;
-  else { month = null; dlg.innerHTML = '<button type="button" class="x" data-shut aria-label="Close"></button><h2 id="over-name">Earlier days</h2><div class="cal"></div>'; calendar(); }
+  else if (what === 'days') { month = null; dlg.innerHTML = '<button type="button" class="x" data-shut aria-label="Close"></button><h2 id="over-name">Earlier days</h2><div class="cal"></div>'; calendar(); }
+  else { dlg.innerHTML = `<button type="button" class="x" data-shut aria-label="Close"></button><h2 id="over-name">${esc(own.name)}</h2>`; dlg.append(own.body); }
   if (at !== turn) return; dlg.showModal(); play(dlg, [{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 240 }); (what === 'how' ? $('.big', dlg) : $('[aria-current]', dlg) ?? $('.x', dlg)).focus({ preventScroll: true });
 }
 const shut = () => { if (history.state?.over) history.back(); else dlg.close(); };
-dlg.addEventListener('close', () => { from?.setAttribute('aria-expanded', false); if (dlg.dataset.what === 'how' && !mine()?.h) change(all => withRead(all, game.slug)); if (history.state?.over) history.back(); });
+dlg.addEventListener('close', () => { from?.setAttribute('aria-expanded', false); run?.shut?.(); if (dlg.dataset.what === 'how' && !mine()?.h) change(all => withRead(all, game.slug)); if (history.state?.over) history.back(); });
 dlg.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === dlg || b?.matches('[data-shut]')) return shut(); if (b?.dataset.go) { month = +b.dataset.go; calendar(); $(`[data-go="${b.dataset.go}"]`, dlg)?.focus(); } else if (b?.dataset.day) go(+b.dataset.day); });
 dlg.addEventListener('keydown', e => { const b = e.target.closest('[data-day]'), by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!b || !by) return; e.preventDefault(); const n = +b.dataset.day + by; if (n < 0 || n > today()) return; const d = dateOf(n), k = d.getUTCFullYear() * 12 + d.getUTCMonth(); if (k !== month) { month = k; calendar(); } $(`[data-day="${n}"]`, dlg).focus(); });
 // A month at a time. The only place with dates.
