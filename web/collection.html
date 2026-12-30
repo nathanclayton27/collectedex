@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="web/shelf.css">
 <link rel="stylesheet" href="web/places.css">
 <link rel="stylesheet" href="web/bento.css">
+<link rel="stylesheet" href="web/buy.css">
 <script>
 // Every part of this page is a page of its own (bento.js). Which one the address asks for is known before anything is drawn.
 window.roomOf = function (hash) { var id = hash.slice(1); return id === 'series' ? 'worth' : id === 'showing' ? 'show' : /^(leave|account)$/.test(id) ? 'settings' : /^(worth|numbers|near|shelf|wished|spare|show|settings|share|bring|safe)$/.test(id) ? id : 'home'; };
@@ -123,7 +124,7 @@ try { var day = new Date(), many = JSON.parse(localStorage.getItem('binder-have'
  <section id="wished" class="card" hidden>
   <h2>Wish list</h2>
   <p class="sub" id="wishes"></p>
-  <div id="want"></div>
+  <div id="want"></div><i id="wantmore" aria-hidden="true"></i>
   <p class="under"><a class="big" href="./?wish=all">View as a binder</a><button type="button" class="big plain" data-to="share" data-list="wish">Share</button><button type="button" class="big plain" id="text">Copy as text</button><a class="big plain" href="want">For card shows</a></p>
   <p class="under find"><a class="big" href="./">Find a binder</a></p>
  </section>
@@ -198,7 +199,8 @@ try { var day = new Date(), many = JSON.parse(localStorage.getItem('binder-have'
 </dialog>
 {{{again}}}
 <!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
-<!--end--><script type="module" src="web/collection.js"></script>
+<!--end--><script type="application/json" id="own">{{{settings}}}</script>
+<script type="module" src="web/collection.js"></script>
 <script type="module" src="web/yeardoor.js"></script>
 <script type="module" src="web/places.js"></script>
 {{{visits}}}

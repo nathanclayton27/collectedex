@@ -14,7 +14,7 @@ import { watcher } from './scan/rules.js';
 
 const svg = (d, n = 24, w = 1.9) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const X = svg('M5 5l14 14M19 5L5 19', 24), LESS = svg('M6 12h12', 20, 2.2), MORE = svg('M6 12h12M12 6v12', 20, 2.2), BIN = svg('M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7M10.5 10.500v5.500M13.5 10.500v5.5', 20, 1.7);
-const HTML = `<div class="sc-cam"><div class="sc-view"><video playsinline muted disablepictureinpicture disableremoteplayback></video><canvas></canvas><svg class="sc-mark" aria-hidden="true"><path/><path/><path/></svg></div><i class="sc-frame" aria-hidden="true"></i></div>
+const HTML = `<div class="sc-cam"><div class="sc-view"><video playsinline muted autoplay disablepictureinpicture disableremoteplayback></video><canvas></canvas><svg class="sc-mark" aria-hidden="true"><path/><path/><path/></svg></div><i class="sc-frame" aria-hidden="true"></i></div>
 <p class="sc-why" hidden></p>
 <button type="button" class="sc-white" data-do="start" hidden>Start the camera</button><div class="sc-foot"><button type="button" class="sc-white" data-do="shoot" hidden></button><div class="sc-panel" hidden></div></div>
 <button type="button" class="sc-pill" data-do="list" hidden></button>
@@ -48,6 +48,8 @@ function add(i) {
   rows.unshift(r); keep(); last = r; asking = told = undone = null; hint = ''; fill(r); draw(); navigator.vibrate?.(30); say(`${r.name}, ${r.set}${r.n > 1 ? `, ${r.n} copies` : ''}`);
   play($('.sc-panel').firstChild, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 340 }); play($('.sc-pill'), [{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.3,.4,1)' });
 }
+// By hand, for a stack of the same card: the camera can't tell a second copy from the first one that still lies there
+function more() { if (!last || last.n >= MANY) return; last.n++; keep(); draw(); navigator.vibrate?.(15); $('.sc-more')?.focus({ preventScroll: true }); say(`${last.name}, ${last.n} copies`); play($('.sc-one b i'), [{ opacity: .3, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220 }); play($('.sc-pill'), [{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], { duration: 320 }); }
 function take(r, n) { if (n > 0) r.n = Math.min(MANY, n); else { rows = rows.filter(x => x !== r); if (last === r) { last = null; rules?.forget(); } } keep(); draw(); }
 function version(r, c) { r.c = c; r.id = c.id; const same = rows.find(x => x !== r && x.id === c.id); if (same) { r.n = Math.min(MANY, r.n + same.n); rows = rows.filter(x => x !== same); if (last === same) last = r; } keep(); draw(); }
 // Into the collection, the way cards come in by their number.
@@ -65,7 +67,7 @@ function draw() {
   const n = count(), pill = $('.sc-pill'), panel = $('.sc-panel'), live = mode === 'live', { esc } = api; pill.hidden = !n || view !== 'camera'; if (pill.textContent !== some(n)) pill.textContent = some(n); box.classList.toggle('asks', !!asking);
   const words = t => `<p class="sc-words">${esc(t)}</p>`, html = asking ? question() : told ? `<p class="sc-words">${esc(told)}${undone ? ' <button type="button" class="sc-link" data-do="undo">Undo</button>' : ''}</p>`
     : failed ? `<p class="sc-words">${esc(lost('This didn’t load.'))} <button type="button" class="sc-link" data-do="again">Try again</button></p>` : /wait|late/.test(mode) && !last ? '' : !engine ? words(`Loading ${Math.round(part * 100)} %`) : hint ? words(hint)
-    : last ? `<button type="button" class="sc-one" data-do="list">${img(pictureOf(last))}<span><b>${esc(last.name)}${last.n > 1 ? ` ×${last.n}` : ''}</b><small>${where(last)}</small></span><em>${money(last)}</em></button>` : live ? words('Hold up a card') : '';
+    : last ? `<button type="button" class="sc-one" data-do="list">${img(pictureOf(last))}<b><span>${esc(last.name)}</span>${last.n > 1 ? `<i> ×${last.n}</i>` : ''}</b><small><span>${esc(last.set)}</span>${last.no ? `<i> · ${esc(last.no)}</i>` : ''}</small><em>${money(last)}</em></button><button type="button" class="sc-more" data-do="more" aria-label="One more ${esc(last.name)}">+1</button>` : live ? words('Hold up a card') : '';
   panel.hidden = !html; put(panel, html); if (view === 'list') drawList(); if (view === 'leave') drawLeave(); if (box.open && !box.contains(document.activeElement)) box.focus({ preventScroll: true }); // what had it is gone; keys must not get to the page under this
 }
 // Which one? Cards of one name are told apart by their sets.
@@ -96,20 +98,24 @@ function to(v) {
 }
 
 // ── the camera ──
-const live = () => !!navigator.mediaDevices?.getUserMedia, as = m => { mode = box.dataset.mode = m; }; let mode = 'wait', stream = null, turn = 0, frame = null, busy = false, quad = null, empty = 0, zoom = 0, awake = null; // mode: wait for the camera, late when it takes long, live, off, or photo. quad: the card's corners on the screen
+const live = () => !!navigator.mediaDevices?.getUserMedia, as = m => { mode = box.dataset.mode = m; }; let mode = 'wait', stream = null, turn = 0, frame = null, busy = false, quad = null, empty = 0, zoom = 0, awake = null, asked = 0, shown = false; // mode: wait for the camera, late when it takes long, live, off, or photo. quad: the card's corners on the screen. asked: questions the browser hasn't answered yet. shown: the first picture is there
 // again: pressed while the browser hasn't answered yet. Some never show their question the first time (Firefox, opened from another app), so whichever is answered first counts, and what comes after it is switched off.
 async function start(again) {
-  if (!again) { turn++; stop(); as('wait'); quiet(); draw(); if (!live()) return off(''); } const me = turn, late = setTimeout(() => { if (me === turn && !stream && mode === 'wait') { as('late'); $('[data-do=start]').hidden = false; words('Waiting for the camera'); } }, 2500);
-  let s; try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); } catch (e) { console.warn(e); if (me === turn && view && !stream) off(WHY[e.name] ?? 'No camera here'); return; } finally { clearTimeout(late); }
-  if (me !== turn || stream || !view || view === 'leave' || document.hidden) { for (const t of s.getTracks()) t.stop(); return; } // closed while the browser was still asking, or a photo came first
-  stream = s; quiet(); const video = $('video'), [t] = s.getVideoTracks(), began = Date.now(), set = t.getSettings?.() ?? {}; t.addEventListener('ended', () => { if (stream !== s) return; if (Date.now() - began > 3000) start(); else off('Another app is using the camera'); });
+  const dark = again && stream; if (!again || dark) { turn++; stop(); as('wait'); quiet(); draw(); if (!live()) return off(''); } const me = turn, late = setTimeout(() => { if (me === turn && !stream && mode === 'wait') tell('Waiting for the camera'); }, 2500);
+  let s; asked++; try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: dark ? 1280 : 1920 }, height: { ideal: dark ? 720 : 1080 } } }); } catch (e) { console.warn(e); if (me === turn && view && !stream) off(WHY[e.name] ?? 'No camera here'); return; } finally { asked--; clearTimeout(late); }
+  if (stream || !view || view === 'leave' || mode === 'photo' || !here()) { for (const t of s.getTracks()) t.stop(); if (!stream && !here() && mode === 'wait') tell('Waiting for the camera'); return; } // closed while the browser was still asking, or a photo came first
+  stream = s; as('wait'); quiet(); const video = $('video'), [t] = s.getVideoTracks(), began = Date.now(), set = t.getSettings?.() ?? {}; t.addEventListener('ended', () => { if (stream !== s) return; if (Date.now() - began > 3000) start(); else off('Another app is using the camera'); });
   try { if (t.getCapabilities?.().focusMode?.includes('continuous')) t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch {}
   $('.sc-view').classList.toggle('turned', !touch.matches && set.facingMode !== 'environment'); // as in a mirror, where the camera is above the screen
-  video.srcObject = s; await video.play().catch(() => {}); if (stream !== s) return; as('live'); t.enabled = view === 'camera'; rules?.forget(); empty = 0; draw(); lay(); next();
+  // The picture itself says when it's there. play() isn't waited for: on some phones it never answers.
+  const run = () => { video.muted = true; video.srcObject = s; video.play().catch(e => { console.warn(e); }); }; run(); video.requestVideoFrameCallback?.(() => { if (stream === s) shown = true; });
+  for (let again = false; stream === s && (video.paused || !video.videoWidth || !(shown || video.readyState > 1)); await rest(50)) { const ms = Date.now() - began; if (ms > 1200 && !again) { again = true; video.srcObject = null; run(); } if (ms > 2500 && mode === 'wait') tell('No picture from the camera'); }
+  if (stream !== s) return; quiet(); as('live'); t.enabled = view === 'camera'; rules?.forget(); empty = 0; draw(); lay(); next();
   try { awake = await navigator.wakeLock?.request('screen'); if (stream !== s) sleep(); } catch {}
 }
+const tell = why => { as('late'); $('[data-do=start]').hidden = false; words(why); }, here = () => !document.hidden || document.hasFocus();
 const sleep = () => { awake?.release().catch(() => {}); awake = null; };
-function stop() { for (const t of stream?.getTracks() ?? []) t.stop(); stream = null; const v = $('video'); if (v.srcObject) v.srcObject = null; sleep(); hide(); }
+function stop() { for (const t of stream?.getTracks() ?? []) t.stop(); stream = null; shown = false; const v = $('video'); if (v.srcObject) v.srcObject = null; sleep(); hide(); }
 // No live picture: a photo for each card, with the phone's own camera or from the computer.
 function off(why) { stop(); as('off'); quiet(); words(why); }
 function words(why) { const b = $('[data-do=shoot]'); b.hidden = false; b.textContent = touch.matches ? 'Take a photo' : 'Choose a photo'; $('.sc-why').hidden = !why; $('.sc-why').textContent = why; draw(); if (why) say(why); }
@@ -127,7 +133,7 @@ const rest = ms => new Promise(r => setTimeout(r, ms));
 let going = 0; // one round at a time, whatever starts it
 async function next() {
   const me = ++going, video = $('video'); while (me === going && mode === 'live' && view === 'camera') {
-    let ms = 30; if (engine && !document.hidden && !asking?.sure && video.readyState > 1) try { ms = await look(video); } catch (e) { console.warn(e); ms = 400; } else ms = 120; await rest(ms);
+    let ms = 30; if (engine && here() && !asking?.sure && (shown || video.readyState > 1)) try { ms = await look(video); } catch (e) { console.warn(e); ms = 400; } else ms = 120; await rest(ms);
   }
 }
 async function look(video) {
@@ -178,13 +184,13 @@ function build() {
   box.addEventListener('click', e => {
     if (e.target === box && view === 'leave') return history.back(); const b = e.target.closest('button'); if (!b) return; const r = b.closest('li')?.row, d = b.dataset;
     if (d.pick) chose(+d.pick); else if (d.v) version(r, [...r.own, ...r.more ?? []][d.v]); else if (d.n) { const i = rows.indexOf(r); take(r, r.n + +d.n); if (!rows.includes(r)) rows.length ? (rows[i] ?? rows.at(-1)).el.querySelector('[data-n]').focus({ preventScroll: true }) : history.back(); }
-    else if (d.do) ({ back, list: () => { if (!rows.length) return; history.pushState({ ...history.state, scan: 2 }, ''); to('list'); }, none: () => chose(null), start: () => start(true), shoot, undo, again: () => { failed = false; draw(); ready(); }, drop: () => { rows = []; keep(); history.back(); }, save: () => done(b) })[d.do]();
+    else if (d.do) ({ back, list: () => { if (!rows.length) return; history.pushState({ ...history.state, scan: 2 }, ''); to('list'); }, none: () => chose(null), start: () => start(true), more, shoot, undo, again: () => { failed = false; draw(); ready(); }, drop: () => { rows = []; keep(); history.back(); }, save: () => done(b) })[d.do]();
   });
   // Escape is Back, too. The browser may close the dialog on its own, too (Android's Back, pressed twice without a touch between): then the history follows.
   box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); back(); } }); box.addEventListener('cancel', e => { if (e.target !== box || !e.cancelable) return; e.preventDefault(); back(); }); box.addEventListener('close', () => { if (mine || !view) return; if (view === 'list') box.showModal(); back(); });
   $('input').addEventListener('change', e => { const [f] = e.target.files; e.target.value = ''; if (f) photo(f); });
   addEventListener('resize', () => { if (view === 'camera') { if (mode === 'live') hide(); lay(); } });
-  document.addEventListener('visibilitychange', () => { if (view !== 'camera' && view !== 'list' || !['live', 'wait', 'late'].includes(mode)) return; if (document.hidden) { turn++; stop(); as('wait'); quiet(); } else if (!stream) start(); });
+  document.addEventListener('visibilitychange', () => { if (view !== 'camera' && view !== 'list' || !['live', 'wait', 'late'].includes(mode)) return; if (document.hidden) { if (stream) { turn++; stop(); as('wait'); quiet(); } } else if (!stream && !asked) start(); }); // the browser's own question can hide the page, and its answer still counts
   addEventListener('popstate', () => { pressed = 0; const at = history.state?.scan ?? 0; if (!view) { if (at) history.go(at === 2 ? -2 : -1); return; } if (!at) view === 'leave' ? shut() : leave(); else if (at === 1 && view === 'list') to('camera'); else if (at === 2 && view === 'camera' && rows.length) to('list'); });
   navigator.permissions?.query({ name: 'camera' }).then(p => p.addEventListener('change', () => { if (view === 'camera' && mode === 'off' && p.state === 'granted') start(); })).catch(() => {}); // allowed after all
 }

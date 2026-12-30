@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 import { cardsOf } from '../web/scan/cards.js';
-import { AWAY, watcher } from '../web/scan/rules.js';
+import { AWAY, BLANK, watcher } from '../web/scan/rules.js';
 
 // 0 Gyarados, 1 its 1st Edition scan, 2 Charizard Base Set, 3 Charizard Base Set 2, 4 Charizard Evolutions, 5 and 6 Fire Energy of two sets, 7 Pikachu
 const L = { name: ['Gyarados', 'Gyarados', 'Charizard', 'Charizard', 'Charizard', 'Fire Energy', 'Fire Energy', 'Pikachu'], set: [0, 0, 0, 1, 2, 0, 2, 0], no: ['6', '6', '4', '4', '11', '98', '91', '58'], twins: { 2: [3], 3: [2], 5: [6], 6: [5] } };
@@ -15,7 +15,7 @@ test('a card counts when it’s the same answer twice in a row', () => {
   const b = camera(); b(sure(0)); assert.equal(b(sure(7)), null); assert.equal(b(none), null); assert.equal(b(sure(7)), null, 'not with nothing in between'); assert.deepEqual(b(sure(7)), { add: 7 });
 });
 test('the card that lies there isn’t counted again, only when it was away for a moment', () => {
-  const see = camera(); see(sure(0), 200, 2); assert.equal(see(sure(0), 200, 30), null); see(none, 200, 3); assert.equal(see(sure(0), 200, 3), null, 'a hand in front of it'); see(none, AWAY / 3, 5); assert.deepEqual(see(sure(0), 200, 2), { add: 0 });
+  const see = camera(); see(sure(0), 200, 2); assert.equal(see(sure(0), 200, 30), null); see(none, AWAY / 3, 3); assert.equal(see(sure(0), 200, 3), null, 'out of sight for a moment'); see(none, AWAY, BLANK - 1); assert.equal(see(sure(0), 200, 3), null, 'a slow phone: two looks say too little'); see(none, AWAY / 2, 4); assert.deepEqual(see(sure(0), 200, 2), { add: 0 });
   see(sure(2), 200, 2); assert.equal(see(sure(3), 200, 9), null, 'the same drawing from another set is the camera changing its mind'); assert.deepEqual(see(sure(7), 200, 2), { add: 7 }, 'another card counts at once');
 });
 test('cards with the same drawing: it asks, and only once', () => {

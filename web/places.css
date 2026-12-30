@@ -176,8 +176,7 @@ html:has(dialog#seek[open]){overflow:hidden}
   & .top .my,& .index{display:none}
   & .top .sign-on{position:static;flex:1;height:56px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:14px;overflow:visible;& h1{flex:none;font-size:16px;line-height:24px;overflow:visible}& .crest{width:22px;height:22px;margin-right:9px;vertical-align:-.36em}
     & .again{flex:0 1 auto;max-width:none;height:44px;font-size:15px}
-    &:has(.what){flex-wrap:wrap;align-content:flex-start;overflow:hidden;& h1{height:56px;display:flex;align-items:center}} /* what the site is goes where two lines of it don't fit beside the name */
-    & .what{flex:1 1 7.5em;font-size:14.5px;line-height:1.25;white-space:normal;text-align:right;text-wrap:balance}}
+    & .what{position:absolute;left:0;top:54px;font-size:15px;line-height:20px;@media(max-height:619px){display:none}}}
   & .fan{--fan-y:33.5%}@media(max-height:700px){& .fan{--fan-y:32%}}
   & .more{bottom:calc(var(--places) - 8px);font-size:15px;gap:7px;& svg{width:18px;height:18px}}
   & .figs{bottom:calc(var(--places) + 48px)}
@@ -194,7 +193,7 @@ html:has(dialog#seek[open]){overflow:hidden}
 #app[data-look=art] .home.full .figs{display:flex;flex-wrap:wrap;gap:6px 16px;& > :last-child{margin-left:auto}}
 /* very low windows (a phone lying down is wider than this) */
 @media(max-height:520px){#app[data-look=art] .home{& .more,& .first .tourist{display:none}& .figs{bottom:calc(var(--places) + 4px)}& .huge{--foot:calc(var(--places) + 40px)}}}
-@media(max-width:374px){.places>*{font-size:12.5px}#app[data-look=art] .home .top .sign-on .what{font-size:13.5px}}
+@media(max-width:374px){.places>*{font-size:12.5px}#app[data-look=art] .home .top .sign-on .what{font-size:14.5px}}
 /* what keeps to the lower edge stays above the bar: the sum of a trade, and short messages on the front page */
 main #sum{bottom:calc(var(--places) + 2px)}#app[data-view=home]~#say{bottom:calc(var(--places) + 6px)}
 body>main.wrap{padding-bottom:calc(var(--places) + 16px)}

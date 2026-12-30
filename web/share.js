@@ -5,9 +5,9 @@ import { nowOf } from './moved.js';
 export const CODES = ['', 'n', 'r', 'h', '1', 'u', '1h', 'uh'];
 
 // What a search engine shows under the front page's title.
-export const FRONT_ABOUT = 'Every English Pokémon card on binder pages: by Pokémon, set, artist or kind of card. Mark the ones you have and see what the rest cost today.';
+export const FRONT_ABOUT = 'Flip through every English Pokémon card in binders: by Pokémon, set, artist or kind of card. Mark the ones you have and see what the rest cost today.';
 // The front page's title, in the tab and in search results: the name alone says nothing about what's here.
-export const frontTitle = site => `${site}: every Pokémon card in binders`;
+export const frontTitle = site => `${site}: Flip through every Pokémon card in binders`;
 
 // A binder's title, in the tab, in search results and in a message: what people would type to find it, and how many cards that is. Its name comes first where it's cut off last.
 // n: how many cards, first and last: their years. The years only stand there while there's room for them, with the site's name behind.

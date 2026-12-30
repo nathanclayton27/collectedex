@@ -1,6 +1,6 @@
 // "From card to card": the way from the first card to the last. Four or five of the twelve cards on the table lie in between. Two neighbors share the artist, the set or the Pokémon.
 // puzzle: { k: what each two neighbors share (a the artist, s the set, p the Pokémon, x the artist or the set), cards: [fourteen ids, the first and the last card outside], by, set, p: [artist, set and Pokémon of each], way: [which cards lead there] }. How a day is made: build/games-hop-make.js.
-import { $, $$, calm, clamp, esc, play, signs, wait } from '../app/base.js';
+import { $, $$, calm, clamp, esc, play, signs, store, wait } from '../app/base.js';
 import { SIGN } from './hopsigns.js';
 import { RATIO, table } from './table.js';
 
@@ -28,11 +28,15 @@ export function resultOf({ tries, done }, d) {
   const won = done === 'won', n = tries.length; return { points: won ? TRIES + 1 - n : 0, tries: n, won, title: won ? tried(n) : 'Not Found', line: won ? `Found in ${tried(n)}` : `${linksOf(tries.at(-1), d).filter(Boolean).length} of ${d.k.length} right after ${tried(n)}`, row: tries.map(t => linksOf(t, d).map(x => x ? '🟩' : '🟥').join('')).join('\n') };
 }
 
+// Two sparkles, filled with the foil's colors while it's on. A line goes through them when it's off.
+const SPARK = '<svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><defs><mask id="hop-cut"><path fill="#fff" d="M0 0h24v24H0z"/><path stroke="#000" stroke-width="5.500" d="M3 21 21 3"/></mask><linearGradient id="hop-foil" x2="1" y2="1"><stop stop-color="#ff9fcb"/><stop offset=".4" stop-color="#ffe27a"/><stop offset=".7" stop-color="#8deeff"/><stop offset="1" stop-color="#b79bff"/></linearGradient></defs><path class="star" d="M10 4.500c.9 4.600 2.400 6.100 7 7-4.600.9-6.100 2.400-7 7-.9-4.600-2.400-6.100-7-7 4.600-.9 6.100-2.400 7-7zM18.500 14.500c.4 2 1 2.600 3 3-2 .4-2.600 1-3 3-.4-2-1-2.600-3-3 2-.4 2.600-1 3-3z"/><path class="off" d="M4.500 19.500 19.500 4.500"/></svg>';
+
 export function start(root, env) {
   const D = env.puzzle, K = [...D.k], n = K.length - 1, LAST = D.cards.length - 1, list = D.cards.map((id, i) => ({ ...(env.card(id) ?? { id, name: D.p[i], no: '', d: 0 }), by: D.by[i], set: D.set[i], p: D.p[i] })), name = c => signs(c.name), s = stateOf(env.kept, D);
+  const shines = list.filter(c => c.area && c.area.kind !== 'none'), plain = () => store.get('hop-plain', false) === true;
   const open = new Set(s.done ? list.keys() : [0, LAST, ...s.tries.flat()]), kinds = [...new Set(K)].sort((a, b) => 'aspx'.indexOf(a) - 'aspx'.indexOf(b)); let G = null, busy = false, turning = false, gone = false, active = Math.max(0, s.laid.indexOf(null));
   root.innerHTML = `<p class="hop-say" aria-live="polite"></p><div class="hop-legend">${kinds.map(k => `<span>${SIGN[k]}${LEGEND[k]}</span>`).join('')}</div><div class="hop-links">${K.map((k, i) => `<button type="button" class="hop-link" data-l="${i}">${SIGN[k]}</button>`).join('')}</div><div class="hop-slots">${s.laid.map((_, i) => `<button type="button" class="hop-slot" data-s="${i}" aria-label="Place ${i + 1}"></button>`).join('')}</div>
-    <div class="hop-go"><p class="hop-left"></p><button type="button" class="big hop-check">Check</button></div><section class="hop-end" aria-label="Your result" hidden></section>`;
+    <div class="hop-go"><p class="hop-left"></p>${shines.length ? `<button type="button" class="soft hop-shine">${SPARK}<span>Holo Effects</span></button>` : ''}<button type="button" class="big hop-check">Check</button></div><section class="hop-end" aria-label="Your result" hidden></section>`;
   const links = $('.hop-links', root), slots = $('.hop-slots', root), check = $('.hop-check', root), end = $('.hop-end', root), says = $('.hop-say', root), free = $('.hop-left', root), legend = $('.hop-legend', root);
   // In a wide window there's a line for words above the table. On a phone there isn't, so what a link says stands beside it for a moment.
   let quiet = 0; const hush = () => { clearTimeout(quiet); says.classList.remove('near'); says.style.cssText = ''; };
@@ -41,9 +45,11 @@ export function start(root, env) {
   // The covered bottom: artist and set are printed there. From mid 2003 to early 2007 the artist stood under the picture, so that spot is blurred.
   const cover = c => { const el = document.createElement('span'); el.className = 'hop-band'; el.innerHTML = `<b>${esc(c.by)}</b><small>${esc(c.set)}</small>`; return el; };
   const picture = (c, size) => { const el = env.picture(c, size); if (c.d >= 200307 && c.d < 200705) { const i = document.createElement('i'); i.className = 'hop-under'; el.append(i); env.image(c, 'small').then(p => { if (!p) return; const same = new Image(); same.alt = ''; same.draggable = false; same.src = p.src; i.append(same); }); } return el; };
+  // Its foil lies under both, so nothing that's covered shines through. The frame stops them all when the game goes.
+  const lit = new Map(); let large = null; const shine = (el, c) => !plain() && shines.includes(c) ? env.foil(el, c) : null;
   const T = table(root, {
-    make: c => [picture(c), cover(c)],
-    big: i => { const el = document.createElement('div'), fine = picture(list[i], 'large'); el.className = `hop-large${open.has(i) ? ' open' : ''}`; fine.classList.add('fine'); el.append(picture(list[i]), fine, cover(list[i])); return el; }, // the small picture stands there at once
+    make: c => { const el = picture(c); lit.set(el, { c, foil: shine(el, c) }); return [el, cover(c)]; },
+    big: i => { const el = document.createElement('div'), fine = picture(list[i], 'large'); el.className = `hop-large${open.has(i) ? ' open' : ''}`; fine.classList.add('fine'); large?.stop(); large = shine(fine, list[i]); el.append(picture(list[i]), fine, cover(list[i])); return el; }, // the small picture stands there at once
     tap: i => { if (busy || s.done || i === 0 || i === LAST) return; const at = place(i); if (at >= 0) { s.laid[at] = null; active = at; } else put(i, s.laid[active] === null ? active : s.laid.indexOf(null)); save(); draw(); },
     drop: { can: i => !busy && !s.done && i > 0 && i < LAST, at: (i, x, y) => { y -= (G.w * RATIO - G.h) / 2; let best = -1, near = 1e9; G.slots.forEach((p, k) => { const d = Math.hypot(p.x + G.w / 2 - x, p.y + G.h / 2 - y); if (d < near) { near = d; best = k; } }); const from = place(i); if (near < G.w * .85) { const there = s.laid[best]; if (from >= 0) s.laid[from] = there; s.laid[best] = i; } else if (from >= 0) s.laid[from] = null; next(); save(); draw(); } },
   });
@@ -107,6 +113,8 @@ export function start(root, env) {
   }
   end.addEventListener('click', e => { if (e.target.closest('.x')) { end.hidden = true; covered(); check.focus({ preventScroll: true }); } });
   check.addEventListener('click', () => { if (busy) return; if (s.done) { end.hidden = !end.hidden; covered(); } else test(); });
+  const holo = $('.hop-shine', root), switched = () => holo?.setAttribute('aria-pressed', !plain()); switched();
+  holo?.addEventListener('click', () => { store.set('hop-plain', !plain()); switched(); T.unlook(); large?.stop(); large = null; for (const [el, l] of lit) { l.foil?.stop(); l.foil = shine(el, l.c); } if (!G.wide) env.say(`Holo effects ${plain() ? 'off' : 'on'}`); });
   links.addEventListener('click', e => { const b = e.target.closest('.hop-link'); if (b && !busy) say(why(+b.dataset.l), +b.dataset.l); });
   slots.addEventListener('click', e => { const b = e.target.closest('.hop-slot'); if (b && !busy && !s.done) { active = +b.dataset.s; draw(); } });
   root.addEventListener('pointerdown', hush); T.deal(list); for (const i of [0, LAST]) T.els[i].classList.add('hop-end1');

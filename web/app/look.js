@@ -4,6 +4,7 @@ import { address } from '../pictures.js';
 import { have } from '../pages.js';
 import { $, $$, app, sixtieths, calm, clamp, count, dlg, esc, gotten, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
 import { rel } from '../shops.js';
+import { CART } from '../buy.js';
 import { browseHTML, browseReady } from './browse.js';
 import { amongAll, binderOf, choose, fillPins, front, index, load, orderPins, owned, pinned, sparesOf, titleOf, worth, years } from './data.js';
 import { joinedButton } from './joined.js';
@@ -745,7 +746,7 @@ export const look = {
         <div class="deep"><div class="sway"><div class="fan">${fanOf(b).map((c, j, all) => `<div class="fc" style="--j:${j};z-index:${9 - Math.abs(j - (all.length >> 1))}"><div class="fl" style="--foil-clip:${c.clip}"${j === all.length >> 1 ? ` data-foil="${c.foil}" data-frame="${frameOf(c)}"` : ''}><img crossorigin="anonymous" data-src="${esc(c.img)}" alt="">${j === all.length >> 1 ? shine : ''}<i class="lit"></i><i class="run"></i></div></div>`).join('')}</div></div></div>
         <div class="figs">${figures(b)}</div>
       </div>`).join('')}</div>
-      <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() || wayIn() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>')}</div>${wayIn()}</header>
+      <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() ? '' : '<p class="what">Flip through every Pokémon card<span> and mark the ones you have</span></p>')}</div>${wayIn()}</header>
       <div class="reel">${list.map(b => `<div class="slide"><button data-open="${esc(b.key)}" aria-label="${esc(`Open ${nameOf(b)}: ${brief(b)}`)}"></button></div>`).join('')}</div>
       <button class="go prev" data-by="-1" aria-label="Previous binder">${arrow(-1)}</button><button class="go next" data-by="1" aria-label="Next binder">${arrow(1)}</button>
       <nav class="index" aria-label="Popular binders" style="--n:${list.length}">${list.map((b, i) => `<button data-go="${i}">${pinned(b) ? `${pinIcon}<span class="sr">Pinned: </span>` : ''}${esc(nameOf(b))}</button>`).join('')}</nav>
@@ -823,7 +824,7 @@ export const look = {
     if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(onlyThose(b))}</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
     const strip = taped(b), wall = strip || b.ids || b.nums /* a set's page is full */ ? '' : amongAll(b).map(([to, t]) => `<a class="enter all${to.startsWith('face/') ? ' face' : ''}" href="${esc(to)}">${esc(t)}</a>`).join(''); return `<div class="plate${strip ? ' hung' : ''}">${plateName(b)}${onlyThose(b) ? `<p class="about">${esc(onlyThose(b))}</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}${fanned(b)}
       <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}${b.face && !b.filter.line && !b.ids ? `<a class="every" href="face/${esc(b.slug)}">Flipbook</a>` : ''}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}${w.part ? ` <span class="part">${w.part}</span>` : ''}</dt><dd>${total(w.total)}</dd></div></dl>
-      ${/^(mine|wish)=/.test(b.key) ? sparesOf(b) ? `<p>Not in the total: ${sparesOf(b).replace('plus ', '')}</p>` : '' : `<p class="mine${wall ? ' two' : ''}"><span><b data-had aria-hidden="true"></b><span class="sr" data-count="${what}"></span></span>${b.ids ? '' : `<button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>`}${wall}</p>`}${strip}</div>`;
+      ${/^(mine|wish)=/.test(b.key) ? sparesOf(b) ? `<p>Not in the total: ${sparesOf(b).replace('plus ', '')}</p>` : '' : `<p class="mine${wall ? ' two' : ''}${all.length > 999 ? ' long' : ''}"><span><b data-had aria-hidden="true"></b><span class="sr" data-count="${what}"></span></span>${b.ids ? '' : `<span class="do"><button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button><button type="button" class="enter buy" data-buy-rest aria-haspopup="dialog" hidden>${CART}<span></span></button></span>`}${wall}</p>`}${strip}</div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,
 

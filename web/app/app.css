@@ -615,7 +615,7 @@ body:has(#card[open]) #fx{visibility:hidden}
 @keyframes waits{from{opacity:.55}to{opacity:1}}
 /* Rows that slide end softly, so it shows that there's more. */
 @container app (max-width:1100px){[data-look=art] :is(.tabs,.chips,.filters,.legend,.index){mask-image:linear-gradient(90deg,#000 calc(100% - 30px),#0000);padding-right:30px!important}[data-look=art] .filters{justify-content:flex-start}}
-@container app (min-width:860px) and (max-width:1240px){[data-look=art] .top .what{display:none}}
+@container app (min-width:860px) and (max-width:1240px){[data-look=art] .top .what span{display:none}}
 @container app (max-width:859px){#app[data-look=art]{
   /* the name, and next to it what the site is if there's room; otherwise that wraps to a second line, which is cut off */
   .top .sign-on{position:absolute;top:64px;left:0;right:0;height:24px;overflow:hidden;flex-wrap:wrap;justify-content:center;gap:0 10px;margin:0;& h1{font-size:16px;line-height:24px}&:has(.again){flex-wrap:nowrap;height:36px;top:58px;align-items:center;& h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}& .again{flex:0 0 auto;max-width:66%;height:36px;font-size:15px}}}
@@ -779,7 +779,7 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 .fanned{--w:min(38cqw,78cqh);position:absolute;left:50%;top:max(5px,calc((100cqh - var(--w)*1.5)/2));width:var(--w);aspect-ratio:63/88;padding:0;border:0;background:none;cursor:pointer;z-index:calc(2 - var(--a));transform:translate(calc(-50% + var(--k)*66%),calc(var(--a)*7%)) rotate(calc(var(--k)*11deg))}
 .fanned img{display:block;width:100%;height:100%;object-fit:fill;border-radius:4.6%/3.3%;box-shadow:0 5px 16px rgb(0 0 0/.6)}
 .fanned:is(.lifted,.away) :is(img,.fxc){visibility:hidden}.fanned .fxc{animation:glow .7s both}@keyframes glow{from{opacity:0}}.glass .fanned img{opacity:0;box-shadow:none}
-@container trio (max-height:76px){.fanned{display:none}}
+@container trio (max-height:76px){.plate:not(.hung) .fanned,.see .fanned{display:none}}@container trio (max-height:58px){.fanned{display:none}}
 /* the way from here to a page of many like it: beside "Wish list them all", under the line of text. Not on small pages, where the cards at the top need the room: there it's in the options (phone.js). */
 #app[data-look=art] .plate .enter.all{display:none}
 @container (min-width:400px){#app[data-look=art] .page:not(.solo) .plate .mine.two:has(.all:not(.face)){& .enter.all:not(.face){display:flex}}}
@@ -822,7 +822,11 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 #app[data-look=art] .plate .mine{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px 8px;&>span:first-child{margin-right:auto;white-space:nowrap}& [data-had]{color:#fff}& .enter{margin-top:0;align-self:center;gap:7px;white-space:nowrap;font-family:inherit;border:0;cursor:pointer;&[hidden]{display:none}& svg{flex:none;width:1.15em;height:1.15em}&.full svg{fill:currentColor}&[data-wish-all]{justify-content:center;min-width:calc(9.2em + 7px + 2*var(--pad))}&:disabled{cursor:default;background:none;padding-inline:0;justify-content:flex-end}}}
 /* for how many cards the total is: only where it fits beside the amount, else it's in a second line that isn't shown */
 #app[data-look=art] .plate .sum{gap:12px}#app[data-look=art] .plate .sum dt{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;column-gap:.3em;height:1.4em;overflow:hidden;white-space:nowrap}
-@container (max-width:240px){#app[data-look=art] .plate .mine .enter[data-wish-all]{min-width:0;width:36px;padding:0;justify-content:center;& span{display:none}}}
+/* buying: beside it, and in short words on pages of a usual size */
+#app[data-look=art] .plate .do{flex:none;display:flex;gap:8px;& .enter{justify-content:center}& .buy{background:#fff;color:#0b0e14;&:hover{background:#dfe4ee}}& i{font-style:normal;white-space:pre}}
+@container (max-width:459.9px){#app[data-look=art] .plate .do{& i{display:none}& .enter[data-wish-all]{min-width:calc(5.25em + 7px + 2*var(--pad))}}#app[data-look=art] .plate .long .do{& svg{display:none}& .enter[data-wish-all]{min-width:calc(4.1em + 2*var(--pad))}}}
+@container (max-width:330px){#app[data-look=art] .plate .do{& svg{display:none}& .enter[data-wish-all]{min-width:calc(4.1em + 2*var(--pad))}}}
+@container (max-width:240px){#app[data-look=art] .plate .mine .enter[data-wish-all]{min-width:0;width:36px;padding:0;justify-content:center;& span{display:none}& svg{display:block}}#app[data-look=art] .plate .part{display:none}}
 #app[data-look=art] .plate .enter{--u:calc(1cqw*min(1,var(--rows)/var(--cols)));flex:none;align-self:flex-start;display:flex;align-items:center;min-height:clamp(36px,9.5*var(--u),44px);margin-top:calc(3*var(--u));--pad:clamp(14px,4*var(--u),20px);padding:0 var(--pad);border-radius:22px;background:rgb(255 255 255/.16);color:#fff;font-size:clamp(13px,3.5*var(--u),16px);font-weight:600;line-height:1.2;text-decoration:none;pointer-events:auto;transition:background .2s;&:hover{background:rgb(255 255 255/.28)}}
 
 /* the prize and staff cards a binder leaves out, in a window over it (hidden.js) */

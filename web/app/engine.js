@@ -11,6 +11,7 @@ import { binderOf, byId, cardIn, choose, emblem, factsOf, findBinder, index, kee
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, holdCard, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
 import { hiddenOpen, isHidden, openHidden, refreshHidden, shutHidden, tileOf } from './hidden.js';
+import { buyOpen, isBuy, missingIn, openBuy, shutBuy } from './buyrest.js';
 import { badge, legend, meaning, rarity, rarityOf, spelled, symbolsOf } from './symbols.js';
 
 import { rest } from './base.js';
@@ -314,12 +315,13 @@ function tally(b, what) { const all = b.whole ?? b.cards, n = all.filter(owned).
 function tallies(b, root = document) { for (const el of $$('[data-count]', root)) el.textContent = tally(b, el.dataset.count); for (const el of $$('[data-had]', root)) { const all = b.whole ?? b.cards; el.textContent = `${count(all.filter(owned).length)}/${count(all.length)}`; } }
 // "Add all to my wish list": on the title page, under the page and in a phone's options.
 function wishWords(b = S.b, root = document) {
+  for (const el of $$('[data-buy-rest]', root)) { const l = missingIn(b), all = l.length === b.cards.length; el.hidden = !l.some(c => c.price != null); const words = !all ? 'the rest' : l.length === 1 ? 'it' : 'them all'; $('span', el).innerHTML = `Buy<i> ${words}</i>`; el.setAttribute('aria-label', `Buy ${words}`); } // <i>: only where there's room for it
   const all = $$('[data-wish-all]', root); if (all.length) { const n = toWish(b).length, lacking = b.cards.filter(c => !owned(c)).length, mine = !n && wished.key === b.key, missing = b.filter.own === 'no', some = n.toLocaleString('en-US'), whole = missing || lacking === b.cards.length;
     for (const el of all) {
       el.hidden = !lacking; el.disabled = !n && !mine;
       if (!el.matches('.enter')) { (el.matches('.row') ? $('span', el) : el).textContent = !lacking ? '' : n ? n < lacking ? `Add the other ${some} to my wish list` : whole ? 'Add all to my wish list' : 'Add the rest to my wish list' : mine ? 'All on my wish list. Undo' : 'All on my wish list'; continue; }
-      $('span', el).textContent = n ? `Wish list ${whole && n === lacking ? 'them all' : 'the rest'}` : mine ? 'Undo' : 'All wish listed'; el.classList.toggle('full', !n);
-      el.setAttribute('aria-label', n ? `Add the ${some} you don’t have to my wish list` : mine ? 'Take them off my wish list again' : 'Everything you don’t have is on your wish list');
+      $('span', el).innerHTML = n ? `Wish list<i> ${whole && n === lacking ? 'them all' : 'the rest'}</i>` : mine ? 'Undo' : 'All<i> wish listed</i>'; el.classList.toggle('full', !n);
+      el.setAttribute('aria-label', n ? `Add the ${some} you don’t have to my wish list` : mine ? 'Take them off my wish list again' : 'Everything you don’t have is on your wish list'); el.title = el.getAttribute('aria-label');
     } }
 }
 export function refresh() {
@@ -595,6 +597,9 @@ function leaveHidden(popped, all) {
   if (!hiddenOpen()) return; const got = shutHidden(); if (!popped) { ignore++; history.back(); }
   if (all) { redraw(() => setPrizes(true)); say('They’re in your binders now. The setting to hide them again is on Profile.', 7000); } else if (got) redraw(() => narrow(S.b)); // one that's someone's own now has its pocket
 }
+// "Buy the rest" has an entry in the history like it.
+async function showBuy(source) { if (S.busy || !S.b || buyOpen() || turning && !landNow()) return; const b = S.b; try { await openBuy(b, source, own, () => S.b === b && S.view === 'binder'); } catch (e) { console.warn(e); say('That didn’t load. Please try again.'); return; } if (buyOpen()) history.pushState({ ...history.state, buying: true }, ''); }
+function leaveBuy(popped) { if (!buyOpen()) return; shutBuy(); if (!popped) { ignore++; history.back(); } }
 const unjoin = () => { if (overCard()) { const mine = closeOver(); goBack(1); if (mine) turnTo(mine, 1); } };
 // ── the sheet of an opened card, on a phone ── Prices, shops and everything else that isn't needed at once. popped: the browser has gone back already.
 let more = false;
@@ -695,6 +700,9 @@ document.addEventListener('click', e => {
   else if (el = at(':is(.pane,.more) [data-open]')) { const key = el.dataset.open; closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' })); }
   else if (at('[data-close]')) closeCard();
   else if (el = at('[data-hidden]')) showHidden(el);
+  else if (el = at('[data-buy-rest]')) showBuy(el);
+  else if (at('[data-unbuy]')) leaveBuy();
+  else if (isBuy(e.target)) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) leaveBuy(); }
   else if (el = at('[data-unhide]')) leaveHidden(false, el.dataset.unhide === 'all');
   else if (isHidden(e.target)) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) leaveHidden(); } // beside it
   else if (el = at('[data-step]')) stepCard(+el.dataset.step);
@@ -743,14 +751,14 @@ document.addEventListener('keydown', e => {
   // Escape here, not with 'cancel': the second time, Chrome doesn't let anybody keep a dialog open.
   if (dlg.open && e.key === 'Escape' && (overCard() || more)) { e.preventDefault(); if (overCard()) unjoin(); else pullUp(false); return; }
   if (dlg.open) { if (arrow && !overCard()) { e.preventDefault(); stepCard(arrow); } return; }
-  if (hiddenOpen()) return;
+  if (hiddenOpen() || buyOpen()) return;
 
   if (e.target.id === 'q' && e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; e.target.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.matches?.('input,select')) return;
   if (S.view === 'binder') { if (arrow && !S.far) turn(arrow); const by = e.target.matches?.('.thread') && { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (by) { e.preventDefault(); goTo((goal ?? S.spread) + by); } if (e.target.matches?.('.thread') && /^(Home|End)$/.test(e.key)) { e.preventDefault(); goTo(e.key === 'Home' ? 0 : Infinity); } if (e.key === 'Escape') { if (S.marking) setMarking(false); else if (panelNow()) setPanel(null); else goHome(); } }
   else look.key(e);
 });
-document.addEventListener('cancel', e => { if (isHidden(e.target)) { e.preventDefault(); leaveHidden(); } }, true);
+document.addEventListener('cancel', e => { if (isHidden(e.target)) { e.preventDefault(); leaveHidden(); } else if (isBuy(e.target)) { e.preventDefault(); leaveBuy(); } }, true);
 dlg.addEventListener('cancel', e => { e.preventDefault(); if (overCard()) unjoin(); else if (more) pullUp(false); else closeCard(); });
 function agree() {
   if (dlg.open) flank?.land(); // cards on their way are there at once
@@ -760,7 +768,7 @@ function agree() {
   const q = query(), key = keyFrom(q), panel = panelIn(history.state);
   // Forward, to a card that was closed: its entry leads nowhere now, so it's left again. Else Back would do nothing the next time.
   if (S.view === 'binder' && key === S.b.key && deep(history.state)) { goBack(ours = deep(history.state)); return; }
-  if (!history.state?.hidden) leaveHidden(true);
+  if (!history.state?.hidden) leaveHidden(true); if (!history.state?.buying) leaveBuy(true);
   if (S.view === 'binder' && key === S.b.key && panel !== panelNow() && !history.state?.card) { setPanel(panel, true); return; }
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
@@ -768,7 +776,7 @@ function agree() {
 addEventListener('popstate', () => { if (beyond ? beyond.popped() : history.state?.over) { if (!beyond) location.reload(); return; } if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } ours = deep(history.state); if (overCard() && !history.state?.joined) { const mine = closeOver(); if (history.state?.card) { if (mine) turnTo(mine, 1); return; } } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop();
   agree(); });
 // Reloaded with a card or the print panel open: their entries lead nowhere now.
-{ const s = history.state, n = deep(s) + !!s?.paper + !!s?.hidden + !!s?.options; if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }
+{ const s = history.state, n = deep(s) + !!s?.paper + !!s?.hidden + !!s?.buying + !!s?.options; if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }
 // A reload keeps the place too.
 addEventListener('pagehide', () => { if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, ''); });
 have.list(); wants.list();

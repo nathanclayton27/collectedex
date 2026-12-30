@@ -2,7 +2,7 @@
 
 **[collectedex.com](https://collectedex.com)**
 
-Every English Pokémon card on binder pages you can flip through: one binder for each Pokémon and its family, set, trainer, artist, kind of card and collection, with TCGplayer prices from [tcgcsv.com](https://tcgcsv.com). A static site without a server: GitHub Actions rebuilds it once a day and publishes it on GitHub Pages.
+Flip through every English Pokémon card: one binder for each Pokémon and its family, set, trainer, artist, kind of card and collection, with TCGplayer prices from [tcgcsv.com](https://tcgcsv.com). A static site without a server: GitHub Actions rebuilds it once a day and publishes it on GitHub Pages.
 
 Needs Node 22 or newer and nothing else. No packages, no bundler.
 

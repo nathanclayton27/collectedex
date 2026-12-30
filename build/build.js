@@ -227,7 +227,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   front();
   const { address: domain, name, repo } = json('site/settings.json'); if (domain) write('CNAME', domain); write('data/version.json', { v: VERSION });
   // So phones can put the site on their home screen like an app.
-  write('site.webmanifest', { name, short_name: name.length > 14 ? 'Binders' : name, description: 'Every English Pokémon card on binder pages.', start_url: './', scope: './', display: 'standalone', background_color: '#090b0f', theme_color: '#090b0f',
+  write('site.webmanifest', { name, short_name: name.length > 14 ? 'Binders' : name, description: 'Flip through every English Pokémon card and mark the ones you have.', start_url: './', scope: './', display: 'standalone', background_color: '#090b0f', theme_color: '#090b0f',
     icons: [['icon-192', 192], ['icon-512', 512], ['icon-512-full', 512, 'maskable']].map(([f, n, purpose]) => ({ src: `web/icons/${f}.png?2`, sizes: `${n}x${n}`, type: 'image/png', ...(purpose && { purpose }) })) });
   for (const d of ['fonts', 'vendor', 'icons']) fs.cpSync(path.join(ROOT, 'web', d), path.join(out, 'web', d), { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'web/icons/favicon.ico'), path.join(out, 'favicon.ico')); // where chats, search engines and browsers look for it on their own, as with the page of a shared card
