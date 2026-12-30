@@ -435,7 +435,7 @@ export async function fromAddress() {
   const mine = ++opening, q = query(), key = keyFrom(q), b = await findBinder(key); if (mine !== opening) return; // someone went on meanwhile
   if (dlg.open) { dlg.close(); S.card = null; }
   if (!b) { look.setPlace(history.state?.place); S.view = 'home'; draw(); if (key) { say(/^mine=/.test(key) ? `No cards here yet. Open a card and choose “Add to my ${slim.matches ? 'cards' : 'collection'}”.` : /^wish=/.test(key) ? 'Your wish list is empty. Open a card and choose “Add to wish list”.' : /^made=/.test(key) ? 'That binder isn’t saved in this browser. If it’s on another device, sign in on both.' : /^(cards|plan)=/.test(key) ? 'That link is incomplete. Ask for it again.' : 'There’s no binder at this address.'); history.replaceState(history.state, '', ROOT); } return; }
-  Object.assign(b.filter, filtersFrom(q, key));
+  Object.assign(b.filter, filtersFrom(q, key)); asChosen();
   try { await load(b); if (mine !== opening) return; } catch (e) { console.error(e); if (mine !== opening) return; S.view = 'home'; draw(); say('The cards didn’t load. Please try again.'); return; }
   [S.cols, S.rows] = sizeFrom(b.size || pinned(b) && b.filter.size || store.get('size', 3)); S.view = 'binder'; S.b = b; choose(b); S.spread = spreadOfFirst(history.state?.first);
   const [id] = nowOf([q.get('card')]), c = id && /^\d+(-\w+)?$/.test(id) && b.all.find(x => x.id === id);
@@ -458,15 +458,17 @@ let opening = 0;
 // card: [set, number] of a card to open right away.
 // Lets go of a binder that's still loading: something newer was asked for.
 let loading = false; const drop = () => { opening++; if (loading) loading = S.busy = false; };
-export async function openBinder(key, tile, filter, card, first) {
-  if (S.busy && !loading) return; drop(); S.busy = loading = true; const mine = opening;
+// every: with all versions, whatever someone chose for the others. That choice stays as it is and counts again from the next binder on.
+const asChosen = () => { S.prints = store.get('prints', true) !== false; };
+export async function openBinder(key, tile, filter, card, first, every) {
+  if (S.busy && !loading) return; drop(); S.busy = loading = true; if (every) S.prints = true; else asChosen(); const mine = opening;
   // Where the front page stood goes with its entry in the browser's history.
   if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, '');
   const b = binderOf(key);
   // A pinned binder opens the way it was left, any other one with all its cards.
   if (filter || !pinned(b)) Object.assign(b.filter, { by: '', own: '', frame: false }, filter ?? { line: false, form: '', kind: '' });
   const slow = setTimeout(() => tile?.classList.add('waiting'), 250);
-  try { await load(b); } catch (e) { console.error(e); if (mine === opening) { S.busy = loading = false; say('The cards didn’t load. Please try again.'); } return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
+  try { await load(b); } catch (e) { console.error(e); if (mine === opening) { S.busy = loading = false; asChosen(); say('The cards didn’t load. Please try again.'); } return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
   if (mine !== opening) return; loading = false; [S.cols, S.rows] = sizeFrom(b.size || pinned(b) && b.filter.size || store.get('size', 3));
   const c = card && cardIn(b, ...card);
   const show = () => { if (panelNow()) leavePanel(); S.view = 'binder'; S.b = b; const at = c && (b.cards.includes(c) ? c : b.cards.find(x => x.grp === c.grp)); S.spread = at ? spreadOf(b, at) : first ? spreadOfFirst(first) : 0; draw(); S.busy = true; route(); return $('.view', app); };
@@ -480,7 +482,7 @@ export async function openBinder(key, tile, filter, card, first) {
 const landed = globalThis.navigation?.currentEntry?.index, fromElsewhere = () => landed > 0 && navigation.currentEntry?.index === landed && !matchMedia('(max-width:559px)').matches && document.referrer.startsWith(location.origin + '/');
 export async function goHome(popped) {
   if (loading) drop(); if (S.busy) { soon(() => S.view === 'binder' && goHome(popped)); return; } S.busy = true; opening++; if (popped) look.setPlace(history.state?.place); else look.forget?.();
-  const show = () => { S.view = 'home'; draw(); S.busy = true; if (!popped) { const over = !!history.state?.paper; if (over) history.replaceState({}, ''); route(over); } return $('.view', app); };
+  const show = () => { S.view = 'home'; asChosen(); draw(); S.busy = true; if (!popped) { const over = !!history.state?.paper; if (over) history.replaceState({}, ''); route(over); } return $('.view', app); };
   cheers?.hush(); if (!calm.matches) await safely(look.exit({ b: S.b, show })); else show();
   S.busy = false;
 }
@@ -496,7 +498,10 @@ export const underShops = c => `<p class="cond">${shops(c).some(s => s.paid) ? '
 const oddly = c => c.odd === 'low' ? c.alone ? 'The only copy for sale costs far more than recent sales.' : 'Copies for sale cost much more than this. It rarely sells, so this price may be out of date.' : 'Copies for sale cost much less than this. It rarely sells, so this price may be too high.';
 // Every version of this card in the binder, one click apart.
 const versions = c => { const l = [...(S.b?.every ?? []), ...(hiddenOpen() ? S.b.hidden : [])].filter(x => x.grp === c.grp); return l.length > 1 && l.some(x => x.id === c.id) ? l : []; };
+// The Pokémon on a card, one or up to three. Nothing for a Pokémon whose binder is open with all its versions.
+const kinOf = c => (c.sp ?? []).map(id => index.pokemon.find(p => p.id === id)).filter(p => p && (S.b?.key !== `p=${p.slug}` || !S.prints || S.b.filter.own || S.b.now?.filtered));
 export const part = {
+  all: c => { const l = kinOf(c), n = p => count((S.prizes && p.with || p).pockets); return l.length ? `<div class="all-of${l.length > 1 ? ' few' : ''}">${l.map(p => `<button type="button" data-all="p=${esc(p.slug)}" aria-label="All ${n(p)} ${esc(p.name)} cards"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.8C10 5.3 7 4.700 3.500 5.200v13.500c3.500-.5 6.500.1 8.500 1.600 2-1.500 5-2.100 8.500-1.600V5.200C17 4.700 14 5.300 12 6.800zM12 6.800v13.500"/></svg><span><i>All ${n(p)} </i>${esc(p.name)}<i> cards</i></span></button>`).join('')}</div>` : ''; },
   others: c => { const l = versions(c); return l.length ? `<div class="others" role="group" aria-label="Versions of this card">${l.map(x => `<button data-version="${esc(x.id)}"${x.id === c.id ? ' aria-current="true"' : ''}>${x.variant ? spelled(x.variant) : '<span class="ver">Regular</span>'}<em>${x.price == null ? 'No price' : usd(x.price)}</em></button>`).join('')}</div>` : ''; },
   send: () => `<button class="send-it" data-send><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18"/></svg><span>Share</span></button>`,
   sign: c => emblem(symbolOf(c)),
@@ -685,6 +690,7 @@ document.addEventListener('click', e => {
   else if (el = at('.joined [data-open]')) { const { open: key, in: set, no } = el.dataset, here = S.b.cards.find(c => c.no === no && index.sets.find(s => s.slug === set)?.groups.includes(c.gid)); if (here) { unjoin(); turnTo(here, S.b.cards.indexOf(here) > S.b.cards.findIndex(c => c.id === S.card) ? 1 : -1); } else closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' }, [set, no])); }
   else if (at('[data-more]')) pullUp(!more);
   else if (at('[data-options]')) kit?.optionsOpen() ? hideOptions() : showOptions();
+  else if (el = at('[data-all]')) { const key = el.dataset.all; closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '', era: '' }, null, null, true)); }
   else if (el = at(':is(.pane,.more) [data-open]')) { const key = el.dataset.open; closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' })); }
   else if (at('[data-close]')) closeCard();
   else if (el = at('[data-hidden]')) showHidden(el);

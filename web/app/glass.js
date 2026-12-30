@@ -115,7 +115,7 @@ const SHEET = HEAD + `
     float u = Rf.x * .9 + Rf.y * .45, shine = down(.10, .02, abs(u - .16)) * .13 + down(.05, .01, abs(u + .22)) * .10 + hit * .07;
     vec3 c = mix(vec3(1.), hue(dot(p, vec2(.0011, .0016)) + dot(Hv.xy, vec2(1.6, .9)), .9, .72), clamp(hit * 1.3, 0., .8) * step(.05, line));
     a = clamp(a + shine, 0., 1.); line = clamp(line * (.8 + 1.4 * hit), 0., 1.); a = mix(max(a, line), 1. - (1. - a) * (1. - line), strip) * clamp(h + .5, 0., 1.);
-    if (cast_ > 0. && in_ < size.x * .14) { float d = texture2D(shade, spot.xy + p * spot.zw).a * cast_ * clamp(h + .5, 0., 1.), all = d + a * (1. - d); c *= a * (1. - d) / max(all, .001); a = all; } // what the rings throw on it
+    if (cast_ > 0. && in_ < size.x * .14 && spot.x + p.x * spot.z > .75) { float d = texture2D(shade, spot.xy + p * spot.zw).a * cast_ * clamp(h + .5, 0., 1.), all = d + a * (1. - d); c *= a * (1. - d) / max(all, .001); a = all; } // what the rings throw on it: the last quarter of their picture (sheet() in rings.js), never the drawing beside it
     gl_FragColor = vec4(c, a);
   }`;
 

@@ -7,7 +7,7 @@ export const USED = [
   ['List instead of pages', '[data-mode=list]'], ['Filter a binder', '[data-filter]'], ['Every version or one per card', '[data-prints]'], ['Pocket size', '[data-size]'], ['All pages at once', '[data-far]'], ['Mark many cards', '[data-marking]'],
   ['Pin a binder', '[data-pin]'], ['Copy as a binder of my own', '[data-keep]'], ['Print paper cards', '[data-print],[data-go-print]'], ['Print a checklist', '.top .print'], ['Picture of a page', '[data-poster-do]'],
   ['Add cards by number', '[data-place=add]'], ['A list from another app', '#csv', 'change'], ['Save a copy', '#save,#sheet'], ['Sign in', '#in'], ['Share my cards', '#link [type=submit]'],
-  ['Search only what I have', '#seek .only'], ['Send a trade', '.end .send'], ['Crossroads', '[data-over=cross]'], ['Goes together', '[data-over=match]'], ['Keep a walk or a page', '.cross-keep,.match-keep'], ['Share a game', '[data-do=share]'],
+  ['Search only what I have', '#seek .only'], ['Send a trade', '.end .send'], ['Pokemon binder from a card', '[data-all]'], ['Crossroads', '[data-over=cross]'], ['Goes together', '[data-over=match]'], ['Keep a walk or a page', '.cross-keep,.match-keep'], ['Share a game', '[data-do=share]'],
   ['Show me around', '[data-tour]'], ['Switch 3D pages', '[data-switch="3d"]'], ['Report a mistake', '.wrong'],
 ];
 const KEY = 'binder-used', told = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) ?? []; } catch { return []; } };

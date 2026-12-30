@@ -879,7 +879,7 @@ export const look = {
     <p class="price"><strong>${c.price == null ? 'No price' : usd(c.price)}</strong><span>${esc(c.said || (c.price == null ? 'no recent sales' : `market price, ${index.day}`))}</span></p>
     ${part.bars(c)}${part.odd(c)}
     <div class="does">${part.have()}${part.wish()}${part.send()}${joinedButton(c)}</div>
-    ${part.others(c)}<div class="yours"></div>${part.onward(c)}
+    ${part.others(c)}${part.all(c)}<div class="yours"></div>${part.onward(c)}
     <div class="past"></div>
     ${part.flavor(c)}
     <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a></li>`).join('')}</ul>${underShops(c)}
@@ -887,7 +887,7 @@ export const look = {
     ${part.artist(c)}`,
   // On a phone: what everybody looks for beside and under the name, the buttons at the thumb, and the rest in a sheet that's pulled up. Every fact once.
   short: c => { const [set, no] = [c.set, c.nr ?? c.no].map(x => esc(x ?? '')), others = part.others(c); return `<div class="head"><h2 id="card-name" class="nm" data-name="${esc(c.name)}">${signs(c.name)}</h2><p class="price">${c.odd ? '<button type="button" class="odd-one" data-more aria-label="About this price">!</button>' : ''}<strong${c.price == null ? ' class="none"' : ''}>${c.price == null ? 'No price' : usd(c.price)}</strong></p></div>
-    <div class="from"><p class="set">${[`<b>${part.sign(c)}${set}</b>`, no && `<span>${no}</span>`].filter(Boolean).join(' · ')}</p>${part.nth()}</div>${others || part.version(c)}`; },
+    <div class="from"><p class="set">${[`<b>${part.sign(c)}${set}</b>`, no && `<span>${no}</span>`].filter(Boolean).join(' · ')}</p>${part.nth()}</div>${others || part.version(c)}${part.all(c)}`; },
   reach: c => `<div class="reach"><button type="button" class="pull" data-more aria-expanded="false"><i aria-hidden="true"></i>Prices, shops and more</button><div class="does">${part.tick()}${part.wish()}${part.send()}</div></div><i class="shade" data-more></i>
     <section class="more" aria-label="Prices, shops and more" inert><i class="grab" aria-hidden="true"></i><header><button type="button" class="shut" data-more aria-label="Close">${cross}</button><h3>${look.head(c)}</h3><button type="button" data-step="-1" aria-label="Previous card">${arrow(-1)}</button><button type="button" data-step="1" aria-label="Next card">${arrow(1)}</button></header><div class="rest">${look.rest(c)}</div></section>`,
   head: c => `<span>${signs(c.name)}</span><b>${c.price == null ? '' : usd(c.price)}</b>`,
