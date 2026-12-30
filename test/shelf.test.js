@@ -1,4 +1,4 @@
-// The shelf on My collection: how large the spines are, which part of a card's art they show, and what's kept of someone's choice.
+// The shelf on Profile: how large the spines are, which part of a card's art they show, and what's kept of someone's choice.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';

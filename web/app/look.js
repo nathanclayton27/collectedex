@@ -45,6 +45,9 @@ const cross = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" strok
 const down = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6l6 6 6-6"/></svg>';
 // Type, size, years and value. The value follows the "every version / one per card" switch, and says so.
 const nameOf = b => pinned(b) && b.cards ? titleOf(b) : b.name;
+// The way in, top right: the button to sign in, or the circle of whoever is, which leads to Profile (places.css shows one of them). Only where the site has accounts (index.html). The press goes to Google right away, and nothing of an account is loaded before.
+const wayIn = () => $('#way-in')?.innerHTML ?? '';
+async function signIn(b) { b.disabled = true; try { await (await lazy(() => import('../google.js'), true)).toGoogle(JSON.parse($('#cloud').textContent)); setTimeout(() => { b.disabled = false; }, 4000); } catch (e) { console.warn(e); b.disabled = false; say('That didn’t load. Please try again.'); } }
 // The binder someone had open last (engine.js keeps it).
 const again = () => { const l = kept.get('last', null); return l?.key && l.name && binderOf(l.key) ? `<button type="button" class="again" data-last>Continue: <b>${esc(l.name)}</b></button>` : ''; };
 const figures = b => { const mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${onlyThose(b) ? `<span class="sort">${esc(onlyThose(b))} · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p><b>${total(w.total)}</b> ${mine && b.filter.own === 'no' ? w.part?.replace('them', 'the missing ones') ?? 'for the missing ones' : w.label}${mine && sparesOf(b) ? `, ${sparesOf(b)}` : ''}</p>`; };
@@ -270,7 +273,7 @@ rest.with(() => settle());
 
 // ── landing page ──
 let H = null, keepShut = false, moving = false, back = null;
-// On a phone the search and My collection are in the bar at the bottom (places.js), and the search has a window of its own.
+// On a phone the search and Profile are in the bar at the bottom (places.js), and the search has a window of its own.
 const letters = t => [...t].map(x => `<i><b>${x === ' ' ? '&nbsp;' : esc(x)}</b></i>`).join('');
 
 // The shadow under a card of the fan, painted once for its size. As a box-shadow it would be blurred again for every frame a card moves in space.
@@ -744,7 +747,7 @@ export const look = {
         <div class="deep"><div class="sway"><div class="fan">${fanOf(b).map((c, j, all) => `<div class="fc" style="--j:${j};z-index:${9 - Math.abs(j - (all.length >> 1))}"><div class="fl" style="--foil-clip:${c.clip}"${j === all.length >> 1 ? ` data-foil="${c.foil}" data-frame="${frameOf(c)}"` : ''}><img crossorigin="anonymous" data-src="${esc(c.img)}" alt="">${j === all.length >> 1 ? shine : ''}<i class="lit"></i><i class="run"></i></div></div>`).join('')}</div></div></div>
         <div class="figs">${figures(b)}</div>
       </div>`).join('')}</div>
-      <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>')}</div></header>
+      <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() || wayIn() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>')}</div>${wayIn()}</header>
       <div class="reel">${list.map(b => `<div class="slide"><button data-open="${esc(b.key)}" aria-label="${esc(`Open ${nameOf(b)}: ${brief(b)}`)}"></button></div>`).join('')}</div>
       <button class="go prev" data-by="-1" aria-label="Previous binder">${arrow(-1)}</button><button class="go next" data-by="1" aria-label="Next binder">${arrow(1)}</button>
       <nav class="index" aria-label="Popular binders" style="--n:${list.length}">${list.map((b, i) => `<button data-go="${i}">${pinned(b) ? `${pinIcon}<span class="sr">Pinned: </span>` : ''}${esc(nameOf(b))}</button>`).join('')}</nav>
@@ -779,7 +782,7 @@ export const look = {
     // Scrolling down leads to everything else; the scene behind stays where it is and dims.
     const sunk = () => { const y = app.scrollTop / Math.max(1, me.h); bd.el.style.setProperty('--sunk', clamp(y * 1.25).toFixed(3)); view.classList.toggle('below', y > 1.02); if (!me.low !== !(y > .97)) { me.low = y > .97; settle(); } view.classList.toggle('deep', y > 2.2); };
     me.off = () => { app.removeEventListener('scroll', sunk); me.pins?.(); }; app.addEventListener('scroll', sunk, { passive: true }); sunk();
-    view.addEventListener('click', e => { const g = e.target.closest('[data-go]'), by = e.target.closest('[data-by]'); if (g) go(+g.dataset.go); else if (by) go(me.goal + +by.dataset.by); else if (e.target.closest('[data-more]')) $('.browse', view).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); else if (e.target.closest('[data-up]')) { app.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); $('.more', view).focus({ preventScroll: true }); } });
+    view.addEventListener('click', e => { const g = e.target.closest('[data-go]'), by = e.target.closest('[data-by]'); if (g) go(+g.dataset.go); else if (by) go(me.goal + +by.dataset.by); else if (e.target.closest('[data-in]')) signIn(e.target.closest('[data-in]')); else if (e.target.closest('[data-more]')) $('.browse', view).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); else if (e.target.closest('[data-up]')) { app.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); $('.more', view).focus({ preventScroll: true }); } });
     if (!calm.matches) {
       let on = false, since;
       const step = now => {

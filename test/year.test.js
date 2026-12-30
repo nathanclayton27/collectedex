@@ -3,22 +3,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { dayOf, filled, high, SAVED, story } from '../web/yearplan.js';
-import { counted, LEAST, season, spread, until } from '../web/yearwhen.js';
+import { counted, FIRST, LEAST, season, spread, until } from '../web/yearwhen.js';
 
 const names = new Map([[6, 'Charizard'], [25, 'Pikachu'], [129, 'Magikarp'], [133, 'Eevee']]), day = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5, web = f => fs.readFileSync(new URL(`../web/${f}`, import.meta.url), 'utf8');
 let next = 1; const card = o => { const id = next++; return { id: `${id}-n`, name: `Card ${id}`, set: 'Base Set', d: 199901, sp: [1000 + id], artist: `Artist ${id}`, price: id, img: `pic${id}`, ...o, year: Math.floor((o?.d ?? 199901) / 100) }; }, many = (n, f = () => ({})) => Array.from({ length: n }, (_, i) => card(f(i))), tell = (cards, year = 2026, more = {}) => story({ cards: [...cards].sort((a, b) => a.d - b.d), year, names, ...more }), kinds = s => s.screens.map(x => x.k).join(' '), of = (s, k) => s.screens.find(x => x.k === k), all = s => JSON.stringify(s.screens.map(x => [x.h, x.p])) + JSON.stringify(s.facts);
 
 test('when there’s a story, and which year’s', () => {
   const at = (y, m, d) => season(new Date(y, m - 1, d, 12));
-  assert.equal(at(2026, 11, 30), null); assert.deepEqual(at(2026, 12, 1), { year: 2026, on: true }); assert.deepEqual(at(2027, 1, 31), { year: 2026, on: true }); assert.deepEqual(at(2027, 2, 1), { year: 2026, on: false }); assert.deepEqual(at(2027, 11, 30), { year: 2026, on: false }); assert.deepEqual(at(2027, 12, 1), { year: 2027, on: true }); assert.deepEqual(at(2028, 1, 1), { year: 2027, on: true });
+  assert.equal(FIRST, 2027); for (const t of [[2026, 12, 1], [2026, 12, 31], [2027, 1, 1], [2027, 1, 31], [2027, 2, 1], [2027, 11, 30]]) assert.equal(at(...t), null, `nothing on ${t.join('-')}`);
+  assert.deepEqual(at(2027, 12, 1), { year: 2027, on: true }); assert.deepEqual(at(2028, 1, 31), { year: 2027, on: true }); assert.deepEqual(at(2028, 2, 1), { year: 2027, on: false }); assert.deepEqual(at(2028, 11, 30), { year: 2027, on: false }); assert.deepEqual(at(2028, 12, 1), { year: 2028, on: true });
 });
 test('the line in the head of the page agrees with it', () => {
-  const line = web('collection.html').match(/^try \{ var day = new Date\(\).*$/m)[0], run = (t, n) => { const document = { documentElement: { dataset: {} } }; new Function('Date', 'localStorage', 'document', line)(class { constructor() { return t; } }, { getItem: () => n === null ? null : JSON.stringify(Array(n).fill('1-n')) }, document); return document.documentElement.dataset.year; };
-  for (const [y, m] of [[2026, 11], [2026, 12], [2027, 1], [2027, 2], [2027, 11], [2027, 12], [2028, 1], [2028, 6]]) for (const n of [null, 0, 1, LEAST - 1, LEAST, 500]) { const t = new Date(y, m - 1, 15); assert.equal(run(t, n), season(t)?.on && n ? n < LEAST ? 'soon' : 'story' : undefined, `${y}-${m}, ${n} cards`); }
+  const line = web('collection.html').match(/^try \{ var day = new Date\(\).*$/m)[0].replace('{{firstyear}}', FIRST), run = (t, n) => { const document = { documentElement: { dataset: {} } }; new Function('Date', 'localStorage', 'document', line)(class { constructor() { return t; } }, { getItem: () => n === null ? null : JSON.stringify(Array(n).fill('1-n')) }, document); return document.documentElement.dataset.year; };
+  for (const [y, m] of [[2026, 11], [2026, 12], [2027, 1], [2027, 2], [2027, 11], [2027, 12], [2028, 1], [2028, 6], [2028, 12]]) for (const n of [null, 0, 1, LEAST - 1, LEAST, 500]) { const t = new Date(y, m - 1, 15); assert.equal(run(t, n), season(t)?.on && n ? n < LEAST ? 'soon' : 'story' : undefined, `${y}-${m}, ${n} cards`); }
 });
 test('which cards count', () => {
-  const since = { a: day(2026, 12, 29), b: day(2027, 1, 20), c: day(2027, 2, 3), d: day(2028, 1, 2) };
-  assert.deepEqual(counted(['x', 'a', 'b', 'c', 'd'], since, 2026), ['x', 'a', 'b']); assert.deepEqual(counted(['x', 'a', 'b', 'c', 'd'], since, 2027), ['x', 'a', 'b', 'c']); assert.equal(until(2027), day(2027, 12, 31));
+  const since = { a: day(2026, 12, 29), b: day(2027, 1, 20), c: day(2027, 12, 31), d: day(2028, 1, 2) };
+  assert.deepEqual(counted(['x', 'a', 'b', 'c', 'd'], since, 2027), ['x', 'a', 'b', 'c']); assert.deepEqual(counted(['x', 'a', 'b', 'c', 'd'], since, 2028), ['x', 'a', 'b', 'c', 'd']); assert.equal(until(2027), day(2027, 12, 31));
   assert.equal(tell([...many(9), card({ d: 202701 })], 2026).n, 9); assert.equal(tell([], 2026), null);
 });
 test('2026 says nothing about days', () => {

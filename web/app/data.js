@@ -127,7 +127,7 @@ export async function fetchIds(ids) {
   return [...out.values()].sort((x, y) => x.d - y.d);
 }
 // The Pokédex binders have a pocket for each Pokémon, with the first card it got. Someone who has another card of it sees that one there: the dearest, and no card twice.
-// So a card with two Pokémon counts for one of them, here and on "My collection" (tally.js).
+// So a card with two Pokémon counts for one of them, here and on Profile (tally.js).
 // Which of someone's cards stands in the pocket of each of these, or null where it stays as it is. Also for the wall (../wall.js).
 export function inDex(stock, mine) {
   const best = new Map(), taken = new Set(stock.map(c => c.id)), single = c => c.sp.length === 1;

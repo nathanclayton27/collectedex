@@ -128,6 +128,7 @@ html.within #load~.places{z-index:60;display:flex;visibility:visible}html.within
 <script type="application/json" id="settings">{{{settings}}}</script>
 {{{visits}}}
 <script type="application/json" id="cloud">{{{cloud}}}</script>
+<!--if cloud--><template id="way-in"><button type="button" class="me-in" data-in aria-label="Sign in with Google">{{{google}}}<span>Sign in</span></button><a class="me-o" href="collection" aria-label="Profile"></a></template><!--end-->
 {{{again}}}
 <script>
 if (!window.CSS || !CSS.supports('selector(&)') || !('groupBy' in Object || 'findLast' in Array.prototype)) {

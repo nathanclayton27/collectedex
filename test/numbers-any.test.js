@@ -41,7 +41,7 @@ test('where a card’s special prints are', () => {
   const every = { sets: [['base-set', '10-n|7|1.5|25;11-n|45|3|'], ['decks', '20-n|7|45|25;21-h|8||'], ['prize-pack', '30-n|45|7|25;31-n|7||25!'], ['promos', '40-n|77|7|']] };
   assert.deepEqual(printedIn(every, 'base-set', '10-n'), ['decks', 'prize-pack']); assert.deepEqual(printedIn(every, 'base-set', '11-n'), ['prize-pack'], 'a price isn’t a card'); assert.deepEqual(printedIn(every, 'decks', '21-h'), []); assert.deepEqual(printedIn(every, 'base-set', '99-n'), []); assert.deepEqual(printedIn(every, 'elsewhere', '10-n'), ['base-set', 'decks', 'prize-pack']);
 });
-test('the switch is the same on My collection and above the bar, and someone new gets any set', () => {
+test('the switch is the same on Profile and above the bar, and someone new gets any set', () => {
   const part = f => read(f).match(/<div class="n-top">[^\n]+/)[0]; assert.equal(part('collection.html'), part('dock-add.js')); for (const f of ['collection.html', 'dock-add.js']) assert.match(read(f), /<section id="numbers" class="card" data-how="any">/); assert.match(part('dock-add.js'), /data-from="any" aria-pressed="true"/);
   assert.doesNotMatch(read('dock-add.js').slice(0, 3000), /class="sub"/, 'no explaining lines');
 });

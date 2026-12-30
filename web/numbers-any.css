@@ -1,4 +1,4 @@
-/* Add cards from any set (numbers-any.js), on My collection and above the bar: the number, the cards that have it, the keys. Loaded with its script; the switch between the two ways is in numbers.css. */
+/* Add cards from any set (numbers-any.js), on Profile and above the bar: the number, the cards that have it, the keys. Loaded with its script; the switch between the two ways is in numbers.css. */
 #any{position:relative;display:flex;flex-direction:column;gap:8px;min-height:0;color:#fff;font:400 16px/1.35 var(--text);-webkit-tap-highlight-color:transparent}
 #any *{box-sizing:border-box}#any :is(p,h3){margin:0;max-width:none}#any [hidden]{display:none!important}#any img{display:block}#any button{color:inherit;font:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 #any .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

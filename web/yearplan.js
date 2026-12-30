@@ -1,9 +1,10 @@
 // "Your year in cards": what the story says, worked out from a list of someone's cards. Without a page, so the tests can use it (test/year.test.js). year.js shows it.
 // Prices never appear in it; they only decide which pictures come first.
-import { day, FIRST, spread, until } from './yearwhen.js';
+import { day, spread, until } from './yearwhen.js';
 
 const ALL = 100, FAN = 9; // ALL: up to so many cards are all shown at once, more than that become a stack
 export const SAVED = day(2026, 12, 28); // since that day the site keeps when a card was marked (pages.js)
+export const dated = year => day(year, 1, 1) > SAVED; // whether it knows the days of a whole year
 
 const MONTHS = 'January February March April May June July August September October November December'.split(' '), WEEK = 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
 export const dateOf = n => { const t = new Date(n * 864e5); return `${MONTHS[t.getUTCMonth()]} ${t.getUTCDate()}`; };
@@ -73,7 +74,7 @@ function facts({ all, fresh, year, full, days, fav, names }) {
 // cards: [{ id, name, set, year, d, sp, artist, since, price, img }], the oldest first. names: Pokémon's number → name. pages: see filled(). → the screens, first to last, or null without a card.
 export function story({ cards, year, names, pages = [] }) {
   const all = cards.filter(c => c.year <= year && !(c.since > until(year))).map((c, at) => ({ at, ...c })); if (!all.length) return null;
-  const dated = year > FIRST, fresh = dated ? all.filter(c => c.since >= day(year, 1, 1)) : [], d = days(fresh, year), f = dated ? full(pages) : null, fav = favorite(all, names), mid = [years(all, year), fav, artist(all)].filter(Boolean);
+  const whole = dated(year), fresh = whole ? all.filter(c => c.since >= day(year, 1, 1)) : [], d = days(fresh, year), f = whole ? full(pages) : null, fav = favorite(all, names), mid = [years(all, year), fav, artist(all)].filter(Boolean);
   if (mid.length < 2) { const s = setOf(all); if (s) mid.push(s); }
   const pics = best(all).filter(c => c.img), top = once(pics, c => plain(c.name));
   return { year, n: all.length, all, screens: [{ k: 'cover', h: `${year}`, p: 'Your year in cards', cards: mixed(pics, 36), card: top[0] }, d, ends(fresh), f, amount(all), ...mid, { k: 'post', h: 'A picture to post', p: 'There are no prices on it.', card: top[0] }].filter(Boolean), facts: facts({ all, fresh, year, full: f, days: d, fav, names }), five: [...top, ...pics.filter(c => !top.includes(c))].slice(0, 14) };

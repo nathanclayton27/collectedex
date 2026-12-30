@@ -19,6 +19,11 @@ export function painter(g, cards, sign) {
   };
 }
 
+const taped = (cv, type) => new MediaRecorder(cv.captureStream(30), { ...(type && { mimeType: type }), videoBitsPerSecond: 9e6 });
+
+// A browser's first recording can take four seconds to begin, and what's drawn before that is lost. One that's thrown away gets it over with while the pictures come.
+let warm; const warmed = (cv, g, type) => warm ??= new Promise(done => { const tape = taped(cv, type), beat = setInterval(() => g.fillRect(0, 0, 1, 1), 33), end = () => { clearInterval(beat); clearTimeout(late); if (tape.state !== 'inactive') tape.stop(); done(); }, late = setTimeout(end, 9000); tape.addEventListener('start', end); tape.addEventListener('error', end); tape.start(); }).catch(() => {});
+
 // → resolves when the window is closed. list: the cards of the film; picture(card) → its large picture.
 export async function start({ host, name, slug, list, picture }) {
   const type = TYPES.find(t => MediaRecorder.isTypeSupported(t)), box = document.createElement('dialog'); box.className = 'f-video'; box.setAttribute('aria-label', `A video of ${name}`);
@@ -29,13 +34,13 @@ export async function start({ host, name, slug, list, picture }) {
 
   async function make() {
     // The cards it takes, with their pictures. One that doesn't come is left out.
-    const cv = sheet(), g = cv.getContext('2d', { alpha: false }); g.fillStyle = NIGHT; g.fillRect(0, 0, W, H); $('.f-screen', box).append(cv); let n = 0, sign; const some = film(list.length, list.map(c => c.y)).list.map(i => list[i]), queue = [...some.entries()], got = [];
+    const cv = sheet(), g = cv.getContext('2d', { alpha: false }); g.fillStyle = NIGHT; g.fillRect(0, 0, W, H); $('.f-screen', box).append(cv); const ready = warmed(cv, g, type); let n = 0, sign; const some = film(list.length, list.map(c => c.y)).list.map(i => list[i]), queue = [...some.entries()], got = [];
     await Promise.all([document.fonts?.load("800 124px Anybody", '1999').catch(() => {}), loadSign().then(s => { sign = s; }), ...Array.from({ length: 4 }, async () => { while (queue.length && !over) { const [i, c] = queue.shift(), image = await picture(c); if (image) got[i] = { ...c, image }; far(++n / some.length); } })]); if (over) return;
-    const cards = got.filter(Boolean), { holds } = film(cards.length), total = long(holds), frame = painter(g, cards, sign), parts = []; if (cards.length < 2) throw new Error('no pictures'); frame(0);
-    rec = new MediaRecorder(cv.captureStream(30), { ...(type && { mimeType: type }), videoBitsPerSecond: 9e6 }); rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const ended = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = e => no(e.error ?? new Error('recording')); });
+    const cards = got.filter(Boolean), { holds } = film(cards.length), total = long(holds), frame = painter(g, cards, sign), parts = []; if (cards.length < 2) throw new Error('no pictures'); await ready; if (over) return; frame(0);
+    rec = taped(cv, type); let rolls = false, broken = false; rec.onstart = () => { rolls = true; }; rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const ended = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = e => { broken = true; no(e.error ?? new Error('recording')); }; });
     say.textContent = `Recording ${cards.length} cards`; rec.start();
-    // By the clock, not by the frame. In a tab nobody sees, both stop until it's seen again.
-    await new Promise(done => { let t = 0, last = 0; const step = now => { if (over) return done(); const d = last ? now - last : 0; last = now; if (d < 400) t += d; if (t >= total) return done(); far(t / total); frame(at(holds, t)); requestAnimationFrame(step); }; const hide = () => { if (over || rec.state === 'inactive') { document.removeEventListener('visibilitychange', hide); return; } if (document.hidden) rec.pause(); else rec.resume(); }; document.addEventListener('visibilitychange', hide); requestAnimationFrame(step); });
+    // By the clock, not by the frame. The first card stays until the recording really runs. In a tab nobody sees, both stop until it's seen again.
+    await new Promise(done => { let t = 0, last = 0, idle = 0; const step = now => { if (over || broken) return done(); const d = last ? now - last : 0; last = now; if (d < 400) { t += d; if (!rolls && (idle += d) < 9000) t = Math.min(t, holds[0]); } if (t >= total) return done(); far(t / total); frame(at(holds, t)); requestAnimationFrame(step); }; const hide = () => { if (over || rec.state === 'inactive') { document.removeEventListener('visibilitychange', hide); return; } if (document.hidden) rec.pause(); else rec.resume(); }; document.addEventListener('visibilitychange', hide); requestAnimationFrame(step); });
     if (rec.state !== 'inactive') rec.stop(); await ended; if (over) return; const kind = (rec.mimeType || type || 'video/webm').split(';')[0], file = new File(parts, `${slug}-${cards[0].y}-${cards.at(-1).y}.${kind.includes('mp4') ? 'mp4' : 'webm'}`, { type: kind }); if (!file.size) throw new Error('an empty video'); url = URL.createObjectURL(file);
     const v = document.createElement('video'); Object.assign(v, { src: url, muted: true, loop: true, playsInline: true, controls: true, autoplay: !calm.matches }); v.setAttribute('aria-label', `${name}, ${cards[0].y} to ${cards.at(-1).y}`); cv.replaceWith(v);
     const send = navigator.canShare?.({ files: [file] }); $('.f-made', box).innerHTML = `<p role="status">${esc(name)}, ${cards[0].y} to ${cards.at(-1).y}</p><div>${send ? '<button type="button" class="f-soft f-white f-send">Share</button>' : ''}<a class="f-soft${send ? '' : ' f-white'} f-save" download="${esc(file.name)}" href="${url}">Save it</a></div>`;

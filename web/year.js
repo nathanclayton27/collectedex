@@ -1,11 +1,11 @@
 // "Your year in cards": a story out of someone's own cards. It plays by itself, screen after screen, and ends in a picture to post (yearpost.js). What it says is worked out in yearplan.js.
-// Everything comes from the marks in this browser; nothing is sent anywhere. It lies over My collection at #year, with an entry in the history, so Back closes it. yeardoor.js opens it.
+// Everything comes from the marks in this browser; nothing is sent anywhere. It lies over Profile at #year, with an entry in the history, so Back closes it. yeardoor.js opens it.
 import { getFile, lazy, style } from './get.js';
 import { $, $$, calm, clamp, count, esc, limit, ownSwipe, picture } from './app/base.js';
 import { byId, fewCards } from './app/data.js';
 import { getJson, have, since as sinceOf } from './pages.js';
 import { heft } from './late.js';
-import { dateOf, dayOf, filled, story, tint } from './yearplan.js';
+import { dated, dateOf, dayOf, filled, story, tint } from './yearplan.js';
 import { counted, spread } from './yearwhen.js';
 import { TALL } from './walldata.js';
 
@@ -20,7 +20,7 @@ async function gather(year) {
   // Who drew them. If those lists are late, the story goes on without that screen.
   await Promise.race([limit(6000), Promise.all(Array.from({ length: 12 }, async () => { while (next < groups.length) { const g = groups[next++]; await getFile(`data/facts/${g}.json`, r => r.json(), 6000).then(f => facts.set(g, f)).catch(() => {}); } }))]);
   const l = cards.map(c => ({ id: c.id, name: c.name, set: c.set, year: c.year, d: c.d, gid: c.gid, sp: c.sp, tags: c.tags, price: c.price, img: c.img, big: c.page, artist: facts.get(c.gid)?.[c.pid]?.artist, since: own[c.id] ?? own[c.pid], at: at(c) }));
-  return story({ cards: l, year, names: new Map(pokemon.map(p => [p.id, p.name])), pages: year > 2026 ? await pagesFilled(l, year).catch(e => { console.warn(e); return []; }) : [] });
+  return story({ cards: l, year, names: new Map(pokemon.map(p => [p.id, p.name])), pages: dated(year) ? await pagesFilled(l, year).catch(e => { console.warn(e); return []; }) : [] });
 }
 // The pages of their sets' binders, as those show them.
 async function pagesFilled(cards, year) {

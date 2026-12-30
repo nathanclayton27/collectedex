@@ -3,7 +3,7 @@ import { packed, unpacked } from './share.js';
 
 export const RATIO = 1.397, MOST = 48, FEW = 9; // MOST: how many lie on the wall and in the fan. The link may have thousands, and a phone gets by with these. FEW: how many are asked about at a time
 
-// ── the link ── #cards=<how many>.<the cards>~<first name>~<w for a wish list>, as "My collection" makes it. Older ones have no number, and some have no name.
+// ── the link ── #cards=<how many>.<the cards>~<first name>~<w for a wish list>, as Profile makes it. Older ones have no number, and some have no name.
 export const nameIn = text => [...String(text ?? '').normalize('NFC').replace(/\s+/g, ' ').replace(/[^\p{L}\p{N}\p{M} &.'’-]/gu, '').trim()].slice(0, 24).join('').trim();
 // { ids, cut, of, name, wished }. cut: its end is missing, and some cards with it. of: how many there were.
 export function fromLink(hash) {

@@ -8,7 +8,7 @@ import { address, large } from './pictures.js';
 
 const KEY = 'binder-hand', nf = n => n.toLocaleString('en-US');
 export const some = (n, one, more = one + 's') => `${nf(n)} ${n === 1 ? one : more}`;
-export const usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: v < 100 ? 2 : 0 }); // as on My collection
+export const usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: v < 100 ? 2 : 0 }); // as on Profile
 // A short sign for a list of cards: another one as soon as a card comes or goes. Their order doesn't matter.
 export const sign = (...lists) => lists.map(l => { let h = 0, n = 0; for (const id of l) { let x = 7; for (const ch of String(id)) x = Math.imul(x, 31) + ch.charCodeAt(0) | 0; h = h + Math.imul(x ^ x >>> 15, 2246822519) | 0; n++; } return `${n}.${(h >>> 0).toString(36)}`; }).join('_');
 const today = () => new Date().toISOString().slice(0, 10);

@@ -26,10 +26,10 @@ const disc = (m, tag = 'i') => `<${tag}${names[m.id]?.length > 1 ? ' class="long
 // ── a page without cards ──
 // The way back: the arrow in the page's head on a phone, the bar's own (places.js) everywhere else.
 const way = (href, name) => { Object.assign($('.back'), { href, ariaLabel: name }); const bar = $('.goback'); if (bar) bar.href = href; };
-function say(html, title = 'Shared binders') { main.dataset.show = 'plain'; plain.hidden = false; board.hidden = side.hidden = true; for (const x of $$('.right>*,#out')) x.hidden = true; $('.back').hidden = false; $('#sum').textContent = ''; h1.textContent = title; plain.innerHTML = html; box = null; if (asked(location.hash).id) way('ours', 'Shared binders'); else way('collection', 'My collection'); }
+function say(html, title = 'Shared binders') { main.dataset.show = 'plain'; plain.hidden = false; board.hidden = side.hidden = true; for (const x of $$('.right>*,#out')) x.hidden = true; $('.back').hidden = false; $('#sum').textContent = ''; h1.textContent = title; plain.innerHTML = html; box = null; if (asked(location.hash).id) way('ours', 'Shared binders'); else way('collection', 'Profile'); }
 function signedOut() {
   if (dlg.open) dlg.close(); const q = asked(location.hash); say(`<p>${'start' in q ? 'Sign in to fill this binder with others.' : 'join' in q ? 'Sign in to open this invite.' : 'Sign in to see your shared binders.'}</p><button type="button" class="google">${GOOGLE}Sign in with Google</button>`);
-  // Google sends people back to My collection. From there it goes on to here (ours-send.js).
+  // Google sends people back to Profile. From there it goes on to here (ours-send.js).
   $('.google', plain).addEventListener('click', async e => { e.target.disabled = true; try { sessionStorage.setItem('binder-after', 'ours' + location.hash); } catch {} try { await (await lazy(() => import('./google.js'), true)).toGoogle(cloud); } catch (x) { console.warn(x); e.target.disabled = false; told('That didn’t load. Please try again.'); } });
 }
 async function all() {

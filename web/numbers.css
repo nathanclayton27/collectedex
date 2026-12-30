@@ -1,4 +1,4 @@
-/* "Add cards by number" (numbers.js), on My collection and above the bar (dock-add.js): the set's cards wait in gray and light up. */
+/* "Add cards by number" (numbers.js), on Profile and above the bar (dock-add.js): the set's cards wait in gray and light up. */
 #numbers[data-how=any]>:not(.n-top,#any),#numbers[data-how=set]>#any,#numbers:not([data-how=set])~.whole{display:none!important}
 #numbers{position:relative}#numbers .n-top{display:flex;align-items:center;gap:18px}#numbers .n-top h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}/* the page has its title above it */
 #numbers #how{display:inline-flex;gap:2px;padding:2px;border-radius:24px;background:#ffffff1f;overflow:visible}#numbers #how button{flex:1 1 auto;height:auto;min-height:44px;padding:4px 16px;border:0;border-radius:22px;background:none;color:#ffffffe0;font:600 15.5px/1.15 var(--text);cursor:pointer;touch-action:manipulation}#numbers #how [aria-pressed=true]{background:#fff;color:#0a0c11}

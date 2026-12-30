@@ -1,4 +1,4 @@
-// The bar with the four places (build/bar.js, web/places.js) and what its hand of cards says (web/dock-told.js).
+// The bar with the five places (build/bar.js, web/places.js) and what its hand of cards says (web/dock-told.js).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,18 +8,18 @@ import { shelfOf, sign, some, usd, words } from '../web/dock-told.js';
 const WEB = path.join(import.meta.dirname, '../web'), read = f => fs.readFileSync(path.join(WEB, f), 'utf8'), pages = fs.readdirSync(WEB).filter(f => f.endsWith('.html') && !['404.html', 'visit.html', 'cross.html', 'match.html', 'faceone.html'].includes(f)); // someone's cards (visit.html) stand alone; the last three fill the window and have a way back of their own
 
 test('every page has the bar in its HTML, and the build knows where each belongs', () => {
-  for (const f of pages) { const t = read(f); assert.equal(t.split('{{{bar}}}').length, 2, f); assert.match(t, /<link rel="stylesheet" href="web\/places\.css">/, f); assert.match(t, /src="web\/places\.js"/, f); assert.ok(f in PLACE || ['about.html', 'privacy.html'].includes(f), `${f}: which of the four is lit?`); }
+  for (const f of pages) { const t = read(f); assert.equal(t.split('{{{bar}}}').length, 2, f); assert.match(t, /<link rel="stylesheet" href="web\/places\.css">/, f); assert.match(t, /src="web\/places\.js"/, f); assert.ok(f in PLACE || ['about.html', 'privacy.html'].includes(f), `${f}: which of the five is lit?`); }
   for (const f in PLACE) assert.ok(pages.includes(f), f);
 });
-test('the bar: four places in the same order, one of them lit, links that work without a script', () => {
+test('the bar: five places in the same order, one of them lit, links that work without a script', () => {
   for (const f of pages) {
-    const h = bar(f), at = PLACE[f]; assert.deepEqual([...h.matchAll(/data-place="(\w+)"/g)].map(m => m[1]), ['binders', 'search', 'add', 'mine']); assert.equal(h.split('aria-current="page"').length - 1, at ? 1 : 0, f); if (at) assert.match(h, new RegExp(`data-at="${at}"`));
-    for (const [, to] of h.matchAll(/href="([^"]*)"/g)) assert.match(to, /^(\.\/|collection(#numbers)?)$/); // the pages of binders lie in folders: <base> makes these right
+    const h = bar(f), at = PLACE[f]; assert.deepEqual([...h.matchAll(/data-place="(\w+)"/g)].map(m => m[1]), ['binders', 'search', 'add', 'games', 'mine']); assert.deepEqual([...h.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]), ['Binders', 'Search', 'Add', 'Games', 'Profile'], f); assert.match(h, /data-place="add" aria-label="Add cards"/, 'its full name for screen readers'); assert.equal(h.split('aria-current="page"').length - 1, at ? 1 : 0, f); if (at) assert.match(h, new RegExp(`data-at="${at}"`));
+    for (const [, to] of h.matchAll(/href="([^"]*)"/g)) assert.match(to, /^(\.\/|games|collection(#numbers)?)$/); // the pages of binders lie in folders: <base> makes these right
   }
 });
 test('the way back is on every page behind the first two, and leads to the one it belongs to', () => {
   const to = f => bar(f).match(/<a class="goback" href="([^"]+)"/)?.[1]; assert.equal(to('index.html'), undefined); 
-  for (const f of ['plan.html', 'case.html', 'wall.html', 'want.html', 'trade.html', 'collection.html']) assert.equal(to(f), 'collection', f); for (const f of ['sets.html', 'foils.html', 'compare.html', 'about.html', 'privacy.html']) assert.equal(to(f), './', f);
+  for (const f of ['plan.html', 'case.html', 'wall.html', 'want.html', 'trade.html', 'collection.html']) assert.equal(to(f), 'collection', f); for (const f of ['games.html', 'sets.html', 'foils.html', 'compare.html', 'about.html', 'privacy.html']) assert.equal(to(f), './', f);
   assert.match(bar('collection.html'), /class="goback"[^>]* data-shut/); assert.doesNotMatch(bar('case.html'), /data-shut/);
 });
 test('the hand leads only to pages and parts that exist', () => {

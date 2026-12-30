@@ -705,8 +705,7 @@
   {"id":"713289-h","pid":713289,"name":"Mewtwo 104","no":"104","set":"Mega Evolution Promos","d":202611,"type":"Promo","sp":[150],"tags":["holo","promo","psychic-type"],"img":"https://images.scrydex.com/pokemon/mep-104/small","where":"frame plain"},
   {"id":"232873","pid":232873,"name":"Gengar 5","no":"5/92","set":"Legend Maker","d":200602,"type":"Holo Rare","variant":"Gym Challenge","sp":[94],"tags":["promo","championship","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/ex/ex12/5","where":"window plain"},
   {"id":"245913-h","pid":245913,"name":"Dark Houndoom 37","no":"37/109","set":"Team Rocket Returns","d":200411,"type":"Uncommon","variant":"Prerelease","sp":[229],"tags":["dark","holo","promo","stamped","prerelease","fire-type","darkness-type","uncommon"],"stage":"Stage 1","img":"https://assets.tcgdex.net/en/ex/ex7/37","where":"window plain"},
-  {"id":"694960-h","pid":694960,"name":"Gengar 85","no":"85/202","set":"Sword & Shield Base Set","d":202002,"type":"Holo Rare","variant":"Library exclusive","sp":[94],"tags":["holo","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh1/85","where":"window plain"},
-  {"id":"502625-h","pid":502625,"name":"Tinkaton 105","no":"105/193","set":"Paldea Evolved","d":202306,"type":"Rare","variant":"GameStop exclusive","sp":[959],"tags":["holo","promo","psychic-type","rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/sv/sv02/105","where":"frame plain"}
+  {"id":"694960-h","pid":694960,"name":"Gengar 85","no":"85/202","set":"Sword & Shield Base Set","d":202002,"type":"Holo Rare","variant":"Library exclusive","sp":[94],"tags":["holo","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh1/85","where":"window plain"}
  ],
  "promos-2003-2010": [
   {"id":"86621-h","pid":86621,"name":"Lapras HGSS14","no":"HGSS14","set":"HGSS Promos","d":201007,"type":"Promo","sp":[131],"tags":["holo","promo","water-type"],"img":"https://assets.tcgdex.net/en/hgss/hgssp/HGSS14","where":"window plain"},
@@ -751,6 +750,7 @@
   {"id":"274412-h","pid":274412,"name":"Hisuian Typhlosion 52","no":"52/189","set":"Astral Radiance","d":202205,"type":"Holo Rare","variant":"GameStop exclusive","sp":[157],"tags":["hisuian","holo","promo","psychic-type","holo-rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/swsh/swsh10/052","where":"window plain"}
  ],
  "stamped-mirage": [
+  {"id":"502625-h","pid":502625,"name":"Tinkaton 105","no":"105/193","set":"Paldea Evolved","d":202306,"type":"Rare","variant":"GameStop exclusive","sp":[959],"tags":["holo","promo","psychic-type","rare"],"stage":"Stage 2","img":"https://assets.tcgdex.net/en/sv/sv02/105","where":"frame plain"},
   {"id":"505063-h","pid":505063,"name":"Sprigatito 13","no":"13/193","set":"Paldea Evolved","d":202306,"type":"Common","variant":"Summer 2023 Collector Chest","sp":[906],"tags":["holo","grass-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv02/013","where":"frame plain"},
   {"id":"505067-h","pid":505067,"name":"Fuecoco 34","no":"34/193","set":"Paldea Evolved","d":202306,"type":"Common","variant":"Summer 2023 Collector Chest","sp":[909],"tags":["holo","fire-type","common"],"img":"https://assets.tcgdex.net/en/sv/sv02/034","where":"frame plain"}
  ],

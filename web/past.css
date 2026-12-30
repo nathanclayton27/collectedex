@@ -1,4 +1,4 @@
-/* Prices over time (past.js): in a card's details and on "My collection". Colors and type come from the page. */
+/* Prices over time (past.js): in a card's details and on Profile. Colors and type come from the page. */
 .past{--ground:var(--night);display:grid;gap:0;margin-top:22px;transition:opacity .2s}
 .past [hidden]{display:none!important}
 .past.waiting{opacity:.5}

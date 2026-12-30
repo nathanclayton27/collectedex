@@ -9,7 +9,7 @@ const STOPS = [
   [() => seen('[data-marking]'), 'Mark what you have', () => `Turn this on, then ${touch() ? 'tap' : 'click'} the cards you own.${phone.matches ? ' For a single card, just hold it for a moment.' : ''} From then on the ones you’re missing get a dashed line.`],
   [() => seen('[data-options]') ?? seen('[data-sizes]'), 'Make it your binder', () => `Set how many pockets a page has, so the pages here match the ones in your binder at home.${phone.matches ? ' Printing, the list and everything else for this binder are in here too.' : ''}`],
   [() => $('.thread', app), 'Turn the pages', () => `${touch() ? 'Swipe to turn a page' : 'Use the arrows, or the arrow keys'}. To jump further, drag this bar.`],
-  [() => $('.back', app), 'Everything else is out here', () => matchMedia('(max-width:559px)').matches ? 'Go back and there are four places at the bottom: Binders, Search, Add cards for the numbers when you’ve opened packs, and My cards.' : 'Search for any Pokémon, set, trainer or artist. In “My collection” you’ll find your cards, and a box to type in the numbers when you’ve opened packs.'],
+  [() => $('.back', app), 'Everything else is out here', () => matchMedia('(max-width:559px)').matches ? 'Go back and there are five places at the bottom: Binders, Search, Add for the numbers when you’ve opened packs, Games, and Profile with your cards.' : 'Search for any Pokémon, set, trainer or artist. With “Add” you type in the numbers when you’ve opened packs, and in “Profile” you’ll find your cards.'],
 ];
 let box = null, at = 0, stops = [];
 

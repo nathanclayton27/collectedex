@@ -724,6 +724,9 @@ body:has(.marker) #say{bottom:84px}
   & h2{--k:.92} & h2:has(+ .about){--k:.68}
   & dl div{padding:1.6cqw 0!important}
 }}
+/* a small page: the name leaves its set's logo enough room to be read */
+@container (max-width:370px) and (max-height:500px){#app[data-look=art] .solo .plate h2:has(+ .logo){--k:.66}}
+@container (max-width:370px) and (max-height:400px){#app[data-look=art] .solo .plate h2:has(+ .logo){--k:.58}}
 @container (max-width:290px){#app[data-look=art] .plate .about ~ dl div:first-child{display:none}#app[data-look=art] .plate .mine{flex-direction:column;align-items:flex-start;gap:5px;& .enter{align-self:flex-start}}}
 @container (max-width:240px){#app[data-look=art] .solo .plate{& :is(.aside,.logo),& .about ~ dl div:nth-child(2){display:none}}}
 @container (max-width:240px){#app[data-look=art] .plate{inset-block:4%;& dl div{padding-block:1px;&:first-child{display:none}}& .mine{gap:3px}}}
@@ -791,7 +794,7 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
   & span::before{content:'';position:absolute;z-index:1;left:28%;right:28%;top:calc(var(--w)*-.09);height:calc(var(--w)*.2);background:linear-gradient(90deg,#fff5,#fffa 12%,#fff6 88%,#fff5);rotate:-3deg;box-shadow:0 1px 3px #0004}
   & i{position:relative;display:block;aspect-ratio:300/198;overflow:hidden;background:#2b2429}& img{position:absolute;left:0;top:0;height:auto;max-width:none;transform-origin:0 0}&:hover span{rotate:-1.6deg}&:focus-visible{outline:none;& span{outline:3px solid #ffd34d;outline-offset:3px}}}
 /* "Show me around" (tour.js): the line that offers it, and the tour itself */
-.tourist{padding:0;border:0;background:none;color:rgb(255 255 255/.8);font:inherit;font-size:16px;line-height:44px;white-space:nowrap;cursor:pointer;& b{font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}&[hidden]{display:none}}
+.tourist{flex:none;padding:0;border:0;background:none;color:rgb(255 255 255/.8);font:inherit;font-size:16px;line-height:44px;white-space:nowrap;cursor:pointer;& b{font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}&[hidden]{display:none}}
 [data-look=art] .first .tourist{position:absolute;right:3.4cqw;bottom:2px;z-index:2}
 @container app (max-width:859px){[data-look=art] .first .tourist{right:0;left:0;bottom:auto;top:88px;width:max-content;margin:auto}.under:has(.tourist:not([hidden])) [data-wish-all]{display:none}}
 @container app (max-width:859px) and (max-height:520px){[data-look=art] .first .tourist{display:none}}
@@ -867,11 +870,11 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
   .far-in{display:none}.foot{position:relative}
   .far-it{position:absolute;z-index:3;right:3.4cqw;bottom:44px;display:flex;align-items:center;gap:9px;height:46px;padding:0 20px;border-radius:23px;background:#fff;color:#0a0c11;font-weight:650;font-size:16px;white-space:nowrap;transition:transform .3s cubic-bezier(.2,.9,.3,1.3);&:hover{transform:scale(1.04)}}
 }}
-@container app (min-width:1100px) and (max-height:760px){#app[data-look=art]{.foot{padding-right:calc(3.4cqw + 172px)}.far-it{bottom:6px}.foot:has(.marker){padding-right:3.4cqw}.foot:has(.far-it) .thread{--bar:clamp(160px,20cqw - 112px,340px)}}} /* the bar gives the room, so all the symbols are still explained */
+@container app (min-width:1100px) and (max-height:760px){#app[data-look=art]{.foot{padding-right:calc(3.4cqw + 172px)}.far-it{bottom:6px}.foot:has(.marker){padding-right:3.4cqw}.foot:has(.far-it) .thread{--bar:clamp(160px,20cqw - 118px,340px)}}} /* the bar gives the room, so all the symbols are still explained */
 @container app (min-width:1100px) and (max-width:1239px) and (max-height:760px){#app[data-look=art]{.foot:not(:has(.marker)){padding-right:calc(3.4cqw + 60px)}.far-it{width:46px;padding:0;justify-content:center;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}}
 /* With a third button the group may not widen the column the way back stands in, or the title loses as much. */
 @container app (min-width:560px) and (max-width:1099px) and (min-height:521px){#app[data-look=art] .bar{& .views:has(.far-in){margin-right:-33px;& + .views{margin-left:33px}}& .views:has(.far-in):not(:has(+ .views)){margin-right:-140px}}}
-/* All of the height is for the page. What belongs to it stands beside it, where there's room: its name and number on the left, over the bar with the four places (places.css), and the arrows on the right. */
+/* All of the height is for the page. What belongs to it stands beside it, where there's room: its name and number on the left, over the bar with the five places (places.css), and the arrows on the right. */
 @container app (max-height:520px) and (min-width:560px){#app[data-look=art] .book{--pw:max(180px*min(1,var(--ratio)/.75),min((100cqw - var(--pads))/var(--sides),(100cqh - var(--chrome) - var(--more,0px))*var(--ratio)))}}
 @container app (max-height:520px) and (min-width:560px) and (max-width:1099px){#app[data-look=art]{
   .view.binder{--ratio:calc(.75*var(--cols)/var(--rows));--top:56px;--least:calc(204px + 3.4cqw);--beside:calc(max(var(--least),(100cqw - var(--sides)*max(180px*min(1,var(--ratio)/.75),min((100cqw - 136px - var(--least))/var(--sides),(100cqh - var(--top) - 18px)*var(--ratio))))/2) - 3.4cqw - 12px);grid-template:50px auto minmax(0,1fr) auto/minmax(var(--least),1fr) auto minmax(132px,1fr);align-items:start;&:has(.filters){--top:98px}}

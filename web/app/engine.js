@@ -592,7 +592,7 @@ let ignore = 0, ours = 0; const goBack = steps => { if (!steps) return; ours -= 
 function showHidden(source) { if (S.busy || !S.b?.hidden?.length || hiddenOpen() || turning && !landNow()) return; openHidden(S.b, source); history.pushState({ ...history.state, hidden: true }, ''); }
 function leaveHidden(popped, all) {
   if (!hiddenOpen()) return; const got = shutHidden(); if (!popped) { ignore++; history.back(); }
-  if (all) { redraw(() => setPrizes(true)); say('They’re in your binders now. My collection has the setting to hide them again.', 7000); } else if (got) redraw(() => narrow(S.b)); // one that's someone's own now has its pocket
+  if (all) { redraw(() => setPrizes(true)); say('They’re in your binders now. The setting to hide them again is on Profile.', 7000); } else if (got) redraw(() => narrow(S.b)); // one that's someone's own now has its pocket
 }
 const unjoin = () => { if (overCard()) { const mine = closeOver(); goBack(1); if (mine) turnTo(mine, 1); } };
 // ── the sheet of an opened card, on a phone ── Prices, shops and everything else that isn't needed at once. popped: the browser has gone back already.

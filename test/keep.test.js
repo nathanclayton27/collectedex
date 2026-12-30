@@ -1,4 +1,4 @@
-// The note for Safari on My collection, and the day a card was marked.
+// The note for Safari on Profile, and the day a card was marked.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { due, forgets } from '../web/keep.js';

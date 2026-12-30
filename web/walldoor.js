@@ -1,4 +1,4 @@
-// The way to the wall on "My collection": the wall itself, small, with someone's own ones in color. Its list is only fetched when the tile is near the window, and the wall uses it again.
+// The way to the wall on Profile: the wall itself, small, with someone's own ones in color. Its list is only fetched when the tile is near the window, and the wall uses it again.
 import { $, count } from './app/base.js';
 import { getJson } from './pages.js';
 import { BLOCK, blockOf, CARD, grid, lookOf, TALL } from './walldata.js';

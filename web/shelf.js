@@ -1,4 +1,4 @@
-// The shelf on "My collection": pinned binders as spines, as tall as their pages and as thick as they have many. The card art on a spine is tinted in one color and gets its own back from below, card by card.
+// The shelf on Profile: pinned binders as spines, as tall as their pages and as thick as they have many. The card art on a spine is tinted in one color and gets its own back from below, card by card.
 // Two designs: each binder with its own art, or one picture across all of them, a card someone picks. What was chosen is kept as "own", or "one:<card>:<up or down, 0 to 100>".
 import { lazy } from './get.js';
 import { pathOf } from './share.js';

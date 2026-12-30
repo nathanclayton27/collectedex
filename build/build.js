@@ -14,6 +14,9 @@ import { addEras } from './eras.js';
 import { factFiles, loadFacts } from './facts.js';
 import { AGAIN } from './again.js';
 import { bar } from './bar.js';
+import { me } from '../web/me.js';
+import { SESSION } from '../web/pages.js';
+import { FIRST } from '../web/yearwhen.js';
 import { foilFiles, foilIndex, foilRooms, foilText } from './foilrooms.js';
 import { idsOnline, judge, lastGood, measure, raritiesOf, remarks } from './health.js';
 import { finderFiles } from './finder.js';
@@ -77,7 +80,7 @@ export function scriptsOf(entry) {
   const l = new Set([entry]); for (const f of l) for (const [, to] of read(f).matchAll(/\b(?:from|import) '(\.[^']+\.js)'/g)) l.add(path.posix.join(path.posix.dirname(f), to));
   l.delete(entry); return [...l];
 }
-// And the data it starts with. My collection only asks for it if there's a collection.
+// And the data it starts with. Profile only asks for it if there's a collection.
 const STARTS = { 'compare.html': ['data/compare.json'], 'wall.html': ['data/wall.json'], 'foils.html': ['data/foils.json'], 'visit.html': ['data/where.json', 'data/pokemon.json'], 'collection.html': ['data/all.json', 'data/shelves.json', 'data/pokemon.json'] };
 export function early(html, f) {
   const entry = html.match(/<script type="module" src="([^"]+)"/)?.[1]; if (!entry || html.includes('rel="modulepreload"')) return html; const data = STARTS[f] ?? [];
@@ -133,6 +136,8 @@ function policy(html, { visits, cloud }) {
   const own = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' '), count = visits ? ` https://${visits}.goatcounter.com` : '';
   return `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' ${own}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${HOSTS}${count};${html.includes('data-face=') ? " media-src 'self' blob:;" : ''} connect-src 'self'${count}${cloud.url ? ` ${cloud.url}` : ''}; object-src 'none'; base-uri 'self'; form-action 'self'">`;
 }
+// Google's own sign, as their rules want it on a button that signs in with them.
+const GOOGLE = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.640 9.205c0-.638-.057-1.252-.164-1.841H9v3.481h4.844a4.140 4.140 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.430 0 4.467-.806 5.956-2.180l-2.908-2.259c-.806.540-1.837.859-3.048.859-2.344 0-4.328-1.583-5.036-3.710H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.710A5.410 5.410 0 0 1 3.682 9c0-.593.102-1.170.282-1.710V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.580c1.321 0 2.508.454 3.440 1.345l2.582-2.580C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.290C4.672 5.163 6.656 3.580 9 3.580z"/></svg>';
 // The HTML pages, with what site/settings.json says. Nothing shows for a setting that's empty.
 // With binders: for each of them the front page once more, with an address, a title, a description and a picture of its own (doors.js).
 // words: from written.js, what's in each of them as text. years: from years.js, every set by year.
@@ -152,7 +157,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
     '{{{folder}}}': f => f === ROOM.file ? '<base href="../">' : `<script>if (!/\\/$|\\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>\n<base href="./">`,
     '{{{places}}}': () => JSON.stringify(Object.fromEntries(Object.entries(PLACES).map(([key, word]) => [word, key]))),
     '{{{again}}}': () => AGAIN,
-    '{{{bar}}}': f => bar(f === ROOM.file ? 'index.html' : f), '{{site}}': () => escape(name), '{{base}}': () => base, '{{{settings}}}': () => script(own), '{{{cloud}}}': () => script(cloud.url ? { home: `https://${domain}/`, ...cloud } : null), '{{{ahead}}}': f => ahead(f === ROOM.file ? null : popular, f === ROOM.file ? null : days) + (f === ROOM.file ? ROOM.data : ''),
+    '{{{google}}}': () => GOOGLE, '{{firstyear}}': () => String(FIRST), '{{{bar}}}': f => bar(f === ROOM.file ? 'index.html' : f), '{{site}}': () => escape(name), '{{base}}': () => base, '{{{settings}}}': () => script(own), '{{{cloud}}}': () => script(cloud.url ? { home: `https://${domain}/`, ...cloud } : null), '{{{ahead}}}': f => ahead(f === ROOM.file ? null : popular, f === ROOM.file ? null : days) + (f === ROOM.file ? ROOM.data : ''),
     // The app sets it too, for each binder that's opened (engine.js).
     '{{{address}}}': f => f === ROOM.file ? ROOM.address : domain && f !== 'index.html' ? `<link rel="canonical" href="https://${domain}/${f.replace('.html', '')}">\n${posted(f)}` : '',
     '{{{icons}}}': () => '<link rel="icon" href="web/icons/icon.svg?2" type="image/svg+xml">\n<link rel="icon" href="web/icons/icon-192.png?2" sizes="192x192">\n<link rel="apple-touch-icon" href="web/icons/apple.png?2">\n<link rel="manifest" href="site.webmanifest">',
@@ -177,7 +182,9 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
   const fill = f => Object.entries(slots).reduce((html, [slot, value]) => html.includes(slot) ? html.replaceAll(slot, () => value(f)) : html, chosen(read(`web/${source(f)}`)));
   // An address that begins with two slashes (somebody typed it) finds the page too, but all its links would keep them, and the browser doesn't let the app change such an address. So first of all: to the proper one. (404.html does it by itself.)
   const SLASHES = "<script>if (/^\\/\\//.test(location.pathname)) location.replace(location.pathname.replace(/^\\/+/, '/') + location.search + location.hash);</script>";
-  const whole = f => { const html = early(fill(f), f).replace('{{{policy}}}', () => f === '404.html' ? '{{{policy}}}' : `{{{policy}}}\n${SLASHES}${f === 'want.html' ? '' : `\n<meta name="version" content="${VERSION}">`}`); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
+  // Whoever is signed in has their circle in the bar from the first paint on (web/me.js).
+  const ME = `\n<script>(${me})('${SESSION}')</script>`;
+  const whole = f => { const html = early(fill(f), f).replace('{{{policy}}}', (_, at, all) => f === '404.html' ? '{{{policy}}}' : `{{{policy}}}\n${SLASHES}${cloud.url && all.includes('class="places') ? ME : ''}${f === 'want.html' ? '' : `\n<meta name="version" content="${VERSION}">`}`); return html.replace('{{{policy}}}', () => policy(html, { visits, cloud })); }, empty = binders.length ? whole(ROOM.file) : '';
   return Object.fromEntries([...['index.html', 'compare.html', 'collection.html', 'plan.html', 'trade.html', 'want.html', 'case.html', 'wall.html', 'sets.html', ...OVERVIEWS, 'foils.html', 'visit.html', 'checklist.html', 'face.html', 'cross.html', 'match.html', 'games.html', ...gamePages(), 'about.html', 'privacy.html', '404.html', ...(cloud.shared ? ['ours.html'] : [])].map(f => [f, whole(f)]), ...wallPages(overviews.walls ? whole('by.html') : '', overviews.walls?.list ?? [], { domain, name, ...overviews.walls }), ...binders.map(b => [`${pathOf(b.key)}.html`, room(empty, b, { domain, name, words: words?.of(b) })]), ...(lists ? checklists({ sets: lists.sets, page: whole('sheet.html'), domain, name }) : []), ...(seen ? facePages({ ...seen, page: whole('faceone.html'), domain, name }) : [])]);
 }
 

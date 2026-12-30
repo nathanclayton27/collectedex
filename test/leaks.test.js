@@ -35,9 +35,10 @@ test('a page’s styles for a name the bar’s windows use as well say where the
 const KNOWN = [/^(bento|collection)\.css: /, /^visit\.css: /]; // visit.html has no bar
 test('the bar’s styles stay in the bar’s windows', () => {
   for (const [f, of] of [['seekwide.css', /#seek\b/], ['dock.css', /^\.hand\b/], ['dock-add.css', /#quick\b/], ['numbers.css', /^(#|:is\(#|\.pickset)/], ['numbers-any.css', /^(html\[data-room=numbers\] )?(main[ .\w]*)?(#|:is\(#|:has)/]]) assert.deepEqual(selectors(read(f)).filter(s => !of.test(s)), [], f);
-  assert.deepEqual(selectors(read('places.css')).filter(s => !/\.places|\.hand|\.goback|\.darken|#seek|#quick|#app|\.home|\bmain\b|^:root$|^html|^body/.test(s)), [], 'places.css');
+  assert.deepEqual(selectors(read('places.css')).filter(s => !/\.places|\.hand|\.goback|\.darken|#seek|#quick|#app|\.home|\bmain\b|^:root$|^html|^body|\.me-(s|o|in)\b/.test(s)), [], 'places.css'); // .me-…: the circle and the button of whoever is signed in or could be (web/me.js), which Profile and the front page have too
+  for (const f of all('.css').filter(f => f !== 'places.css')) for (const s of selectors(read(f))) if (/\.me-(s|o|in)\b/.test(s)) assert.match(s, /#person|\.home|header|\.hero|^html/, `${f}: only where it stands`);
 });
-test('no page has an id of the bar’s windows, except My collection, whose own part goes into one', () => {
+test('no page has an id of the bar’s windows, except Profile, whose own part goes into one', () => {
   for (const f of [...all('.html'), ...all('.js')].filter(f => !BAR.includes(f))) { const own = [...read(f).matchAll(/\bid(?:="| = '|: ')([a-z][\w-]*)["']/g)].map(m => m[1]).filter(x => ids.includes(x)); if (f === 'collection.html') { const t = read(f), part = t.slice(t.indexOf('<section id="numbers"')); assert.ok(own.every(x => part.slice(0, part.indexOf('</section>')).includes(` id="${x}"`)), own.join()); } else assert.deepEqual(own, [], f); }
 });
 test('two stylesheets never give an animation the same name', () => {

@@ -159,7 +159,7 @@ let later; const keep = () => { clearTimeout(later); later = setTimeout(() => { 
 export async function typed() { const me = ++asked; keep(); try { await Promise.all([needIndex(), wide.matches && dress()]); } catch { return sorry(); } if (me !== asked) return; if (field.value.trim() || !hits.hidden) draw(); titles(); }
 export async function opened(back) {
   try { await Promise.all([needIndex(), wide.matches && dress()]); } catch { return sorry(); } refresh(); if (!back) { only = false; $('.only', line).setAttribute('aria-pressed', false); }
-  if (!app) { S.prints = store.get('prints', true) !== false; if (S.prizes !== (store.get('prizes', false) === true)) setPrizes(!S.prizes); } // the switches on My collection may have moved since
+  if (!app) { S.prints = store.get('prints', true) !== false; if (S.prizes !== (store.get('prizes', false) === true)) setPrizes(!S.prizes); } // the switches on Profile may have moved since
   suggest(); draw(); ends(); titles(); }
 export { opened as open };
 const sorry = () => { before.innerHTML = `<p>${navigator.onLine === false ? 'There’s no internet right now, and the search needs it.' : 'The search didn’t load. Please try again.'}</p>`; before.hidden = false; };

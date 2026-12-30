@@ -1,10 +1,11 @@
 // Someone's account and this browser, kept the same. Loaded only where it's needed: for someone who's signed in, who comes back from Google, or who presses the button.
 import { lazy, script } from './get.js';
-import { daysOf, have, putSince, since, store, wish } from './pages.js';
+import { daysOf, have, putSince, SESSION, since, store, wish } from './pages.js';
 import { startSync } from './sync.js';
 import { listOf, made } from './made.js';
 import { copies, putCopies } from './copies.js';
 import { fromGoogle, toGoogle } from './google.js';
+import { me } from './me.js';
 
 const LIBRARY = new URL('./vendor/supabase-2.121.0.min.js', import.meta.url).href;
 // The database takes 2,000 bytes for all settings together, or 24,000 once "roomy" stands in site/cloud.json. One byte too many and nothing would be saved any more, so each has a limit of its own.
@@ -37,8 +38,8 @@ const load = () => library ??= script(LIBRARY).then(() => globalThis.supabase, e
 // cloud: what site/cloud.json says. The rest goes to startSync.
 export async function account(o) {
   // Binders that several people fill hear of it too, where the site has them (ours-send.js).
-  const ours = o.cloud?.shared && lazy(() => import('./ours-send.js')).catch(e => { console.warn(e); return null; }), tell = s => { o.tell?.(s); ours?.then(m => m?.heard(s, () => sync.call)); };
-  takes(o.cloud); const back = fromGoogle(), { createClient } = await load(), sync = await startSync({ createClient, back, signIn: toGoogle, store, local, ...o, ...(ours && { tell }) });
+  const ours = o.cloud?.shared && lazy(() => import('./ours-send.js')).catch(e => { console.warn(e); return null; }), tell = s => { me(SESSION, s.user); o.tell?.(s); ours?.then(m => m?.heard(s, () => sync.call)); };
+  takes(o.cloud); const back = fromGoogle(), { createClient } = await load(), sync = await startSync({ createClient, back, signIn: toGoogle, store, local, ...o, tell });
   addEventListener('kept', e => { if (WATCHED.has(e.detail)) sync.changed(); });
   return sync;
 }

@@ -77,7 +77,7 @@ function read() {
 }
 addEventListener('popstate', read);
 
-// ── how much of each someone has ── counted as on "My collection" (tally.js). Without cards there's nothing to say, and nothing to load.
+// ── how much of each someone has ── counted as on Profile (tally.js). Without cards there's nothing to say, and nothing to load.
 let turn = 0;
 async function rings() {
   const ids = have.list(), t = ++turn; if (!ids.length) { own = null; for (const x of $$('.ring,.has', rows)) x.remove(); rows.classList.remove('owns'); return; }

@@ -40,7 +40,7 @@ export function facesOf({ eyes, pockets, species, least = LEAST }) {
 export const faceFile = (f, facts) => ({ slug: f.slug, name: f.name, cards: f.cards.map(({ c, e, pids }) => ({ id: c.id, name: called(c), no: c.no ?? '', set: c.set, y: year(c.d), by: artistsOf(facts[c.gid]?.[c.pid]?.artist).map(a => a.name).join(' and ') || undefined, img: c.img, st: c.st, e, also: pids.length > 1 ? pids.slice(1) : undefined })) });
 // The same cards as the binders have them, for the foil on one that's opened. It's asked for then.
 export const faceCards = f => f.cards.map(x => x.c);
-// And for "My cards": which products are in each of them, to say whose face someone has often enough.
+// And for Profile: which products are in each of them, to say whose face someone has often enough.
 export const faceIndex = faces => faces.map(f => [f.slug, f.name, f.from, packProducts(f.cards.flatMap(x => x.pids))]);
 
 // ── the pages ──

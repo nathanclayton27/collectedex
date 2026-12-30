@@ -1,4 +1,4 @@
-// Cards from another app's list (CSV) for "My collection". Everything happens in the browser: the file isn't sent anywhere.
+// Cards from another app's list (CSV) for Profile. Everything happens in the browser: the file isn't sent anywhere.
 // TCGplayer's own lists say the product number, which is ours too. The others say set, number and name, in columns with all kinds of names.
 //   textOf(bytes)               → the file's text, however the program that wrote it saves letters
 //   readList(text)              → { columns, rows: [{ pid, name, set, no, print, count }], skipped: { empty, games, languages } }, or null when it isn't a list of cards

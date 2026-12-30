@@ -214,7 +214,7 @@ export async function popularLists({ wanted, pockets, sets, kinds, artists, trai
   return out;
 }
 
-// Every pocket once, for "My collection": per set its cards as "id|card|price|Pokémon", with ! for prize and staff cards. card: which of them are versions of one card.
+// Every pocket once, for Profile: per set its cards as "id|card|price|Pokémon", with ! for prize and staff cards. card: which of them are versions of one card.
 export function everyCard(sets, pockets) {
   const seen = new Set(), at = new Map(), pack = cards => { return cards.filter(c => !seen.has(c.id) && seen.add(c.id)).map(c => { if (!at.has(c.grp)) at.set(c.grp, at.size); return [c.id, at.get(c.grp), c.price ?? '', c.sp.join('.')].join('|') + (c.tags.includes('prize') ? '!' : ''); }).join(';'); };
   // The real sets first, so a card that's also in a collection counts for its set.

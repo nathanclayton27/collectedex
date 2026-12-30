@@ -1,4 +1,4 @@
-// The phone's bar with the four places, and "My collection" as tiles.
+// The bar with the five places, and Profile as tiles.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,7 @@ test('every page has the bar’s script and styles, except the one for wrong add
     assert.ok(['about.html', 'privacy.html', 'checklist.html'].includes(f) || !/src="web\/places\.js"/.test(t.match(/<script type="module" src="[^"]+">/)[0]), `${f}: places.js comes after the page’s own script`);
   }
 });
-test('an address opens the right page of My collection, and an unknown one the tiles', () => {
+test('an address opens the right page of Profile, and an unknown one the tiles', () => {
   assert.equal(roomOf(''), 'home'); assert.equal(roomOf('#'), 'home'); assert.equal(roomOf('#toString'), 'home'); assert.equal(roomOf('#<b>'), 'home'); assert.equal(roomOf('#series'), 'worth'); assert.equal(roomOf('#leave'), 'settings');
   for (const r of NAMES) { assert.equal(roomOf(`#${r}`), r); assert.ok(ids.has(r === 'show' ? 'showing' : r), `#${r} is on the page`); } assert.equal(roomOf('#showing'), 'show', 'its address on the long page there was before');
 });

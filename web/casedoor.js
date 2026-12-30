@@ -1,4 +1,4 @@
-// The way to the display case on "My collection": a small stage with the cards that are in it, or the best ones someone has.
+// The way to the display case on Profile: a small stage with the cards that are in it, or the best ones someone has.
 import { $, esc, picture } from './app/base.js';
 import { fewCards } from './app/data.js';
 import { kept } from './caselink.js';

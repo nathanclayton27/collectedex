@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="web/places.css">
 </head>
 <body>
-<header class="top"><a class="back" href="collection" aria-label="My collection"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><b>My collection</b></a><h1>Trades</h1><p id="deal"></p><button type="button" class="soft" id="due" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 7.500V12l3 2"/></svg><b></b><span></span></button></header>
+<header class="top"><a class="back" href="collection" aria-label="Profile"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><b>Profile</b></a><h1>Trades</h1><p id="deal"></p><button type="button" class="soft" id="due" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 7.500V12l3 2"/></svg><b></b><span></span></button></header>
 <main>
  <section id="pending" class="wrap" hidden aria-labelledby="t-pending"><h2 class="foil" id="t-pending" tabindex="-1">Pending trades</h2><p class="sub">Agreed, but not traded yet. Your collection changes when you say that it happened.</p><ul></ul></section>
 <script>/* With pending trades on top the table waits for its place under them. On a phone somebody's list starts with their cards alone (swap.js). */try { if (!location.hash && (localStorage.getItem('binder-pending') || '').length > 2) document.documentElement.className = 'under'; if (/^#trade=./.test(location.hash) && !(history.state || {}).deal) document.documentElement.className = 'front'; } catch (e) {}</script>
@@ -62,7 +62,7 @@
    <p class="sub"></p>
    <div class="list wide" id="own"></div>
   </section>
-  <p class="ways"><a href="./">All binders</a><a href="collection">My collection</a><a href="about">About</a><a href="privacy">Privacy</a></p>
+  <p class="ways"><a href="./">All binders</a><a href="collection">Profile</a><a href="about">About</a><a href="privacy">Privacy</a></p>
  </div>
 </main>
 {{{bar}}}

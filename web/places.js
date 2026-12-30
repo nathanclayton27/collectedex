@@ -1,5 +1,5 @@
-// The bar with the four places: Binders, Search, Add cards, My cards. It's in the HTML of every page (build/bar.js); this makes it work. On a phone it isn't on a binder's page, which has a bar of its own.
-// Search and Add cards open above it, and the page stays. On a phone the search is the whole screen and Add cards a page. Binders and My cards have a hand of cards behind them: dock.js, loaded when the pointer comes near or a finger holds.
+// The bar with the five places: Binders, Search, Add, Games, Profile. It's in the HTML of every page (build/bar.js); this makes it work. On a phone it isn't on a binder's page, which has a bar of its own.
+// Search and Add open above it, and the page stays. On a phone the search is the whole screen and Add a page. Binders and Profile have a hand of cards behind them: dock.js, loaded when the pointer comes near or a finger holds.
 import { lazy } from './get.js';
 import { keepPlace } from './keepplace.js';
 const phone = matchMedia('(max-width:559px)'), wide = matchMedia('(min-width:560px) and (min-height:521px)'), app = document.getElementById('app'), html = document.documentElement, bar = document.querySelector('.places'), still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -9,7 +9,7 @@ const here = () => page === 'collection' && !app && html.dataset.room === 'numbe
 if (!app) keepPlace();
 let box = null, field, came = null, quick = null, dim = null; const view = document.querySelector('meta[name=viewport]'), plain = view?.content;
 
-// Which of the four is white: what's open above the bar, or else where one is.
+// Which of the five is white: what's open above the bar, or else where one is.
 export const mark = (now = box?.open ? 'search' : quick?.open ? 'add' : here()) => {
   for (const b of bar?.children ?? []) b.dataset.place === now ? b.setAttribute('aria-current', /search|add/.test(now) && now !== here() ? 'true' : 'page') : b.removeAttribute('aria-current');
   if (now) bar.dataset.at = now; else bar?.removeAttribute('data-at');
@@ -17,7 +17,7 @@ export const mark = (now = box?.open ? 'search' : quick?.open ? 'add' : here()) 
 // The bar may go down to the edge of an iPhone's screen, so it has to know where that edge is (env() is 0 without this).
 const fits = () => { if (view) view.content = phone.matches ? `${plain}, viewport-fit=cover` : plain; };
 // A phone that's turned keeps the search with its words: it's a window of its own upright and one above the bar on its side.
-const anew = () => { if (box?.open) { const at = document.activeElement === field ? field : box; box.close(); show(at); } }; wide.addEventListener('change', anew); phone.addEventListener('change', () => { fits(); anew(); shutQuick(); mark(); }); addEventListener('room', () => mark()); // bento.js: My collection shows another of its pages
+const anew = () => { if (box?.open) { const at = document.activeElement === field ? field : box; box.close(); show(at); } }; wide.addEventListener('change', anew); phone.addEventListener('change', () => { fits(); anew(); shutQuick(); mark(); }); addEventListener('room', () => mark()); // bento.js: Profile shows another of its pages
 // What's open dims the page under it. shuts: a press there closes it.
 export function shade(on, shuts = on) { if (!dim) { if (!on) return; dim = document.createElement('div'); dim.className = 'darken'; document.body.append(dim); dim.addEventListener('click', () => { if (up()) history.back(); else dim.shut?.(); }); dim.offsetWidth; } if (on) dim.classList.remove('far'); dim.classList.toggle('on', on); dim.classList.toggle('shuts', on && shuts); bar.classList.toggle('up', on); return dim; }
 const up = () => typeof history.state?.seek === 'string' || history.state?.add === true; // an entry of the search or of Add cards in the browser's history
@@ -30,7 +30,7 @@ document.addEventListener('click', e => {
   // On the front page already: back up, or to the first binder of the fan. From a binder to the front page, as its own arrow does.
   if (app.dataset.view === 'binder') document.querySelector('[data-home]')?.click(); else if (app.scrollTop > 4) app.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); else document.querySelector('.index [data-go]')?.click();
 });
-// The way back at the top left: where someone came from within the site, or else what its address says. On My collection it's bento.js that knows.
+// The way back at the top left: where someone came from within the site, or else what its address says. On Profile it's bento.js that knows.
 const goback = document.querySelector('.goback'); if (goback) addEventListener('scroll', e => { const s = e.target === document ? document.scrollingElement : e.target; if (s.clientHeight > innerHeight * .6) goback.classList.toggle('over', s.scrollTop > 8); }, { capture: true, passive: true });
 document.querySelector('.goback:not([data-shut])')?.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || history.length < 2 || !document.referrer.startsWith(location.origin + '/')) return; e.preventDefault(); history.back(); });
 // While someone types on a phone, the bar is out of the way: on some phones it would stand on top of the keyboard.
@@ -85,7 +85,7 @@ if (bar) {
   bar.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || hand) return; let down = true; for (const on of ['pointerup', 'pointercancel']) addEventListener(on, () => { down = false; }, { once: true }); wants().then(m => { if (down) m.first(e); }); });
   bar.addEventListener('keydown', e => {
     if (e.key === 'ArrowUp' && !hand) { e.preventDefault(); e.stopPropagation(); wants().then(m => m.first(e)); }
-    const d = { ArrowLeft: 3, ArrowRight: 1 }[e.key], l = [...bar.children]; if (d) { e.preventDefault(); e.stopPropagation(); l[(l.indexOf(e.target) + d) % 4].focus(); }
+    const l = [...bar.children], d = { ArrowLeft: l.length - 1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); l[(l.indexOf(e.target) + d) % l.length].focus(); }
   });
 }
 

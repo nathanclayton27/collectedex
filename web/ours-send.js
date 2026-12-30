@@ -1,5 +1,5 @@
 // The shared binders (ours.js) away from their own page. account.js loads this for someone who's signed in, as long as site/cloud.json says "shared".
-// After a mark anywhere on the site the binders it belongs to get it too. And whoever signed in to see one is brought there from My collection, where Google sends everybody back to.
+// After a mark anywhere on the site the binders it belongs to get it too. And whoever signed in to see one is brought there from Profile, where Google sends everybody back to.
 import { lazy } from './get.js';
 import { getJson, have, store } from './pages.js';
 import { alike, ownIn, pocketsOf } from './ours-plan.js';

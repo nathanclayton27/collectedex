@@ -1,4 +1,4 @@
-// The way to a face on "My collection": for the Pokémon in it that someone has the most cards of, from five on. It shows their own cards one after the other, small, with the eyes in the same place, and leads to the film of just those.
+// The way to a face on Profile: for the Pokémon in it that someone has the most cards of, from five on. It shows their own cards one after the other, small, with the eyes in the same place, and leads to the film of just those.
 import { address, large, marked } from './pictures.js';
 import { $, $$, calm, esc, rest } from './app/base.js';
 import { getJson } from './pages.js';

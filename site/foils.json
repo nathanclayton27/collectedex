@@ -808,7 +808,7 @@
     ]
    }
   ],
-   "league-patches": [
+  "league-patches": [
    {
     "title": "Basic Energy from the League, 2006 to 2007",
     "look": "Small upright squares side by side, .0124 card widths each, with a dark point where four of them meet. Large blots of them with stepped edges light up, each in colors that run into each other, and what’s between them stays dark. The blots are alike to the left and right of an axis. The color of the print filters them: blue and cyan on Water, yellow to red on Fire.",
@@ -822,7 +822,7 @@
     ]
    }
   ],
-   "league-mirror-energy": [
+  "league-mirror-energy": [
    {
     "title": "Basic Energy from the League, 2007 to 2008",
     "look": "As the reverse holos of Diamond & Pearl: no pattern, upright beams of rainbow that stand under the light.",
@@ -4075,6 +4075,17 @@
       "shows": "description in words"
      }
     ]
+   },
+   {
+    "title": "Alolan Raichu 30 and Lycanroc 30 of the trainer kit",
+    "look": "Water web, as on the holos of their time.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards (products 152873 and 152838)"
+     }
+    ]
    }
   ],
   "holo-evolutions": [
@@ -4167,6 +4178,17 @@
      {
       "url": "https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-black-white-era-lines/",
       "shows": "Snivy, close (https://bleedingcool.com/games/a-holographic-history-of-the-pokemon-tcg-black-white-era-lines/): level scratches as wide as the picture"
+     }
+    ]
+   },
+   {
+    "title": "Excadrill 30 and Zoroark 30 of the trainer kit",
+    "look": "Tinsel, as on the holos of their time: fine level lines.",
+    "where": "picture; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards (products 98696 and 98716)"
      }
     ]
    }
@@ -4871,6 +4893,17 @@
       "shows": "a scan of Bronzong SWSH91: upright lines"
      }
     ]
+   },
+   {
+    "title": "Professor’s Research (Professor Willow), SWSH178",
+    "look": "Line: fine upright lines.",
+    "where": "picture; the person is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards (product 278705)"
+     }
+    ]
    }
   ],
   "swsh-promos-smooth": [
@@ -5107,6 +5140,17 @@
       "shows": "TCGplayer’s photos of the cards (product 274412)"
      }
     ]
+   },
+   {
+    "title": "Boss’s Orders (Lysandre) 58 of Shining Fates, holo",
+    "look": "Line, as in the set, with a whole rainbow at the edges.",
+    "where": "picture; the person is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards (product 234447)"
+     }
+    ]
    }
   ],
   "stamped-mirage": [
@@ -5119,6 +5163,17 @@
      {
       "url": "https://bulbapedia.bulbagarden.net/wiki/Paldea_Evolved_(TCG)",
       "shows": "Mirage Holofoil for all three"
+     }
+    ]
+   },
+   {
+    "title": "Tinkaton 105 from GameStop",
+    "look": "Mirage, as in the set.",
+    "where": "picture and gray border; the Pokémon is flat",
+    "sure": "photo",
+    "sources": [
+     {
+      "shows": "TCGplayer’s photos of the cards (product 502625)"
      }
     ]
    }

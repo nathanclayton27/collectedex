@@ -1,5 +1,5 @@
-// Add cards above the bar (places.js opens it): the part of My collection for it (numbers.js), on whatever page one is. That page stays, and learns of the new cards at once.
-// On My collection it's the page's own section that comes up here and goes back when it's closed.
+// Add cards above the bar (places.js opens it): the part of Profile for it (numbers.js), on whatever page one is. That page stays, and learns of the new cards at once.
+// On Profile it's the page's own section that comes up here and goes back when it's closed.
 import { lazy, style } from './get.js';
 import { badge } from './app/symbols.js';
 import { numbers } from './numbers.js';

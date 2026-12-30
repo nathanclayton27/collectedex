@@ -1,4 +1,4 @@
-// The questions "My collection" asks about a list from another app, when lines of it don't fit: "Is that 151?", "Only a typo?", "Which Umbreon is it?". What to ask comes from importguess.js; here it's put on the page, and the numbers beside it go up with each answer.
+// The questions Profile asks about a list from another app, when lines of it don't fit: "Is that 151?", "Only a typo?", "Which Umbreon is it?". What to ask comes from importguess.js; here it's put on the page, and the numbers beside it go up with each answer.
 // Nothing leaves the device, and nothing is added before someone presses "Add them". Every answer can be taken back.
 import { getJson } from './pages.js';
 import { style } from './get.js';

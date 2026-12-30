@@ -1,4 +1,4 @@
-// Add cards, on My collection and above the bar (dock-add.js), in two ways: from any set by all that's printed in the corner (numbers-any.js), or from one set: pick it, type the numbers on the cards, and each one lights up among the set's cards.
+// Add cards, on Profile and above the bar (dock-add.js), in two ways: from any set by all that's printed in the corner (numbers-any.js), or from one set: pick it, type the numbers on the cards, and each one lights up among the set's cards.
 // Everything up to `numbers` works without a page, for the tests.
 import { copies, copiesOf, MANY, putCopies } from './copies.js';
 import { lazy, style } from './get.js';

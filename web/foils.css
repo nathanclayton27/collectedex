@@ -28,4 +28,4 @@ header{padding-bottom:26px}
 @media(prefers-reduced-motion:reduce){.show *,.strip *{transition:none!important}}
 @media(forced-colors:active){.told .name span{background:none;-webkit-text-fill-color:currentcolor}.reel [aria-current=true] .pic::after{border-color:Highlight}#one .seg [aria-pressed=true]{outline:2px solid Highlight}}
 @media print{#one{display:none}.every details p{display:block}}
-@media(max-width:559px){body{padding-bottom:var(--places,0px)}} /* the bar with the four places */
+@media(max-width:559px){body{padding-bottom:var(--places,0px)}} /* the bar with the five places */

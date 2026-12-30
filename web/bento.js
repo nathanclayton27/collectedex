@@ -1,4 +1,4 @@
-// "My collection": one screen of tiles, and each of them opens into a page of its own. The pages are made of the sections that are there anyway (collection.html): which of them show is said by data-room on <html> (bento.css).
+// Profile: one screen of tiles, and each of them opens into a page of its own. The pages are made of the sections that are there anyway (collection.html): which of them show is said by data-room on <html> (bento.css).
 // Every page has an address (#shelf, #settings …), so Back, a reload and a link work. collection.js tells what's in the tiles: part('value', …).
 import { lazy } from './get.js';
 import { large } from './pictures.js';
@@ -75,9 +75,15 @@ const PARTS = {
   best(imgs) { paint(large(imgs[0])); deck(imgs.map(address)); },
   wishes({ n, usd, imgs }) { text('wished', undefined, `${some(n, 'card')}, ${usd}`); pics('wished', imgs); },
   spares({ n, imgs }) { text('spare', undefined, n ? some(n, 'spare') : 'Swap cards with friends'); if (imgs) pics('spare', imgs); },
-  account({ user, state, crowded, problem }) { text('settings', undefined, user ? crowded?.length ? 'Not everything is saved' : TOLD[state] ?? '' : problem && problem !== 'cancelled' ? 'Signing in didn’t work' : 'Account, backup'); tile('settings').classList.toggle('alert', !!user && (state === 'failed' || state === 'waiting' || !!crowded?.length)); },
+  // Over the tiles stands who's signed in (web/me.js), and on a phone how it's going. What the browser still remembers of somebody while the account can't be reached counts too.
+  account({ user, state, crowded, problem }) {
+    delete html.dataset.back; const known = 'me' in html.dataset; $('#person h1').textContent = html.dataset.me || 'Profile'; $('#person small').textContent = user ? crowded?.length ? 'Not everything is saved' : state === 'saved' ? 'Signed in' : TOLD[state] ?? '' : known ? TOLD.failed : problem && problem !== 'cancelled' ? 'That didn’t work' : '';
+    text('settings', undefined, user ? crowded?.length ? 'Not everything is saved' : TOLD[state] ?? '' : problem && problem !== 'cancelled' ? 'Signing in didn’t work' : 'Account, backup'); tile('settings').classList.toggle('alert', !!user && (state === 'failed' || state === 'waiting' || !!crowded?.length));
+  },
 };
 export const part = (k, x) => PARTS[k](x);
+// While the account is on its way: somebody comes back from Google, or is signed in already.
+export const coming = back => { if (back) html.dataset.back = ''; $('#person small').textContent = back ? 'Signing in…' : TOLD.getting; };
 
 // ── the cards come out of their tile ── With the mouse over it, or the keyboard on it: first they slide together, so far that the edge doesn't cut any of them, then they fan out past it. The same way back.
 const FANS = '.bt:is([data-k=near],[data-k=wished],[data-k=spare],[data-k=case])', wide = matchMedia('(min-width:560px)'), turns = new WeakMap(); let soon;

@@ -1,4 +1,4 @@
-// The hand of cards behind the bar (places.js): point at Binders or My cards, hold it with a finger and slide to a card, or press arrow up, and its pages rise as six small cards. A plain press still goes straight to the place.
+// The hand of cards behind the bar (places.js): point at Binders or Profile, hold it with a finger and slide to a card, or press arrow up, and its pages rise as six small cards. A plain press still goes straight to the place.
 // Loaded when the pointer comes near or a finger comes down. What's on the cards comes from dock-told.js and the index of the binders (app/data.js).
 import { lazy, style } from './get.js';
 import { here, words, worth } from './dock-told.js';
@@ -54,7 +54,7 @@ const button = k => $(`[data-place="${k}"]`, bar);
 async function deal(k, by) {
   if (api.busy() || document.querySelector('dialog:modal') || !bar.getClientRects().length) return; clearTimeout(timer); how = by; if (up === k) return; up = k; if (!await styled()) { if (up === k) up = null; return; } if (up !== k) return; if (!hand) build();
   const l = HANDS[k], page = location.pathname.split('/').pop().replace(/\.html$/, ''), room = document.documentElement.dataset.room, now = !api.app && (page === 'collection' ? ROOM[room] : PAGE[page]), n = l.length;
-  hand.getAnimations().forEach(a => a.cancel()); hand.hidden = false; hand.dataset.of = k; hand.setAttribute('aria-label', k === 'mine' ? 'My cards' : 'Binders');
+  hand.getAnimations().forEach(a => a.cancel()); hand.hidden = false; hand.dataset.of = k; hand.setAttribute('aria-label', k === 'mine' ? 'Profile' : 'Binders');
   hand.innerHTML = l.map(([c, name, to], i) => `<a href="${to}" data-c="${c}" draggable="false" style="--n:${i - (n - 1) / 2}"${c === now ? ' aria-current="page"' : ''}><span class="cd"><span class="tx"><b>${name}</b><small></small></span><span class="pc" aria-hidden="true"></span></span></a>`).join(''); place(k); draw(k);
   if (k === 'mine') lazy(() => import('./pending.js')).then(m => { const e = $('[data-c=trades] b', hand); if (e) m.badge(e); }).catch(() => {}); // how many are pending
   api.shade(true, by !== 'mouse').shut = () => down(false);
@@ -80,7 +80,7 @@ function go(a, e) {
   if (history.state?.hand) { e?.preventDefault(); e?.stopPropagation(); if (!same) { location.replace(a.href); return; } const href = a.getAttribute('href'); addEventListener('popstate', () => setTimeout(() => visit(href, kind && c), 0), { once: true }); history.back(); return; }
   if (kind) { e?.preventDefault(); e?.stopPropagation(); shut(); api.kind(c); return; } if (!e) { const href = a.getAttribute('href'); shut(); visit(href); } else if (same) shut();
 }
-// A link that's pressed for someone: on My collection its own script takes it (bento.js).
+// A link that's pressed for someone: on Profile its own script takes it (bento.js).
 function visit(href, kind) { if (kind) return api.kind(kind); const a = Object.assign(document.createElement('a'), { href, hidden: true }); document.body.append(a); a.click(); a.remove(); }
 
 // ── the mouse, a finger, the keys ──

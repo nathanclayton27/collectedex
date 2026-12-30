@@ -1,5 +1,7 @@
-/* "My collection": one screen of tiles, and a page for each (bento.js). data-room on <html> says which page shows. First what holds everywhere, then phones, then larger windows. */
-.back,.hero h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.back{display:none}
+/* Profile: one screen of tiles, and a page for each (bento.js). data-room on <html> says which page shows. First what holds everywhere, then phones, then larger windows. */
+.back,#person{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.back,#person>a,html:not([data-room=home]) .me-in,html[data-back] .me-in{display:none}
+/* who's signed in, over the tiles: a circle with their letter and their first name, both lead to the settings. Nobody: a person and "Profile", and the button to sign in. */
+html[data-room=home]{& #person{position:relative;display:flex;align-items:center;width:fit-content;max-width:100%;height:auto;overflow:visible;clip-path:none;& h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}& small:empty{display:none}}&[data-me] #person>a{display:block;position:absolute;inset:-4px -14px -4px -4px;border-radius:40px;-webkit-tap-highlight-color:transparent;@media(hover:hover){&:hover{background:#ffffff14}}}}
 
 /* ── which parts show ── */
 main>:not(#keep){display:none!important}
@@ -11,7 +13,7 @@ html[data-room=worth] main>:is(#worth,#series):not([hidden]),html[data-room=numb
 html[data-room=settings] main>:is(#settings,#leave:not([hidden])),html[data-room=bring] main>#bring,html[data-room=safe] main>#safe{display:grid!important}
 html[data-room=settings] main>#further{display:block!important}html[data-room=settings] main>.ways{display:flex!important}
 /* of the page's head only its title is left with the tiles */
-html[data-room=home] .hero :not(h1,:has(h1)){display:none!important}html:not([data-room=worth],[data-room=home]) .hero,html:not([data-room=settings],[data-room=home]) #account{display:none!important}
+html[data-room=home] .hero :not(h1,:has(h1),#person *){display:none!important}html:not([data-room=worth],[data-room=home]) .hero,html:not([data-room=settings],[data-room=home]) #account{display:none!important}
 /* nothing to show there yet: say so instead of an empty page */
 html[data-room=worth] main>#none:not([hidden]){display:grid!important}
 html:is([data-room=near],[data-room=wished],[data-room=spare],[data-room=share]) main>[hidden]{display:grid!important;& >*{display:none!important}&::before{content:'You haven’t added any cards yet.';font-size:18px;line-height:1.45;color:#ffffffe0}}
@@ -48,14 +50,16 @@ html.closing::view-transition-group(room){animation-duration:.38s;animation-timi
 @media(forced-colors:active){.bt{border:1px solid CanvasText}.bt[data-k=numbers]{forced-color-adjust:none}}
 
 @media(max-width:559px){
-  :root{--side:18px}:is(.wide-only,.deck).deck,.wide-only.wide-only{display:none}
-  #bento{display:grid;grid-template:minmax(auto,1.72fr) minmax(auto,1fr) minmax(auto,2.1fr) minmax(auto,1.05fr)/minmax(0,1fr) minmax(0,1fr);gap:9px;min-height:calc(100vh - var(--places) - 8px);min-height:calc(100svh - var(--places) - 8px)}
+  :root{--side:18px;--who:72px}:is(.wide-only,.deck).deck,.wide-only.wide-only{display:none}
+  #bento{display:grid;grid-template:minmax(auto,1.72fr) minmax(auto,1fr) minmax(auto,2.1fr) minmax(auto,1.05fr)/minmax(0,1fr) minmax(0,1fr);gap:9px;min-height:calc(100vh - var(--places) - 17px - var(--who));min-height:calc(100svh - var(--places) - 17px - var(--who))}
   body{min-height:100vh;min-height:100svh}
   /* the picture of the best card, over all of the screen */
   #room{position:fixed;inset:-40px;height:auto;filter:blur(38px) saturate(1.3) brightness(.62);mask-image:none;background-position:center 24%}#room.on{opacity:.62}
-  html[data-room=home]{& header{height:0;padding:0;overflow:hidden}& .hero{position:absolute}
+  html[data-room=home]{& header{padding:8px 0 0}& header>.wrap{display:flex;flex-wrap:wrap;align-items:center;min-height:var(--who);padding-inline:24px}& .hero{display:block;flex:1;min-height:0}& main.wrap{padding-top:9px}
+    & #person{gap:13px;& .me-o{width:50px;height:50px;font-size:22px}& h1{padding:0;font-size:27px;font-weight:800;line-height:1.1;font-stretch:112%;-webkit-text-fill-color:#fff;background:none}& small{display:block;margin-top:3px;font-size:14px;line-height:1.2;color:#ffffffc9;white-space:nowrap}}
+    & .me-in{margin-left:12px;& span span{display:none}}
     /* someone else's cards in this browser: that question comes before everything else */
-    &:has(#whose:not([hidden])) header{height:auto;overflow:visible;padding:8px 0;& .wrap>:not(#account,.hero),& #account>:not(#whose){display:none}& #account{margin:0}}}
+    & #account{display:none}&:has(#personse:not([hidden])){& .hero{flex-basis:100%;padding-top:6px}& #account{display:block;flex:0 0 calc(100% + 28px);margin:8px -14px 0;& >:not(#personse){display:none}}}}
   html[data-room=shelf] main>#showing:not([hidden]){display:grid!important}html[data-room=shelf] #showing{& .under{display:none}& h2{position:static!important;width:auto;height:auto;clip-path:none}}
   /* the display case has a block of its own (casedoor.js): then the button for it isn't needed twice */
   main:has(>#showing:not([hidden]) [href=case]) #shelf .small-only [href=case],main:has(>#showing:not([hidden]) [href=wall]) #shelf .small-only [href=wall]{display:none}
@@ -70,9 +74,9 @@ html.closing::view-transition-group(room){animation-duration:.38s;animation-timi
   .bt[data-k=wished]{padding-bottom:min(30vw,124px)}.empty .bt[data-k=wished],.bt[data-k=wished]:has(.pics:empty){padding-bottom:14px}
   .empty .bt[data-k=worth] b{font-size:30px}
   #inroom{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;min-height:60px;padding:calc(env(safe-area-inset-top,0px) + 6px) 18px 6px 6px;background:linear-gradient(#0c0f16 66%,#0c0f1600)}#inroom button{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}#inroom h2{font-size:clamp(19px,6vw,25px);font-weight:680;line-height:1.1;outline:0}
-  html:not([data-room=home]) header{padding:0 0 10px}html:not([data-room=worth],[data-room=settings],[data-room=home]) header{display:none}header>.wrap{padding-inline:18px}html[data-room=home] header>.wrap{padding-inline:10px}
+  html:not([data-room=home]) header{padding:0 0 10px}html:not([data-room=worth],[data-room=settings],[data-room=home]) header{display:none}html:not([data-room=home]) header>.wrap{padding-inline:18px}
   #fan{width:min(100%,330px)}html[data-room=worth] header{overflow-x:clip}#sum{margin-top:4px}#acts{margin-top:18px}
-  #account{margin-top:4px;padding:16px 18px;border-radius:20px;background:#ffffff14}#whose{padding:16px 18px;border-radius:20px;background:#262b38;box-shadow:inset 0 0 0 1px #ffffff2e}html[data-room=home] #account{padding:0;background:none}
+  #account{margin-top:4px;padding:16px 18px;border-radius:20px;background:#ffffff14}#personse{padding:16px 18px;border-radius:20px;background:#262b38;box-shadow:inset 0 0 0 1px #ffffff2e}html[data-room=home] #account{padding:0;background:none}
   #shelf .row{gap:10px}#pick{order:1}.boards{padding-top:4px}
   /* wishes and spares: all in view, three beside each other */
   :is(#want,#extra):not(:empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;overflow:visible;padding:0}:is(#want,#extra) a{width:auto;font-size:14.5px}:is(#want,#extra) :is(img,.no){margin-bottom:7px}
@@ -92,10 +96,11 @@ html.closing::view-transition-group(room){animation-duration:.38s;animation-timi
   main.wrap{position:relative}
 
   html[data-room=home]{
-    & header{padding:clamp(12px,2.2vh,24px) 0 0}& .hero{display:block;min-height:0;& h1{position:static;width:auto;height:auto;clip-path:none}}
-    & #account{margin:0;&:has(#whose:not([hidden])){margin-top:12px}& >:not(#whose){display:none}}& main.wrap{padding-block:14px calc(var(--places) - 2px);gap:14px}& #keep{order:9}
+    & header{padding:clamp(12px,2.2vh,24px) 0 0;& .wrap{position:relative}}& .hero{display:block;min-height:0}& #person{gap:16px;height:calc(1.25*var(--t));max-width:calc(100% - 234px);& .me-o{width:56px;height:56px;font-size:25px}& small{display:none}}
+    & .me-in{position:absolute;right:calc(var(--side) + 230px);bottom:calc(.625*var(--t) - 23px);height:46px;padding:0 20px 0 16px;font-size:16px}
+    & #account{margin:0;&:has(#personse:not([hidden])){margin-top:12px}& >:not(#personse){display:none}}& main.wrap{padding-block:14px calc(var(--places) - 2px);gap:14px}& #keep{order:9}
     /* someone else's cards in this browser: that question comes first */
-    &:has(#whose:not([hidden])) .bt[data-k=settings]{display:none}}
+    &:has(#personse:not([hidden])) .bt[data-k=settings]{display:none}}
   #bento{--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 62px)/2,390px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 62px)/2,390px);position:relative;grid-template:repeat(2,var(--r))/repeat(6,minmax(0,1fr));gap:12px}
   .bt{padding:15px 17px;& b{font-size:19px;hyphens:none}& small{font-size:15px}& .long b{font-stretch:86%}}
   @media(max-width:1239px){.bt{padding:13px 14px;& b{font-size:17px;font-stretch:98%}& .long b{font-stretch:78%}& small{font-size:14.5px}}}
@@ -138,26 +143,26 @@ html.closing::view-transition-group(room){animation-duration:.38s;animation-timi
 @media(min-width:860px){:is(#shelf,#near) .row{margin-top:calc(-.625*var(--t) - 22px - clamp(12px,2.4vh,24px))}}
 @media(min-width:560px) and (max-width:859px){:is(#shelf,#near) .row{justify-self:start}#pick{order:1}}
 @media(min-width:560px) and (max-width:959px){#bento{--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 74px)/3,330px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 74px)/3,330px);grid-template:repeat(3,var(--r))/repeat(4,minmax(0,1fr))}}
-/* the way to the games (games.html): a low tile under the others, in wider windows a button beside Settings. Four small cards in the colors of the four games */
-.bt[data-k=games]{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;min-height:58px;padding:0 16px 0 20px}
-.toys{position:relative;flex:none;width:52px;height:34px;& i{position:absolute;right:auto;left:15px;top:1px;width:22px;height:31px;border-radius:3px;box-shadow:0 0 0 1px #ffffff80,0 3px 8px #0009;background:linear-gradient(115deg,#fff0 40%,#ffffffb3 50%,#fff0 60%) 130% 0/260% 100% no-repeat,var(--c);transform-origin:50% 130%;transform:rotate(calc(var(--n)*15deg));transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}& :nth-child(1){--c:#4f86e0;--n:-1.500}& :nth-child(2){--c:#c9489f;--n:-.5}& :nth-child(3){--c:#12131a;--n:.5}& :nth-child(4){--c:#2fae8a;--n:1.500}}
-@media(prefers-reduced-motion:no-preference){.toys i{animation:toys 7s linear infinite;animation-delay:calc(var(--n)*.22s)}@keyframes toys{0%,72%{background-position:130% 0,0 0}92%,to{background-position:-60% 0,0 0}}}
-@media(hover:hover){.bt:hover .toys i{transform:rotate(calc(var(--n)*22deg)) translateY(-2px)}}
-@media(min-width:760px){.bt[data-k=games]{position:absolute;right:230px;bottom:calc(100% + 14px + .625*var(--t) - 27px);width:154px;height:54px;min-height:0;gap:11px;padding:0 0 0 13px;border-radius:27px;& b{font-size:16px;white-space:nowrap}}html[data-room=home]:has(#whose:not([hidden])) .bt[data-k=games]{right:0}}
-@media(min-width:560px) and (max-width:759px){html:not([data-year]) #bento{--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 144px)/3,330px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 144px)/3,330px)}html[data-year] body #bento{--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 250px)/3,330px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 250px)/3,330px)}}
-/* On a low phone trades, settings and games are beside each other, so everything stays on one screen. With the strip "Your year in cards" over the tiles (December and January) already on one that isn't high. */
-@media(min-width:260px) and (max-width:559px) and (max-height:799px){html[data-year] #bento:not(.empty){grid-template-columns:repeat(6,minmax(0,1fr));& .bt{grid-column:span 3}& .bt[data-k=worth]{grid-column:1/-1}& .bt:is([data-k=spare],[data-k=settings],[data-k=games]){grid-column:span 2;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:5px;min-height:74px;padding:10px 13px 11px;& small{display:none}& b{font-size:15px}& >i{position:static;order:-1}& .toys{margin-left:-8px}}}}
-@media(min-width:260px) and (max-width:559px) and (max-height:699px){#bento:not(.empty){grid-template-columns:repeat(6,minmax(0,1fr));& .bt{grid-column:span 3}& .bt[data-k=worth]{grid-column:1/-1}& .bt:is([data-k=spare],[data-k=settings],[data-k=games]){grid-column:span 2;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:5px;min-height:74px;padding:10px 13px 11px;& small{display:none}& b{font-size:15px}& >i{position:static;order:-1}& .toys{margin-left:-8px}}}}
-@media(forced-colors:active){.toys i{forced-color-adjust:none}}
-/* the way to a face (facedoor.js), only for someone with five cards of one: beside the games, or in a line of its own under the tiles. The cards change in its window, the eyes stay */
+/* On a phone trades and settings have their sign over their name. */
+@media(min-width:260px) and (max-width:559px){#bento:not(.empty) .bt:is([data-k=spare],[data-k=settings]){align-items:flex-start;justify-content:space-between;gap:5px;min-height:74px;padding:10px 13px 11px;& small{display:none}& b{font-size:15px}& >i{position:static;order:-1}}
+  /* one that isn't high: everything moves closer together, so all of it is on one screen */
+  @media(max-height:719px){#bento:not(.empty){gap:7px;& .bt{gap:4px;padding-block:10px}& .bt[data-k=shelf]{padding-bottom:0}& .spines{flex-basis:56px}& .bt[data-k=wished]:not(:has(.pics:empty)){padding-bottom:min(25vw,92px);& .pics{bottom:9px}& .pics img{width:min(34%,60px)}}}#bento .bt[data-k=near] .ring+span b{-webkit-line-clamp:2;line-clamp:2}#bento.empty{gap:7px;grid-template-rows:minmax(auto,1.05fr) minmax(auto,2fr) minmax(auto,1fr) minmax(auto,1.04fr);& .bt{gap:4px;padding-block:10px}& .bt[data-k=numbers] b{font-size:18px}}}
+  @media(max-height:639px){:root{--who:62px}#bento:not(.empty){grid-template-rows:minmax(auto,1.3fr) minmax(auto,1fr) minmax(auto,1.8fr) minmax(auto,1fr)}}
+  @media(max-height:599px){html:not([data-year]) #bento:not(.empty){grid-template-rows:minmax(auto,1.25fr) minmax(auto,1fr) minmax(auto,1.5fr) minmax(auto,1fr);& .bt[data-k=wished]:not(:has(.pics:empty)){padding-bottom:66px;& .pics img{width:40px}}}}
+  @media(max-width:349px){#bento .bt[data-k=numbers] b{font-size:18px}html[data-room=home]{& header>.wrap{padding-inline:18px}& #person{gap:10px;& .me-o{width:44px;height:44px;font-size:20px}& h1{font-size:24px}}& .me-in{gap:8px;margin-left:10px;padding:0 14px}}}}
+/* the way to a face (facedoor.js), only for someone with five cards of one: beside the settings, or in a line of its own under the tiles. The cards change in its window, the eyes stay */
 .bt[data-k=face]{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:58px;padding:0 14px 0 10px;& b{overflow:hidden;text-overflow:ellipsis}}.bt[data-k=face][hidden]{display:none}
 .f-own{position:relative;flex:none;display:block;width:42px;height:42px;border-radius:50%;overflow:hidden;background:#ffffff1f;isolation:isolate;container-type:size;& img{position:absolute;max-width:none;aspect-ratio:63/88;transform-origin:0 0;opacity:0;transition:opacity .14s}& .on{opacity:1}}.f-row{display:none}.door .f-own{position:absolute;z-index:-1;inset:0;width:100%;height:100%;border-radius:0}.door[hidden]{display:none}
-@media(max-width:759px){.faced.faced .bt[data-k=games]{grid-column:span 1;gap:9px;padding:0 10px 0 15px}@media(max-width:559px){.bt[data-k=face]{gap:9px;padding:0 9px;& .f-own{width:36px;height:36px}& b{font-size:clamp(13px,calc((50vw - 78px)/var(--long,8)/.7),17px);overflow-wrap:normal}}}@media(min-width:560px){.faced.faced .bt:is([data-k=games],[data-k=face]){grid-column:span 2}}}
-/* where three of the small ones share a line, it lies on the first tile, which is below the strip of the year (its place in the grid says so, and takes none from the others) */
+@media(max-width:759px){.bt[data-k=face]{grid-column:1/-1}}@media(max-width:759px) and (min-height:800px),(min-width:560px) and (max-width:759px){.bt[data-k=face]{& .f-row{display:flex;flex:1;justify-content:flex-end;gap:7px;overflow:hidden}& b{flex:none;max-width:70%}}}
+@media(min-width:560px) and (max-width:759px){html:not([data-year]) #bento.faced{--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 144px)/3,330px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 144px)/3,330px)}html[data-year] body #bento.faced{--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 250px)/3,330px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 250px)/3,330px)}}
+/* on a phone that isn’t high it lies on the first tile, which is below the strip of the year (its place in the grid says so, and takes none from the others) */
 #bento.faced{position:relative}html[data-year] #bento.faced .bt[data-k=face]{--row:2}
 @media(min-width:260px) and (max-width:559px) and (max-height:799px){html[data-year] #bento.faced .bt[data-k=face]{position:absolute;right:9px;top:9px;grid-area:var(--row,1)/1/span 1/-1;z-index:2;min-height:48px;max-width:calc(100% - 18px);padding:0 16px 0 6px;border-radius:24px;background:#12151ee0;& b{font-size:15px;white-space:nowrap}}}
-@media(min-width:260px) and (max-width:559px) and (max-height:699px){#bento.faced .bt[data-k=face]{position:absolute;right:9px;top:9px;grid-area:var(--row,1)/1/span 1/-1;z-index:2;min-height:48px;max-width:calc(100% - 18px);padding:0 16px 0 6px;border-radius:24px;background:#12151ee0;& b{font-size:15px;white-space:nowrap}}}
-@media(max-width:259px){.faced.faced .bt[data-k=games]{grid-column:1/-1}}
+@media(min-width:260px) and (max-width:559px) and (max-height:799px){#bento.faced .bt[data-k=face]{position:absolute;right:9px;top:9px;grid-area:var(--row,1)/1/span 1/-1;z-index:2;min-height:48px;max-width:calc(100% - 18px);padding:0 16px 0 6px;border-radius:24px;background:#12151ee0;& b{font-size:15px;white-space:nowrap}}}
+@media(min-width:260px) and (max-width:559px) and (max-height:639px){html #bento.faced .bt.bt[data-k=face]{width:48px;padding:0;justify-content:center;& b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}
 @media(min-width:760px) and (max-width:1099px) and (max-height:899px){.bt[data-k=face]{position:absolute;left:10px;top:10px;grid-area:var(--row,1)/1/span 1/-1;z-index:2;min-height:48px;padding:0 16px 0 6px;border-radius:24px;background:#12151ee0;& b{font-size:15px;white-space:nowrap}}}
 @media(min-width:760px) and (max-width:1099px) and (min-height:900px){.bt[data-k=face]{grid-column:1/-1;min-height:0;height:62px;& .f-row{display:flex;gap:8px;margin-left:auto}}#bento.faced{--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 136px)/2,390px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 136px)/2,390px);@media(max-width:959px){--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 148px)/3,330px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 148px)/3,330px)}}html[data-year] #bento.faced{--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 240px)/2,390px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 240px)/2,390px);@media(max-width:959px){--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 252px)/3,330px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 252px)/3,330px)}}}
-@media(min-width:1100px){.bt[data-k=face]{position:absolute;right:396px;bottom:calc(100% + 14px + .625*var(--t) - 27px);max-width:min(230px,100% - 9*var(--t) - 396px);height:54px;min-height:0;padding:0 17px 0 6px;border-radius:27px;& b{font-size:16px;white-space:nowrap}}html[data-room=home]:has(#whose:not([hidden])) .bt[data-k=face]{right:166px}}
+/* wide windows: left of the settings, or of the button to sign in */
+@media(min-width:1100px){.bt[data-k=face]{--by:230px;position:absolute;right:var(--by);bottom:calc(100% + 14px + .625*var(--t) - 27px);max-width:min(230px,100% - 5.6*var(--t) - 72px - var(--by));height:54px;min-height:0;padding:0 17px 0 6px;border-radius:27px;& b{font-size:16px;white-space:nowrap}}html[data-room=home]:has(#personse:not([hidden])) .bt[data-k=face]{--by:0px}html:not([data-me]):has(header .me-in) .bt[data-k=face]{--by:444px}html[data-room=home]:has(#bento.faced) #person{max-width:calc(100% - 484px)}}
+/* narrow ones: the button to sign in and the settings leave room for the name */
+@media(min-width:560px) and (max-width:759px){html[data-room=home]{& #person{gap:12px;& .me-o{width:46px;height:46px;font-size:21px}}& .me-in{right:calc(var(--side) + 192px);padding:0 17px 0 14px;& span span{display:none}}}html:not([data-me]) .bt[data-k=settings]{width:180px;padding:0 10px 0 46px;& i{left:11px}}}

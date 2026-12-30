@@ -1,4 +1,4 @@
-// The way to "Your year in cards" on My collection: a strip over the tiles in December and January, a button beside "Share" the rest of the year. The story (year.js) only loads when it's opened, at #year.
+// The way to "Your year in cards" on Profile: a strip over the tiles in December and January, a button beside "Share" the rest of the year. The story (year.js) only loads when it's opened, at #year.
 // Whether the strip has its place is known before anything is drawn: a line in the head of collection.html sets data-year on <html>.
 import { lazy } from './get.js';
 import { have, since } from './pages.js';

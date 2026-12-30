@@ -61,7 +61,7 @@ export function any(box, { file, usd, esc, have, wish, changed }) {
     if (!r.more) { show(`none ${typed}`, line(`No card has ${esc(typed.toUpperCase())}.`, '<button type="button" data-do="search">Search by name</button>'), `No card has ${typed}.`); return; }
     show(typed.includes('/') ? 'after' : `slash ${r.bare.length > 0}`, line(typed.includes('/') ? 'And the number after the slash' : 'Now the slash and the number after it', r.bare.length ? '<button type="button" data-do="bare">No slash on the card</button>' : ''));
   }
-  const bring = box.querySelector('.list'); // on My collection: the way to a list from another app
+  const bring = box.querySelector('.list'); // on Profile: the way to a list from another app
   const start = () => show('start', `<p>The number is in a bottom corner</p><div class="n-corners">${CORNERS.map(([k, src, alt]) => `<span class="${k}"><img crossorigin="anonymous" src="${large(src)}" alt="${alt}" draggable="false"></span>`).join('')}</div>${bring ? `<a class="n-list" href="#bring">${bring.textContent}</a>` : ''}`);
   // The cards with this number. Their places are there at once, with set and year; name and picture come with the set's file.
   function offer(list, me) {

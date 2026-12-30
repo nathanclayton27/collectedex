@@ -1,4 +1,4 @@
-// "My collection": what someone has, what it's worth and how far each binder is, plus the settings, a copy to keep and a link to share.
+// Profile: what someone has, what it's worth and how far each binder is, plus the settings, a copy to keep and a link to share.
 import { lazy } from './get.js';
 import { shortMoney } from './calc.js';
 import { daysOf, getJson, have, lost, putSince, read, SESSION, since as days, store, wish } from './pages.js';
@@ -9,7 +9,7 @@ import { packed, pathOf } from './share.js';
 import { collect, totalsOf, since } from './tally.js';
 import { numbers } from './numbers.js';
 import { badge } from './app/symbols.js';
-import { begin, part } from './bento.js';
+import { begin, coming, part } from './bento.js';
 import { addMade, made } from './made.js';
 import { besides, copies, copiesOf, forget, putCopies, remember, spares, watch as watchCopies, worthOf as valueOf, tidy } from './copies.js';
 import { badge as waits } from './pending.js';
@@ -262,8 +262,9 @@ if (cloud) {
   const start = () => sync ??= lazy(() => import('./account.js')).then(m => m.account({ cloud, ask: whose, tell, redraw() { settings(); draw(); byNumber.draw(); } })).catch(e => { console.warn(e); sync = null; tell({ state: 'out', problem: 'failed' }); });
   const busy = async (b, f) => { b.disabled = true; try { return await f(await start()); } catch (e) { return e.message; } finally { b.disabled = false; } };
   tell({ state: 'out' });
-  if (store.get(SESSION) || /[#&](id_token|error)=/.test(location.hash)) { enter.hidden = true; me.textContent = 'Opening your account…'; start(); }
-  enter.addEventListener('click', async () => { const why = await busy(enter, s => s?.signIn()); if (why) { console.warn(why); tell({ state: 'out', problem: 'failed' }); } });
+  const back = /[#&](id_token|error)=/.test(location.hash); if (back || store.get(SESSION)) { enter.hidden = true; me.textContent = 'Opening your account…'; coming(back); start(); }
+  // The button in the settings, and the one beside the title.
+  for (const b of [enter, $('[data-in]')]) b.addEventListener('click', async () => { const why = await busy(b, s => s?.signIn()); if (why) { console.warn(why); tell({ state: 'out', problem: 'failed' }); } });
   out.addEventListener('click', () => busy(out, s => s.signOut()));
   $('#drop').addEventListener('click', e => ask(`Delete the account ${someone} and everything saved in it?`, [['Delete it', async () => { const why = await busy(e.target, s => s.remove()); $('#gone').textContent = why ? `That didn’t work: ${why}` : ''; if (!why) me.textContent = 'Your account is deleted.'; }], ['Keep it', null, true]], $('#sure'), e.target));
 }

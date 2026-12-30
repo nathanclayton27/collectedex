@@ -31,7 +31,7 @@ Before publishing, the build counts cards, sets, pictures and prices. If there a
 
 **The issue** opens when the site has stood still for a day and a half, or a source has been silent for days. It says what's wrong and closes itself.
 
-**Every day** today's prices also join those of the last month, and once a week (on Thursday, or the first good build after it) all the past ones, for the lines in a card's details and on “My collection”. See “Past prices”.
+**Every day** today's prices also join those of the last month, and once a week (on Thursday, or the first good build after it) all the past ones, for the lines in a card's details and on Profile. See “Past prices”.
 
 **Once a month** the build saves what it has learned to the project (a commit named "Learned this month"). GitHub switches off the timer of a public project in which nothing happens for 60 days, and this keeps the project going.
 
@@ -137,7 +137,7 @@ Every game has its days made ahead. Three of them start over after their last da
 
 A market price for every printing: one for every day of the last month, and one a week for the time before that.
 
-In a card's details and on “My collection” the choices of time (1W, 1M, 3M, 6M, 1Y, All) come up one by one, each as soon as there are prices from that far back.
+In a card's details and on Profile the choices of time (1W, 1M, 3M, 6M, 1Y, All) come up one by one, each as soon as there are prices from that far back.
 
 The weekly ones are in `site/prices/`, compressed text; `zcat site/prices/2026.txt.gz | head` shows how it's written.
 

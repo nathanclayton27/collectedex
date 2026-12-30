@@ -83,7 +83,7 @@ export const KINDS = [
     'SM Promos': '6-9 15 22-31 40-45 51-55 61 64 65 76 77 81 85-89 92 93 98 99 105-107 119 120 123 124 135 136 140 142-145 153 154 157 162-165 170 177 183-185 194 198-200 206-209 214 215 222-227 234 235 243',
   }) }],
   ['promos-cosmos', 'cosmos', { ...PICTURE, pokemon: true, set: /^Alternate Art Promos$/, from: 201801, before: 202002 }], // new pictures of cards of Sun & Moon, from blisters and small boxes
-  ['promos-line', 'line', { ...PICTURE, among: among({ [SWORD]: '1-3 6-9 22-25 35-38 66-69 88-91 112-115 122-125 168-171 185-188 205-208 240-243 269-272' }) }],
+  ['promos-line', 'line', { ...PICTURE, among: among({ [SWORD]: '1-3 6-9 22-25 35-38 66-69 88-91 112-115 122-125 168-171 178 185-188 205-208 240-243 269-272' }) }],
   ['full-art', 'etched', { print: 'holo', among: among({ [SWORD]: '260' }) }], // Charizard V, which the lists don't call full art
   ['swsh-promos-smooth', 'sheen', { ...PICTURE, among: among({ [SWORD]: '220-222' }) }], // the starters of Pokémon GO. With cosmos in blisters, which their label says
   ['sv-promos-shiny', 'slant', { ...PICTURE, among: among({ 'Scarlet & Violet Promos': '69-71 76 77 79 80 82 83' }) }], // shiny Pokémon on silver, like the Shiny Rares of Paldean Fates
@@ -96,8 +96,8 @@ export const KINDS = [
   ['battle-arena', 'sheen', { print: 'holo', set: /^Alternate Art Promos$/, code: /^(92A\/108|98A\/122|107A\/122|146A\/162)$/ }], ['battle-arena', 'sheen', { print: 'holo', tag: BASIC, set: /^Deck Exclusives$/, version: /2013/ }], // Trainers and Energy cards from the decks of 2014 to 2016
   ['kalos-starter', 'sheen', { ...PICTURE, set: /^Kalos Starter Set$/ }], // of November 2013, already with the holo of 2014
   ['stamped-web', 'web', { ...PICTURE, apart: true, among: among({ 'Guardians Rising': '8 15', 'Burning Shadows': '18 19' }) }],
-  ['stamped-line', 'line', { ...PICTURE, apart: true, among: among({ 'Sword & Shield Base Set': '11 31 55', 'Lost Origin': '76', 'Silver Tempest': '131' }), version: /^(?!.*Play! Pok)/ }], ['stamped-line', 'line', { id: [274412] }], // the last is Hisuian Typhlosion 52 from GameStop (photo)
-  ['stamped-mirage', 'mirage', { ...PICTURE, set: /^Paldea Evolved$/, version: /collector chest/i }],
+  ['stamped-line', 'line', { ...PICTURE, apart: true, among: among({ 'Sword & Shield Base Set': '11 31 55', 'Lost Origin': '76', 'Silver Tempest': '131', 'Shining Fates': '58' }), version: /^(?!.*Play! Pok)/ }], ['stamped-line', 'line', { id: [274412] }], // the last is Hisuian Typhlosion 52 from GameStop (photo)
+  ['stamped-mirage', 'mirage', { ...PICTURE, set: /^Paldea Evolved$/, version: /collector chest|gamestop/i }],
   ['calendar', 'cosmos', { ...PICTURE, version: /holiday calendar/i }],
   ['trick-or-trade', 'mirage', { ...PICTURE, version: /pumpkin/i, since: 515000 }], ['trick-or-trade-2022', 'line', { ...PICTURE, version: /pumpkin/i }], // the older cards of 2023's packs, too, have the foil of 2023
   ['prize-pack', 'cosmos', { ...PICTURE, version: /^Play! Pok/, since: 500000 }], ['prize-pack-first', 'line', { ...PICTURE, version: /^Play! Pok/, from: 202001 }], ['prize-pack', 'cosmos', { print: 'holo', tag: BASIC, version: /^Play! Pok/, since: 500000 }], ['prize-pack-first', 'line', { print: 'holo', tag: BASIC, version: /^Play! Pok/, from: 202001 }], // from Series 3 on, but only where the foil isn't all over the card
@@ -199,7 +199,7 @@ export const KINDS = [
   ['delta-decks', 'rainbow', { ...PICTURE, set: /^Holon Phantoms$/, version: /deck/i }], ['delta-decks', 'rainbow', { ...PICTURE, set: /^POP Series 5$/, no: numbers('14 15') }],
   ['deck-holos', 'cosmos', { ...PICTURE, version: /deck/i, before: 201104 }], // cracked ice ones say so
   // nobody has shown or described these
-  ['unproven', 'sheen', { ...PICTURE, apart: true, from: 200200, before: 202303 }], ['unproven', 'sheen', { ...PICTURE, set: /^(BW|SM) Trainer Kit/ }],
+  ['unproven', 'sheen', { ...PICTURE, apart: true, from: 200200, before: 202303 }], ['holo-bw', 'tinsel', { ...PICTURE, set: /^BW Trainer Kit/ }], ['holo-sm', 'web', { ...PICTURE, set: /^SM Trainer Kit/ }],
   ['unproven', 'sheen', { print: 'holo', tag: BASIC, set: /^League & Championship Cards$/, before: 202303 }],
   ['unproven', 'mirage', { ...PICTURE, apart: true, from: 202303 }], ['unproven', 'mirage', { set: /^Trading Card Game Classic$/ }],
   ['celebration-30', 'mirage', { ...PICTURE, set: /^30th Celebration$/ }],

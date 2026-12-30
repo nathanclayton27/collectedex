@@ -22,11 +22,11 @@ async function start() {
   await window.curtain?.close();
   try { await fromAddress(); } catch (e) { console.error(e); app.innerHTML = '<p class="failed">Something went wrong. Please reload the page to try again.</p>'; globalThis.loadAgain?.(); } finally { window.curtain?.open(); }
   if (new URLSearchParams(location.search).has('tour')) history.replaceState(history.state, '', location.pathname), lazy(() => import('./tour.js'), true).then(t => t.start(openBinder, toCards)).catch(console.warn); // from the about page
-  // Accounts are optional: only when site/cloud.json names a project, and only for someone who has signed in on "My collection".
+  // Accounts are optional: only when site/cloud.json names a project, and only for someone who has signed in on Profile.
   const cloud = JSON.parse($('#cloud').textContent || 'null');
   if (cloud && raw.get(SESSION)) lazy(() => import('../account.js')).then(m => m.account({ cloud, redraw: fromAccount })).catch(console.warn);
 }
-// Coming back from "My collection" with other settings, or from a copy of this page the browser kept.
-addEventListener('pageshow', e => { if (e.persisted && (S.prizes !== (store.get('prizes', false) === true) || S.cond !== store.get('cond', 'mp') || S.prints !== (store.get('prints', true) !== false))) location.reload(); });
+// Coming back from Profile with other settings, or from a copy of this page the browser kept.
+addEventListener('pageshow', e => { if (e.persisted && (S.prizes !== (store.get('prizes', false) === true) || S.cond !== store.get('cond', 'mp') || S.prints !== (store.get('prints', true) !== false) || !!raw.get(SESSION) !== ('me' in document.documentElement.dataset))) location.reload(); });
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {} // the scripts fit together (index.html)
 start();
