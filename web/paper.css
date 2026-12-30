@@ -11,7 +11,7 @@ body.papering{--panel:clamp(340px,28vw,400px)}
 #paper header{display:flex;align-items:center;gap:8px;margin-left:-10px}
 #paper h2{margin:0;font:650 24px/1.1 Anybody,'Arial Black',sans-serif}
 #paper .shut{width:44px;height:44px;display:grid;place-items:center;flex:none}
-#paper b{font-weight:600}#paper p{margin:0;font-size:15px;color:#c3c8d4}
+#paper .other a{color:#fff;font-weight:600;text-underline-offset:4px;text-decoration-color:#ffffff66}#paper b{font-weight:600}#paper p{margin:0;font-size:15px;color:#c3c8d4}
 #paper :is(.which,.looks,.strip){display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 #paper .views{width:max-content;max-width:100%;border-radius:22px}
 #paper .views button{height:40px;border-radius:20px}

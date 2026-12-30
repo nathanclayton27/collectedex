@@ -94,3 +94,9 @@ test('tilting a phone moves the light from how it was held', async () => {
   run(0, [[178, 80], [-178, 80]]); assert.ok(Math.abs(lean.y - .4) < .2, 'past 180 degrees isn’t a jump'); run(0, [[10, -80]]); assert.deepEqual(run(0, [[10, -80]]), [.5, .4], 'a real jump starts again');
   run(90, [[0, 0], [0, 0]]); assert.ok(run(90, [[11, 0]])[0] > .7, 'held sideways the axes change places');
 });
+
+test('what follows the finger is as fast on every screen', async () => {
+  const { sixtieths, part } = await import('../web/app/base.js'), go = ms => { const since = sixtieths(); let x = 0; since(1000); for (let t = 1000 + ms; t <= 1400.01; t += ms) x += (1 - x) * part(.09, since(t)); return x; };
+  const at60 = go(1000 / 60); for (const ms of [1000 / 120, 1000 / 30, 100]) assert.ok(Math.abs(go(ms) - at60) < .03, `${ms}: ${go(ms)} and ${at60}`);
+  const s = sixtieths(); s(1000); assert.equal(s(90000), 8, 'not in one jump after a pause'); assert.equal(s(80000), 0);
+});

@@ -13,10 +13,10 @@ const NAMES = Object.keys(vm.runInNewContext(`(${tiles.match(/const NAMES = (\{.
 
 test('every page has the bar’s script and styles, except the one for wrong addresses', () => {
   for (const f of fs.readdirSync(WEB).filter(f => f.endsWith('.html'))) {
-    const t = read(f), bar = t.includes('<script type="module" src="web/places.js">'); if (['404.html', 'case.html', 'wall.html', 'foils.html'].includes(f)) continue;
+    const t = read(f), bar = t.includes('<script type="module" src="web/places.js">'); if (['404.html', 'case.html', 'wall.html', 'foils.html', 'cross.html', 'match.html'].includes(f)) continue; // the last two are one window from edge to edge, whose X leads to a binder
     assert.ok(bar, `${f}: web/places.js`); assert.match(t, /<link rel="stylesheet" href="web\/places\.css">/, f); // on every screen since the dock
     // The page's own script is the first: the build fetches what that one needs early (early() in build.js).
-    assert.ok(['about.html', 'privacy.html'].includes(f) || !/src="web\/places\.js"/.test(t.match(/<script type="module" src="[^"]+">/)[0]), `${f}: places.js comes after the page’s own script`);
+    assert.ok(['about.html', 'privacy.html', 'checklist.html'].includes(f) || !/src="web\/places\.js"/.test(t.match(/<script type="module" src="[^"]+">/)[0]), `${f}: places.js comes after the page’s own script`);
   }
 });
 test('an address opens the right page of My collection, and an unknown one the tiles', () => {

@@ -128,6 +128,10 @@ TCGplayer’s printings come and go with its list of prices, and an id’s endin
 
 The words for each pattern are those of the foil room (`site/foilrooms.json`). `test/finder.test.js` checks 80 real cards. Where a stamp is looked for depends on what a card is (its tags `trainer`, `basic-energy`, `special-energy`), never on its name: a Booster Energy Capsule is a Trainer. The finder’s pictures show the foil stronger than the binders do (`loudOf` in `web/finder-foil.js`), so that one can see in a small picture where it is. On a whole card the light lies where it's foil (`litAt` in `web/finderplan.js`): a plain mirror without light on it looks like a card that isn't foil.
 
+## Games
+
+Every game has its days made ahead. Three of them start over after their last day; “Not a cent over” goes on with new prices. How to add days, and how a day gets its prices, is in [GAMES.md](GAMES.md).
+
 ## Past prices
 
 A market price for every printing: one for every day of the last month, and one a week for the time before that.

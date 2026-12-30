@@ -13,6 +13,7 @@ const ICON = {
   wall: 'M3.500 5h4.500v5.500H3.500zM9.750 5h4.500v5.500h-4.500zM16 5h4.500v5.500H16zM3.500 13.500h4.500V19H3.500zM9.750 13.500h4.500V19h-4.500zM16 13.500h4.500V19H16z',
   x: 'M6 6l12 12M18 6L6 18', list: 'M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5', pages: 'M5 3.500h14v17H5zM5 9.200h14M5 14.800h14M9.700 3.500v17M14.300 3.500v17', print: 'M7 8.500v-5h10v5M7 17H4.500a1 1 0 0 1-1-1v-6.500a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H17M7 14h10v6.500H7z',
   cam: 'M8 6.500L9.500 4h5L16 6.500h3.500a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM12 16.100a3.600 3.600 0 1 0 0-7.200a3.600 3.600 0 0 0 0 7.200', pin: 'M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300zM12 14.500V21', share: 'M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18',
+  folk: 'M9 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zM2.500 19.500c.4-3.600 2.900-5.500 6.500-5.500s6.100 1.900 6.500 5.500M15.500 4.400a3.700 3.700 0 0 1 0 6.800M17.800 14.400c2.200.7 3.500 2.500 3.800 5.100',
   heart: 'M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z', mark: 'M3 12.500l4.200 4.200L15 8M12.500 16.200l.6.6L21 8', nums: 'M9.500 4L7 20M17 4l-2.500 16M4.500 9h15.500M4 15h15.500', eye: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6', pen: 'M4 20l1-4.500L16.500 4a1.800 1.800 0 0 1 2.600 0l.9.9a1.800 1.800 0 0 1 0 2.600L8.500 19z', keep: 'M12 4v11M7 10.500l5 5 5-5M5 20h14', tour: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z',
 };
 
@@ -68,7 +69,7 @@ function html() {
     <div class="lines">${some ? `<button type="button" class="row" data-wish-all>${line(ICON.heart)}<span></span></button>` : ''}
     ${marks ? `<button type="button" class="row" data-mark-all>${line(ICON.mark)}<span>${b.cards.every(owned) ? `Take the marks off all ${count(n)}` : `I have all ${count(n)}: mark them`}</span></button>` : ''}
     ${b.dex ? `<a class="row" href="wall">${line(ICON.wall)}<span>All of them on one wall</span></a>` : ''}
-    ${b.nums ? `<a class="row" href="collection?${esc(b.key)}#numbers">${line(ICON.nums)}<span>Enter my cards by number</span></a>` : ''}
+    ${b.nums ? `<a class="row" href="collection?${esc(b.key)}#numbers">${line(ICON.nums)}<span>Enter my cards by number</span></a>` : ''}${api.others ? `<a class="row" href="${api.others}">${line(ICON.folk)}<span>Fill it together</span></a>` : ''}
     ${b.hidden?.length ? `<button type="button" class="row" data-press="[data-hidden]">${line(ICON.eye)}<span>${count(b.hidden.length)} prize and staff card${b.hidden.length > 1 ? 's' : ''} hidden</span></button>` : ''}${own}
     ${offerTour(have.any()) ? `<button type="button" class="row" data-press="[data-tour]">${line(ICON.tour)}<span>New here? Show me around</span></button>` : ''}
     ${list ? '' : `<button type="button" class="row" data-all-fits aria-expanded="${all}">${line(ICON.pages)}<span>${all ? 'Fewer page sizes' : 'More page sizes'}</span></button>`}</div>

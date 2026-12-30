@@ -84,6 +84,10 @@ export const app = $('#app'), dlg = $('#card');
 // view: home or binder. b: the open binder. spread: which pages of it. cols, rows: pockets on a page. prints: every version of a card, or one per card.
 export const S = { view: 'home', b: null, spread: 0, cols: 3, rows: 3, prints: store.get('prints', true) !== false, prizes: store.get('prizes', false) === true, cond: ['nm', 'lp', 'any'].find(c => c === store.get('cond', 'mp')) ?? 'mp', mode: store.get('mode', 'pages') === 'list' ? 'list' : 'pages', sort: { by: 'date', dir: 1 }, card: null, busy: false, paper: null, poster: null };
 
+// For what follows a finger, a part of the way with every picture: how many sixtieths of a second went by since the last one. part(k, n): what a step of k comes to in that time. So it's as fast on every screen.
+export const sixtieths = () => { let last = 0; return now => { const n = last ? clamp((now - last) / (1000 / 60), 0, 8) : 1; last = now; return n; }; };
+export const part = (k, n) => 1 - (1 - k) ** n;
+
 // A spring from a to b. set(x) runs each frame; the promise resolves when it has settled. stop() ends it early.
 export function spring(a, b, set, { k = 170, d = 26, v = 0, eps = .0015 } = {}) {
   let x = a, id, done;

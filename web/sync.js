@@ -1,9 +1,11 @@
 // Optional accounts: the same cards, wish list, pins and settings on every device someone signs in on. Only used when site/cloud.json names a Supabase project.
 // The browser's own copy always comes first; the account's copy follows it. Nothing is drawn here: account.js connects it to the pages.
 import { SESSION } from './pages.js';
+import { hold, NOT_NOW, spent, wait } from './often.js';
 
 const SAVE_AFTER = 700; // ms after the last change
 const TRY_AGAIN = 30_000; // ms after a save that failed
+const LATER = 'later', REST = 10_000; // ms without a mark, after which a save that has to wait may use what often.js keeps back. Longer than it takes to look at the next card
 const GIVE_UP = 20_000; // ms for one request
 const KEY = 'binder-sync'; // { user, last }: whose account this browser matched with, and what that account had then
 
@@ -56,14 +58,14 @@ export const differs = (a, b, but) => Object.keys(alike).filter(k => k !== but &
 // createClient: the library's. local: get() and set(state, changed) for what's in this browser, kept(): whether the browser really stored it, bare(): whether it never stored a card. redraw(changed): after something came from the account.
 // back: what someone came back from Google with (google.js), if they did. signIn: how to get there.
 // ask({ cards, pins, own }, email): whether what's in this browser and not in the account belongs there. Promise of true, false, or undefined for no answer. Left out where nobody can be asked.
-// tell({ user, state, problem }): for whoever shows it. problem: cancelled or failed, after a sign-in that didn't work. crowded: which of these are too many to be saved: pins, own, copies. state: out, getting, waiting (for that answer), saving, saved or failed.
+// tell({ user, state, problem }): for whoever shows it. problem: cancelled or failed, after a sign-in that didn't work. crowded: which of these are too many to be saved: pins, own, copies. state: out, getting, waiting (for that answer), saving, later (in a few minutes, after a lot of saves), saved or failed.
 export async function startSync({ createClient, cloud, back, signIn, store, local, redraw, ask, tell = () => {} }) {
   const db = createClient(cloud.url, cloud.key, {
     auth: { detectSessionInUrl: false, storageKey: SESSION }, // nothing in an address signs anyone in
     global: { fetch: (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(GIVE_UP) }) }, // one that never answers would hold up every later save
   });
   const rows = () => db.from('collections');
-  let user, timer, matched, started = false, problem, putting = false, asking = false, crowded = [], verdict, queue = Promise.resolve();
+  let user, timer, pause, matched, started = false, problem, putting = false, asking = false, crowded = [], verdict, leaving = false, queue = Promise.resolve();
   const say = state => tell({ user, state, problem, crowded });
   const no = cloud.since ? undefined : 'since', known = ({ since, ...rest }) => no ? rest : { ...rest, since }; // an account without room for the days: they stay in this browser, and nothing is compared or remembered of them
 
@@ -82,8 +84,8 @@ export async function startSync({ createClient, cloud, back, signIn, store, loca
     put(unsaved ? merge(null, aside.mine, now) : aside.mine, Object.keys(alike)); remember({ user: unsaved ? 'nobody' : aside.user });
   }
 
-  // Returns what someone has to be asked about first, if there's anything.
-  async function match() {
+  // Returns what someone has to be asked about first, if there's anything. rest: often.js.
+  async function match(rest) {
     const me = user;
     if (!me) return;
     const { data, error } = await rows().select(`cards, wishes, pins, settings, own, copies, ${cloud.since ? 'since, ' : ''}updated_at`).eq('user_id', me.id).maybeSingle();
@@ -112,24 +114,37 @@ export async function startSync({ createClient, cloud, back, signIn, store, loca
     remember({ user: me.id, last: known(theirs), aside });
     if (!there.length) return;
 
+    // Not too often. What's here is kept, and the next save takes it along.
+    if (!leaving && wait(rest && { rest })) return LATER;
+    spent(Object.keys(alike).reduce((n, k) => n + (COLUMN[k] ?? JSON.stringify)(all[k]).length, 0));
     // Only on top of the version just read. No row back means another device saved in between: take that in and try again.
     const row = Object.fromEntries(there.map(k => [k, COLUMN[k]?.(all[k]) ?? all[k]])), saving = data ? rows().update(row).eq('user_id', me.id).eq('updated_at', data.updated_at) : rows().insert({ user_id: me.id, ...row });
     const { data: done, error: failed } = await saving.select('user_id');
     if (failed && failed.code !== '23505') throw failed;
-    if (!done?.length) return match();
+    if (!done?.length) return match(rest);
     if (user === me) remember({ user: me.id, last: known({ ...all, ...Object.fromEntries(many.map(k => [k, theirs[k]])) }), aside });
   }
 
   // One save at a time, also across tabs, so a slow one can't finish after a newer one.
-  const alone = () => navigator.locks ? navigator.locks.request(KEY, match) : match();
-  function run() {
+  const alone = rest => navigator.locks ? navigator.locks.request(KEY, () => match(rest)) : match(rest);
+  // After the last mark, or when it's this browser's turn again. Whoever stops marking doesn't have to wait for that.
+  function soon() {
+    const ms = wait();
+    clearTimeout(timer);
+    clearTimeout(pause);
+    timer = setTimeout(run, Math.max(SAVE_AFTER, ms));
+    if (ms) pause = setTimeout(() => timer && run(true), Math.max(REST, wait({ rest: true })));
+    return ms;
+  }
+  function run(rest) {
     clearTimeout(timer);
     timer = undefined;
-    return queue = queue.then(alone).then(
-      open => { if (user) if (open) question(open); else if (!timer) say('saved'); },
+    return queue = queue.then(() => alone(rest)).then(
+      open => { if (!user) return; if (open === LATER) { if (!timer) soon(); say(LATER); } else if (open) question(open); else if (!timer) say('saved'); },
       e => {
         console.warn(e);
         if (!user) return;
+        if (e?.code === NOT_NOW) { hold(); say(LATER); soon(); return; }
         say('failed');
         timer ??= setTimeout(run, TRY_AGAIN);
       });
@@ -167,20 +182,20 @@ export async function startSync({ createClient, cloud, back, signIn, store, loca
   db.auth.onAuthStateChange((_event, session) => setTimeout(() => signedIn(session)));
   addEventListener('online', () => user && run());
   // Coming back to the page gets what other devices changed. Leaving it saves what's still waiting.
-  document.addEventListener('visibilitychange', () => { if (user && (timer || document.visibilityState === 'visible')) run(); });
+  document.addEventListener('visibilitychange', () => { if (user && (timer && !wait() || document.visibilityState === 'visible')) run(); });
 
   const settled = () => Promise.race([queue, new Promise(ok => setTimeout(ok, 5000))]);
   return {
     // Something in this browser changed.
     changed() {
       if (!user || putting) return;
-      say('saving');
-      clearTimeout(timer);
-      timer = setTimeout(run, SAVE_AFTER);
+      say(soon() > 5000 ? LATER : 'saving');
     },
     // These three give the reason when they don't work.
     async signIn() { await signIn(cloud); },
-    async signOut() { if (timer) run(); await settled(); return (await db.auth.signOut({ scope: 'local' })).error?.message; },
+    // One of the database's own functions, as the person who's signed in. For the binders several people fill (ours-store.js).
+    async call(name, args) { const { data, error } = await db.rpc(name, args); if (error) throw error; return data; },
+    async signOut() { leaving = true; if (timer) run(); await settled(); leaving = false; return (await db.auth.signOut({ scope: 'local' })).error?.message; },
     async remove() {
       clearTimeout(timer); timer = undefined;
       await settled();

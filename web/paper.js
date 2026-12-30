@@ -91,7 +91,7 @@ const row = (k, list, label) => `<div class="views" role="group" aria-label="${l
 export function open(lent) {
   api = lent; S.paper = S_PAPER; from = 0;
   panel = document.createElement('section'); panel.id = 'paper'; panel.setAttribute('aria-label', 'Print paper cards');
-  panel.innerHTML = `<header><button type="button" class="shut" data-paper aria-label="Close">${cross}</button><h2>Print paper cards</h2></header>
+  panel.innerHTML = `<header><button type="button" class="shut" data-paper aria-label="Close">${cross}</button><h2>Print paper cards</h2></header>${S.b.byNumber && !S.b.only && !S.b.soon && S.b.every.length > 1 ? `<p class="other"><a href="checklist/${esc(S.b.slug)}">Print a checklist of the whole set</a></p>` : ''}
     <div class="which"><b>Cards</b>${row('keep', KEEP, 'Cards')}<p class="tip"></p></div>
     <div class="looks"><b>Look</b><div role="group" aria-label="Look">${Object.entries(LOOKS).map(([v, t]) => `<button type="button" data-set="look" data-value="${v}"><canvas aria-hidden="true"></canvas>${t}</button>`).join('')}</div></div>
     <div class="more-set"><label class="pick"><span class="sr">Paper</span><select data-size-of>${Object.entries(SIZES).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label><button type="button" class="tick-it" role="checkbox" data-list><i></i>Checklist</button></div>

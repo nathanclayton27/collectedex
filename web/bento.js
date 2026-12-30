@@ -54,7 +54,7 @@ let art = '', empty = null;
 function paint(src) { if (!src || src === art) return; art = src; const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => { if (art !== src) return; const old = $('.best', tile('worth')); i.className = 'best'; old ? old.replaceWith(i) : tile('worth').prepend(i); if (!calm.matches) i.animate([{ opacity: 0, scale: '1.08' }, { opacity: 1, scale: '1' }], { duration: 700, easing: 'cubic-bezier(.16,.9,.24,1)' }); }; i.src = src; }
 // The five best ones fanned out on the wide tile, the dearest in the middle. On a phone there's only its picture (paint).
 let held = ''; function deck(list) { const l = list.filter(Boolean), key = l.join(); if (key === held && $('.deck', board).firstChild) return; held = key; const order = [3, 1, 0, 2, 4].map(i => l[i]).filter(Boolean), mid = order.indexOf(l[0]); $('.deck', board).innerHTML = order.map((src, i) => `<img crossorigin="anonymous" loading="lazy" src="${esc(src)}" alt="" style="--i:${i - mid};--d:${Math.abs(i - mid)};z-index:${9 - Math.abs(i - mid)}">`).join(''); }
-const TOLD = { getting: 'Getting your cards…', waiting: 'One question first', saving: 'Saving…', saved: 'Saved to your account', failed: 'Can’t reach your account' };
+const TOLD = { getting: 'Getting your cards…', waiting: 'One question first', saving: 'Saving…', later: 'In your account later', saved: 'Saved to your account', failed: 'Can’t reach your account' };
 const PARTS = {
   // How many there are, before the prices have loaded.
   count({ cards, wishes }) {

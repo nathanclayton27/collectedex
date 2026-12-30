@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{game}} · {{site}}</title>
+<meta name="description" content="{{gameabout}}">
+<meta name="theme-color" content="#090b0f">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#090b0f}</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/compare.css">
+<link rel="stylesheet" href="web/games.css">
+</head>
+<body class="play">
+<div id="behind" aria-hidden="true"></div>
+<header>
+ <a class="x" href="games" aria-label="All games"></a>
+ <h1>{{game}}</h1>
+ <button type="button" class="soft" id="now" hidden>Today’s</button>
+ <button type="button" class="soft" id="days" aria-haspopup="dialog" aria-label="Earlier days"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.500h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM8 3.500v5M16 3.500v5M4 11h16"/></svg><span>Earlier days</span></button>
+ <button type="button" class="soft" id="howto" aria-haspopup="dialog" aria-label="How it works"><b aria-hidden="true">?</b><span>How it works</span></button>
+</header>
+<main id="game" data-game="{{slug}}"><noscript>This game needs JavaScript.</noscript></main>
+<p class="g-toast" role="status" hidden></p>
+<p class="sr" id="told" role="status"></p>
+{{{again}}}
+<script type="module" src="web/games/frame.js"></script>
+{{{visits}}}
+</body>
+</html>

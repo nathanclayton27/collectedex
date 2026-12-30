@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shared binder · {{site}}</title>
+<meta name="description" content="A Pokémon card binder that up to six people fill together: who has which card, and which ones nobody has.">
+<meta name="theme-color" content="#07090e">
+{{{address}}}
+{{{icons}}}
+<style>html{background:#07090e}</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/ours.css">
+<link rel="stylesheet" href="web/places.css">
+</head>
+<body>
+<canvas id="art" width="9" height="12" aria-hidden="true"></canvas>
+<header class="hbar">
+ <a class="back" href="collection" aria-label="My collection"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg></a><button type="button" class="x" id="out" aria-label="Back to the whole binder" hidden></button>
+ <div class="top"><h1 class="foil">Shared binders</h1><p id="sum" role="status"></p></div>
+ <div class="right"><button type="button" class="ib" data-turn="-1" aria-label="Page before" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.500M11 5.500L4.500 12l6.500 6.500"/></svg></button><button type="button" class="ib" data-turn="1" aria-label="Next page" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg></button><button type="button" class="ib" id="people" aria-label="Who’s in it" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zM2.500 19.500c.4-3.600 2.900-5.500 6.500-5.500s6.100 1.900 6.500 5.500M15.500 4.400a3.700 3.700 0 0 1 0 6.800M17.800 14.400c2.200.7 3.500 2.500 3.800 5.100"/></svg></button></div>
+ <i class="howfar" aria-hidden="true"><i></i></i>
+</header>
+<main id="ours" data-show="plain">
+ <section id="plain" aria-live="polite"><p>Loading…</p></section>
+ <section id="board" aria-label="The cards" hidden><ol class="cells"></ol></section>
+ <aside id="side" hidden>
+  <div class="who" role="group" aria-label="Whose cards"></div>
+  <div class="info" hidden><p role="status"></p><div class="do"></div></div>
+  <div class="seg" role="group" aria-label="Which cards"><button type="button" data-view="all" aria-pressed="true">All</button><button type="button" data-view="none" aria-pressed="false">Nobody has</button></div>
+ </aside>
+</main>
+<p id="told" hidden role="status"></p>
+<dialog id="sheet"></dialog>
+{{{bar}}}
+{{{again}}}
+<!--if cloud--><script type="application/json" id="cloud">{{{cloud}}}</script>
+<!--end--><script type="module" src="web/ours.js"></script>
+<script type="module" src="web/places.js"></script>
+{{{visits}}}
+</body>
+</html>

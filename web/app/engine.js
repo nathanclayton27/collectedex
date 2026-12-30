@@ -15,7 +15,7 @@ import { badge, legend, meaning, rarity, rarityOf, spelled, symbolsOf } from './
 
 import { rest } from './base.js';
 import { lean, listen } from './lean.js';
-import { FRONT_ABOUT, frontTitle, hasDoor, keyIn, pathOf, PLACES, tabTitle } from '../share.js';
+import { FRONT_ABOUT, frontTitle, hasDoor, keyIn, pathOf, PLACES, titleFor } from '../share.js';
 import { wordsUnder } from './words.js';
 import { keepMade, newId } from '../made.js';
 import { copies, copiesOf, forget, MANY, remember, setCopies, watch as watchCopies } from '../copies.js';
@@ -235,7 +235,10 @@ const PRINTER = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" str
 const CAMERA = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.500L9.500 4h5L16 6.500h3.500a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="12.500" r="3.600"/></svg>';
 const PENCIL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a1.800 1.800 0 0 1 2.600 0l.9.9a1.800 1.800 0 0 1 0 2.600L8.500 19z"/></svg>';
 const ownTool = b => b?.key?.startsWith('made=') ? `<a class="pin own-it" href="plan?b=${b.slug}" title="Change this binder">${PENCIL}<span>Edit</span></a>` : b?.key?.startsWith('plan=') ? '<button class="pin own-it" data-keep title="Save a copy as your own binder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg><span>Keep</span></button>' : '';
-export const pinSwitch = () => `<div class="acts">${ownTool(S.b)}${markSwitch()}<button class="pin" data-pin aria-pressed="false">${PIN}<span></span></button><button class="pin print-it" data-paper aria-pressed="${!!S.paper}" title="Print paper cards for the empty pockets">${PRINTER}<span>Print</span></button><button class="pin pic-it" data-poster aria-pressed="${!!S.poster}" title="Make a picture of this page to post">${CAMERA}<span>Picture</span></button></div>`;
+// Filling a binder together with others (/ours, ours.js): only where the site has that.
+const TOGETHER = /"shared":true/.test($('#cloud')?.textContent), withOthers = b => TOGETHER && /^(p|set|artist|t|c|kind)=/.test(b?.key) && !b.large && !b.dex ? `ours#start=${b.key}` : ''; // as canShare() in ours-plan.js
+const othersTool = b => withOthers(b) ? `<a class="pin with-it" href="${withOthers(b)}" title="Fill it together"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4zM2.5 19.5c.4-3.6 2.9-5.5 6.5-5.5s6.1 1.9 6.5 5.5M15.5 4.4a3.7 3.7 0 0 1 0 6.8M17.8 14.4c2.2.7 3.5 2.5 3.8 5.1"/></svg><span>Fill it together</span></a>` : '';
+export const pinSwitch = () => `<div class="acts">${ownTool(S.b)}${markSwitch()}${othersTool(S.b)}<button class="pin" data-pin aria-pressed="false">${PIN}<span></span></button><button class="pin print-it" data-paper aria-pressed="${!!S.paper}" title="Print paper cards for the empty pockets">${PRINTER}<span>Print</span></button><button class="pin pic-it" data-poster aria-pressed="${!!S.poster}" title="Make a picture of this page to post">${CAMERA}<span>Picture</span></button></div>`;
 // The size of a page. A choice made during a turn waits for its end.
 export function setSize(cols, rows) {
   if (cols === S.cols && rows === S.rows) return;
@@ -258,10 +261,10 @@ function drawLegend() {
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 // The tab's title, and for search engines the binder's own address and what's in it.
-const meta = q => document.querySelector(`meta[name=${q}]`), about = meta('description')?.content, begun = keyIn(location.pathname.slice(new URL('.', document.baseURI).pathname.length)); // the binder this page was made for, with its own description
+const meta = q => document.querySelector(`meta[name=${q}]`), about = meta('description')?.content, called = document.title, begun = keyIn(location.pathname.slice(new URL('.', document.baseURI).pathname.length)); // the binder this page was made for, with its own title and description (build/written.js)
 const words = wordsUnder(app, { begun, root: new URL('.', document.baseURI).pathname, front: frontTitle(meta('site')?.content ?? '') });
 function named(b) {
-  const site = meta('site').content, domain = meta('domain')?.content; document.title = b ? `${titleOf(b) === b.name && !b.ids ? tabTitle(b.key, b.name) : titleOf(b)} · ${site}` : frontTitle(site);
+  const site = meta('site').content, domain = meta('domain')?.content; const plain = b && titleOf(b) === b.name && !b.ids; document.title = !b ? frontTitle(site) : plain && b.key === begun ? called : `${plain ? titleFor(b) : titleOf(b)} · ${site}`;
   if (meta('description')) meta('description').content = b ? `${titleOf(b)}: ${b.now?.count ?? b.count} Pokémon cards in ${b.now?.printings ?? b.printings} versions on binder pages, with today’s prices.` : FRONT_ABOUT; if (b && b.key === begun && about) meta('description').content = about;
   if (domain) { let l = document.querySelector('link[rel=canonical]'); if (!l) { l = document.createElement('link'); l.rel = 'canonical'; document.head.append(l); } l.href = `https://${domain}/${b && !b.ids ? pathOf(b.key) : ''}`; }
   visit(b ? b.ids ? '/collection-as-binder' : `/${pathOf(b.key)}` : '/');
@@ -347,7 +350,7 @@ let kit = null; const sheets = async () => kit ??= await lazy(() => import('../p
 const stepped = [], stepBack = () => new Promise(done => { stepped.push(done); ignore++; shut = true; history.back(); setTimeout(done, 900); });
 async function showOptions() {
   const m = await sheets(); if (S.busy) { soon(showOptions); return; } if (!m || S.view !== 'binder' || dlg.open || m.optionsOpen() || turning && !landNow()) return;
-  history.pushState({ ...history.state, options: true }, ''); m.openOptions({ close: hideOptions, words: wishWords, setSize, prints: !(S.b.dex || S.b.slots), send: /^(mine|wish|made)=/.test(S.b.key) ? null : sendBinder, markAll: () => redraw(() => { S.marking = true; startMarking(); }).then(() => markMany('all')) });
+  history.pushState({ ...history.state, options: true }, ''); m.openOptions({ close: hideOptions, words: wishWords, setSize, prints: !(S.b.dex || S.b.slots), send: /^(mine|wish|made)=/.test(S.b.key) ? null : sendBinder, others: withOthers(S.b), markAll: () => redraw(() => { S.marking = true; startMarking(); }).then(() => markMany('all')) });
 }
 function hideOptions(popped) { if (!kit?.closeOptions()) return Promise.resolve(); if (popped) { route(true); keepSpread(); return Promise.resolve(); } return stepBack(); }
 phone.addEventListener?.('change', () => { if (S.view === 'binder') drawPlace(); if (!phone.matches) hideOptions(); });
@@ -438,6 +441,7 @@ export async function fromAddress() {
   const [id] = nowOf([q.get('card')]), c = id && /^\d+(-\w+)?$/.test(id) && b.all.find(x => x.id === id);
   if (c && b.cards.includes(c)) S.spread = spreadOf(b, c); draw(); keepSpread();
   history.replaceState(history.state, '', addressOf(b)); // as this site writes it: else closing a card with Back draws the whole binder again
+  if (q.has('print') && b.cards.length) setTimeout(() => S.view === 'binder' && S.b === b && setPanel('paper'), 60); // from a set's checklist (sheet.html)
   { if (c) setTimeout(() => S.view === 'binder' && S.b === b && !dlg.open && openCard(c.id, home(c.id)), 900); }
 }
 export function say(text, ms = 5000, above = false) { const host = dlg.open ? dlg : document.body; let el = $('#say'); if (!el) { el = document.createElement('p'); el.id = 'say'; } if (el.parentNode !== host) host.append(el); el.classList.toggle('above', above); el.textContent = text; tell(text); clearTimeout(say.t); say.t = setTimeout(() => el.remove(), ms); }
@@ -508,6 +512,7 @@ export const part = {
   tick: () => '<button class="have-it" data-have aria-pressed="false"><i aria-hidden="true"></i><span></span></button>',
   many: () => '<div class="many" role="group" aria-label="How many copies you have" hidden><button data-copies="-1" aria-label="One less">−</button><b role="status"></b><button data-copies="1" aria-label="One more">+</button></div>',
   wish: () => '<button class="wish-it" data-wish aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z"/></svg><span></span></button>',
+  onward: c => `<div class="onward"><button type="button" data-over="cross" aria-haspopup="dialog"${!c.sp?.length && c.facts && !c.facts.artist ? ' disabled' : ''}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 8.5h5v7h-5zM12 5.5v-3M12 21.5v-3M6.5 12h-4M21.5 12h-4"/></svg>Crossroads</button>${c.img ? '<button type="button" data-over="match" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h14v17H5zM9.7 3.5v17M14.3 3.5v17M5 9.2h14M5 14.8h14"/></svg>Goes together</button>' : ''}</div>`,
   odd: c => c.odd ? `<p class="odd">${oddly(c)}</p>` : '',
   bars(c) {
     const late = !c.facts && c.gid && c.price, list = [...(S.cond === 'any' ? [['Lowest listing', c.low]] : []), [c.kept ? 'Price' : 'Market price', c.price], ['Typical listing', c.mid]].filter(x => x[1] || late), top = Math.max(...list.map(x => x[1] ?? 0)); // late: today's listings are still on their way, but have their place
@@ -553,6 +558,12 @@ const WHICH = '<button type="button" class="which-one" data-which aria-haspopup=
 let finder; const overCard = () => joinedOpen() || !!finder?.finding(), closeOver = () => { closeJoined(); return finder?.closeFinder(); };
 const offerFinder = c => { const el = $('.yours', dlg); if (el && !el.firstChild && (c.ask || c.facts?.which)) el.innerHTML = WHICH; };
 async function findMine(el) { const c = byId.get(S.card); try { finder ??= await lazy(() => import('../finder.js'), true); if (await finder.openFinder(c, el, () => enter({ card: true, joined: true, ...(more && { more }), ...besides() }), { owned, mark, report }) === 'lost') say('That didn’t load. Please try again.'); } catch (e) { console.warn(e); say('That didn’t load. Please try again.'); } }
+// Crossroads and "Goes together" lie over the opened card and have addresses of their own (crossover.js). Back uncovers the card as it was; meanwhile it rests.
+let beyond = null;
+async function goBeyond(what) {
+  if (S.busy) { soon(() => dlg.open && goBeyond(what)); return; }
+  try { if (!beyond) { beyond = await lazy(() => import('../crossover.js'), true); beyond.lend({ card: () => dlg.open && S.card ? byId.get(S.card) : null, rect: () => $('.big:not(.ghost)', dlg)?.getBoundingClientRect() ?? null, quiet(on) { S.over = on; look.under(); if (!on) sway?.(); } }); } if (dlg.open) await beyond.openOver(what); } catch (e) { console.warn(e); say('That didn’t load. Please try again.'); }
+}
 // The place the card came from, if it's in view.
 export const home = id => hiddenOpen() ? tileOf(id) : [...$$('.pocket[data-card],.list [data-card]', app), ...$$('.fanned', app)].find(p => p.dataset.card === id && p.offsetParent);
 
@@ -648,7 +659,7 @@ function tilt(el, again) {
   // Every step paints the whole foil again. On its own the card moves so slowly that 30 steps a second look the same as 60.
   const next = () => { if (hot || S.busy) requestAnimationFrame(tick); else setTimeout(() => requestAnimationFrame(tick), 17); };
   const tick = t => {
-    if (!el.isConnected || calm.matches || !dlg.open || rest.on) return; // the next touch wakes it
+    if (!el.isConnected || calm.matches || !dlg.open || rest.on || S.over) return; // the next touch wakes it
     next();
     const hand = flank?.light(el); if (hand) { tx = hand.x; ty = hand.y; } else if (!hot && lean.live()) { tx = lean.x; ty = lean.y; } else if (!hot) { tx = .5 + Math.sin(t / 1700) * .28; ty = .45 + Math.cos(t / 2300) * .22; }
     const k = 1 - .88 ** (Math.min(100, t - was) / 16.7); was = t; if (!S.busy && Math.abs(tx - x) + Math.abs(ty - y) < .0008) return;
@@ -668,6 +679,7 @@ document.addEventListener('click', e => {
   else if (at('.finder')) return; // its answers are finder.js's
   else if (el = at('[data-joined]')) openJoined(byId.get(S.card), el, () => enter({ card: true, joined: true, ...(more && { more }), ...besides() }));
   else if (el = at('[data-which]')) findMine(el);
+  else if (el = at('[data-over]')) goBeyond(el.dataset.over);
   else if (el = at('[data-frames]')) showFrames(el.dataset.frames === '1');
   // From the picture to one of its cards: the open card closes first.
   else if (el = at('.joined [data-open]')) { const { open: key, in: set, no } = el.dataset, here = S.b.cards.find(c => c.no === no && index.sets.find(s => s.slug === set)?.groups.includes(c.gid)); if (here) { unjoin(); turnTo(here, S.b.cards.indexOf(here) > S.b.cards.findIndex(c => c.id === S.card) ? 1 : -1); } else closeCard().then(() => openBinder(key, null, { line: false, form: '', kind: '' }, [set, no])); }
@@ -746,7 +758,7 @@ function agree() {
   if (S.view === 'home') { if (key || !$('.view', app)) fromAddress(); }
   else if (!key) goHome(true); else if (key !== S.b.key || new URL(addressOf(S.b), location.href).href !== location.href) fromAddress();
 }
-addEventListener('popstate', () => { if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } ours = deep(history.state); if (overCard() && !history.state?.joined) { const mine = closeOver(); if (history.state?.card) { if (mine) turnTo(mine, 1); return; } } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop();
+addEventListener('popstate', () => { if (beyond ? beyond.popped() : history.state?.over) { if (!beyond) location.reload(); return; } if (ignore) { ignore--; if (shut && !ignore) { shut = false; if (S.view === 'binder') { route(true); keepSpread(); } } if (!ignore) for (const f of stepped.splice(0)) f(); return; } ours = deep(history.state); if (overCard() && !history.state?.joined) { const mine = closeOver(); if (history.state?.card) { if (mine) turnTo(mine, 1); return; } } if (more && !history.state?.more) { pullUp(false, true); if (history.state?.card) return; } drop();
   agree(); });
 // Reloaded with a card or the print panel open: their entries lead nowhere now.
 { const s = history.state, n = deep(s) + !!s?.paper + !!s?.hidden + !!s?.options; if (n) { const at = location.href; addEventListener('popstate', () => history.replaceState({ ...history.state, first: s.first ?? null }, '', at), { once: true }); goBack(ours = n); } }

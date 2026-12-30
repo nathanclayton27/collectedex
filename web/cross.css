@@ -1,0 +1,42 @@
+/* Crossroads (cross.js). Colors, type and buttons are in crossover.css. --w: how wide the card in the middle is, --cx and --cy: where its center is, --floor: where the cards end. */
+#cross{
+  & .over-back::after{background:radial-gradient(60% 60% at 50% 45%,#0a0c1240,#0a0c12b8)}
+  & h2{font-size:clamp(22px,2.3vw,34px);overflow-wrap:anywhere}
+  & .cross-field{position:absolute;inset:0;touch-action:none;cursor:grab}&.moving .cross-field{cursor:grabbing}
+  & .cross-wires i{position:absolute;transition:opacity .4s;&:first-child{left:0;right:0;top:var(--cy);height:1px;background:linear-gradient(90deg,#fff0,#ffffff70 20% 80%,#fff0)}&:last-child{top:0;height:min(calc(var(--cy)*2),var(--floor));left:var(--cx);width:1px;background:linear-gradient(#fff0,#ffffff70 20% 80%,#fff0)}}
+  &.no-a .cross-wires i:first-child,&.no-p .cross-wires i:last-child{opacity:0}
+  & .cross-card{position:absolute;left:0;top:0;width:var(--w);aspect-ratio:63/88;border-radius:calc(var(--w)*.046);background:#ffffff12;will-change:transform;cursor:inherit;touch-action:none;transform-origin:50% 50%;
+    & img{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}& i{position:absolute;inset:0;border-radius:inherit;background:var(--ink);opacity:0}&::after{content:'';position:absolute;z-index:-1;inset:0;border-radius:inherit;box-shadow:0 18px 40px -12px #000c}&[tabindex='0']{cursor:pointer}}
+  &.moving .cross-card{cursor:grabbing}
+
+  & :is(.cross-now,.cross-line){position:absolute;width:calc(50% - var(--w)*.5 - 64px);max-width:400px;pointer-events:none}& .cross-line > *{pointer-events:auto}
+  &.tall :is(.cross-now,.cross-line){width:calc(50% - var(--w)*.25 - 52px)} /* above and below the row, so only the column is in between */
+  & .cross-now{left:max(28px,3.4vw);top:78px}& .cross-set{margin-top:7px;color:#e4e8f0}& .cross-price{font:700 20px/1.3 var(--face);margin-top:4px}
+  & .cross-flavor{margin-top:9px;color:#d5dae5;font-size:15px;line-height:1.42;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  & .cross-a{right:max(28px,3.4vw);top:34px}& .cross-p{right:max(28px,3.4vw);bottom:92px}
+  & .cross-of{display:flex;align-items:center;gap:8px;color:#e4e8f0;font-size:15px;& i{display:flex}}& .cross-nth{color:#e4e8f0;font-size:15px;margin-top:3px;font-variant-numeric:tabular-nums}
+  & .cross-years{display:flex;height:58px;margin-top:8px;cursor:pointer;touch-action:none;border-radius:4px;& b{flex:1;margin:0 1px;height:100%;border-radius:2px 2px 0 0;background:#ffffff40;transform-origin:50% 100%;transition:transform .5s var(--out),background .2s;&.some{background:#ffffffa6}&.aim{background:#fff}&.now{background:var(--gold)}}}
+  & .cross-ends{display:flex;justify-content:space-between;font-size:13px;color:#d5dae5;margin-top:4px;font-variant-numeric:tabular-nums;& .cross-on{color:#fff;font-weight:600}}
+  /* only one line: its name says why, and there's nothing to go along */
+  & .cross-line{transition:opacity .3s;&.none > :is(.cross-of,.cross-nth,.cross-years,.cross-ends){visibility:hidden}&.none{opacity:.8;pointer-events:none}&.due h2{opacity:0}}
+
+  & .cross-way{position:absolute;inset:auto 0 0;height:66px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:0 max(18px,3.4vw);background:#0a0c129e;& p{display:grid;width:190px;line-height:1.25;font-size:14px;color:#d5dae5;font-variant-numeric:tabular-nums;& b{font:700 16px/1.3 var(--face);color:#fff}}}
+  & .cross-steps{display:flex;gap:8px;height:62px;align-items:center;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding-inline:3px;&::-webkit-scrollbar{display:none}
+    & button{position:relative;flex:none;width:35px;aspect-ratio:63/88;border-radius:3px;background:#ffffff1f;opacity:.76;transition:opacity .2s;&::after{content:'';position:absolute;inset:-6px -4px}&:hover{opacity:1}& img{width:100%;height:100%;border-radius:inherit}&[aria-current]{opacity:1;box-shadow:0 0 0 2px var(--gold)}}}
+  & .cross-keep{min-width:164px;&.done{background:#fff;color:var(--ink)}}
+
+  /* a phone: the crossing above, everything about it below */
+  &.slim{
+    & :is(.cross-now,.cross-line){position:absolute;max-width:none}
+    & .cross-way{height:calc(56px + env(safe-area-inset-bottom,0px));padding:0 12px env(safe-area-inset-bottom,0px) 12px;gap:10px;grid-template-columns:minmax(0,1fr) auto;& p{display:none}}& .cross-steps{height:54px}& .cross-keep{min-width:148px;padding:0 12px}
+    & .cross-line{width:calc(50% - 26px);top:auto;bottom:calc(62px + env(safe-area-inset-bottom,0px))}& .cross-a{left:16px;right:auto}& .cross-p{right:16px}
+    & .cross-line h2{font-size:15px;line-height:1.2;font-stretch:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}& .cross-line{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:center;& > *{grid-column:1/-1}& > :is(.cross-of,h2){grid-row:1;grid-column:auto}&.none{& .cross-of{display:none}& h2{grid-column:1/-1}}}& .cross-of{gap:0;font-size:0;& svg{width:14px;height:14px}}& .cross-nth{font-size:13px;line-height:1.35;margin:0}& .cross-years{height:30px;margin-top:5px;& b{margin:0 .5px}}& .cross-ends{margin-top:1px;line-height:1.3}
+    & .cross-now{left:16px;right:16px;top:auto;bottom:calc(163px + env(safe-area-inset-bottom,0px));width:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;& h2{font-size:20px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+    & .cross-set{grid-row:2;grid-column:1/-1;margin:1px 0 0;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}& .cross-price{margin:0;font-size:18px}& .cross-flavor{display:none}
+    & .long{font-stretch:72%}
+    & .over-back::after{background:linear-gradient(#0a0c1233,#0a0c1259 50%,#0a0c12c4 74%)}}
+  /* a phone on its side */
+  &.low{& :is(.cross-now,.cross-line){left:64%;right:max(16px,env(safe-area-inset-right,0px));width:auto}& .cross-a{bottom:164px}& .cross-p{bottom:68px}& .cross-now{bottom:264px}& .cross-years{height:min(30px,8vh)}& .cross-wires i:first-child{right:36%}& .over-back::after{background:linear-gradient(90deg,#0a0c1233,#0a0c1266 50%,#0a0c12c4 72%)}}
+}
+@media(max-height:860px){#cross .cross-flavor{-webkit-line-clamp:3}}@media(max-height:760px){#cross .cross-flavor{-webkit-line-clamp:2}#cross .cross-years{height:46px}}@media(max-height:640px){#cross .cross-flavor{display:none}}
+@media(forced-colors:active){#cross .cross-years b{forced-color-adjust:none;background:GrayText}#cross .cross-years :is(b.some,b.aim){background:CanvasText}#cross .cross-years b.now{background:Highlight}}

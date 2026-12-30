@@ -6,7 +6,7 @@ import { address, inked, large, marked } from '../pictures.js';
 import { foilClip, foilOf } from '../foil.js';
 import { KEY, makeCardSearch, makeSearch } from '../search.js';
 import { esc, S, store, total } from './base.js';
-import { setsWith, unpacked } from '../share.js';
+import { pairName, setsWith, unpacked } from '../share.js';
 import { besides, copiesOf, worthOf } from '../copies.js';
 import { fromLink, made, madeOne, nameless, ownBy, pagesOf as slotsOf, perPage, resize } from '../made.js';
 
@@ -22,7 +22,7 @@ const known = new Map(); // "p=charizard" → binder
 export const byId = new Map(); // every card that has been loaded
 
 // A pocket from the lists, as the app uses it.
-function toCard(p, binder) {
+export function toCard(p, binder) {
   const old = byId.get(p.id), hand = p.date !== undefined, f = foilOf(p), name = hand ? p.name.replace(/\s+[A-Z]{0,5}\d+[a-z]?(\/[A-Z]{0,3}\d+)?(?=$| \()/, '') : p.no && p.name.endsWith(` ${p.no.split('/')[0]}`) ? p.name.slice(0, -p.no.split('/')[0].length - 1) : p.no ? p.name.replace(/ [A-Z-]{0,5}\d*[A-Za-z]?$/, m => /\d/.test(m) ? '' : m) : p.name;
   const c = {
     id: p.id, mark: p.mark ?? p.id, pid: p.pid && String(p.pid), gid: p.gid, grp: p.grp ?? p.id, vo: p.vo ?? 0, ask: p.ask, sp: p.sp, forms: p.forms, name: name.replace(/ Prism Star$/, ' ◇').replace(/ Star$/, ' ★').replace(/ Star δ$/, ' ★ δ'),
@@ -91,6 +91,11 @@ export function binderOf(key) {
   const [what, slug] = key.split('='), common = x => ({ slug, name: x.name, ...figures(x), figures: x });
   if (what === 'p') { const x = index.pokemon.find(p => p.slug === slug); return x ? make(key, { type: 'Pokémon', ...common(x), ...span(x), src: x.img, gen: x.gen, line: x.line, file: `data/lines/${x.line}.json` }) : null; }
   if (what === 'set') { const x = index.sets.find(s => s.slug === slug) ?? index.sets.find(s => s.was?.includes(slug)); if (x && x.slug !== slug) return binderOf(`set=${x.slug}`); return x ? make(key, { soon: x.soon, type: x.mixed ? 'Collection' : 'Set', ...common(x), src: x.cover[0], logo: x.logo, symbol: x.symbol, first: Math.floor(x.d / 100), last: Math.floor((x.mixed ? x.last : x.d) / 100), byNumber: !x.mixed, nums: x.nums, file: `data/sets/${slug}.json` }) : null; }
+  // One kind of card in one set (build/pairs.js): that set's own file, and of its cards only these. Which ones are pages of their own only the pages know; the app opens any.
+  if (what === 'kind' && slug.includes('/')) {
+    const [k, s] = slug.split('/'), kind = index.kinds.find(x => x.slug === k), set = index.sets.find(x => x.slug === s) ?? index.sets.find(x => x.was?.includes(s)); if (!kind || !set) return null; if (set.slug !== s) return binderOf(`kind=${k}/${set.slug}`);
+    return make(key, { type: kind.name, slug, name: pairName(kind, set), src: set.cover[0], first: Math.floor(set.d / 100), last: Math.floor((set.mixed ? set.last : set.d) / 100), byNumber: !set.mixed, file: `data/sets/${set.slug}.json`, only: k });
+  }
   if (what === 'kind') { const x = index.kinds.find(k => k.slug === slug); return x ? make(key, { type: 'Kind of card', ...common(x), ...span(x), src: x.cover[0], eras: x.eras, large: x.big, file: `data/kinds/${slug}.json` }) : null; }
   if (what === 'artist') { const x = index.artists.find(a => a.slug === slug); return x ? make(key, { type: 'Artist', ...common(x), ...span(x), src: x.cover[0], file: `data/artists/${slug}.json` }) : null; }
   if (what === 't') { const x = index.trainers.find(t => t.slug === slug); return x ? make(key, { type: x.kind === 'character' ? 'Character' : 'Trainer card', ...common(x), ...span(x), src: x.cover[0], file: `data/trainers/${slug}.json` }) : null; }
@@ -114,7 +119,7 @@ const files = new Map(), file = url => {
   files.set(url, p); if (files.size > 12) files.delete(files.keys().next().value); return p;
 };
 // The cards with these ids, from as few files as they need. A card saved without its printing is found by its product.
-async function fetchIds(ids) {
+export async function fetchIds(ids) {
   const want = new Set(ids), need = setsWith(ids, (await file('data/where.json')).sets), out = new Map(), got = [];
   // Many at a time: a large collection is in a hundred sets, and on a slow line waiting for each answer takes longer than the files do. Older browsers and servers take them six at a time by themselves.
   let next = 0; await Promise.all(Array.from({ length: 24 }, async () => { while (next < need.length) { const i = next++; got[i] = (await file(`data/sets/${need[i]}.json`)).cards.filter(c => want.has(c.id) || want.has(String(c.pid))); } }));
@@ -139,11 +144,13 @@ async function withOwn(b) {
 }
 // Just these cards, without the index, for a page that shows only a few (case.js).
 export const fewCards = async ids => ids.length ? (await fetchIds(ids)).map(p => toCard(p)) : [];
+// Cards that came with a page's own data (games/frame.js).
+export const asCards = list => list.map(p => toCard(p));
 // These cards, from what's been loaded or from their sets' files: every version of a card, whatever the binder shows (finder.js).
 export async function cardsWith(ids, b) { const need = ids.filter(id => !byId.has(id)); if (need.length) for (const p of await fetchIds(need)) toCard(p, b); return ids.map(id => byId.get(id)); }
 async function fetchCards(b, era) {
   if (b.ids) { const ids = b.ids(), key = ids.join(); if (b.got?.key !== key) b.got = { key, cards: fetchIds(ids) }; const mine = b.got; try { return (await mine.cards).map(c => toCard(c, b)); } catch (e) { if (b.got === mine) b.got = null; throw e; } } // it's opened twice when the page starts with it
-  if (!b.large) { const f = await file(b.file), { cards, line } = b.part ? { cards: f[b.part] } : f; if (line) b.members = line; return cards.map(c => toCard(c, b)); }
+  if (!b.large) { const f = await file(b.file), { cards, line } = b.part ? { cards: f[b.part] } : f; if (line) b.members = line; return (b.only ? cards.filter(c => c.tags.includes(b.only)) : cards).map(c => toCard(c, b)); }
   // Kinds with thousands of cards have no list of their own: they're put together from the sets of one era.
   const home = new Map(index.sets.filter(s => !s.mixed).flatMap(s => s.groups.map(g => [g, s.era]))), eraOf = c => home.get(c.gid) ?? index.eras.findLast(e => e.from <= c.d).slug;
   await loadTags();
@@ -187,7 +194,7 @@ export function narrow(b) {
   } else if (hide) b.hidden = everything.filter(c => hide(c) && (!f.kind || c.tags.includes(f.kind)));
   if (b.eraList?.length > 1) b.choices.era = b.eraList.map(e => [e.slug, `${e.name} (${b.eras[e.slug].toLocaleString('en-US')})`]);
   const tally = new Map(); for (const c of list) for (const t of c.tags) tally.set(t, (tally.get(t) ?? 0) + 1);
-  const kinds = index.kinds.filter(k => k.slug !== b.slug && tally.get(k.slug) && tally.get(k.slug) < list.length);
+  const kinds = index.kinds.filter(k => k.slug !== (b.only ?? b.slug) && tally.get(k.slug) && tally.get(k.slug) < list.length);
   if (b.dex) f.kind = ''; else if (kinds.length > 1) b.choices.kind = [['', 'All kinds of card'], ...kinds.map(k => [k.slug, `${k.name} (${tally.get(k.slug).toLocaleString('en-US')})`])];
   if (f.kind && !kinds.some(k => k.slug === f.kind)) f.kind = '';
   if (f.kind) list = list.filter(c => c.tags.includes(f.kind));

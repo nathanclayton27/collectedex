@@ -9,10 +9,10 @@
 .places::before{content:'';position:absolute;z-index:-1;inset:5px auto 5px var(--pad);width:calc((100% - 2*var(--pad))/4);border-radius:99px;background:#fff;opacity:0;transform:translateX(calc(var(--at)*100%));transition:transform .45s cubic-bezier(.3,1.2,.4,1),opacity .2s}
 .places[data-at]::before{opacity:1}.places[data-at=search]{--at:1}.places[data-at=add]{--at:2}.places[data-at=mine]{--at:3}
 html[data-room=numbers] .places[data-at=mine]:not(.up){--at:2;& [data-place=mine]{color:#ffffffe0}& [data-place=add]{color:#0a0c12}} /* collection#numbers, before the script knows */
-.darken{position:fixed;inset:0;z-index:28;background:#05060a;opacity:0;pointer-events:none;transition:opacity .22s}.darken.on{opacity:.6}.darken.on.shuts{pointer-events:auto}
+.darken{position:fixed;inset:0;z-index:28;background:#05060a;opacity:0;pointer-events:none;transition:opacity .22s}.darken.on{opacity:.6}.darken.on.shuts{pointer-events:auto}.darken.far{background:#07090ee8;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}.darken.on.far{opacity:1}html.bare .darken.on{opacity:0}
 @media(hover:hover){.places>:not([aria-current]):hover{background:#ffffff1f}}
 /* the strip for the 3D pages (glass.js, 46px) stands under the page for those who need it, and pushes it up: the bar and what it opens go with it */
-#fx~.places{margin-bottom:46px}@media(min-width:560px){#fx~:is(#seek,#quick):not(.keys){margin-bottom:46px}#fx~#quick:not(.keys),#fx~dialog#seek .search{max-height:min(600px,100vh - 170px);max-height:min(600px,100dvh - 170px)}}
+#fx~.places{margin-bottom:46px}@media(min-width:560px){#fx~:is(#seek,#quick):not(.keys){margin-bottom:46px}#fx~#quick:not(.keys){max-height:min(600px,100vh - 170px);max-height:min(600px,100dvh - 170px)}}@media(min-width:560px) and (max-height:520px){#fx~dialog#seek .search{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}}
 @media(scripting:none){.places{display:none}}@media(max-width:559px){.goback,.places.corner{display:none}}
 
 @media(min-width:560px){
@@ -52,8 +52,11 @@ html[data-room=numbers] .places[data-at=mine]:not(.up){--at:2;& [data-place=mine
 @media(min-width:560px) and (max-height:520px){#app[data-look=art] .home{& .first .tourist{display:none}& .figs{display:flex;bottom:calc(var(--places) + 2px)}& .huge{--foot:calc(var(--places) + 34px)}}}
 @media(min-width:560px) and (min-height:521px) and (max-height:700px),(min-width:560px) and (max-width:699px) and (max-height:700px){#app[data-look=art] .home .figs>:nth-child(2){visibility:hidden}}
 @media(min-width:560px) and (max-width:679px){#app[data-look=art] .home .first .tourist{font-size:0;& b{font-size:15px}}}
-/* the search isn't at the top anymore, so the name can stand there at every width, beside the cards and not on them */
+/* the name at the top left at every width, beside the cards and not on them, and what's said to someone new between it and the field */
 @media(min-width:560px) and (max-width:859px){#app[data-look=art] .home .top .sign-on{top:20px;left:0;right:0;justify-content:flex-start;gap:0 18px;&:has(.again){top:14px}}}
+@media(min-width:560px) and (max-width:859px) and (min-height:521px){#app[data-look=art] .home .top .sign-on{right:calc(min(336px,42vw) + 14px);& .what{display:none}}}
+@media(min-width:560px) and (max-width:959px) and (min-height:521px){#app[data-look=art] .home .first .tourist{right:auto;left:186px;@container app (min-width:860px){left:calc(3.4cqw + 214px)}}}
+@media(min-width:560px) and (max-width:759px) and (min-height:521px){#app[data-look=art] .home .first .tourist{font-size:0;& b{font-size:15px}}}
 @media(min-width:560px) and (max-height:520px){#app[data-look=art] .home .top .sign-on{display:flex;& :is(.again,.what){display:none}}}
 /* where there's room for them in a binder, the names stay */
 @media(min-width:1440px) and (min-height:761px){:is(#app[data-view=binder]:not([data-mode=list])~.places,.places.corner){width:396px;height:56px;border-radius:28px;bottom:52px;& >*{height:48px;gap:3px;font-size:13px}}}
@@ -110,7 +113,19 @@ dialog#seek .recent{position:relative}dialog#seek .recent h2{margin-bottom:2px}d
 dialog#seek .chips{display:flex;gap:8px;overflow:auto hidden;scrollbar-width:none;margin-inline:-14px;padding-inline:14px;overscroll-behavior-x:contain;touch-action:pan-x}dialog#seek .chips::-webkit-scrollbar{display:none}dialog#seek .chips button{flex:none;display:flex;align-items:center;gap:9px;height:48px;padding:0 16px 0 7px;border-radius:12px;background:#ffffff1c;touch-action:pan-x}dialog#seek .chips :is(img,.noimg){width:26px;height:36px;border-radius:2px;object-fit:cover;background:#ffffff1f}dialog#seek .chips b{font-weight:600;font-size:15px;white-space:nowrap}
 dialog#seek .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}dialog#seek .doors button{position:relative;height:88px;border-radius:15px;overflow:hidden;background:#ffffff14;isolation:isolate}dialog#seek .doors img{position:absolute;inset:0;width:100%;height:170%;object-fit:cover;object-position:50% 12%}dialog#seek .doors button::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 25%,#000000d9)}dialog#seek .doors span:not(.noimg){position:absolute;z-index:1;left:10px;right:6px;bottom:9px;font-weight:650;font-size:15px;line-height:1.15;text-shadow:0 1px 5px #000}
 
-@media(min-width:560px){
+/* On a computer or a tablet: the field at the top right, what's found as a row of large cards over the whole window (seekwide.css, which seek.js brings). The page under it steps back. */
+@media(min-width:560px) and (min-height:521px){
+  dialog#seek,#app[data-look=art] .home .finds{--field:min(336px,42vw)}
+  dialog#seek{inset:0;width:auto;height:auto;background:none;pointer-events:none;& .search{height:100%}& .search>*{pointer-events:auto}&[open]{animation:none}}
+  dialog#seek .fld{position:absolute;z-index:2;top:var(--ft,12px);right:var(--fr,3.4vw);width:var(--field);height:44px;margin:0;padding:0;border-radius:0;background:none;box-shadow:0 1px 0 #fff!important;border-bottom:1px solid #fff}
+  dialog#seek input,#app[data-look=art] .home .finds{height:43px;padding:0 0 0 28px;font:400 17px/1.2 var(--text);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5'/%3E%3Cpath d='M13 13l4 4'/%3E%3C/svg%3E") 0 50%/19px no-repeat}dialog#seek input::placeholder{color:#ffffffc7;font-weight:400}dialog#seek .x svg{width:21px;height:21px}
+  #app[data-look=art] .home .finds{pointer-events:auto;display:block;flex:none;margin-left:auto;width:var(--field);height:44px;border-bottom:1px solid #ffffff80;color:#ffffffc7;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text}
+  /* the front page keeps what's behind its first screen, only its cards and the name go */
+  html.finding #app .finds{visibility:hidden}html.finding.bare #app{& :is(.stage,.go){opacity:0;pointer-events:none}& :is(.reel,.lamp){visibility:hidden}}html.bare:not(.found) #app .index{visibility:hidden}
+}
+#app .finds{display:none}
+/* low windows, a phone on its side: a list above the bar */
+@media(min-width:560px) and (max-height:520px){
   dialog#seek{inset:auto auto calc(var(--places) - 4px) calc(50% - 280px);width:560px;height:auto;border-radius:28px;background:#1b1f2bf7;box-shadow:inset 0 0 0 1px #ffffff38,0 30px 70px -20px #000;transform-origin:50% 100%}
   dialog#seek .search{display:flex;flex-direction:column-reverse;max-height:min(600px,100vh - var(--places) - 12px);max-height:min(600px,100dvh - var(--places) - 12px);padding:4px 2px 10px}
   dialog#seek .fld{height:56px;border-radius:28px;margin-top:8px}dialog#seek .hits>button,dialog#seek .recent button[data-open]{min-height:68px;border-radius:12px;padding-inline:8px}dialog#seek :is(.hits,.recent)>button:hover,dialog#seek .recent div>button:hover,dialog#seek .hits>button:focus-visible{background:#ffffff14}
@@ -119,11 +134,11 @@ dialog#seek .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));ga
   dialog#seek .doors button:hover img{scale:1.06}dialog#seek .doors img{transition:scale .3s}dialog#seek .chips button:hover{background:#ffffff30}
   /* in a binder the bar is in the corner, so what it opens stands there too */
   :is(#app[data-view=binder]:not([data-mode=list]),.corner)~dialog#seek{left:max(14px,3.4vw - 6px);bottom:112px;& .search{max-height:min(600px,100dvh - 124px)}}
-  @media(min-width:1100px) and (max-height:760px){:is(#app[data-view=binder]:not([data-mode=list]),.corner)~dialog#seek{bottom:70px;& .search{max-height:min(600px,100dvh - 82px)}}}
+  @media(min-width:1100px){:is(#app[data-view=binder]:not([data-mode=list]),.corner)~dialog#seek{bottom:70px;& .search{max-height:calc(100dvh - 82px)}}}
   /* a keyboard on the screen takes the place of the bar */
   dialog#seek.keys{bottom:calc(var(--k,0px) + 10px)!important;& .search{max-height:calc(var(--h) - 20px)}}
 }
-@media(min-width:560px) and (max-width:600px){dialog#seek{left:10px;width:calc(100% - 20px)}}
+@media(min-width:560px) and (max-width:600px) and (max-height:520px){dialog#seek{left:10px;width:calc(100% - 20px)}}
 
 /* ── phones ── */
 @media(max-width:559px){

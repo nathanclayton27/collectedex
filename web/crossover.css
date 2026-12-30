@@ -1,0 +1,16 @@
+/* What lies over an opened card with an address of its own (crossover.js): Crossroads and "Goes together" */
+.over{--ink:#0a0c12;--face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;--gold:#ffd34d;--out:cubic-bezier(.16,.9,.24,1);--back:cubic-bezier(.2,1.35,.4,1);
+  position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:none;color:#fff;color-scheme:dark;font:17px/1.5 var(--text);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:#0000;isolation:isolate;
+  &::backdrop{background:none}
+  & *{box-sizing:border-box}& p{margin:0}& h2{margin:0;font-family:var(--face);font-weight:740;font-stretch:112%;line-height:1.05;text-wrap:balance}
+  & :is(button,a){font:inherit;color:inherit;text-decoration:none;-webkit-tap-highlight-color:#0000}& button{margin:0;padding:0;border:0;background:none;cursor:pointer}& :is(img,svg,canvas){display:block}& img{-webkit-user-drag:none}
+  & :focus-visible{outline:3px solid var(--gold);outline-offset:2px}[data-hand] & :focus-visible,&:focus-visible{outline:0}
+  & [hidden]{display:none!important}
+  & .over-x{position:absolute;z-index:80;left:max(8px,min(3.4vw - 8px,44px));top:calc(10px + env(safe-area-inset-top,0px));width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#171b26b3;box-shadow:inset 0 0 0 1px #ffffff2e;transition:rotate .3s var(--out)}
+  & .soft{min-height:44px;padding:0 16px;border-radius:99px;background:#ffffff26;font-weight:600;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;&:disabled{opacity:.4;cursor:default}& svg{width:20px;height:20px}}
+  & .lack::before{content:'';position:absolute;z-index:1;inset:2.6%;border:2px dashed #fffffff0;border-radius:calc(var(--w)*.03);filter:drop-shadow(0 0 1px #000);pointer-events:none}
+  & .nopic{position:absolute;inset:0;display:grid;place-content:center;gap:4px;padding:10%;text-align:center;font-size:14px;line-height:1.25;border-radius:inherit;background:#171b22;overflow:hidden;overflow-wrap:anywhere}}
+@media(hover:hover){.over .over-x:hover{rotate:90deg}.over .soft:not(:disabled):hover{background:#ffffff3d}}
+.over-back{position:absolute;inset:0;z-index:-1;background:var(--ink);&::after{content:'';position:absolute;inset:0}& canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}}
+@media(prefers-reduced-motion:reduce){.over,.over *,.over *::before,.over *::after{transition:none!important;animation:none!important}}
+@media(forced-colors:active){.over .soft,.over .over-x{border:1px solid ButtonText}}

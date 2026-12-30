@@ -2,7 +2,7 @@
 // It's for whoever scrolls down. And search engines keep a page the way it is after its scripts have run: without this they'd know a binder's name and four numbers, but none of its cards.
 // A page has its own text from the start. A binder that's opened on another page gets it from its own page, but only when someone scrolls there.
 import { getFile } from '../get.js';
-import { keyIn, pathOf, PLACES, tabTitle } from '../share.js';
+import { keyIn, pathOf, PLACES, titleFor } from '../share.js';
 
 // Only what has a page of its own: nobody's collection, no list someone made.
 export const hasWords = b => !b || !b.ids && Object.hasOwn(PLACES, b.key.slice(0, b.key.indexOf('=')));
@@ -22,7 +22,7 @@ export function wordsUnder(app, { begun, root = '/', front = '' }) {
     // After each time the page is drawn. b: the binder, nothing on the front page.
     show(b) {
       near.disconnect(); if (!hasWords(b)) return; const key = b?.key ?? '';
-      if (!box || mine !== key) { box = document.createElement('article'); box.className = FRESH; const h = document.createElement('h1'); h.textContent = b ? tabTitle(b.key, b.name) : front; box.append(h); mine = key; }
+      if (!box || mine !== key) { box = document.createElement('article'); box.className = FRESH; const h = document.createElement('h1'); h.textContent = b ? titleFor(b) : front; box.append(h); mine = key; }
       app.append(box); if (!box.classList.contains('seen') || box.classList.contains('to-come')) near.observe(box);
     },
     // The binder one of its links leads to, so it opens like any other without loading a page. null for the rest of them (About, Privacy, every set by year).

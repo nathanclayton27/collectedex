@@ -2,7 +2,7 @@
 import { lazy } from '../get.js';
 import { address } from '../pictures.js';
 import { have } from '../pages.js';
-import { $, $$, app, calm, clamp, count, dlg, esc, gotten, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
+import { $, $$, app, sixtieths, calm, clamp, count, dlg, esc, gotten, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
 import { rel } from '../shops.js';
 import { browseHTML, browseReady } from './browse.js';
 import { binderOf, choose, fillPins, front, index, load, orderPins, owned, pinned, sparesOf, titleOf, worth, years } from './data.js';
@@ -16,7 +16,7 @@ import { resting as lying, through } from './through.js';
 import { lay, part as cutRings, shape, slide } from './rings.js';
 
 import { rest } from './base.js';
-import { store as kept } from './base.js';
+import { part as portion, store as kept } from './base.js';
 // Five cards for a fan (the third stands in front); its picture fills the screen behind them.
 // The three on the first page: the best looking ones, of different Pokémon where the binder has several, and of different kinds. The best lies in the middle.
 export function trio(b) {
@@ -97,9 +97,9 @@ const setFit = (el, f) => { el.style.fontSize = f.size.toFixed(1) + 'px'; el.sty
 
 function fitBar(view = $('.view.binder', app)) {
   const h = view && $('.bar h1', view); if (!h) return;
-  h.classList.remove('long'); h.style.fontStretch = h.style.width = ''; const size = parseFloat(getComputedStyle(h).fontSize), own = parseFloat(getComputedStyle(h).fontStretch), room = h.clientWidth;
+  h.classList.remove('long'); h.style.fontStretch = h.style.fontSize = h.style.width = ''; const size = parseFloat(getComputedStyle(h).fontSize), own = parseFloat(getComputedStyle(h).fontStretch), room = h.clientWidth;
   if (h.scrollWidth > room) h.style.fontStretch = Math.min(own, fit(h.textContent, room * .97, size).axis).toFixed(1) + '%';
-  if (h.scrollWidth > room + 1 || (phone.matches || app.clientWidth > 859) && parseFloat(h.style.fontStretch) < 72) { h.style.fontStretch = ''; h.classList.add('long'); }
+  if (h.scrollWidth > room + 1 || (phone.matches || app.clientWidth > 859) && parseFloat(h.style.fontStretch) < 72) { h.style.fontStretch = ''; h.classList.add('long'); if (h.scrollHeight > h.clientHeight + 2) Object.assign(h.style, { fontSize: '14px', fontStretch: '78%' }); } // “Scarlet & Violet Base Set special illustration rares” on the smallest phones
   if (phone.matches) { const r = document.createRange(); r.selectNodeContents(h); h.style.setProperty('--name', Math.ceil(r.getBoundingClientRect().width) + 'px'); } // the colors run over the name, however short
   h.fitted = h.clientWidth;
 }
@@ -262,7 +262,7 @@ function backdrop() {
 const bd = backdrop(), room = backdrop();
 // What can't be seen rests: the page behind an opened card, and the first screen once it has been scrolled away.
 let covered = false;
-function settle() { const quiet = rest.on || covered || !!S.far || !!H?.low; bd.rest(quiet); room.rest(rest.on || !dlg.open); app.classList.toggle('still', quiet); app.classList.toggle('covered', covered); }
+function settle() { const quiet = rest.on || covered || !!S.far || !!H?.low; bd.rest(quiet); room.rest(rest.on || !dlg.open || !!S.over); app.classList.toggle('still', quiet); app.classList.toggle('covered', covered); }
 rest.with(() => settle());
 
 // ── landing page ──
@@ -486,10 +486,10 @@ function hold(pocket) {
   Object.assign(el.dataset, { foil: c.foil, frame: frameOf(c) }); el.style.setProperty('--foil-clip', c.clip);
   P.book.append(el); pocket.classList.add('lifted'); held.set(pocket, h); foilOn(el.firstChild, c, el, picture);
   h.drop = () => { el.remove(); pocket.classList.remove('lifted'); held.delete(pocket); };
-  let v = 0;
-  const face = el.firstChild, step = () => {
+  let v = 0; const since = sixtieths();
+  const face = el.firstChild, step = now => {
     if (held.get(pocket) !== h || !el.isConnected) return;
-    v = v * .72 + (h.to - h.up) * .13; h.up += v; h.x = mix(h.x, h.tx, .2); h.y = mix(h.y, h.ty, .2);
+    const n = now ? since(now) : 1, s = n / 60, m = Math.max(1, Math.ceil(s / .006)); for (let i = 0; i < m; i++) { v += (555 * (h.to - h.up) - 19.7 * v) * s / m; h.up += v * s / m; } h.x = mix(h.x, h.tx, portion(.2, n)); h.y = mix(h.y, h.ty, portion(.2, n));
     if (!h.to && h.up < .015) return h.drop();
     face.style.transform = `${pocket.dataset.lean ? `rotate(${(lean * (1 - .3 * clamp(h.up))).toFixed(2)}deg) translateY(${(-h.up * 15).toFixed(2)}%) ` : ''}translateZ(${(h.up * 150).toFixed(1)}px) rotateX(${((.5 - h.y) * 34 * h.up).toFixed(2)}deg) rotateY(${((h.x - .5) * 38 * h.up).toFixed(2)}deg)`;
     el.style.setProperty('--mx', h.x.toFixed(3)); el.style.setProperty('--my', h.y.toFixed(3)); el.style.setProperty('--up', clamp(h.up).toFixed(3)); if (pocket.dataset.lean) el.style.clipPath = `inset(-60% -60% ${mix(low, -.6 * h1, clamp(h.up)).toFixed(1)}px)`;
@@ -502,14 +502,14 @@ function float(view, book) {
   P = { book, x: 0, y: 0, tx: 0, ty: 0, sway: 0, sweep: null, w: app.clientWidth, h: app.clientHeight, gloss: $$('.gloss i', book) };
   const me = P; pose();
   if (calm.matches) return;
-  let on = false;
-  const step = () => {
+  let on = false, since;
+  const step = now => {
     if (P !== me || !book.isConnected) return;
-    me.x = mix(me.x, me.tx, .09); me.y = mix(me.y, me.ty, .09); pose();
+    const k = portion(.09, since(now)); me.x = mix(me.x, me.tx, k); me.y = mix(me.y, me.ty, k); pose();
     on = Math.abs(me.x - me.tx) + Math.abs(me.y - me.ty) > .002;
     if (on) requestAnimationFrame(step);
   };
-  const aim = (x, y) => { me.tx = x; me.ty = y; if (!on) { on = true; requestAnimationFrame(step); } };
+  const aim = (x, y) => { me.tx = x; me.ty = y; if (!on) { on = true; since = sixtieths(); requestAnimationFrame(step); } };
   view.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || S.busy || turning || dlg.open) return;
     aim(e.clientX / me.w - .5, (e.clientY - app.offsetTop) / me.h - .5);
@@ -741,7 +741,7 @@ export const look = {
         <div class="deep"><div class="sway"><div class="fan">${fanOf(b).map((c, j, all) => `<div class="fc" style="--j:${j};z-index:${9 - Math.abs(j - (all.length >> 1))}"><div class="fl" style="--foil-clip:${c.clip}"${j === all.length >> 1 ? ` data-foil="${c.foil}" data-frame="${frameOf(c)}"` : ''}><img crossorigin="anonymous" data-src="${esc(c.img)}" alt="">${j === all.length >> 1 ? shine : ''}<i class="lit"></i><i class="run"></i></div></div>`).join('')}</div></div></div>
         <div class="figs">${figures(b)}</div>
       </div>`).join('')}</div>
-      <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>')}</div></header>
+      <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() ? '' : '<p class="what">Every English Pokémon card<span>, sorted into binders</span></p>')}</div><button type="button" class="finds" data-find><span class="sr">Search: </span>Pokémon, set, artist, 199/165</button></header>
       <div class="reel">${list.map(b => `<div class="slide"><button data-open="${esc(b.key)}" aria-label="${esc(`Open ${nameOf(b)}: ${brief(b)}`)}"></button></div>`).join('')}</div>
       <button class="go prev" data-by="-1" aria-label="Previous binder">${arrow(-1)}</button><button class="go next" data-by="1" aria-label="Next binder">${arrow(1)}</button>
       <nav class="index" aria-label="Popular binders" style="--n:${list.length}">${list.map((b, i) => `<button data-go="${i}">${pinned(b) ? `${pinIcon}<span class="sr">Pinned: </span>` : ''}${esc(nameOf(b))}</button>`).join('')}</nav>
@@ -775,15 +775,15 @@ export const look = {
     me.off = () => { app.removeEventListener('scroll', sunk); me.pins?.(); }; app.addEventListener('scroll', sunk, { passive: true }); sunk();
     view.addEventListener('click', e => { const g = e.target.closest('[data-go]'), by = e.target.closest('[data-by]'); if (g) go(+g.dataset.go); else if (by) go(me.goal + +by.dataset.by); else if (e.target.closest('[data-more]')) $('.browse', view).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); else if (e.target.closest('[data-up]')) { app.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); $('.more', view).focus({ preventScroll: true }); } });
     if (!calm.matches) {
-      let on = false;
-      const step = () => {
+      let on = false, since;
+      const step = now => {
         if (H !== me || !view.isConnected) return;
-        me.mx = mix(me.mx, me.tx, .075); me.my = mix(me.my, me.ty, .075);
+        const k = portion(.075, since(now)); me.mx = mix(me.mx, me.tx, k); me.my = mix(me.my, me.ty, k);
         layout();
         on = Math.abs(me.mx - me.tx) + Math.abs(me.my - me.ty) > .002;
         if (on) requestAnimationFrame(step);
       };
-      const aim = (x, y) => { me.tx = x; me.ty = y; if (!on) { on = true; requestAnimationFrame(step); } };
+      const aim = (x, y) => { me.tx = x; me.ty = y; if (!on) { on = true; since = sixtieths(); requestAnimationFrame(step); } };
       view.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') aim(e.clientX / me.w - .5, (e.clientY - app.offsetTop) / me.h - .5); });
       view.addEventListener('pointerleave', () => aim(0, 0));
     }
@@ -870,6 +870,7 @@ export const look = {
     await Promise.race([swing(s, 1, { k: 95, d: 13 }), limit(420)]);
   },
 
+  under() { settle(); }, // something lies over the opened card, or doesn't any more
   scenery(c) { queueMicrotask(() => S.card === c.id && dress(c)); return ''; },
   repane(c) { const thin = !!$('.more', dlg), p = $(thin ? '.more .rest' : '.pane', dlg), top = p.scrollTop, bars = $('.bars', p)?.offsetHeight, kept = ['.have-it', '.wish-it', '.past', '.yours', '.foil-name'].map(q => $(q, p)); p.innerHTML = thin ? look.rest(c) : look.pane(c); for (const k of kept) if (k) $(`.${k.className.split(' ')[0]}`, p)?.replaceWith(k); if (bars && !$('.bars', p)) $('.price', p)?.insertAdjacentHTML('afterend', `<div class="bars" style="height:${bars}px"></div>`); /* no listings after all: what's below stays where it is */ p.scrollTop = top; fitPane(); },
   pane: c => slim.matches ? look.short(c) : `<h2 id="card-name" class="nm" data-name="${esc(c.name)}">${signs(c.name)}</h2>
@@ -878,7 +879,7 @@ export const look = {
     <p class="price"><strong>${c.price == null ? 'No price' : usd(c.price)}</strong><span>${esc(c.said || (c.price == null ? 'no recent sales' : `market price, ${index.day}`))}</span></p>
     ${part.bars(c)}${part.odd(c)}
     <div class="does">${part.have()}${part.wish()}${part.send()}${joinedButton(c)}</div>
-    ${part.others(c)}<div class="yours"></div>
+    ${part.others(c)}<div class="yours"></div>${part.onward(c)}
     <div class="past"></div>
     ${part.flavor(c)}
     <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a></li>`).join('')}</ul>${underShops(c)}
@@ -891,7 +892,7 @@ export const look = {
     <section class="more" aria-label="Prices, shops and more" inert><i class="grab" aria-hidden="true"></i><header><button type="button" class="shut" data-more aria-label="Close">${cross}</button><h3>${look.head(c)}</h3><button type="button" data-step="-1" aria-label="Previous card">${arrow(-1)}</button><button type="button" data-step="1" aria-label="Next card">${arrow(1)}</button></header><div class="rest">${look.rest(c)}</div></section>`,
   head: c => `<span>${signs(c.name)}</span><b>${c.price == null ? '' : usd(c.price)}</b>`,
   rest: c => { const late = !c.facts && c.gid && c.price, list = [['Typical listing', c.mid], ...(S.cond === 'any' ? [['Lowest listing', c.low]] : [])].filter(x => x[1] || late), said = c.said || (c.price == null ? 'no recent sales' : `market price, ${index.day}`), cash = usd(c.price); return `<p class="about-price">${esc(said[0].toUpperCase() + said.slice(1))}${list.map(([n, v]) => `<span>${n} <b>${v ? usd(v) : '&nbsp;'}</b></span>`).join('')}</p>${part.odd(c)}
-    <div class="yours"></div>${part.many()}<div class="past"></div>
+    <div class="yours"></div>${part.many()}<div class="past"></div>${part.onward(c)}
     <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price === cash ? '' : s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.500 4H12v6.500"/></svg></a></li>`).join('')}</ul>
     ${part.flavor(c)}${joinedButton(c)}${part.others(c) ? part.version(c) : ''}<div class="foil-name${c.foil ? ' due' : ''}"></div>${part.like(c)}${part.tags(c)}${part.artist(c)}${c.date ? `<p class="artist">Released ${esc(c.date)}</p>` : ''}${underShops(c)}`; },
 

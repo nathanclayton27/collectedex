@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{{policy}}}
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!--title--></title>
+<meta name="description" content="<!--about-->">
+<meta name="theme-color" content="#0b0d12">
+<!--address-->
+{{{icons}}}
+<style>html{background:#0b0d12}</style>
+<link rel="preconnect" href="https://assets.tcgdex.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/anybody-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="web/fonts/hanken-grotesk-latin.woff2">
+<link rel="stylesheet" href="web/fonts.css">
+<link rel="stylesheet" href="web/sheet.css">
+<link rel="stylesheet" href="web/places.css">
+</head>
+<body>
+<!--art-->
+<header class="top">
+ <a class="back" href="set/<!--slug-->" aria-label="The binder of this set"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg></a>
+ <nav class="prints" aria-label="What to print"><a href="checklist/<!--slug-->" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 4.500h4v4h-4zM4.500 13h4v4h-4zM12 6.500h8M12 15h8"/></svg>List</a><a href="set/<!--slug-->?print=1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.500h6.500v6.500H4zM13.500 4.500H20v6.500h-6.500zM4 14h6.500v6H4zM13.500 14H20v6h-6.500z"/></svg><span>Paper cards</span></a></nav>
+ <button type="button" class="mine" aria-pressed="false" hidden></button>
+ <button type="button" class="print">Print</button>
+</header>
+<main>
+<!--sheets-->
+</main>
+<p class="all"><a href="checklist">Checklists of every set</a></p>
+{{{bar}}}
+{{{again}}}
+<script type="module" src="web/sheet.js"></script>
+<script type="module" src="web/places.js"></script>
+{{{visits}}}
+</body>
+</html>

@@ -1,0 +1,42 @@
+/* A checklist to print (build/checklists.js): white sheets, all their measures in --u, which is a millimeter on paper and a few pixels on a screen. On a phone the columns stand below each other, large enough to read. */
+:root{color-scheme:dark;--face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;--out:cubic-bezier(.16,.9,.24,1)}
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;color:#fff;font:400 16px/1.45 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}ul,ol{list-style:none}a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}[data-hand] :focus-visible{outline-color:#0000}
+.art{position:fixed;z-index:-1;inset:-12vmax;width:calc(100% + 24vmax);height:calc(100% + 24vmax);object-fit:cover;filter:blur(70px) saturate(1.5) brightness(.5)}
+.top{position:sticky;z-index:5;top:0;display:flex;align-items:center;gap:10px;width:min(886px,100%);margin:0 auto;padding:12px 12px 14px}
+.back,.print,.mine,.prints{height:46px;border-radius:23px}.back,.mine,.prints{background:#171b26e0;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px #ffffff33,0 8px 26px -10px #000}
+.back{flex:none;width:46px;display:grid;place-items:center}.back svg{transition:transform .3s var(--out)}.back:hover svg{transform:translateX(-3px)}
+.prints{display:flex;padding:4px}.prints a{display:flex;align-items:center;gap:8px;padding:0 17px 0 13px;border-radius:19px;font-weight:600;text-decoration:none;white-space:nowrap}.prints a:hover{background:#ffffff1a}.prints [aria-current]{background:#fff;color:#0a0c11}.prints [aria-current]:hover{background:#fff}
+.mine,.print{padding:0 20px;font-weight:650;white-space:nowrap}.mine{margin-left:auto}.mine:hover{background:#2a3040e0}.mine[aria-pressed=true]{background:#fff;color:#0a0c11}.print{background:#fff;color:#0a0c11;box-shadow:0 8px 26px -10px #000}.print:hover{background:#ffe9a8}.mine[hidden]+.print{margin-left:auto}
+main{display:grid;gap:26px;justify-items:center;padding:8px 0 30px}.all{padding:0 20px 20px;text-align:center;margin-bottom:var(--places,90px)}.all a{font-weight:600;text-underline-offset:4px;text-decoration-color:#ffffff66}
+
+.sheet{--u:min(4px,(100vw - 28px)/216);position:relative;display:flex;flex-direction:column;width:calc(216*var(--u));min-height:calc(279*var(--u));padding:calc(9*var(--u)) calc(10*var(--u)) calc(7*var(--u));background:#fff;color:#111;border-radius:3px;box-shadow:0 30px 70px -18px #000,0 6px 20px #0007;line-height:1}
+.sheet header{position:relative;flex:none;height:calc(29*var(--u))}.sheet :is(h1,.h1){font:800 calc(var(--big)*var(--u))/1.06 var(--face);font-stretch:118%;white-space:nowrap;& small{font-size:.58em;font-weight:560;font-stretch:100%}}
+.sheet header p:not(.h1){margin-top:calc(1.5*var(--u));font-size:calc(3.5*var(--u));color:#333}.sheet ul{display:flex;flex-wrap:wrap;gap:calc(1.6*var(--u)) calc(5*var(--u));width:calc(168*var(--u));margin-top:calc(2.4*var(--u));font-size:calc(3.1*var(--u));& li{display:flex;align-items:center;gap:calc(1.3*var(--u));--box:3.4}}
+.qr{position:absolute;right:0;top:calc(-1*var(--u));width:calc(25*var(--u));height:auto}
+.sheet>div{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:0 calc(4*var(--u));padding-top:calc(1.6*var(--u));border-top:calc(.5*var(--u)) solid #111}
+.sheet ol li{display:grid;grid-template-columns:repeat(var(--k),calc(var(--box)*1.4*var(--u))) calc(var(--no)*var(--size)*var(--u)) minmax(0,1fr);align-items:center;height:calc(var(--high)*var(--u));font-size:calc(var(--size)*var(--u));font-weight:500;break-inside:avoid;& b{grid-column:calc(var(--k) + 1);grid-row:1;justify-self:end;font-size:.92em;font-weight:500;color:#5a5a5a}& span{grid-column:calc(var(--k) + 2);grid-row:1;margin-left:.38em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}&.x span{font-weight:650}
+  &.h{display:flex;align-items:flex-end;padding-bottom:calc(.4*var(--u));border-bottom:calc(.25*var(--u)) solid #111;font:750 calc(var(--size)*.86*var(--u))/1 var(--face);font-stretch:112%}}
+.sheet i{position:relative;flex:none;display:grid;place-items:center;grid-row:1;width:calc(var(--box)*var(--u));height:calc(var(--box)*var(--u));border:calc(var(--box)*.085*var(--u)) solid #111;border-radius:14%;font:600 calc(var(--box)*.66*var(--u))/1 var(--text);&.b{grid-column:2}&.c{grid-column:3}&.d{grid-column:4}&.o{border-radius:50%}&[data-l]::before{content:attr(data-l);color:#7d7d7d}
+  &.ball::before{content:'';position:absolute;inset:calc(50% - var(--box)*.042*var(--u)) 0 auto;border-top:calc(var(--box)*.085*var(--u)) solid #111}&.ball::after{content:'';position:absolute;width:32%;height:32%;box-sizing:border-box;border:calc(var(--box)*.085*var(--u)) solid #111;border-radius:50%;background:#fff}
+  & svg{position:absolute;z-index:1;left:-14%;top:-46%;width:150%;height:150%;overflow:visible}& path{fill:none;stroke:#1d3fd0;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40}}
+.sheet footer{display:flex;justify-content:space-between;margin-top:auto;padding-top:calc(1.4*var(--u));font-size:calc(2.8*var(--u));font-weight:600;color:#555}
+
+@media(min-width:560px){.top .back{display:none}} /* the arrow at the top left of every page is there (places.css) */
+@media(min-width:560px) and (max-width:1060px){.top{padding-left:64px}}
+@media screen and (max-width:639px){
+  .top{flex-wrap:wrap;gap:8px;padding:10px}.prints{flex:1;& a{flex:auto;justify-content:center;padding:0 10px 0 6px}}.mine{order:5;flex:1;margin:0}.mine[hidden]+.print{margin:0}
+  main{gap:0;padding:4px 10px 24px;justify-items:stretch}.sheet{--u:4px;width:auto;min-height:0;padding:22px 18px 0;border-radius:0;box-shadow:none;--box:5!important;--high:8.6!important;--size:4.1!important}.sheet:first-child{border-radius:6px 6px 0 0}.sheet:last-child{padding-bottom:20px;border-radius:0 0 6px 6px}.sheet~.sheet{padding-top:0;& header{display:none}}.sheet~.sheet>div{border:0;padding:0}.sheet:not(:last-child) footer,.sheet footer span{display:none}
+  .sheet header{height:auto;padding-bottom:16px}.sheet :is(h1,.h1){font-size:clamp(24px,8.4vw,40px);white-space:normal;text-wrap:balance}.sheet header p:not(.h1){font-size:16px;line-height:1.35}.sheet ul{width:auto;gap:10px 18px;margin-top:12px;font-size:15px;& li{--box:4.6}}.qr{display:none}.sheet>div{display:block;padding-top:8px}.sheet ol li.h{font-size:17px}.sheet ol li:not(.h){height:auto;min-height:calc(var(--high)*var(--u))}.sheet ol li span{font-size:1em!important;white-space:normal;line-height:1.15;padding:2px 0}.sheet footer{padding-top:16px;font-size:14px}
+}
+@media (prefers-reduced-motion:no-preference){@media screen{
+  .sheet{animation:lay .7s var(--out) backwards}.sheet:nth-child(2){animation-delay:.08s}@keyframes lay{from{opacity:0;transform:translateY(46px) rotate(.7deg)}}
+  .drawn path{animation:tick .22s ease-out backwards;animation-delay:calc(var(--i)*4ms)}@keyframes tick{from{stroke-dashoffset:40}}
+}}
+/* On paper. The margins of the page are inside the sheet, so no browser puts a date or an address there; one that keeps margins of its own still gets the whole sheet on one page. */
+@media print{
+  @page{margin:0}
+  :root{color-scheme:light}html,body{background:#fff!important;min-height:0}.top,.places,.goback,.art,.all,dialog,#say{display:none!important}main{display:block;padding:0}
+  .sheet{--u:1mm;width:196mm;height:253mm;min-height:0;margin:0 auto;padding:6mm 0 0;border-radius:0;box-shadow:none;overflow:hidden;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet:not(:last-child){break-after:page}
+}

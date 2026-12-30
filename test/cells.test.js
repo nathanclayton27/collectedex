@@ -23,5 +23,5 @@ test('copies come after everything is drawn, each from its own place, and what w
   assert.deepEqual([a.width, a.height, b.width], [400, 560, 400]); assert.deepEqual(a.got, [[p.x, s.height - p.y - 560, 400, 560, 0, 0, 400, 560]]); assert.deepEqual(b.got[0].slice(0, 2), [q.x, s.height - q.y - 560]); assert.deepEqual(said, [400]);
 });
 test('nobody copies from a surface of its own without places', () => {
-  const web = new URL('../web/', import.meta.url); for (const d of ['', 'app/']) for (const f of readdirSync(new URL(d, web))) if (f.endsWith('.js')) { const t = readFileSync(new URL(d + f, web), 'utf8'); if (!/getContext\('webgl/.test(t) || f === 'foilfx.js' /* draws on the canvas one sees */) continue; assert.match(t, /cells\(/, d + f); assert.match(t, /preserveDrawingBuffer: true/, d + f); assert.doesNotMatch(t, /drawImage\((surface|canvas),/, d + f); }
+  const web = new URL('../web/', import.meta.url); for (const d of ['', 'app/', 'games/']) for (const f of readdirSync(new URL(d, web))) if (f.endsWith('.js')) { const t = readFileSync(new URL(d + f, web), 'utf8'); if (!/getContext\('webgl/.test(t) || f === 'foilfx.js' /* draws on the canvas one sees */) continue; assert.match(t, /cells\(/, d + f); assert.match(t, /preserveDrawingBuffer: true/, d + f); assert.doesNotMatch(t, /drawImage\((surface|canvas),/, d + f); }
 });

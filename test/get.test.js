@@ -29,7 +29,7 @@ test('a part is asked for twice; the second press that finds nothing loads the p
   } finally { mock.timers.reset(); delete globalThis.location; }
 });
 test('nothing of the site is asked for only once', () => {
-  for (const d of ['', 'app/']) for (const f of readdirSync(new URL(d, web))) if (f.endsWith('.js') && !['get.js', 'fresh.js', 'sync.js'].includes(f)) {
+  for (const d of ['', 'app/', 'games/']) for (const f of readdirSync(new URL(d, web))) if (f.endsWith('.js') && !['get.js', 'fresh.js', 'sync.js'].includes(f)) {
     const t = readFileSync(new URL(d + f, web), 'utf8').replace(/^\s*\/\/.*$/gm, ''); assert.deepEqual([...t.matchAll(/(?<!lazy\(\(\) => )(?<![.\w])(?:fetch|import)\((?!FRESH|new URL\('\.\/icons).{0,40}/g)].map(m => m[0]), [], `${d}${f}`);
     assert.doesNotMatch(t, /createElement\('link'\)(?!.*(canonical|modulepreload))/, `${d}${f}: style() in get.js`);
   }

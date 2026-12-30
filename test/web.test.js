@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-const WEB = path.join(import.meta.dirname, '../web'), files = ['', 'app'].flatMap(d => fs.readdirSync(path.join(WEB, d)).filter(f => f.endsWith('.js')).map(f => path.join(WEB, d, f)));
+const WEB = path.join(import.meta.dirname, '../web'), files = ['', 'app', 'games'].flatMap(d => fs.readdirSync(path.join(WEB, d)).filter(f => f.endsWith('.js')).map(f => path.join(WEB, d, f)));
 const read = f => fs.readFileSync(f, 'utf8');
 
 test('every file is valid', () => {

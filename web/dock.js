@@ -64,8 +64,8 @@ async function deal(k, by) {
 // Over the middle of the bar, or as near to it as the window allows.
 function place(k) { if (api.phone.matches) return; const b = bar.getBoundingClientRect(), c = button(k).getBoundingClientRect(), W = document.documentElement.clientWidth, l = $$('a', hand);
   // How far the cards reach to both sides, as they lean. Wider than the window: they lean less.
-  hand.style.left = `${W / 2}px`; let half; for (let tilt = 3.2; tilt >= 0; tilt -= .4) { hand.style.setProperty('--tilt', `${tilt}deg`); half = Math.max(...l.flatMap(a => { const r = a.getBoundingClientRect(); return [W / 2 - r.left, r.right - W / 2]; })); if (half <= W / 2 - 20) break; }
-  const x = Math.max(half + 14, Math.min(W - half - 14, b.left + b.width / 2)); hand.style.left = `${x}px`; hand.style.setProperty('--half', `${half}px`); hand.style.bottom = `${innerHeight - b.top + 18}px`; hand.style.setProperty('--from', `${c.left + c.width / 2 - x}px`); }
+  l.forEach(a => { a.style.transition = 'none'; }); hand.style.left = `${W / 2}px`; let half; for (let tilt = 3.2; tilt >= 0; tilt -= .4) { hand.style.setProperty('--tilt', `${tilt}deg`); half = Math.max(...l.flatMap(a => { const r = a.getBoundingClientRect(); return [W / 2 - r.left, r.right - W / 2]; })); if (half <= W / 2 - 20) break; }
+  const x = Math.max(half + 14, Math.min(W - half - 14, b.left + b.width / 2)); hand.style.left = `${x}px`; hand.style.setProperty('--half', `${half}px`); hand.style.bottom = `${innerHeight - b.top + 18}px`; hand.style.setProperty('--from', `${c.left + c.width / 2 - x}px`); void hand.offsetWidth; l.forEach(a => { a.style.transition = ''; }); }
 export function shut() {
   clearTimeout(timer); if (!up) return; up = null; how = ''; if (!api.busy()) api.shade(false); const h = hand; if (!h) return; if (calm.matches) { h.hidden = true; return; }
   h.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 20px' }], { duration: 170, easing: 'ease-in' }).finished.then(() => { if (!up) h.hidden = true; }, () => {});

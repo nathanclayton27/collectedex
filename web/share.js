@@ -9,14 +9,29 @@ export const FRONT_ABOUT = 'Every English Pokémon card on binder pages: by Pok�
 // The front page's title, in the tab and in search results: the name alone says nothing about what's here.
 export const frontTitle = site => `${site}: every Pokémon card in binders`;
 
-// A binder's title, in the tab, in search results and in a message: what people would type to find it.
-export const tabTitle = (key, name) => ({ p: `Every ${name} card`, t: `Every ${name} card`, set: `${name} card list`, artist: `Every Pokémon card by ${name}`, kind: `${name} in the Pokémon TCG: every card`, c: `Pokémon cards: ${name}` })[key.slice(0, key.indexOf('='))] ?? name;
+// A binder's title, in the tab, in search results and in a message: what people would type to find it, and how many cards that is. Its name comes first where it's cut off last.
+// n: how many cards, first and last: their years. The years only stand there while there's room for them, with the site's name behind.
+const ROOM = 46, num = n => n.toLocaleString('en-US'), fits = (...l) => l.find(t => t.length <= ROOM) ?? l.at(-1);
+export function tabTitle(key, name, { n, first, last } = {}) {
+  const what = key.slice(0, key.indexOf('=')), of = first ? first === last ? `, ${first}` : `, ${first} to ${last}` : '', them = /Pokémon|cards?\b/i.test(name) ? 'cards' : 'Pokémon cards', all = n === 2 ? 'Both' : `All ${num(n ?? 0)}`, its = /^All /.test(name) ? '' : 'all '; // "All Trainer cards: 2,951 cards"
+  if (what === 'set') return `${name} card list`;
+  if (what === 'p' || what === 't') return !n ? `Every ${name} card` : n === 1 ? `The ${name} card` : fits(`${all} ${name} cards${of}`, `${all} ${name} cards`);
+  if (what === 'artist') return !n ? `Every Pokémon card by ${name}` : n === 1 ? `The Pokémon card by ${name}` : fits(`${all} Pokémon cards by ${name}${of}`, `${all} Pokémon cards by ${name}`);
+  if (what !== 'kind' && what !== 'c') return name;
+  return !n ? `${name}: every ${them.slice(0, -1)}` : n === 1 ? `${name}: one ${them.slice(0, -1)}` : fits(...(key.includes('/') ? [] : [`${name}: ${its}${num(n)} ${them}${of}`]), `${name}: ${its}${num(n)} ${them}`, `${name}: ${its}${num(n)} cards`);
+}
+// The same in the app, from what the index knows of a binder.
+export const titleFor = b => tabTitle(b.key, b.name, { n: b.figures?.cards ?? (b.only && b.base?.count), first: b.first, last: b.last });
+
+// One kind of card in one set: kind=illustration-rare/paldea-evolved is /kind/illustration-rare/paldea-evolved, "Paldea Evolved illustration rares".
+const AS_IS = /^(Pokémon|Trainer|Dark|Light|Mega|Delta|Tag|Team|Classic|Poké|Master|Radiant|Prism|Prime|Gold Stars|[A-Z\d]{2,}|[A-Z]-)/;
+export const pairName = (kind, set) => kind.slug === 'gallery' ? `${set.name} ${set.slug === 'crown-zenith' ? 'Galarian' : 'Trainer'} Gallery` : kind.slug === 'classic-collection' ? `${set.name} Classic Collection` : `${set.name} ${AS_IS.test(kind.name) ? kind.name : kind.name[0].toLowerCase() + kind.name.slice(1)}`;
 
 // Binders with a page of their own (build/doors.js): the word in the address for each kind of key. set=aquapolis is /set/aquapolis.
 // These addresses are out in the world: links, bookmarks, search engines. A word here never changes.
 export const PLACES = { p: 'pokemon', set: 'set', t: 'trainer', artist: 'artist', kind: 'kind', c: 'theme' };
 export const pathOf = key => { const at = key.indexOf('='), what = key.slice(0, at); return Object.hasOwn(PLACES, what) ? `${PLACES[what]}/${key.slice(at + 1)}` : `?${key}`; };
-export const keyIn = path => { const [, word, slug] = path.match(/^([a-z]+)\/([\w-]+?)(?:\.html)?\/?$/) ?? [], what = Object.keys(PLACES).find(k => PLACES[k] === word); return what ? `${what}=${slug}` : null; };
+export const keyIn = path => { const [, word, slug] = path.match(/^([a-z]+)\/([\w-]+?)(?:\.html)?\/?$/) ?? path.match(/^(kind)\/([\w-]+\/[\w-]+?)(?:\.html)?\/?$/) ?? [], what = Object.keys(PLACES).find(k => PLACES[k] === word); return what ? `${what}=${slug}` : null; };
 
 // Cards with a page of their own for messengers (build/doors.js), so a link to them shows the card.
 export const hasDoor = c => !!c.img && (c.price ?? 0) >= 10;

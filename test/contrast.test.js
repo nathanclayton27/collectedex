@@ -6,7 +6,7 @@ import test from 'node:test';
 
 const WEB = path.join(import.meta.dirname, '../web');
 test('a sign drawn as a background is there with higher contrast, too', () => {
-  let found = 0; for (const f of fs.readdirSync(WEB).filter(f => f.endsWith('.css'))) {
+  let found = 0; for (const f of [...fs.readdirSync(WEB), ...fs.readdirSync(path.join(WEB, 'games')).map(f => 'games/' + f)].filter(f => f.endsWith('.css'))) {
     const css = fs.readFileSync(path.join(WEB, f), 'utf8').replace(/\/\*[^]*?\*\//g, ''), again = css.split('@media(forced-colors:active){').slice(1).join('');
     for (const [, who, how] of css.matchAll(/([^{}]*::(?:before|after)[^{}]*)\{(content:''[^}]*)\}/g)) if (/(^|;)height:2px/.test(how) && /background:(#fff|currentColor)(;|$)/.test(how)) for (const s of who.split(/,(?![^(]*\))/).map(s => s.trim())) { found++; const at = again.indexOf(s); assert.ok(at >= 0 && /^[^{}]*\{background:ButtonText\}/.test(again.slice(at)), `${f}: ${s}`); }
   }

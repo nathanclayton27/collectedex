@@ -10,7 +10,7 @@ import { pages } from '../build/build.js';
 import { needed, worker } from '../build/offline.js';
 
 const ROOT = path.join(import.meta.dirname, '..'), TEMPLATE = fs.readFileSync(path.join(ROOT, 'build/sw.js'), 'utf8');
-const site = t => { const out = fs.mkdtempSync(path.join(os.tmpdir(), 'want-')); t.after(() => fs.rmSync(out, { recursive: true, force: true })); fs.cpSync(path.join(ROOT, 'web'), path.join(out, 'web'), { recursive: true }); fs.writeFileSync(path.join(out, 'site.webmanifest'), '{}'); for (const [f, html] of Object.entries(pages())) fs.writeFileSync(path.join(out, f), html); return out; };
+const site = t => { const out = fs.mkdtempSync(path.join(os.tmpdir(), 'want-')); t.after(() => fs.rmSync(out, { recursive: true, force: true })); fs.cpSync(path.join(ROOT, 'web'), path.join(out, 'web'), { recursive: true }); fs.writeFileSync(path.join(out, 'site.webmanifest'), '{}'); for (const [f, html] of Object.entries(pages())) { fs.mkdirSync(path.join(out, f, '..'), { recursive: true }); fs.writeFileSync(path.join(out, f), html); } return out; };
 
 test('everything the want list needs is kept, and nothing heavy that it doesn’t', t => {
   const out = site(t), files = needed(out, 'want.html'), names = Object.keys(files);

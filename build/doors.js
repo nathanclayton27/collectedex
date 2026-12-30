@@ -3,6 +3,7 @@
 // A card that has become cheaper since loses its page; 404.html sends its visitors on.
 import { address } from '../web/pictures.js';
 import { hasDoor, pathOf, tabTitle } from '../web/share.js';
+import { withSite } from './width.js';
 
 const text = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), usd = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: v < 1000 ? 2 : 0 });
 // JPEG or PNG, which every messenger shows.
@@ -35,10 +36,10 @@ export function roomsOf({ pokemon, sets, trainers, artists, kinds, collections }
 }
 // words: what written.js says about it, { title, about, html, ld }
 export function room(html, b, { domain, name, words = {} }) {
-  const title = words.title ?? tabTitle(b.key, b.name), about = words.about ?? `${b.about ? `${b.about.replace(/([^.!?])$/, '$1.')} ` : ''}${many(b.cards, 'Pokémon card')} in ${many(b.versions, 'version')} on binder pages, with today’s prices.`, picture = b.picture ? plainPicture(address(b.picture)) : domain && `https://${domain}/web/icons/preview.jpg`, here = domain && `https://${domain}/${pathOf(b.key)}`;
+  const title = words.title ?? tabTitle(b.key, b.name, { n: b.cards }), about = words.about ?? `${b.about ? `${b.about.replace(/([^.!?])$/, '$1.')} ` : ''}${many(b.cards, 'Pokémon card')} in ${many(b.versions, 'version')} on binder pages, with today’s prices.`, picture = b.picture ? plainPicture(address(b.picture)) : domain && `https://${domain}/web/icons/preview.jpg`, here = domain && `https://${domain}/${pathOf(b.key)}`;
   const filled = {
-    [ROOM.title]: `${text(title)} · ${text(name)}`, [ROOM.body]: words.html ?? '', [ROOM.about]: text(about), [ROOM.address]: here ? `<link rel="canonical" href="${here}">` : '', [ROOM.data]: b.data ? `\n<link rel="preload" as="fetch" crossorigin href="${b.data}">` : '',
+    [ROOM.title]: text(withSite(title, name)), [ROOM.body]: words.html ?? '', [ROOM.about]: text(about), [ROOM.address]: here ? `<link rel="canonical" href="${here}">` : '', [ROOM.data]: b.data ? `\n<link rel="preload" as="fetch" crossorigin href="${b.data}">` : '',
     [ROOM.preview]: ['<meta property="og:type" content="website">', `<meta property="og:site_name" content="${text(name)}">`, `<meta property="og:title" content="${text(title)}">`, `<meta property="og:description" content="${text(about)}">`, here && `<meta property="og:url" content="${here}">`, picture && `<meta property="og:image" content="${text(picture)}">`, picture && `<meta property="og:image:alt" content="${text(b.name)}">`, `<meta name="twitter:card" content="${b.picture ? 'summary' : 'summary_large_image'}">`, words.ld, here && `<meta name="domain" content="${domain}">`].filter(Boolean).join('\n'),
   };
-  return Object.entries(filled).reduce((page, [slot, value]) => page.replace(slot, () => value), html);
+  return Object.entries(filled).reduce((page, [slot, value]) => page.replace(slot, () => value), b.key.includes('/') ? html.replace('<base href="../">', '<base href="../../">') : html);
 }
