@@ -21,7 +21,7 @@ main{display:grid;gap:26px;justify-items:center;padding:8px 0 30px}.all{padding:
 .sheet i{position:relative;flex:none;display:grid;place-items:center;grid-row:1;width:calc(var(--box)*var(--u));height:calc(var(--box)*var(--u));border:calc(var(--box)*.085*var(--u)) solid #111;border-radius:14%;font:600 calc(var(--box)*.66*var(--u))/1 var(--text);&.b{grid-column:2}&.c{grid-column:3}&.d{grid-column:4}&.o{border-radius:50%}&[data-l]::before{content:attr(data-l);color:#7d7d7d}
   &.ball::before{content:'';position:absolute;inset:calc(50% - var(--box)*.042*var(--u)) 0 auto;border-top:calc(var(--box)*.085*var(--u)) solid #111}&.ball::after{content:'';position:absolute;width:32%;height:32%;box-sizing:border-box;border:calc(var(--box)*.085*var(--u)) solid #111;border-radius:50%;background:#fff}
   & svg{position:absolute;z-index:1;left:-14%;top:-46%;width:150%;height:150%;overflow:visible}& path{fill:none;stroke:#1d3fd0;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40}}
-.sheet footer{display:flex;justify-content:space-between;margin-top:auto;padding-top:calc(1.4*var(--u));font-size:calc(2.8*var(--u));font-weight:600;color:#555}
+.sheet footer{display:flex;justify-content:space-between;margin-top:auto;padding-top:calc(1.4*var(--u));font-size:calc(2.8*var(--u));font-weight:600;color:#555;& b{font:680 1em/1 var(--face);font-stretch:118%;color:#111}& .crest{display:inline-block;width:1.5em;height:1.5em;margin:-.25em .45em -.25em -.13em;vertical-align:-.42em}}
 
 @media(min-width:560px){.top .back{display:none}} /* the arrow at the top left of every page is there (places.css) */
 @media(min-width:560px) and (max-width:1060px){.top{padding-left:64px}}

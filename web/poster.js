@@ -8,6 +8,7 @@ import { address, AT, halves, shape, SPINE } from './app/rings.js';
 import { badgePicture, symbolsOf } from './app/symbols.js';
 import { have } from './pages.js';
 import { BETWEEN, fileName, pagesSaid, plan, progress, SHAPES } from './posterplan.js';
+import { drawSign, loadSign, wideOf } from './sign.js';
 
 const FORMS = { post: 'Post', story: 'Story', wide: 'Wide' }, BACKS = { art: 'Art', colors: 'Colors', dark: 'Dark' }, LACK = { line: 'Outlined', faded: 'Faded', none: 'Hidden' }, SHARP = 2; // pixels to each unit of the plan
 const FACE = "Anybody,'Arial Black',sans-serif", TEXT = "'Hanken Grotesk',Arial,sans-serif";
@@ -93,7 +94,7 @@ function nameless(x, c, l, t, w, h, r) {
   x.save(); x.fillStyle = night(.72); box(x, l, t, w, h, r); x.fill(); x.lineWidth = 1.4; x.strokeStyle = white(.4); x.stroke(); x.fillStyle = '#fff'; x.textAlign = 'center'; const s = w * .105, rows = []; x.font = `600 ${s}px ${TEXT}`; for (const v of wrapped(x, c.name, w * .84)) rows.push([v, 600]); x.font = `500 ${s * .86}px ${TEXT}`; for (const v of [...wrapped(x, c.set, w * .84), c.no]) if (v) rows.push([v, 500]);
   rows.forEach(([v, weight], i) => { x.font = `${weight} ${weight === 600 ? s : s * .86}px ${TEXT}`; x.fillText(v, l + w / 2, t + h / 2 + (i - (rows.length - 1) / 2) * s * 1.3 + s * .35, w * .9); }); x.restore();
 }
-// rings: the pictures of what lies under the pages and over them. o: { shape, back, lack, cols, rows, pages: lists of cards, pics: card → picture, marks: whether missing cards are marked, light, title, more, said, part, site, crest }
+// rings: the pictures of what lies under the pages and over them. o: { shape, back, lack, cols, rows, pages: lists of cards, pics: card → picture, marks: whether missing cards are marked, light, title, more, said, part, site: the logo and the address (sign.js) }
 export function draw(cv, o) {
   let name; const p = plan({ shape: o.shape, cols: o.cols, rows: o.rows, pages: o.pages.length, name: (...room) => (name = fitName(o.title, ...room)).h, long: isLong(o.title), more: !!o.more, bar: o.part !== null }), k = SHARP, [w, h] = p.card, r = w * .046, all = o.pages.flat().map(c => o.pics.get(c)).filter(Boolean);
   if (cv.width !== p.w * k || cv.height !== p.h * k) { cv.width = p.w * k; cv.height = p.h * k; } const x = fine(cv.getContext('2d', { alpha: false })); x.setTransform(k, 0, 0, k, 0, 0); x.textBaseline = 'alphabetic'; x.textAlign = 'left';
@@ -122,19 +123,17 @@ export function draw(cv, o) {
   const put = (t, left, top, s, weight, room) => { x.font = `${weight} ${s}px ${TEXT}`; x.fillText(t, left, top + s * .74, room); return x.measureText(t).width; };
   if (o.more) { x.font = `500 ${size * .92}px ${TEXT}`; const wide = Math.min(n.w, x.measureText(o.more).width); x.fillStyle = white(.88); put(o.more, mid ? n.x + (n.w - wide) / 2 : n.x, p.more, size * .92, 500, n.w); x.fillStyle = '#fff'; }
   let y = f.y; if (o.part !== null) { x.save(); x.shadowColor = '#0000'; x.fillStyle = white(.26); box(x, f.x, y, f.w, 8, 4); x.fill(); if (o.part) { x.fillStyle = foil(x, f.x, y, f.w, 8); box(x, f.x, y, Math.max(8, f.w * o.part), 8, 4); x.fill(); } x.restore(); y += 28; }
-  // The count, and the site's address with its mark: in one line, or below each other beside the pages.
-  const small = size * .8, crest = o.crest ? small * 1.5 : 0; x.font = `500 ${small}px ${TEXT}`; const wide = x.measureText(o.site).width + crest, room = p.beside ? f.w : f.w - wide - 24;
-  put(o.said, f.x, y, size, 600, room); const left = p.beside ? f.x : f.x + f.w - wide, top = p.beside ? p.site : y + (size - small) * .74;
-  if (o.crest) x.drawImage(o.crest, left, top - small * .16, small * 1.08, small * 1.08); x.fillStyle = white(.85); put(o.site, left + crest, top, small, 500); x.shadowColor = '#0000'; return p;
+  // The count, and the logo with the site's address: on one line, or below each other beside the pages.
+  // A long count makes the address smaller first, before it's squeezed itself.
+  x.font = `600 ${size}px ${TEXT}`; const each = wideOf(x, o.site, 100) / 100, small = p.beside ? size * .74 : Math.max(size * .6, Math.min(size * .74, (f.w - 24 - x.measureText(o.said).width) / each)), room = p.beside ? f.w : f.w - each * small - 24; put(o.said, f.x, y, size, 600, room);
+  if (p.beside) drawSign(x, o.site, f.x, p.site + size * .59, small); else drawSign(x, o.site, f.x + f.w, y + size * .74, small, 'right'); x.shadowColor = '#0000'; return p;
 }
 
 // ── what's on it ──
 let api = null, panel = null, run = 0, made = null, shown = '', url = '', lost = [], side = 'both', done = Promise.resolve(null); // run counts up, so what's still loading for the last picture stops. made: what's on the canvas. done: the finished file
 const pics = new Map(); // card → { img, big }: kept while the panel is open
-const site = q => document.querySelector(`meta[name=${q}]`)?.content;
 // From SVG. Firefox draws it only with a size.
 const drawing = async svg => { const i = new Image(); i.src = address(svg); await i.decode(); return i; };
-let crest; const mark = () => crest ??= fetch(new URL('./icons/icon.svg', import.meta.url)).then(r => r.text()).then(t => drawing(t.replace('<svg ', '<svg width="200" height="200" '))).catch(() => { crest = null; return null; });
 // The open pages with cards on them, as [number from 1, cards]. A title page isn't one: where it's alone, the page after it is meant.
 function openPages() { const list = api.pages(), k = api.sides(), first = Math.max(k === 1 ? 0 : -1, S.spread * k - 1); return Array.from({ length: k }, (_, i) => first + i).filter(i => list[i]?.some(Boolean)).map(i => [i + 1, list[i]]); }
 const chosen = open => open.length < 2 || side === 'both' ? open : [open[side === 'left' ? 0 : 1]];
@@ -148,23 +147,23 @@ async function each(list, n, f) { let i = 0; await Promise.all(Array.from({ leng
 // The dearest card on the page lights it, as in the binder.
 const lightOf = cards => { const c = [...cards].sort((x, y) => (y.price ?? 0) - (x.price ?? 0)).find(c => pics.get(c)); return c && { img: pics.get(c).img, full: borderless(c) }; };
 
-function paint(s, signs, crest, rings) {
-  const o = { ...set, cols: S.cols, rows: S.rows, pages: s.on.map(([, l]) => l), pics: new Map(s.cards.flatMap(c => pics.has(c) ? [[c, pics.get(c).img]] : [])), marks: s.marks, light: lightOf(s.cards), title: s.title, more: s.more, said: s.said, part: s.part, site: site('domain') ?? site('site'), signs, crest, rings };
+function paint(s, signs, site, rings) {
+  const o = { ...set, cols: S.cols, rows: S.rows, pages: s.on.map(([, l]) => l), pics: new Map(s.cards.flatMap(c => pics.has(c) ? [[c, pics.get(c).img]] : [])), marks: s.marks, light: lightOf(s.cards), title: s.title, more: s.more, said: s.said, part: s.part, site, signs, rings };
   draw($('canvas', panel), o); made = s;
   for (const b of $$('[data-poster-set=back]', panel)) { const cv = $('canvas', b), w = 88; cv.width = cv.height = w; backdrop(cv.getContext('2d'), w, w, b.dataset.value, o.light, [...o.pics.values()], [w / 2, w * .45]); }
 }
 async function make() {
   const mine = ++run, s = scene(), img = $('.stage img', panel); lost = []; shown = keyOf(s); img.hidden = true; panel.dataset.busy = '';
   drawPanel(s); if (!s.cards.length) { $('canvas', panel).width = 0; delete panel.dataset.busy; note('There are no cards on this page.'); return null; } note('');
-  const [mark_] = await Promise.all([mark(), fonts(`${s.title} ${s.more} ${s.said}`)]), signs = new Map(); if (mine !== run) return done;
+  const [site] = await Promise.all([loadSign(2500), fonts(`${s.title} ${s.more} ${s.said}`)]), signs = new Map(); if (mine !== run) return done;
   if (S.prints) await Promise.all(s.cards.map(async c => { const keys = symbolsOf(c.variant).filter(k => !['plain', 'unlimited', 'holo'].includes(k)), i = keys.length && await picture(badgePicture(keys)); if (i) signs.set(c, i); }));
   // The small pictures are there already, as a rule: with them it shows at once. Then the large ones, where the small ones would look soft.
   const p = plan({ shape: set.shape, cols: S.cols, rows: S.rows, pages: s.on.length, long: isLong(s.title), more: !!s.more, bar: s.part !== null }), big = p.card[0] * SHARP > 270, page = p.sheets[0], m = metal(page), rings = page.ring === 'right' ? await Promise.all(halves(m, m.f * SHARP).map(drawing)).catch(() => null) : null, put = (c, i, big) => i && pics.set(c, { img: i, big });
-  await Promise.race([Promise.all(s.cards.map(async c => { if (!pics.has(c) && c.img) { const i = await picture(c.img); if (!pics.has(c)) put(c, i, false); } })), limit(400)]); if (mine !== run) return done; paint(s, signs, mark_, rings);
+  await Promise.race([Promise.all(s.cards.map(async c => { if (!pics.has(c) && c.img) { const i = await picture(c.img); if (!pics.has(c)) put(c, i, false); } })), limit(400)]); if (mine !== run) return done; paint(s, signs, site, rings);
   const todo = s.cards.filter(c => c.img && !(pics.get(c) && (pics.get(c).big || !big))); let n = 0;
   await each(todo, 6, async c => { if (mine !== run) return; put(c, big && c.big && await find(c.big), true); if (!pics.has(c)) put(c, await picture(c.img), false); n++; if (mine === run && todo.length > 1) note(`Getting pictures: ${n} of ${todo.length}`, false, false); }); if (mine !== run) return done;
   for (const c of pics.keys()) { if (pics.size <= 40) break; if (!s.cards.includes(c)) pics.delete(c); }
-  lost = s.cards.filter(c => c.img && !pics.has(c)); if (todo.length) paint(s, signs, mark_, rings);
+  lost = s.cards.filter(c => c.img && !pics.has(c)); if (todo.length) paint(s, signs, site, rings);
   const blob = await new Promise(r => $('canvas', panel).toBlob(r, 'image/jpeg', .92)); if (mine !== run) return done;
   URL.revokeObjectURL(url); url = URL.createObjectURL(blob); img.src = url; img.alt = `${s.title}, ${pagesSaid(s.on.map(([n]) => n))}. ${s.said}.`; await img.decode().catch(() => {}); if (mine !== run) return done; img.hidden = false; delete panel.dataset.busy;
   note(lost.length ? `${count(lost.length)} picture${lost.length > 1 ? 's' : ''} didn’t load, so ${lost.length > 1 ? 'those cards show' : 'that card shows'} only a name.` : hint, lost.length > 0, false); aloud(`${lost.length ? $('.note p', panel).textContent : 'The picture is ready.'} ${img.alt}`); return blob;

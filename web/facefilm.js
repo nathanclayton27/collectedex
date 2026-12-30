@@ -2,19 +2,20 @@
 import { $, calm, esc } from './app/base.js';
 import { at, film, grown, long, pinned, smooth } from './faceplan.js';
 import { drawCard } from './facepile.js';
+import { drawSign, loadSign } from './sign.js';
 
 const W = 720, H = 1280, EYES = { cx: 360, cy: 520, apart: 122 }, TYPES = ['video/mp4;codecs=avc1.64001F', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
 const NIGHT = '#080a10', sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 
 // The film on a canvas of its own size. frame(p): card p, with parts for the way to the next. It only goes forward, so what lies below stays as it was drawn, a little darker with each card.
-export function painter(g, cards, site) {
-  const under = sheet(), u = under.getContext('2d'), night = g.createLinearGradient(0, H * .66, 0, H); night.addColorStop(0, '#080a1000'); night.addColorStop(1, '#080a10f5'); let done = -1;
+export function painter(g, cards, sign) {
+  const under = sheet(), u = under.getContext('2d'), night = g.createLinearGradient(0, H * .66, 0, H); night.addColorStop(0, '#080a1000'); night.addColorStop(1, '#080a10f5'); let done = -1; const foot = sheet(); drawSign(foot.getContext('2d'), sign, W / 2, 1218, 34, 'center');
   const lay = (x, c, k = 1) => { const p = grown(c.e, pinned(c.e, EYES.cx, EYES.cy, EYES.apart), k); x.save(); x.translate(p.x, p.y); x.rotate(p.turn); drawCard(x, c.image, 0, 0, p.w); x.restore(); };
   const color = c => { const i = c.image, w = i.naturalWidth || i.width, h = i.naturalHeight || i.height, t = document.createElement('canvas'); t.width = 9; t.height = 16; const s = t.getContext('2d'); s.imageSmoothingQuality = u.imageSmoothingQuality = 'high'; s.drawImage(i, w * .1, h * .12, w * .8, h * .36, 0, 0, 9, 16); u.drawImage(t, 0, 0, W, H); u.fillStyle = '#080a10a8'; u.fillRect(0, 0, W, H); };
   return p => {
     const k = Math.floor(p + 1e-6), next = smooth((p - k - .2) / .6); while (done < k) { done++; if (!done) color(cards[0]); else { u.fillStyle = '#06080d33'; u.fillRect(0, 0, W, H); } lay(u, cards[done]); }
     g.globalAlpha = 1; g.drawImage(under, 0, 0); if (next > 0 && cards[k + 1]) { g.fillStyle = `rgba(6,8,13,${.2 * next})`; g.fillRect(0, 0, W, H); g.globalAlpha = next; lay(g, cards[k + 1], 1 + .05 * (1 - next)); g.globalAlpha = 1; }
-    g.fillStyle = night; g.fillRect(0, H * .66, W, H * .34); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = "800 124px Anybody,'Arial Black',sans-serif"; g.fillText(String(cards[Math.min(cards.length - 1, Math.round(k + next))].y), W / 2, 1150); g.font = "600 31px 'Hanken Grotesk',Arial,sans-serif"; g.fillText(site, W / 2, 1214);
+    g.fillStyle = night; g.fillRect(0, H * .66, W, H * .34); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = "800 124px Anybody,'Arial Black',sans-serif"; g.fillText(String(cards[Math.min(cards.length - 1, Math.round(k + next))].y), W / 2, 1150); g.drawImage(foot, 0, 1160, W, 120, 0, 1160, W, 120);
   };
 }
 
@@ -28,9 +29,9 @@ export async function start({ host, name, slug, list, picture }) {
 
   async function make() {
     // The cards it takes, with their pictures. One that doesn't come is left out.
-    const cv = sheet(), g = cv.getContext('2d', { alpha: false }); g.fillStyle = NIGHT; g.fillRect(0, 0, W, H); $('.f-screen', box).append(cv); let n = 0; const some = film(list.length, list.map(c => c.y)).list.map(i => list[i]), queue = [...some.entries()], got = [];
-    await Promise.all([document.fonts?.load("800 124px Anybody", '1999').catch(() => {}), document.fonts?.load("600 31px 'Hanken Grotesk'", 'a').catch(() => {}), ...Array.from({ length: 4 }, async () => { while (queue.length && !over) { const [i, c] = queue.shift(), image = await picture(c); if (image) got[i] = { ...c, image }; far(++n / some.length); } })]); if (over) return;
-    const cards = got.filter(Boolean), { holds } = film(cards.length), total = long(holds), frame = painter(g, cards, location.host.replace(/^www\./, '')), parts = []; if (cards.length < 2) throw new Error('no pictures'); frame(0);
+    const cv = sheet(), g = cv.getContext('2d', { alpha: false }); g.fillStyle = NIGHT; g.fillRect(0, 0, W, H); $('.f-screen', box).append(cv); let n = 0, sign; const some = film(list.length, list.map(c => c.y)).list.map(i => list[i]), queue = [...some.entries()], got = [];
+    await Promise.all([document.fonts?.load("800 124px Anybody", '1999').catch(() => {}), loadSign().then(s => { sign = s; }), ...Array.from({ length: 4 }, async () => { while (queue.length && !over) { const [i, c] = queue.shift(), image = await picture(c); if (image) got[i] = { ...c, image }; far(++n / some.length); } })]); if (over) return;
+    const cards = got.filter(Boolean), { holds } = film(cards.length), total = long(holds), frame = painter(g, cards, sign), parts = []; if (cards.length < 2) throw new Error('no pictures'); frame(0);
     rec = new MediaRecorder(cv.captureStream(30), { ...(type && { mimeType: type }), videoBitsPerSecond: 9e6 }); rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const ended = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = e => no(e.error ?? new Error('recording')); });
     say.textContent = `Recording ${cards.length} cards`; rec.start();
     // By the clock, not by the frame. In a tab nobody sees, both stop until it's seen again.

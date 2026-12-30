@@ -17,7 +17,7 @@ body.papering{--panel:clamp(340px,28vw,400px)}
 #paper .views button{height:40px;border-radius:20px}
 #paper .looks [role=group]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
 #paper .looks button{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:6px;padding:6px 5px 8px;border-radius:12px;font-weight:600;font-size:13px;line-height:1.15;text-align:center;transition:background .2s,color .2s}
-#paper .looks button:hover{background:#ffffff14}#paper .looks [aria-pressed=true]{background:#fff;color:#0a0c11}
+#paper .looks button:not([aria-pressed=true]):hover{background:#ffffff14}#paper .looks [aria-pressed=true]{background:#fff;color:#0a0c11}
 #paper .looks button{font-size:clamp(11.5px,calc(var(--panel,400px)*.034),13px)}
 #paper canvas{display:block;width:100%;aspect-ratio:63/88}
 #paper .strip{min-height:112px;align-content:start}#paper .strip div{display:flex;gap:8px;overflow:hidden}#paper .strip canvas{flex:none;aspect-ratio:auto;box-shadow:0 4px 14px #0008}

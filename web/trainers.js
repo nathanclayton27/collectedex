@@ -10,7 +10,7 @@ const photos = a => (a.dataset.p ?? '').split(' ').filter(Boolean).map(x => { co
 const open = () => rooms.find(r => !r.hidden) ?? rooms[0], near = 'onbeforematch' in document.body ? 'until-found' : ''; // until-found: the browser's own "find in page" gets there too
 function show(room) {
   for (const r of rooms) if (r === room) r.removeAttribute('hidden'); else r.setAttribute('hidden', near);
-  for (const b of $$('.tabs button')) b.setAttribute('aria-pressed', b.dataset.kind === room.id); $('#many').textContent = $('h2', room).textContent;
+  for (const b of $$('.tabs button')) b.setAttribute('aria-pressed', b.dataset.kind === room.id); $('#many').innerHTML = $('h2', room).textContent.replace(/ .*/, '<span>$&</span>');
 }
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'), room = b && document.getElementById(b.dataset.kind); if (!room || room === open()) return; show(room); mark(null); history.replaceState({ ...history.state, strip: undefined }, '', `#${room.id}`); scrollTo({ top: 0, behavior: 'instant' }); });
 booth.addEventListener('beforematch', e => { const r = e.target.closest('section'); if (r) show(r); });

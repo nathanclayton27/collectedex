@@ -2,6 +2,7 @@
 // The logo is the picture the site links to everywhere. Until it's there the rest is, and if it doesn't come the name is there in the same foil.
 import { clear, DENSE, free, letters, lettersReady, rgb, sheet, tinted } from './coverparts.js';
 import { begin, drop, LIGHT, material, paint, texture } from './covergl.js';
+import { logo } from './sign.js';
 
 // What's pressed in is a picture for the shader: red is foil, green is thread, blue is only pressed. Red with half as much blue is a ray.
 const FRAG = `uniform sampler2D map, grain; uniform vec2 size, at, mid; uniform vec4 zone; uniform vec3 eye, col; uniform float holo, band, soft, have, rise;${LIGHT}
@@ -55,7 +56,7 @@ const HIGH = 520, LATE = 3500; // everything is measured on a cover this high. H
 // face: the front, w by h CSS pixels. s: the binder. tone: [its color, how wide its logo is for its height in hundredths] of data/covers.json. picture: base.picture. again(): draw once more.
 export function build({ face, w: W, h: H, s, tone, picture, calm, again }) {
   const unit = H / HIGH, w = W / unit, h = HIGH, band = Math.round(W * .13) / unit, color = `#${tone?.[0] ?? '202128'}`, ratio = (tone?.[1] ?? 200) / 100, col = rgb(color).map(x => x ** 1.05 * 1.12), surface = document.createElement('canvas'), full = s.p === 1;
-  surface.className = 'surface'; face.style.background = color; face.append(surface); let skin = begin(still) && material(FRAG, ['map', 'grain']), map = null, grain = null, gone = false, rise = 1, sign = null, name = false, have = calm ? s.p : 0;
+  surface.className = 'surface'; face.style.background = color; face.append(surface); let skin = begin(still) && material(FRAG, ['map', 'grain']), map = null, grain = null, gone = false, rise = 1, sign = null, mark = null, name = false, have = calm ? s.p : 0;
   // Where things are: the frame, and in the middle of it the logo, as large as it fits, with the name below if it needs one.
   const x0 = band + 5, l = x0 + 31, r = w - 27, o = 27, u = h - 27, mid = (l + r) / 2, room = r - l - 44, tall = u - o, both = silent(s.name), high = Math.min(room / ratio, tall * (both ? .27 : .46)), wide = high * ratio , cy = o + tall * (both ? .46 : ratio > 1.6 ? .44 : .45);
   const words = () => letters(s.name, room * (both ? .94 : 1), tall * (both ? .2 : .42), { narrow: 62.5, lead: .95, weight: 800 });
@@ -70,8 +71,8 @@ export function build({ face, w: W, h: H, s, tone, picture, calm, again }) {
     if (name || both) { const N = words(), up = name ? 0 : high + 22, all = up + N.h, y = cy - all / 2; if (sign) add(sign, mid - wide / 2, y, wide, high); put(N, y + up); half = all / 2; } else if (sign) add(sign, mid - wide / 2, cy - high / 2, wide, high);
     // Fine rays from there to the frame, every other one shorter.
     g.save(); g.beginPath(); g.rect(l + 14, o + 14, r - l - 28, u - o - 28); g.clip(); const rx = room * .60, ry = Math.max(rx * .52, half + 26); g.strokeStyle = '#ff0080'; for (let i = 0; i < 96; i++) { const a = (i + .5) / 96 * Math.PI * 2, c = Math.cos(a), z = Math.sin(a), k = i % 2 ? 1.22 : 1, far = i % 4 === 1 ? 300 : 700; if (!skin) g.strokeStyle = (i + 24.5) / 96 % 1 < s.p ? '#f00' : '#3a0000'; g.lineWidth = i % 2 ? .8 : 1.15; g.beginPath(); g.moveTo(mid + c * rx * k, cy + z * ry * k); g.lineTo(mid + c * (rx * k + far), cy + z * (ry * k + far)); g.stroke(); } g.restore(); g.fillStyle = '#000'; g.fillRect(mid - room * .36, u - tall * .13 - 14, room * .72, 44);
-    // Below: a small sign, nine pockets, between two lines.
-    const sy = u - tall * .13, z = 5.2; g.fillStyle = '#f00'; for (let i = 0; i < 9; i++) g.fillRect(mid - z * 1.7 + i % 3 * z * 1.2, sy + Math.floor(i / 3) * z * 1.2, z, z); for (const d of [-1, 1]) { g.beginPath(); g.moveTo(mid + d * 18, sy + z * 1.7); g.lineTo(mid + d * room * .34, sy + z * 1.7); g.strokeStyle = '#f00'; g.lineWidth = 1.3; g.stroke(); }
+    // Below: the site's logo as a stamp, between two lines.
+    const sy = u - tall * .13, z = 5.2; g.fillStyle = '#f00'; if (mark) add(mark, mid - 10.5, sy + z * 1.7 - 10.5, 21, 21); for (const d of [-1, 1]) { g.beginPath(); g.moveTo(mid + d * 18, sy + z * 1.7); g.lineTo(mid + d * room * .34, sy + z * 1.7); g.strokeStyle = '#f00'; g.lineWidth = 1.3; g.stroke(); }
     return m;
   }
   // Without WebGL: the same picture in gold on leather, with one soft light. It doesn't move.
@@ -88,7 +89,7 @@ export function build({ face, w: W, h: H, s, tone, picture, calm, again }) {
   // First what's there at once; the logo a moment later grows out of the leather.
   const grow = () => { if (calm || !skin) return; rise = 0; const t0 = performance.now(), f = t => { if (gone) return; rise = clear(t - t0, 0, 420); again(); if (rise < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
   (async () => {
-    const wanted = s.logo ? picture(s.logo).catch(() => null) : Promise.resolve(null), in_ = ms => new Promise(r => setTimeout(r, ms, 'late')); let img = await Promise.race([wanted, in_(140)]); await lettersReady(); if (gone) return; const late = img === 'late'; if (late) { press(); img = await Promise.race([wanted, in_(LATE)]); if (gone) return; if (img === 'late') img = null; }
+    const wanted = s.logo ? picture(s.logo).catch(() => null) : Promise.resolve(null), in_ = ms => new Promise(r => setTimeout(r, ms, 'late')); let img = await Promise.race([wanted, in_(140)]); const [own] = await Promise.all([Promise.race([logo(), in_(1500)]), lettersReady()]); if (gone) return; if (own?.width) mark = tinted(own, '#f00'); const late = img === 'late'; if (late) { press(); img = await Promise.race([wanted, in_(LATE)]); if (gone) return; if (img === 'late') img = null; }
     if (img) try { sign = stamp(img, wide, DENSE * unit)[0]; } catch { img = null; } if (!img) name = true; if (late) grow(); press(); 
   })();
   // The rays fill up once, while it turns to the front.

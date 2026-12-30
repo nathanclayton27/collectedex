@@ -1,12 +1,13 @@
 // The picture at the end of "Your year in cards" (year.js): 1080 pixels wide, drawn in the browser out of the cards' own pictures. The hosts allow a page to read them (crossorigin); one that doesn't come is replaced by the next card.
 import { limit, picture } from './app/base.js';
 import { heft } from './late.js';
+import { drawSign, loadSign } from './sign.js';
 import { TALL } from './walldata.js';
 import { tint } from './yearplan.js';
 import { spread } from './yearwhen.js';
 
 export const SIZES = { story: [1080, 1920], post: [1080, 1350] };
-const FACE = "Anybody,'Arial Black',sans-serif", TEXT = "'Hanken Grotesk',Arial,sans-serif", FOIL = [[0, '#ffb3cf'], [.24, '#ffdfb0'], [.46, '#fff'], [.78, '#8fe8ff'], [1, '#b9a8ff']], SIGN = ['#7ff0c8', '#ffd98a', '#ff9d6b', '#8fd8ff', '#5b5f6b', '#ffb36b', '#c9b2ff', '#ff9ed0', '#ff8f8f'];
+const FACE = "Anybody,'Arial Black',sans-serif", TEXT = "'Hanken Grotesk',Arial,sans-serif", FOIL = [[0, '#ffb3cf'], [.24, '#ffdfb0'], [.46, '#fff'], [.78, '#8fe8ff'], [1, '#b9a8ff']];
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), fine = c => { const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; return g; };
 const rounded = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
 // Where a font is measured and made as large as the room allows.
@@ -31,8 +32,8 @@ function backdrop(g, W, H, img) {
 }
 // tale: what story() gave (yearplan.js). → a JPEG, with its size in w and h
 export async function poster({ year, facts, five, all }, kind) {
-  const [W, H] = SIZES[kind], tall = kind === 'story', c = canvas(W, H), g = fine(c), here = document.querySelector('link[rel=canonical]')?.href, site = new URL(here || location.href).hostname; // where it comes from, as people type it
-  const [got] = await Promise.all([pictures(five), Promise.race([limit(4000), Promise.all([`800 expanded 300px ${FACE}`, `750 expanded 60px ${FACE}`, `500 40px ${TEXT}`, `600 40px ${TEXT}`].map(f => document.fonts.load(f, '2026 aé'))).catch(() => {})])]);
+  const [W, H] = SIZES[kind], tall = kind === 'story', c = canvas(W, H), g = fine(c);
+  const [got, sign] = await Promise.all([pictures(five), loadSign(), Promise.race([limit(4000), Promise.all([`800 expanded 300px ${FACE}`, `750 expanded 60px ${FACE}`, `500 40px ${TEXT}`, `600 40px ${TEXT}`].map(f => document.fonts.load(f, '2026 aé'))).catch(() => {})])]);
   const pics = got.length ? got : spread(all, 5).map(named); backdrop(g, W, H, got[0]); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   // The year as wide as the picture, in foil.
   const digits = `${year}`, big = s => `800 expanded ${s}px ${FACE}`; g.font = big(100); const m0 = g.measureText(digits), size = 920 / ((m0.actualBoundingBoxRight + m0.actualBoundingBoxLeft) / 100); g.font = big(size); const m = g.measureText(digits), y0 = (tall ? 150 : 72) + m.actualBoundingBoxAscent, foil = g.createLinearGradient(80, 0, W - 80, 0); for (const [p, k] of FOIL) foil.addColorStop(p, k); g.fillStyle = foil; g.fillText(digits, 80 + m.actualBoundingBoxLeft, y0);
@@ -42,7 +43,6 @@ export async function poster({ year, facts, five, all }, kind) {
   slots.forEach((k, i) => { const p = pics[n - 1 - i], d = Math.abs(k); g.save(); g.translate(W / 2 + k * far * (d > 1 ? .8 : .92), cy + d ** 1.7 * (tall ? 30 : 16)); g.rotate(k * 6.5 * Math.PI / 180); const s = d ? .9 - d * .05 : 1; g.scale(s, s); g.shadowColor = '#000c'; g.shadowBlur = 46; g.shadowOffsetY = 20; rounded(g, -cw / 2, -ch / 2, cw, ch, cw * .047); g.fillStyle = '#111'; g.fill(); g.shadowColor = '#0000'; g.clip(); g.drawImage(p, -cw / 2, -ch / 2, cw, ch); g.restore(); });
   // The facts, and where it comes from.
   const fy = H - (tall ? 330 : 146), wide = 920 / 3; const face = s => `780 semi-expanded ${s}px ${FACE}`; g.font = face(88); const same = Math.min(88, 88 * (wide - 66) / Math.max(...facts.map(f => g.measureText(f[0]).width))); facts.forEach(([b, t], i) => { const x = 80 + i * wide; g.fillStyle = '#fff'; g.font = face(same); g.fillText(b, x, fy); inRoom(g, t, s => `500 ${s}px ${TEXT}`, 40, wide - 40); g.fillStyle = '#e8ebf2'; g.fillText(t, x + 2, fy + 58); });
-  if (tall) { SIGN.forEach((k, i) => { g.fillStyle = k; rounded(g, 82 + i % 3 * 17, H - 178 + Math.floor(i / 3) * 17, 15.5, 15.5, 3); g.fill(); }); g.fillStyle = '#fff'; g.font = `700 38px ${FACE}`; g.fillText(site, 150, H - 140); }
-  else { g.font = `600 30px ${TEXT}`; g.textAlign = 'right'; g.fillStyle = '#e8ebf2'; g.fillText(site, W - 80, y0 + 92); }
+  if (tall) drawSign(g, sign, 80, H - 140, 38); else drawSign(g, sign, W - 80, y0 + 96, 28, 'right');
   const b = await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no picture')), 'image/jpeg', .93)); return Object.assign(b, { w: W, h: H, cards: got.length });
 }
