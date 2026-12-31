@@ -10,7 +10,7 @@ import { rarityOf } from './app/symbols.js';
 import { brief, bySet, fits } from './wantlist.js';
 
 const some = (n, one) => `${count(n)} ${n === 1 ? one : one + 's'}`, read = () => { try { const o = JSON.parse(store.get('binder-want')); return { day: String(o.day ?? ''), cards: new Map(o.cards.filter(c => typeof c?.id === 'string').map(c => [c.id, c])) }; } catch { return { day: '', cards: new Map() }; } };
-let { day, cards } = read(), fresh = false;
+let { day, cards } = read(), fresh = false, failed = false;
 const got = new Map(); // found on this visit: id → how many of it there were before. They stay on the page, so a slip can be taken back.
 const label = c => [c.name, c.no].filter(Boolean).join(' '), shown = () => [...new Set([...wish.list(), ...got.keys()])].map(id => cards.get(id)).filter(Boolean);
 
@@ -30,6 +30,7 @@ function further(least = drawn + PART) {
 }
 addEventListener('beforeprint', () => { if (at < sets.length) further(Infinity); });
 function draw() {
+  if (!cards.size && wish.list().length && !fresh && !failed) { $('#lead').textContent = 'Loading…'; $('#list').innerHTML = last = ''; return; } // the first time here: nothing yet, so nothing moves when they come
   const all = shown(), text = $('#q').value.trim(), l = text ? all.filter(c => fits(c, text)) : all; $('#find').hidden = all.length < 7; lead();
   const pieces = l.length ? bySet(l).map(s => [s.cards.length, `<section class="set"><h2>${esc(s.set)}<small>${some(s.cards.length, 'card')}</small></h2><ul>${s.cards.map(row).join('')}</ul></section>`])
     : [[0, `<p class="none">${text ? 'Nothing on your list fits that.' : wish.list().length ? fresh ? 'These cards aren’t in the list of cards any more.' : '' : 'It’s empty. Open a card you’re after and press “Add to wish list”. Every card you do that with is here when you need it.'}</p>${text || wish.list().length ? '' : '<p class="find"><a class="big" href="./">Find a binder</a></p>'}`]], html = pieces.map(x => x[1]).join('');
@@ -78,11 +79,11 @@ for (const e of ['online', 'offline']) addEventListener(e, async () => { if (sw 
 const back = location.hash.match(/^#from=(.*)$/); if (back) { let to = ''; try { to = decodeURIComponent(back[1]); } catch {} const u = new URL(to || './', document.baseURI); $('#instead').hidden = false; $('#instead a').href = u.origin === location.origin ? u.href : './'; history.replaceState(null, '', location.pathname); }
 let turn = 0;
 async function start() {
-  const me = ++turn, ids = wish.list(); have.list(); copies(); draw(); if (cards.size) await standing(ids); // with the list, so nothing moves down later
+  const me = ++turn, ids = wish.list(); failed = false; have.list(); copies(); draw(); if (cards.size) await standing(ids); // with the list, so nothing moves down later
   if (ids.length) try {
     const { cardsWith } = await lazy(() => import('./findcards.js')), { index } = await lazy(() => import('./app/data.js')), l = await cardsWith(ids); if (me !== turn) return;
-    const all = l.map(c => brief(c, rarityOf(c)?.[1] ?? c.rarity)); fresh = true; day = index.home.asOf.slice(0, 10); for (const c of all) cards.set(c.id, c); store.set('binder-want', JSON.stringify({ day, cards: all })); draw();
-  } catch (e) { if (me !== turn) return; console.warn(e); if (!cards.size) { $('#lead').textContent = 'The cards didn’t load. Please open this page again when there’s internet.'; return; } }
+    const all = l.map(c => brief(c, rarityOf(c)?.[1] ?? c.rarity)); fresh = true; day = index.home.asOf.slice(0, 10); for (const c of all) cards.set(c.id, c); store.set('binder-want', JSON.stringify({ day, cards: all })); await standing(ids); if (me !== turn) return; draw();
+  } catch (e) { if (me !== turn) return; console.warn(e); if (!cards.size) { failed = true; draw(); $('#lead').textContent = 'The cards didn’t load. Please open this page again when there’s internet.'; return; } }
   if (await standing(ids) && navigator.onLine && fresh) await save(true);
 }
 // The box about using it without internet: is the page kept on this device?

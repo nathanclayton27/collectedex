@@ -61,7 +61,7 @@ const refresh = () => { copies(); const mine = have.list(); own?.mine(mine); }; 
 
 function draw() {
   const typed = field.value, foreign = /\b(japan|jpn|jap\b|korea|chinese|german|french|ital|span)/i.test(typed) || /[\u0400-\u04ff\u3040-\u9fff\uac00-\ud7af]/.test(typed), r = search(typed) ?? (foreign ? { list: [] } : null);
-  clearTimeout(hits.later); hits.rest = null; box.classList.toggle('some', !!r?.list.length); const any = have.any(); line.hidden = !any || !r?.list.length; box.classList.toggle('mine', any); if (!r) { hits.hidden = true; hits.innerHTML = ''; before.hidden = false; return; }
+  clearTimeout(hits.later); hits.rest = null; box.classList.toggle('some', !!r?.list.length); const any = have.any(); line.hidden = !any || !r?.list.length; box.classList.toggle('own-cards', any); if (!r) { hits.hidden = true; hits.innerHTML = ''; before.hidden = false; return; }
   let list = r.list, more = false; before.hidden = list.length > 0;
   if (any && list.length) {
     const me = draw.me = {}, late = () => { if (draw.me === me && box.open) draw(); };

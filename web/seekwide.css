@@ -17,7 +17,7 @@ dialog#seek :is(.hits>button,.recent button[data-open],.chips button)>:is(img,.n
 dialog#seek .hits .one .noimg{animation:seek-wait 1.6s ease-in-out infinite alternate}
 dialog#seek :is(.hits,.recent,.chips) b{grid-row:2;align-self:start;font-size:17px;font-weight:600;line-height:1.25;white-space:normal}
 dialog#seek :is(.hits,.recent,.chips) small{grid-area:3/1;margin:0;font-size:15px;line-height:1.35;color:#ffffffc4}
-dialog#seek .hits em,dialog#seek.mine .hits em{grid-area:4/1;align-self:start;margin-top:3px;font-weight:400;font-size:17px;line-height:1.2;text-align:left;max-height:1.2em;overflow:hidden;& span{display:inline-block;margin-left:.45em;white-space:nowrap}}/* “for 3,203 of them” only where it fits beside the price */
+dialog#seek .hits em,dialog#seek.own-cards .hits em{grid-area:4/1;align-self:start;margin-top:3px;font-weight:400;font-size:17px;line-height:1.2;text-align:left;max-height:1.2em;overflow:hidden;& span{display:inline-block;margin-left:.45em;white-space:nowrap}}/* “for 3,203 of them” only where it fits beside the price */
 dialog#seek .hits .yours{grid-area:5/1;margin-top:3px;text-align:left}dialog#seek .hits .own .yours{grid-row:4}
 dialog#seek .lack>:is(img,.noimg){outline:1.5px dashed #ffffffd9;outline-offset:3px}
 /* before anything is typed: the last ones and the popular ones in the same row, under them the way to all */

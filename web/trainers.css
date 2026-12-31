@@ -18,7 +18,7 @@ section{scroll-margin-top:200px;padding:0 max(var(--side),(100vw - 1500px)/2)}.s
 .strip.gone>a{visibility:hidden}
 /* the one the address names */
 .strip.here>a{box-shadow:0 0 0 4px var(--gold),0 0 44px 6px #ffd34d73,0 20px 30px -8px #000c;animation:hung 1.9s ease-out,hang 5s ease-in-out 1.9s infinite alternate-reverse}
-@media(scripting:enabled){section>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(scripting:enabled){main section>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:699px){.lines{grid-template-columns:repeat(2,minmax(0,1fr))}.paper{width:min(158px,100% - 12px)}}@media(min-width:460px) and (max-width:699px){.lines{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1500px){.lines{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}.paper{width:156px}}
 
@@ -29,4 +29,4 @@ section{scroll-margin-top:200px;padding:0 max(var(--side),(100vw - 1500px)/2)}.s
 #taken .told{cursor:auto}#taken h2{font:760 30px/1.08 var(--face);font-stretch:108%;text-wrap:balance;overflow-wrap:break-word}#taken .told p{margin:12px 0 18px;color:#ffffffd9;font-variant-numeric:tabular-nums}#taken .told b{display:block;font-size:20px;font-weight:650;color:#fff}
 @supports(height:100dvh){#taken .paper{width:min(276px,(100dvh - 130px)/2.86)}}
 @media(max-width:619px){#taken .two{grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px}#taken .paper{width:min(220px,(100vh - 236px)/2.86)}@supports(height:100dvh){#taken .paper{width:min(220px,(100dvh - 236px)/2.86)}}#taken .paper:is(.of1,.of2){width:min(270px,72vw)}#taken .paper>:is(b,small){display:none}#taken .told{text-align:center}#taken h2{font-size:26px}#taken .told p{margin:6px 0 12px}}
-@media(scripting:none){.strip>a>i{display:none}.lines{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}section>h2{font:750 28px/1.3 var(--face);margin:26px 0 6px}}
+@media(scripting:none){.strip>a>i{display:none}.lines{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}main section>h2{font:750 28px/1.3 var(--face);margin:26px 0 6px}}
