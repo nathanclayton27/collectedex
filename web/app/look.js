@@ -4,6 +4,7 @@ import { address } from '../pictures.js';
 import { have } from '../pages.js';
 import { $, $$, app, sixtieths, calm, clamp, count, dlg, esc, gotten, inPocket, lead, limit, mix, offerTour, phone, picture, play, S, signs, siteName, slim, spring, usd, wait, total } from './base.js';
 import { rel } from '../shops.js';
+import { nth, pageOf } from '../dear.js';
 import { CART } from '../buy.js';
 import { browseHTML, browseReady } from './browse.js';
 import { amongAll, binderOf, choose, fillPins, front, index, load, orderPins, owned, pinned, sparesOf, titleOf, worth, years } from './data.js';
@@ -51,7 +52,10 @@ const wayIn = () => $('#way-in')?.innerHTML ?? '';
 async function signIn(b) { b.disabled = true; try { const gone = await (await lazy(() => import('../google.js'), true)).toGoogle(JSON.parse($('#cloud').textContent)); setTimeout(() => { b.disabled = false; }, gone === false ? 0 : 4000); } catch (e) { console.warn(e); b.disabled = false; say('That didn’t load. Please try again.'); } }
 // The binder someone had open last (engine.js keeps it).
 const again = () => { const l = kept.get('last', null); return l?.key && l.name && binderOf(l.key) ? `<button type="button" class="again" data-last>Continue: <b>${esc(l.name)}</b></button>` : ''; };
-const figures = b => { const mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${onlyThose(b) ? `<span class="sort">${esc(onlyThose(b))} · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p><b>${total(w.total)}</b> ${mine && b.filter.own === 'no' ? w.part?.replace('them', 'the missing ones') ?? 'for the missing ones' : w.label}${mine && sparesOf(b) ? `, ${sparesOf(b)}` : ''}</p>`; };
+// Where a binder stands among all of its sort by price: [place, address of that row in the list], or nothing for one that isn't in a list, or whose total here is another (their own copies, only some cards, with prize cards).
+const placeOf = b => { const n = b.rank?.[S.prints ? 0 : 1]; return n && !(pinned(b) && b.cards) && !(S.prizes && b.figures?.with) ? [n, `${pageOf(b.key.split('=')[0])}${S.prints ? '' : '?one'}#${b.slug}`] : null; };
+const onward = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const figures = b => { const at = placeOf(b), mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${onlyThose(b) ? `<span class="sort">${esc(onlyThose(b))} · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p${at ? ' class="by"' : ''}><b>${total(w.total)}${at ? onward : ''}</b> ${at ? `<span>${nth(at[0])} by price</span>` : mine && b.filter.own === 'no' ? w.part?.replace('them', 'the missing ones') ?? 'for the missing ones' : w.label}${mine && sparesOf(b) ? `, ${sparesOf(b)}` : ''}</p>`; };
 const brief = b => { const w = worth(pinned(b) && b.cards ? b : { ...b, now: null }); return [`${count(w.n)} ${w.what}`, `${total(w.total)} ${w.part ?? ''}`.trim(), pinned(b) && b.cards && sparesOf(b)].filter(Boolean).join(', '); }; // for screen readers, which don't get the scene
 const dockIcon = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const make = (cls, html = '', tag = 'div') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html });
@@ -320,6 +324,9 @@ function measure([across, down] = [app.clientWidth, app.clientHeight]) {
     H.gap *= cw / H.cw; H.drop *= cw / H.cw; H.cw = cw; for (const s of H.sets) { s.fan.style.setProperty('--cw', `${cw.toFixed(1)}px`); s.fan.style.setProperty('--fan-y', `${y.toFixed(1)}px`); }
   }
   const spots = H.sets.map(s => s.letters.map(l => [l.offsetLeft, l.offsetWidth]));
+  // The price on the figures is a link: it lies over them with the button that opens the binder, at least as large as a finger.
+  const by = H.sets.map(s => { const p = s.figs.querySelector('.by'); return p && [s.figs.offsetLeft + p.offsetLeft, s.figs.offsetTop + p.offsetTop, p.offsetWidth, p.offsetHeight]; });
+  H.sets.forEach((s, i) => { const a = $('.to-list', s.tile.parentNode), r = by[i]; if (a && r) { const more = Math.max(6, (44 - r[3]) / 2); a.style.cssText = `left:${r[0] - 8}px;top:${r[1] - more}px;width:${r[2] + 16}px;height:${r[3] + more * 2}px`; } });
   H.sets.forEach((s, i) => { if (low[i] > 0) s.title.style.setProperty('--lift', `${Math.ceil(low[i])}px`); s.spots = spots[i]; s.sheen = []; s.high = parseFloat(s.title.style.fontSize) * 1.42; });
   H.fy = h * (parseFloat(getComputedStyle(H.sets[0].fan).top) / h || .35);
   shade(Math.round(H.cw));
@@ -375,7 +382,7 @@ function layout() {
   if (!H.under) bd.mix(artOf(H.sets[a].b), artOf(H.sets[Math.min(a + 1, last)].b), clamp(x - a));
   if (at !== H.at) {
     const first = H.at < 0; H.at = at;
-    H.sets.forEach((s, i) => { s.root.classList.toggle('on', i === at); s.tile.tabIndex = i === at ? 0 : -1; });
+    H.sets.forEach((s, i) => { s.root.classList.toggle('on', i === at); for (const e of s.tile.parentNode.children) e.tabIndex = i === at ? 0 : -1; });
     $$('[data-go]', H.view).forEach((g, i) => { g.setAttribute('aria-current', i === at); if (i === at) requestAnimationFrame(() => g.isConnected && lead(g, !first)); }); // at the start of a frame, when the page is laid out already
     $('.go.prev', H.view).disabled = !at; $('.go.next', H.view).disabled = at === last;
     clearTimeout(H.soon); if (H.under) return; H.soon = setTimeout(rested, first ? 900 : 260, H, at); if (first) sharpen(H.sets[at]);
@@ -752,7 +759,7 @@ export const look = {
         <div class="figs">${figures(b)}</div>
       </div>`).join('')}</div>
       <header class="top"><div class="sign-on"><h1><img class="crest" src="web/icons/icon.svg?2" alt="" width="24" height="24">${siteName()}</h1>${again() || (have.any() ? '' : '<p class="what">Flip through every Pokémon card<span> and mark the ones you have</span></p>')}</div>${wayIn()}</header>
-      <div class="reel">${list.map(b => `<div class="slide"><button data-open="${esc(b.key)}" aria-label="${esc(`Open ${nameOf(b)}: ${brief(b)}`)}"></button></div>`).join('')}</div>
+      <div class="reel">${list.map(b => `<div class="slide"><button data-open="${esc(b.key)}" aria-label="${esc(`Open ${nameOf(b)}: ${brief(b)}`)}"></button>${placeOf(b) ? `<a class="to-list" href="${esc(placeOf(b)[1])}" aria-label="${esc(`${nameOf(b)} is ${nth(placeOf(b)[0])} by price`)}"></a>` : ''}</div>`).join('')}</div>
       <button class="go prev" data-by="-1" aria-label="Previous binder">${arrow(-1)}</button><button class="go next" data-by="1" aria-label="Next binder">${arrow(1)}</button>
       <nav class="index" aria-label="Popular binders" style="--n:${list.length}">${list.map((b, i) => `<button data-go="${i}">${pinned(b) ? `${pinIcon}<span class="sr">Pinned: </span>` : ''}${esc(nameOf(b))}</button>`).join('')}</nav>
       <button class="more" data-more><span class="full">Every Pokémon, set, trainer and artist</span><span class="brief">All binders</span> ${down}</button>${offerTour(have.any())}${dailyButton()}</section>${browseHTML()}`;
@@ -968,7 +975,7 @@ export const look = {
 
   refresh() {
     // Cards added above the bar or in another tab count in the pinned binders in front, too.
-    if (S.view === 'home' && H) for (const s of H.sets) if (pinned(s.b) && s.b.every) { choose(s.b); const f = figures(s.b); if (f !== s.said) { s.said = s.figs.innerHTML = f; s.tile.setAttribute('aria-label', `Open ${nameOf(s.b)}: ${brief(s.b)}`); } }
+    if (S.view === 'home' && H) for (const s of H.sets) if (pinned(s.b) && s.b.every) { choose(s.b); const f = figures(s.b); if (f !== s.said) { s.said = s.figs.innerHTML = f; if (!placeOf(s.b)) $('.to-list', s.tile.parentNode)?.remove(); s.tile.setAttribute('aria-label', `Open ${nameOf(s.b)}: ${brief(s.b)}`); } }
     if (S.view !== 'binder' || !S.b) return;
     const b = S.b;
     $('.view', app)?.classList.toggle('titled', !S.spread && S.mode === 'pages'); // the first page carries the name itself

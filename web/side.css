@@ -1,0 +1,41 @@
+/* Binders side by side and in four charts (side.js), on "The most expensive …". --s1 to --s5 are one hue in even steps, from cheap to dear. All of it is bound to #side: the bar’s parts use names like .two, too. */
+#side{
+--s1:#565ba6;--s2:#747bcf;--s3:#989ff0;--s4:#bfc4fb;--s5:#e8eaff;--line:#ffffff2e;
+&>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,380px);gap:16px 24px;align-items:center}&>.wrap>*{grid-column:1/-1}&>.wrap>h1{grid-column:1;outline:0}.pick{grid-column:2}
+.pick{position:relative;z-index:6}.pick input{width:100%;height:46px;padding:0 16px;border:1px solid #ffffff59;border-radius:23px;background:#0b0d12;color:#fff;font:500 16px/1 var(--text);appearance:none;text-overflow:ellipsis}.pick input::placeholder{color:#ffffffa6}
+.pick input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:26px;height:26px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M5 5l10 10M15 5L5 15'/%3E%3C/svg%3E") 50%/20px no-repeat}
+#found{position:absolute;left:0;right:0;top:calc(100% + 6px);padding:6px;border-radius:16px;background:#1b1e27;box-shadow:inset 0 0 0 1px #ffffff33,0 20px 44px #000b}#found button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;min-height:44px;padding:10px 12px;border-radius:11px;font:500 16px/1.25 var(--text)}#found button:is(:hover,:focus-visible){background:#ffffff1f}#found button:focus-visible{outline-offset:-2px}#found span{font-size:14px;color:var(--dim);white-space:nowrap}#found p{padding:10px 12px;color:var(--dim)}
+#picked{display:flex;flex-wrap:wrap;gap:8px}#picked:empty{display:none}#picked button{min-height:44px;padding:0 16px;border-radius:22px;background:#fff;color:var(--ink);font-weight:600;font-size:15px}#picked button[data-out]::after{content:'×';margin-left:8px;font-size:18px;line-height:0}#picked .clear{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
+
+/* the columns */
+.two{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 clamp(8px,1.4vw,20px);align-items:stretch}.two:empty,.two:empty+.two-go{display:none}
+@supports(grid-template-rows:subgrid){.two{grid-template-rows:auto auto 1fr}.two>section{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0}.two>section>h2{min-height:0!important}}
+.two>section{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(var(--d),#0d0f16)}.two .art{display:block;width:100%;height:clamp(92px,16vw,270px);background:linear-gradient(135deg,var(--c),var(--d))}.two .off{position:absolute;z-index:3;left:8px;top:8px;width:44px;height:44px;border-radius:50%;background:#0a0c12b8}.two .off::before,.two .off::after{content:'';position:absolute;left:14px;right:14px;top:21px;height:2px;border-radius:2px;background:#fff;rotate:45deg}.two .off::after{rotate:-45deg}
+.two h2{display:grid;align-content:end;min-height:2.1em;margin:14px clamp(11px,1.6vw,22px) 12px;font:750 clamp(18px,2.1vw,32px)/1.05 var(--face);font-stretch:108%;overflow-wrap:break-word}.sign{display:inline-block;width:.85em;height:.85em;vertical-align:-.06em}.two h2 a{text-decoration:none}.two h2 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.two dl{display:grid;align-content:start;gap:12px;padding:0 clamp(11px,1.6vw,22px) 20px}.two dt{color:var(--dim);font-size:15px;line-height:1.3}.two dd{font:750 clamp(18px,2.4vw,36px)/1.1 var(--face);font-variant-numeric:tabular-nums}.two dd>i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c) calc(var(--w)*100%),#ffffff24 0);margin-top:7px}.two dd small{display:block;font:500 15px/1.3 var(--text);color:var(--dim);margin-top:5px;overflow-wrap:break-word}
+.two-go{display:flex;justify-content:center;padding:2px 0 26px}
+.two[style*='--n: 4'],.two[style*='--n: 5'],.two[style*='--n: 6'],.two[style*='--n:4'],.two[style*='--n:5'],.two[style*='--n:6']{& h2{font-size:clamp(18px,1.6vw,26px)}& dd{font-size:clamp(18px,1.7vw,28px)}}
+
+/* the charts */
+.choose{display:flex;flex-wrap:wrap;gap:10px 16px}#takeaway{max-width:112ch;color:var(--dim);font-size:17px;line-height:1.5}#takeaway b{color:#fff}
+:is(.kinds,.what) button{flex:none}.kinds [aria-pressed=true]{background:#fff;color:var(--ink)}.kinds button{min-height:44px;padding:0 16px;border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap}.kinds button:not([aria-pressed=true]):hover{background:#ffffff1f}.kinds button:focus-visible{outline-offset:-3px}
+#charts{display:grid;gap:52px;padding-top:12px}#charts>section{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:22px}#charts h2{font:650 clamp(21px,2.4vw,28px)/1.05 var(--face);font-stretch:112%}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim)}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:7px;vertical-align:-1px}
+.s1{background:var(--s1)}.s2{background:var(--s2)}.s3{background:var(--s3)}.s4{background:var(--s4)}.s5{background:var(--s5)}
+.chart{position:relative;--lab:clamp(186px,19vw,250px);--val:78px;font-size:15px}.chart.full{--val:8px}.plotbox{position:relative}
+.chart .more{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 0 var(--lab)}.chart .more:empty{display:none}.chart .more button{min-height:44px;padding:0 17px;border-radius:22px;background:#ffffff26;font-weight:600;font-size:15px}.chart .more button:hover{background:#ffffff42}
+.chart .bar{color:inherit;text-decoration:none;display:grid;grid-template-columns:var(--lab) minmax(0,1fr);align-items:center;height:30px;border-radius:6px}.chart .bar:hover{background:#ffffff14}.bar .lab{color:var(--dim);text-align:end;padding-inline-end:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plot{position:relative;height:18px;margin-inline-end:var(--val)}.segs{display:flex;gap:2px;height:100%}.segs i:last-child{border-radius:0 4px 4px 0}.plot .val{position:absolute;top:50%;translate:7px -50%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chart .grid{position:absolute;inset:0 var(--val) 0 var(--lab);pointer-events:none}.chart .grid i{position:absolute;top:0;bottom:0;width:1px;background:#ffffff1c}.chart .rows{position:relative}
+.axis{position:relative;height:26px;margin:0 var(--val) 0 var(--lab);color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}.axis span{position:absolute;top:5px;translate:-50% 0}.axis span:first-child{translate:0 0}
+.chart .note{position:absolute;z-index:2;pointer-events:none;background:#1b1e27;border:1px solid #ffffff40;border-radius:10px;box-shadow:0 10px 26px #0009;padding:10px 14px;line-height:1.45;max-width:min(320px,90vw)}.note b{display:block}
+
+@media(max-width:699px){
+  &>.wrap{grid-template-columns:minmax(0,1fr);gap:12px}.pick{grid-column:1}&>.wrap>h1{font-size:clamp(24px,8vw,32px)}
+  /* more than two of them move sideways in their own row */
+  .two{grid-template-columns:repeat(var(--n),minmax(148px,1fr));overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}.two::-webkit-scrollbar{display:none}.two dl{padding-inline:12px}.two h2{margin-inline:12px;font-size:18px}
+  .chart{--lab:0px;--val:68px}.chart .bar{grid-template-columns:minmax(0,1fr);height:48px;align-content:center}.bar .lab{text-align:start;padding:0 0 3px}.axis{font-size:13px}.chart.full{--val:4px}.chart .more{padding-left:0}#charts{gap:42px}
+}
+/* Windows contrast themes take away backgrounds: bars, their legend and what's chosen get lines and the theme's colors. */
+@media(forced-colors:active){[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}.segs i,.key i,.two dd>i{forced-color-adjust:none;border:1px solid CanvasText}.chart .more button,#found{border:1px solid ButtonText}.two .off::before,.two .off::after{background:ButtonText}}
+}

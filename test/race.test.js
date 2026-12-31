@@ -23,5 +23,5 @@ test('the list: everyone with a card, by number, with the same place for the sam
 });
 test('title, description, address, without lists, the ways to it', () => {
   const pockets = Array.from({ length: 9 }, (_, i) => card([1 + i % 3], 200001 + i)), all = pages({ overviews: { 'most-cards': racePage({ pokemon: three, pockets }) } }), html = all['most-cards.html'], title = html.match(/<title>([^<]+)/)[1], about = html.match(/name="description" content="([^"]+)/)[1]; assert.match(title, /^Which Pokémon has the most cards/); assert.ok(title.length <= 75, title); assert.ok(about.length > 80 && about.length <= 170, about); assert.match(html, /rel="canonical" href="https:\/\/[^/]+\/most-cards"/);
-  assert.doesNotMatch(pages()['most-cards.html'], /\{\{/); assert.equal(racePage({}).html, ''); assert.match(all['404.html'], /\|most-cards\|/); assert.match(read('web/app/browse.js'), /href="most-cards">Most cards by year</);
+  assert.doesNotMatch(pages()['most-cards.html'], /\{\{/); assert.equal(racePage({}).html, ''); assert.match(all['404.html'], /\|most-cards\|/); assert.match(read('web/app/browse.js'), /'Most cards by year', 'Most cards', 'most-cards'\)/);
 });

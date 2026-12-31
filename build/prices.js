@@ -92,8 +92,8 @@ export class Prices {
   index() {
     this.products = new Map();
     for (const { asOf, rows } of Object.values(this.cache.groups)) {
-      for (const [pid, subType, low, mid, market] of rows) {
-        if (!this.products.has(pid)) this.products.set(pid, {});
+      for (const [pid, subType, low, mid, market, since] of rows) {
+        if (!this.products.has(pid)) this.products.set(pid, {}); else if (since && this.products.get(pid)[subType]) continue; // only a kept place: the product is in another set now
         this.products.get(pid)[subType] = { subType, low, mid, market, asOf };
       }
     }

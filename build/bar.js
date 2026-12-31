@@ -1,4 +1,5 @@
 // The bar with the five places, as every page has it in its HTML ({{{bar}}}, just before the scripts; on the front page right after the loading screen, which it can lie over): real links, there with the first paint. places.js makes it work, places.css says where it stands.
+import { LISTS } from '../web/dear.js';
 const svg = (d, w = 1.7) => `<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 // Key, name, address and sign. Where they differ: how thick the lines of the sign are, and what it’s called in full.
 const FIVE = [
@@ -9,7 +10,7 @@ const FIVE = [
   ['mine', 'Profile', 'collection', 'M12 12.500a4.200 4.200 0 1 0 0-8.400a4.200 4.200 0 0 0 0 8.400zM4.500 20.500c.8-3.600 3.700-5.300 7.500-5.300s6.700 1.700 7.500 5.300'],
 ];
 // Which of the five a page belongs to. About and Privacy belong to none, and a game’s own page has no bar.
-export const PLACE = { 'index.html': 'binders', 'sets.html': 'binders', 'trainers.html': 'binders', 'artists.html': 'binders', 'by.html': 'binders', 'symbols.html': 'binders', 'kinds.html': 'binders', 'most-cards.html': 'binders', 'foils.html': 'binders', 'checklist.html': 'binders', 'face.html': 'binders', 'sheet.html': 'binders', 'compare.html': 'binders', 'collection.html': 'mine', 'trade.html': 'mine', 'want.html': 'mine', 'case.html': 'mine', 'wall.html': 'mine', 'games.html': 'games', 'plan.html': 'mine', 'ours.html': 'mine' };
+export const PLACE = { 'index.html': 'binders', 'sets.html': 'binders', 'trainers.html': 'binders', 'artists.html': 'binders', 'by.html': 'binders', 'symbols.html': 'binders', 'kinds.html': 'binders', 'most-cards.html': 'binders', ...Object.fromEntries(LISTS.map(l => [`${l.page}.html`, 'binders'])), 'foils.html': 'binders', 'checklist.html': 'binders', 'face.html': 'binders', 'sheet.html': 'binders', 'collection.html': 'mine', 'trade.html': 'mine', 'want.html': 'mine', 'case.html': 'mine', 'wall.html': 'mine', 'games.html': 'games', 'plan.html': 'mine', 'ours.html': 'mine' };
 // The way back, at the top left of every page of a computer, on the spot where a binder has its own arrow (look.js): to where someone came from, or else to the page theirs belongs to. In a binder and while putting one together the bar is small, in the corner.
 // The arrow leads back to where someone came from on this site, or else to its address. Right behind it in the HTML, so it's right before any other script has loaded.
 const BACK = "<script>document.querySelector('.goback').addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||history.length<2||document.referrer.indexOf(location.origin+'/')!==0)return;e.preventDefault();history.back()})</script>";

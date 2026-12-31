@@ -25,5 +25,5 @@ test('where it is on the card: a part of a real card, and a word in the log when
 });
 test('title, description, address, the ways to it', () => {
   const all = pages({ overviews: { symbols: symbolsPage({ sets, shelved, eras }) } }), html = all['symbols.html'], title = html.match(/<title>([^<]+)/)[1], about = html.match(/name="description" content="([^"]+)/)[1]; assert.match(title, /^Pokémon set symbols/); assert.ok(title.length <= 70); assert.ok(about.length > 80 && about.length <= 165, about); assert.match(html, /rel="canonical" href="https:\/\/[^/]+\/symbols"/); assert.doesNotMatch(pages()['symbols.html'], /\{\{/);
-  assert.match(all['404.html'], /\|symbols\|/); assert.match(read('web/app/browse.js'), /href="symbols">By number</); assert.match(read('web/app/data.js'), /`symbols#\$\{b\.slug\}`, 'All set symbols'/);
+  assert.match(all['404.html'], /\|symbols\|/); assert.match(read('web/app/browse.js'), /'By number', 'symbols'\)/); assert.match(read('web/app/data.js'), /`symbols#\$\{b\.slug\}`, 'All set symbols'/);
 });

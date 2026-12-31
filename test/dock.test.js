@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { bar, PLACE } from '../build/bar.js';
+import { DEAREST } from '../build/dearest.js';
 import { full, here, sign, some, usd, words } from '../web/dock-told.js';
-const WEB = path.join(import.meta.dirname, '../web'), read = f => fs.readFileSync(path.join(WEB, f), 'utf8'), pages = fs.readdirSync(WEB).filter(f => f.endsWith('.html') && !['404.html', 'visit.html', 'cross.html', 'match.html', 'faceone.html'].includes(f)); // someone's cards (visit.html) stand alone; the last three fill the window and have a way back of their own
+const WEB = path.join(import.meta.dirname, '../web'), read = f => fs.readFileSync(path.join(WEB, f.replace(/^most-expensive-[\w-]+/, 'dearest')), 'utf8'), pages = [...fs.readdirSync(WEB).filter(f => f.endsWith('.html') && !['404.html', 'visit.html', 'cross.html', 'match.html', 'faceone.html', 'compare.html', 'dearest.html'].includes(f)), ...DEAREST]; // compare.html only sends on, dearest.html is made into five; // someone's cards (visit.html) stand alone; the last three fill the window and have a way back of their own
 
 test('every page has the bar in its HTML, and the build knows where each belongs', () => {
   for (const f of pages) { const t = read(f); assert.equal(t.split('{{{bar}}}').length, 2, f); assert.match(t, /<link rel="stylesheet" href="web\/places\.css">/, f); assert.match(t, /src="web\/places\.js"/, f); assert.ok(f in PLACE || ['about.html', 'privacy.html'].includes(f), `${f}: which of the five is lit?`); }
@@ -19,7 +20,7 @@ test('the bar: five places in the same order, one of them lit, links that work w
 });
 test('the way back is on every page behind the first two, and leads to the one it belongs to', () => {
   const to = f => bar(f).match(/<a class="goback" href="([^"]+)"/)?.[1]; assert.equal(to('index.html'), undefined); 
-  for (const f of ['plan.html', 'case.html', 'wall.html', 'want.html', 'trade.html', 'collection.html']) assert.equal(to(f), 'collection', f); for (const f of ['games.html', 'sets.html', 'foils.html', 'compare.html', 'about.html', 'privacy.html']) assert.equal(to(f), './', f);
+  for (const f of ['plan.html', 'case.html', 'wall.html', 'want.html', 'trade.html', 'collection.html']) assert.equal(to(f), 'collection', f); for (const f of ['games.html', 'sets.html', 'foils.html', 'most-expensive-master-sets.html', 'about.html', 'privacy.html']) assert.equal(to(f), './', f);
   assert.match(bar('about.html'), /class="goback".*<\/a><script>.*history\.back\(\)/); assert.doesNotMatch(bar('collection.html') + bar('index.html'), /history\.back/);
   assert.match(bar('collection.html'), /class="goback"[^>]* data-shut/); assert.doesNotMatch(bar('case.html'), /data-shut/);
 });

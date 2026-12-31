@@ -39,8 +39,14 @@ export async function loadProducts({ feed, dir, log = console.log }) {
   }
   if (fetched || news) save(file, cache);
   log(`product lists: ${fetched} fetched, ${failed} failed`);
+  // TCGplayer moves a product to another set now and then. The set it left isn't marked as changed, so its list here still has it: it belongs where it has a price today.
+  const homes = new Map();
+  for (const { groupId } of sets) {
+    const sold = new Set((feed.cache.groups[`3/${groupId}`]?.rows ?? []).filter(r => r.length < 6).map(r => r[0]));
+    for (const { id } of cache[groupId]?.products ?? []) if (!homes.has(id) || sold.has(id) && !homes.get(id).sold) { if (homes.has(id)) log(`moved to another set: ${id}`); homes.set(id, { groupId, sold: sold.has(id) }); }
+  }
   return sets.filter(s => cache[s.groupId]).map(s => ({
-    id: s.groupId, name: s.name, code: s.abbreviation, date: (s.undated ?? s.publishedOn).slice(0, 10), ...(s.undated && { undated: true }), products: cache[s.groupId].products,
+    id: s.groupId, name: s.name, code: s.abbreviation, date: (s.undated ?? s.publishedOn).slice(0, 10), ...(s.undated && { undated: true }), products: cache[s.groupId].products.filter(p => homes.get(p.id).groupId === s.groupId),
   }));
 }
 

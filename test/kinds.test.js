@@ -32,5 +32,5 @@ test('where the foil tells it’s drawn, on TCGdex’s scan, and a stamp goes on
 });
 test('title, description, address, the ways to it', () => {
   const all = pages({ overviews: { kinds: kindsPage({ kinds: TAGS.map(t => kind(t.slug)), hand }) } }), html = all['kinds.html'], title = html.match(/<title>([^<]+)/)[1], about = html.match(/name="description" content="([^"]+)/)[1]; assert.match(title, /^Pokémon card rarities and kinds/); assert.ok(title.length <= 75, title); assert.ok(about.length > 80 && about.length <= 165, about); assert.match(html, /rel="canonical" href="https:\/\/[^/]+\/kinds"/); assert.doesNotMatch(pages()['kinds.html'], /\{\{/);
-  assert.match(all['404.html'], /\|kinds\|/); assert.match(read('web/app/browse.js'), /href="kinds">Up close</); assert.match(read('web/app/data.js'), /`kinds#\$\{b\.slug\}`, 'All kinds of card'/);
+  assert.match(all['404.html'], /\|kinds\|/); assert.match(read('web/app/browse.js'), /'Up close', 'kinds'\)/); assert.match(read('web/app/data.js'), /`kinds#\$\{b\.slug\}`, 'All kinds of card'/);
 });

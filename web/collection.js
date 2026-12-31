@@ -14,6 +14,7 @@ import { addMade, made } from './made.js';
 import { besides, copies, copiesOf, forget, putCopies, remember, spares, watch as watchCopies, worthOf as valueOf, tidy } from './copies.js';
 import { badge as waits } from './pending.js';
 import { bar, tile as toTick } from './buy.js';
+import { cameFrom } from './shops.js';
 import { join, line as shelfLine, stand as onShelf } from './stand.js';
 
 // The page is one screen of tiles (bento.js), and it's told here what's in them: part('value', …).
@@ -86,7 +87,7 @@ async function wishes(ids) {
   for (const id of ticked) if (!ids.includes(id)) ticked.delete(id);
   const first = await get(w.best.slice(0, 12)); if (mine !== asked) return; part('wishes', { n: ids.length, usd: usd(w.value), imgs: first.slice(0, 12).map(pictureOf).filter(Boolean) });
   const box = $('#want'), put = l => box.insertAdjacentHTML('beforeend', l.map(c => toTick(c, pictureOf(c), ticked.has(c.id))).join('')); box.innerHTML = ''; put(first);
-  const cost = new Map(w.best.map(b => [b.id, b])), draw = () => { cart ??= bar(document.body, { ids: JSON.parse($('#own').textContent || '{}') }); cart.set([...ticked].map(id => ({ id, d: got.get(id)?.d, price: got.get(id)?.price ?? cost.get(id)?.price ?? null })), [...got.keys()]); }; if (ticked.size || cart) draw();
+  const cost = new Map(w.best.map(b => [b.id, b])), draw = () => { cart ??= bar(document.body, { ids: JSON.parse($('#own').textContent || '{}'), from: cameFrom('wish=all') }); cart.set([...ticked].map(id => ({ id, d: got.get(id)?.d, price: got.get(id)?.price ?? cost.get(id)?.price ?? null })), [...got.keys()]); }; if (ticked.size || cart) draw();
   box.onclick = e => { const t = e.target.closest('.buy-tile'); if (!t) return; const id = t.dataset.id; if (!ticked.delete(id)) ticked.add(id); t.setAttribute('aria-pressed', ticked.has(id)); draw(); };
   more?.disconnect(); let at = 12, busy = false; const end = $('#wantmore'); if (w.best.length <= at) return;
   more = new IntersectionObserver(async l => { if (busy || !l.some(e => e.isIntersecting)) return; busy = true; const mark = more; try { const next = await get(w.best.slice(at, at + STEP)); if (mine !== asked) return; put(next); at += STEP; } catch (e) { console.warn(e); } busy = false; mark.unobserve(end); if (at < w.best.length) setTimeout(() => mine === asked && mark.observe(end), 50); }, { rootMargin: '900px' }); more.observe(end);

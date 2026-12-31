@@ -11,7 +11,7 @@ function open(f, { host = 'collectedex.com', referrer = '', agent = 'Mozilla/5.0
 }
 test('every page counts itself once, by its address and nothing after it', () => {
   for (const f of Object.keys(all).filter(f => !/^(index|404)\.html$/.test(f) && code(f))) { const { sent } = open(f); assert.equal(sent.length, 1, f); assert.equal(sent[0].searchParams.get('p'), '/' + f.replace('.html', '')); assert.ok(!/abc|xyz/.test(sent[0].href), 'what a link carries stays here'); }
-  for (const f of ['collection.html', 'about.html', 'privacy.html', 'want.html', 'trade.html', 'plan.html', 'compare.html']) assert.ok(code(f), f);
+  for (const f of ['collection.html', 'about.html', 'privacy.html', 'want.html', 'trade.html', 'plan.html', 'most-expensive-master-sets.html']) assert.ok(code(f), f);
 });
 test('the front page waits for engine.js, which knows the binder', () => { const { sent, visit } = open('index.html'); assert.equal(sent.length, 0); visit('/set/151'); visit('/collection-as-binder'); assert.deepEqual(sent.map(u => [u.searchParams.get('p'), u.searchParams.get('t')]), [['/set/151', 'A page'], ['/collection-as-binder', 'A collection as a binder']]); });
 test('nothing is sent from home or by a test', () => { for (const o of [{ host: '127.0.0.1' }, { host: '10.0.0.5' }, { host: 'localhost' }, { webdriver: true }, { agent: 'Mozilla/5.0 HeadlessChrome/142' }]) assert.equal(open('about.html', o).sent.length, 0); });

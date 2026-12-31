@@ -38,7 +38,7 @@ test('the page has every set once, as a link to its binder under the heading of 
   assert.match(html, /<title>Every Pokémon card set by year · /); assert.match(html, /name="description" content="9 English Pokémon card sets from 2004 to today/); assert.match(html, /og:description" content="9 English Pokémon card sets/); assert.match(html, /rel="canonical" href="https:\/\/[^/]+\/sets"/);
 });
 test('the ways to it: the front page’s sets, About, and an address in capitals', () => {
-  const all = pages(); assert.match(all['about.html'], /<a href="sets">/); assert.match(fs.readFileSync(new URL('../web/app/browse.js', import.meta.url), 'utf8'), /<a class="versus" href="sets">By year<\/a>/); assert.match(all['404.html'], /\|sets\|/); assert.match(all['sets.html'], /<h1 class="foil">All sets<\/h1>/);
+  const all = pages(); assert.match(all['about.html'], /<a href="sets">/); assert.match(fs.readFileSync(new URL('../web/app/browse.js', import.meta.url), 'utf8'), /'By year', 'sets'\)/); assert.match(all['404.html'], /\|sets\|/); assert.match(all['sets.html'], /<h1 class="foil">All sets<\/h1>/);
 });
 test('the more years, the wider the window has to be for strips side by side', () => { assert.equal(railFrom(29), 1039); assert.ok(railFrom(41) > 1200 && railFrom(41) < 1300); assert.match(pages({ years: yearsPage({ sets: some(), eras }) })['sets.html'], new RegExp(`years-rail\\.css" media="\\(max-width:${railFrom(3)}px\\)`)); });
 

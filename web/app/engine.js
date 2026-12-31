@@ -4,7 +4,7 @@ import { lazy } from '../get.js';
 import { layout } from '../calc.js';
 import { have, wish as wants } from '../pages.js';
 import { nowOf } from '../moved.js';
-import { CONDITIONS, rel, shops as shopsOf } from '../shops.js';
+import { cameFrom, CONDITIONS, rel, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
 import { $, $$, app, calm, clamp, copyText, count, dlg, esc, flicked, icon, limit, mix, offerTour, ownSwipe, phone, picture, S, signs, slim, spring, store, tell, usd, total } from './base.js';
 import { binderOf, byDate, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, narrow, oldest, owned, pin, pinned, pinsAgain, setPrizes, shelfLook, shelve, shelved, slotPages, sparesIn, sparesOf, symbolOf, tagOn, titleOf, worth } from './data.js';
@@ -272,7 +272,7 @@ function named(b) {
   visit(b ? b.ids ? '/collection-as-binder' : `/${pathOf(b.key)}` : '/');
 }
 // Tells the visit counter which binder was opened, if there is a counter (site/settings.json, build/build.js).
-const visit = path => window.visit?.(path);
+let toldOf; const visit = path => { if (path !== toldOf) window.visit?.(toldOf = path); }; // drawn twice, told once
 async function redraw(change) {
   if (S.busy) { soon(() => S.view === 'binder' && redraw(change)); return; }
   if (turning && !landNow()) return;
@@ -497,7 +497,7 @@ export async function goHome(popped) {
 // ── the opened card ──
 // site/settings.json has the partner numbers and where to write to, once there are any.
 const own = JSON.parse(document.getElementById('settings')?.textContent || '{}');
-export const shops = c => shopsOf(c, { cond: S.cond, ids: own, usd: v => v == null ? '' : usd(v) });
+export const shops = c => shopsOf(c, { cond: S.cond, ids: own, from: cameFrom(S.view === 'binder' ? S.b?.key : ''), usd: v => v == null ? '' : usd(v) });
 // Under the shop links: which copies they look for, that some of them pay the site, and where to report a mistake.
 const report = c => { const about = `${c.name}${c.no ? ` ${c.nr ?? c.no}` : ''}, ${c.set}${c.variant ? `, ${c.variant}` : ''}`; return own.repo ? `https://github.com/${own.repo}/issues/new?template=card.yml&title=${encodeURIComponent(about)}&card=${encodeURIComponent(`${about} (${c.id})`)}` : own.email ? `mailto:${own.email}?subject=${encodeURIComponent(about)}` : ''; };
 const PAID = 'We may earn a commission when you buy through our links.', pays = c => shops(c).some(s => s.paid);

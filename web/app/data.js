@@ -89,7 +89,7 @@ export function setPrizes(on) { S.prizes = on; store.set('prizes', on); for (con
 // The binder an address stands for, or null. Its cards may not be there yet.
 export function binderOf(key) {
   if (known.has(key)) return known.get(key);
-  const [what, slug] = key.split('='), common = x => ({ slug, name: x.name, ...figures(x), figures: x });
+  const [what, slug] = key.split('='), common = x => ({ slug, name: x.name, rank: x.rank, ...figures(x), figures: x });
   if (what === 'p') { const x = index.pokemon.find(p => p.slug === slug); return x ? make(key, { type: 'Pokémon', ...common(x), ...span(x), src: x.img, gen: x.gen, by: x.by, face: x.face, line: x.line, file: `data/lines/${x.line}.json` }) : null; }
   if (what === 'set') { const x = index.sets.find(s => s.slug === slug) ?? index.sets.find(s => s.was?.includes(slug)); if (x && x.slug !== slug) return binderOf(`set=${x.slug}`); return x ? make(key, { soon: x.soon, type: x.mixed ? 'Collection' : 'Set', ...common(x), src: x.cover[0], logo: x.logo, symbol: x.symbol, first: Math.floor(x.d / 100), last: Math.floor((x.mixed ? x.last : x.d) / 100), byNumber: !x.mixed, nums: x.nums, file: `data/sets/${slug}.json` }) : null; }
   // One kind of card in one set (build/pairs.js): that set's own file, and of its cards only these. Which ones are pages of their own only the pages know; the app opens any.

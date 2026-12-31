@@ -11,8 +11,8 @@ export const ones = cards => { const m = new Map(); for (const c of cards) m.has
 // A picture's address as the pages carry it: most are TCGdex's, and those begin alike (full() in web/crop.js puts the beginning back).
 const HOME = 'https://assets.tcgdex.net/en/'; export const short = src => src.startsWith(HOME) ? src.slice(HOME.length) : src;
 
-// The pages that are here. What stands in them comes in as { trainers: { html, count, … }, … }: {{{trainers.html}}} is as it is, {{trainers.count}} a number. Without lists (a build without the internet, tests) the places are empty.
-const here = f => fs.existsSync(path.join(WEB, f)), read = f => fs.readFileSync(path.join(WEB, f), 'utf8');
+// The pages that are here (the five of "The most expensive …" are made from one, build/dearest.js). What stands in them comes in as { trainers: { html, count, … }, … }: {{{trainers.html}}} is as it is, {{trainers.count}} a number. Without lists (a build without the internet, tests) the places are empty.
+const here = f => fs.existsSync(path.join(WEB, f.replace(/^most-expensive-[\w-]+/, 'dearest'))), read = f => fs.readFileSync(path.join(WEB, f), 'utf8');
 export const FILES = ['trainers.html', 'artists.html', 'kinds.html', 'symbols.html', 'most-cards.html'].filter(here);
 export const slotsOf = overviews => Object.fromEntries(FILES.flatMap(f => [...read(f).matchAll(/\{\{\{?([\w-]+)\.(\w+)\}\}\}?/g)].map(([slot, page, what]) => [slot, () => overviews[page]?.[what] ?? (what === 'count' ? 'All' : '')])));
 
@@ -23,5 +23,5 @@ export function withWays(words, ways = {}) {
     front: () => { const w = words.front(), l = PAGES.filter(([p]) => p !== 'sets' && p !== 'foils' && here(`${p}.html`)); return { ...w, html: w.html.replace('</article>', () => `<p class="ways">${l.map(([p, , t]) => link(p, t)).join(' ')}</p></article>`) }; } };
 }
 // The pages there are, for the line at the end of each that leads to the others. One that isn't in web/ yet isn't named.
-const PAGES = [['sets', 'Sets by year'], ['symbols', 'Set symbols', 'All set symbols'], ['artists', 'Artists', 'All card artists'], ['trainers', 'Trainers', 'All Trainer cards'], ['kinds', 'Kinds of card', 'All kinds of card'], ['most-cards', 'Most cards', 'The Pokémon with the most cards'], ['foils', 'Foils']];
+const PAGES = [['sets', 'Sets by year'], ['symbols', 'Set symbols', 'All set symbols'], ['artists', 'Artists', 'All card artists'], ['trainers', 'Trainers', 'All Trainer cards'], ['kinds', 'Kinds of card', 'All kinds of card'], ['most-cards', 'Most cards', 'The Pokémon with the most cards'], ['most-expensive-master-sets', 'Most expensive', 'The most expensive Pokémon master sets'], ['foils', 'Foils']];
 export const others = (own, there = here) => `<nav class="ways" aria-label="More lists">${PAGES.filter(([p]) => p !== own && there(`${p}.html`)).map(([p, t]) => `<a href="${p}">${t}</a>`).join('')}</nav>`;

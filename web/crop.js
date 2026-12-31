@@ -3,7 +3,8 @@ import { lazy } from './get.js';
 import { lineSpeed } from './late.js';
 import { address, large, marked } from './pictures.js';
 
-const HOME = 'https://assets.tcgdex.net/en/'; export const full = s => s.includes('://') ? s : HOME + s; // short() in build/lists.js
+const HOME = 'https://assets.tcgdex.net/en/';
+export const full = s => s.includes('://') ? s : HOME + s; // short() in build/lists.js
 // at: left edge, upper edge and width of the part, in thousandths of the card. A fourth one: of the card turned to the right, its left side up (BREAK, LEGEND)
 const TALL = 825 / 600;
 export const lay = (i, [x, y, w, side]) => { i.style.width = `${1e5 / w / (side ? TALL : 1)}%`; i.style.transform = side ? `translate(${TALL * (100 - x / 10)}%,${-y / 10 / TALL}%) rotate(90deg)` : `translate(${-x / 10}%,${-y / 10}%)`; };
