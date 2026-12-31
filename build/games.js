@@ -17,8 +17,9 @@ export const gamePages = () => games().map(pageOf);
 export const gameOf = f => f.startsWith(FOLDER) ? games().find(g => pageOf(g) === f) : undefined;
 export const saidOf = () => Object.fromEntries(games().map(g => [pageOf(g), [text(g.name), text(g.about)]]));
 export const addresses = () => ['games', ...games().map(g => `${FOLDER}${g.slug}`)];
+export const beta = g => g?.beta ? ' <em class="beta">Beta</em>' : '';
 // The list, with the names and what one does in each. The moving pictures come with web/games/doors.js.
-export const listOf = () => games().map(g => `<li><a href="games/${g.slug}" data-game="${g.slug}"><span class="show" aria-hidden="true"></span><b>${text(g.name)}</b><small>${text(g.say)}</small><i class="done" hidden></i></a></li>`).join('\n   ');
+export const listOf = () => games().map(g => `<li><a href="games/${g.slug}" data-game="${g.slug}"><span class="show" aria-hidden="true"></span><b>${text(g.name)}${beta(g)}</b><small>${text(g.say)}</small><i class="done" hidden></i></a></li>`).join('\n   ');
 
 const makers = async () => Object.assign({}, ...await Promise.all(MAKERS.filter(f => there(`build/${f}`)).map(async f => (await import(`./${f}`)).games)));
 const stored = file => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'site/games', `${file}.json`), 'utf8')).days ?? []; } catch (e) { if (e.code === 'ENOENT') return []; throw e; } };

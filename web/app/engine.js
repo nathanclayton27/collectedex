@@ -380,7 +380,7 @@ export async function setPanel(panel, popped) {
   try { it.mod ??= await it.load(); await it.mod.ready(); } catch (e) { console.error(e); it.mod = null; say('That didn’t load. Please try again.'); return; } finally { coming = false; }
   if (S.view !== 'binder' || S.b !== b || S.mode === 'list' || dlg.open) return;
   if (!popped) history[now ? 'replaceState' : 'pushState']({ ...history.state, ...besides(panel) }, '');
-  await swap(() => { if (panelNow() === panel) return; if (panelNow()) leavePanel(); S.marking = false; document.body.classList.add(it.cls); across = null; it.mod.open({ pages: () => pagesOf(panel === 'paper' && S.b.full ? { cards: S.b.full } : S.b), sides, redraw: () => redraw(() => {}), say, show, close: () => setPanel(null), far: () => look.far(), settled: () => look.settled() }); keepSides(); });
+  await swap(() => { if (panelNow() === panel) return; if (panelNow()) leavePanel(); S.marking = false; document.body.classList.add(it.cls); across = null; it.mod.open({ pages: () => pagesOf(panel === 'paper' && S.b.full ? { cards: S.b.full } : S.b), sides, redraw: () => redraw(() => {}), say, clear, show, close: () => setPanel(null), far: () => look.far(), settled: () => look.settled() }); keepSides(); });
   $(`#${panel} .shut`)?.focus({ preventScroll: true });
 }
 // From a first page without cards to the first ones (tour.js).
@@ -449,7 +449,9 @@ export async function fromAddress() {
   if (q.has('print') && b.cards.length) setTimeout(() => S.view === 'binder' && S.b === b && setPanel('paper'), 60); // from a set's checklist (sheet.html)
   { if (c) setTimeout(() => S.view === 'binder' && S.b === b && !dlg.open && openCard(c.id, home(c.id)), 900); }
 }
-export function say(text, ms = 5000, above = false) { const host = dlg.open ? dlg : document.body; let el = $('#say'); if (!el) { el = document.createElement('p'); el.id = 'say'; } if (el.parentNode !== host) host.append(el); el.classList.toggle('above', above); el.textContent = text; tell(text); clearTimeout(say.t); say.t = setTimeout(() => el.remove(), ms); }
+// Not on the symbols it may be about: over them, wherever they are (in a book's foot, at the bottom of all pages, in what a button opened).
+export function clear(el = $('#say')) { if (!el) return; el.style.bottom = ''; const a = el.getBoundingClientRect(); for (const l of $$('.legend')) { const b = l.getBoundingClientRect(); if (l.inert || !b.height || getComputedStyle(l).visibility === 'hidden' || a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right || b.top - a.height < 20) continue; el.style.bottom = innerHeight - b.top + 10 + 'px'; return; } }
+export function say(text, ms = 5000, above = false) { const host = dlg.open ? dlg : document.body; let el = $('#say'); if (!el) { el = document.createElement('p'); el.id = 'say'; } if (el.parentNode !== host) host.append(el); el.classList.toggle('above', above); el.textContent = text; clear(el); tell(text); clearTimeout(say.t); say.t = setTimeout(() => el.remove(), ms); }
 
 // A slip in an animation must not lock the page: what follows it still happens.
 const safely = p => Promise.resolve(p).catch(e => console.error(e));

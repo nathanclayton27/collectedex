@@ -18,7 +18,7 @@ section{scroll-margin-top:200px;padding:0 max(var(--side),(100vw - 1500px)/2)}.s
 /* the one the address names */
 .strip.here>a{box-shadow:0 0 0 4px var(--gold),0 0 44px 6px #ffd34d73,0 20px 30px -8px #000c;animation:hung 1.9s ease-out,hang 5s ease-in-out 1.9s infinite alternate-reverse}
 @media(scripting:enabled){section>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-@media(max-width:699px){.lines{grid-template-columns:repeat(2,minmax(0,1fr))}.paper{width:min(158px,100%)}}@media(min-width:460px) and (max-width:699px){.lines{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:699px){.lines{grid-template-columns:repeat(2,minmax(0,1fr))}.paper{width:min(158px,100% - 12px)}}@media(min-width:460px) and (max-width:699px){.lines{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1500px){.lines{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}.paper{width:156px}}
 
 /* one taken down */

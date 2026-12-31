@@ -17,7 +17,7 @@ const sharp = src => { const big = wide.matches && large(src); return big && big
 const img = (src, i = 0) => src ? `<img crossorigin="anonymous"${wide.matches && i >= NEAR ? ' loading="lazy"' : ''} src="${esc(src)}"${sharp(src)} alt="" decoding="async" draggable="false">` : '<span class="noimg"></span>';
 const counted = list => { const c = list.filter(x => x.card).length, b = list.length - c, s = (n, w) => n ? `${n} ${w}${n > 1 ? 's' : ''}` : ''; return [s(b, 'binder'), s(c, 'card')].filter(Boolean).join(' and '); };
 // What's in a binder: "Pokémon · 160 versions".
-const size = (b, n) => { const w = worth({ ...b, now: null }), k = n ?? w.n; return `${esc(b.type)} · ${nf(k)} ${k === 1 ? w.what.replace(/s$/, '') : w.what}`; };
+const size = (b, n) => { const w = worth({ ...b, now: null }), k = n ?? w.n; if (!Number.isFinite(k)) return esc(b.type); return `${esc(b.type)} · ${nf(k)} ${k === 1 ? w.what.replace(/s$/, '') : w.what}`; };
 const price = b => { const w = worth({ ...b, now: null }); return `<em>${total(w.total)}<span>${w.part ?? ''}</span></em>`; };
 const row = (x, i) => { const { b, kind, name, n, card, set, own } = x, r = tally(x); return own ? `<button type="button" class="own${lacks(r)}" data-open="${esc(b.key)}">${img()}<b>${esc(b.name)}</b><small>${esc(b.type)} · ${nf(own)} card${own === 1 ? '' : 's'}</small>${b.slots ? yours(x, r) : ''}</button>`
   : card ? `<button type="button" class="one" data-open="${esc(b.key)}" data-in="${esc(set.slug)}" data-no="${esc(card.no)}">${img()}<b>${signs(name)}</b><small>${esc(set.name)}${card.no ? ` <span>· ${esc(card.no)}</span>` : ''}</small>${yours(x)}</button>`

@@ -4,7 +4,7 @@ import { lazy } from './get.js';
 import { copies, spares } from './copies.js';
 import { made } from './made.js';
 import { getJson, have, read, wish } from './pages.js';
-import { address, large } from './pictures.js';
+import { large, pictureOf } from './pictures.js';
 import { line } from './stand.js';
 
 const KEY = 'binder-hand', nf = n => n.toLocaleString('en-US');
@@ -31,7 +31,7 @@ export function worth() {
   const ids = have.list(), wants = wish.list(), of = sign(ids, wants); if (asked && asking === of) return asked; asking = of;
   return asked = (async () => {
     const [{ collect }, all, { sets, eras }] = await Promise.all([lazy(() => import('./tally.js')), getJson('data/all.json'), getJson('data/shelves.json')]), sum = ids => collect({ all, sets, eras, pokemon: [], ids, prizes: true }), mine = sum(ids), wished = sum(wants), files = new Map(), pics = async (l, n) => {
-      const out = []; for (const b of l.slice(0, 8)) { if (out.length === n) break; if (!b.set) continue; if (!files.has(b.set)) files.set(b.set, getJson(`data/sets/${b.set}.json`)); const img = (await files.get(b.set)).cards.find(c => c.id === b.id)?.img; if (img && !out.includes(address(img))) out.push(address(img)); } return out; };
+      const out = []; for (const b of l.slice(0, 8)) { if (out.length === n) break; if (!b.set) continue; if (!files.has(b.set)) files.set(b.set, getJson(`data/sets/${b.set}.json`)); const img = (await files.get(b.set)).cards.find(c => c.id === b.id), src = pictureOf(img); if (src && !out.includes(src)) out.push(src); } return out; };
     const r = { of, on: today(), usd: usd(mine.value), wished: wants.length ? usd(wished.value) : '', best: await pics(mine.best, 2), wants: await pics(wished.best, 2), sets: mine.sets.map(s => ({ key: s.key, name: s.name, have: s.have })) };
     try { localStorage.setItem(KEY, JSON.stringify(r)); } catch {} return r;
   })().catch(e => { asked = null; throw e; });

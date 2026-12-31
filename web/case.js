@@ -22,12 +22,12 @@ async function start({ first } = {}) {
   show.set(list, first === null ? Math.floor(list.length / 2) : first); draw(link);
   if (hash === '#choose') choose(); else pick?.shut();
 }
-function say(title, text, ...buttons) { empty.hidden = !title; $('h2', empty).textContent = title ?? ''; $('p', empty).textContent = text ?? ''; $('div', empty).replaceChildren(...buttons); }
+function say(title, text, ...buttons) { empty.hidden = !title; $('h2', empty).textContent = title ?? ''; $('p', empty).textContent = text ?? ''; $('p', empty).hidden = !text; $('div', empty).replaceChildren(...buttons); }
 const way = (text, href, plain) => Object.assign(document.createElement('a'), { className: plain ? 'big plain' : 'big', href, textContent: text });
 function draw(link) {
   if (mode !== 'own') { if (!list.length) say('This link is broken', 'Part of it is missing. Ask for it again.'); else say(); $('.told').textContent = link?.cut ? 'The end of this link is missing, so some cards aren’t here.' : ''; $('#podium').classList.toggle('cut', !!link?.cut); return; }
   $('#podium').classList.remove('cut'); const any = have.list().length, n = list.length; root.classList.toggle('filled', n > 0); $('#choose').hidden = !n && !any; $('#send').hidden = !n; $('#many').innerHTML = `In the case: <b>${n} of ${MOST}</b>`; $('#acts').hidden = !n;
-  if (n) say(); else if (any) say('An empty stage', 'Pick up to seven of your cards.', Object.assign(document.createElement('button'), { type: 'button', className: 'big', textContent: 'Choose cards', onclick: () => ask('#choose') })); else say('An empty stage', 'The case shows cards you have. Mark a few as yours first.', way('Add cards by number', 'collection#numbers'), way('Find your first binder', './', true));
+  if (n) say(); else if (any) say('An empty stage', '', Object.assign(document.createElement('button'), { type: 'button', className: 'big', textContent: 'Choose cards', onclick: () => ask('#choose') })); else say('An empty stage', 'The case shows cards you have. Mark a few as yours first.', way('Add cards by number', 'collection#numbers'), way('Find your first binder', './', true));
   tray.innerHTML = Array.from({ length: MOST }, (_, i) => { const x = list[i]; return x ? `<button type="button" class="slot" data-slot="${i}" aria-label="${esc(`${i + 1}: ${spoken(x)}`)}">${x.img ? `<img crossorigin="anonymous" src="${esc(x.img.split('#')[0])}"${x.img.includes('#') ? ` data-v="${esc(x.img)}"` : ''} alt="" draggable="false">` : `<b>${esc(x.name)}</b>`}</button>` : `<button type="button" class="slot free" data-free aria-label="Choose card ${i + 1}"></button>`; }).join('');
   for (const i of $$('img[data-v]', tray)) picture(i.dataset.v).then(p => { if (p && i.isConnected) i.src = p.src; });
   $('#url').value = address(); mark();

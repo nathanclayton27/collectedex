@@ -2,7 +2,7 @@
 // Nothing leaves the device, and nothing is added before someone presses "Add them". Every answer can be taken back.
 import { getJson } from './pages.js';
 import { style } from './get.js';
-import { address, marked } from './pictures.js';
+import { address, pictureOf } from './pictures.js';
 import { matchList, saidOf } from './importer.js';
 import { byNumber, catalogOf, groupsOf, nameOf, severalOf, typoOf } from './importguess.js';
 
@@ -11,7 +11,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)'), esc = s => String(s 
 const BACK = 'cubic-bezier(.2,.9,.3,1.25)', play = (el, frames, o) => el?.animate(frames, { fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)', ...o, ...(calm.matches && { duration: 0, delay: 0 }) });
 const ON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 const FEW = 8, SETS_AHEAD = 12; // FEW: so many questions about single cards at most, SETS_AHEAD: so many sets are looked up before the first question
-const pictureOf = c => c.img ? marked(address(c.img), c.st) : '', shown = (src, alt = '') => src ? `<img crossorigin="anonymous" src="${esc(src)}" alt="${esc(alt)}" decoding="async">` : '<i class="ak-none"></i>';
+const shown = (src, alt = '') => src ? `<img crossorigin="anonymous" src="${esc(src)}" alt="${esc(alt)}" decoding="async">` : '<i class="ak-none"></i>';
 const bracketed = s => (String(s ?? '').match(/[([][^)\]]*[)\]]/g) ?? []).join(' '), wordsIn = r => [r.name, r.no, r.set || r.code].filter(Boolean).join(', ');
 const yesTo = n => n === 1 ? 'Yes' : n === 2 ? 'Yes, both' : `Yes, all ${nf(n)}`, out = n => n === 1 ? 'Leave it out' : 'Leave them out';
 

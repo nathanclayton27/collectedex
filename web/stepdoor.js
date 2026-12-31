@@ -3,7 +3,7 @@
 import { lazy } from './get.js';
 import { $, app, calm, esc, find, limit, S, store } from './app/base.js';
 import { say } from './app/engine.js';
-import { address } from './pictures.js';
+import { pictureOf } from './pictures.js';
 import { getJson, have, wish } from './pages.js';
 import { cardOf, fromHash, OWN, filled } from './stepday.js';
 
@@ -35,7 +35,7 @@ async function later(view) {
   await limit(1200); if (!view.isConnected) return; await new Promise(r => (window.requestIdleCallback ?? setTimeout)(() => r(), { timeout: 2500 }));
   try { show((await today()).card); } catch (e) { console.warn(e); }
 }
-export async function show(c) { const b = door(), i = b && c && !$('img', b) && await find(address(c.img)); if (!i || !b.isConnected || $('img', b)) return; const m = new Image(); m.crossOrigin = 'anonymous'; m.alt = ''; m.src = i.src; b.firstChild.append(m); b.setAttribute('aria-label', `Card of the day: ${c.name.replace(/ [A-Z]{0,5}\d+[a-z]?$/, '')}`); if (!calm.matches) m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); }
+export async function show(c) { const b = door(), i = b && c && !$('img', b) && await find(pictureOf(c)); if (!i || !b.isConnected || $('img', b)) return; const m = new Image(); m.crossOrigin = 'anonymous'; m.alt = ''; m.src = i.src; b.firstChild.append(m); b.setAttribute('aria-label', `Card of the day: ${c.name.replace(/ [A-Z]{0,5}\d+[a-z]?$/, '')}`); if (!calm.matches) m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); }
 
 // Somebody presses it, or goes back or forward to it.
 async function press(b) {

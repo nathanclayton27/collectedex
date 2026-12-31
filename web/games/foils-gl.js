@@ -16,7 +16,12 @@ const FRAGMENT = `#define LOUD
     #ifdef BLANK
     vec4 t = vec4(vec3(.74), 1.); float m = 1.;
     #else
-    vec4 t = texture2D(map, vUv); float m = foilAt(q);
+    #ifdef DARK
+    vec4 t = texture2D(map, vUv);
+    #else
+    vec2 b = step(size.x, 600.) / size, r = vec2(.125, .375); vec4 t = .25 * (texture2D(map, vUv + b * r, -1.) + texture2D(map, vUv - b * r, -1.) + texture2D(map, vUv + b * r.yx * vec2(1., -1.), -1.) + texture2D(map, vUv - b * r.yx * vec2(1., -1.), -1.)); // four looks at the finer picture: one alone takes the coarser, and the print of a small card is blurred
+    #endif
+    float m = foilAt(q);
     #endif
     vec3 c = gloss(inked(t, foiled(t.rgb, p, size, at, m)), p, size, at);
     #ifdef BLANK

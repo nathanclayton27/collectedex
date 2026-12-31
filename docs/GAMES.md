@@ -10,7 +10,7 @@
 | `web/games.html`, `web/games.js`, `web/games/doors.js` | The list and its moving pictures. Their cards are in `site/games/doors.json`. |
 | `web/games/page.html`, `web/games/frame.js` | The page around a game: X, name, "Earlier days", "How it works", result, Share, record. |
 | `web/games/record.js` | What's saved: one entry in the browser, `binder-games`. |
-| `web/games/<file>.js` and `.css` | The game itself: `cent` is "Not a cent over", `pockets` is "Nine pockets" ([GAMES-POCKETS.md](GAMES-POCKETS.md)), `lights` is "Lights off", `hop` is "From card to card". |
+| `web/games/<file>.js` and `.css` | The game itself: `cent` is "Not a cent over", `pockets` is "Nine pockets" ([GAMES-POCKETS.md](GAMES-POCKETS.md)), `foils` is "Mixed-up foils", `lights` is "Lights off", `hop` is "From card to card". |
 | `site/games/<file>.json` | Its days: `{ "days": [ … ] }`, one entry a day, the first one for November 24, 2026. |
 | `build/games.js`, `build/games-*.js` | Puts the days into files of one week each, with the cards they need. |
 
@@ -40,6 +40,19 @@ Prices change every morning, but a day has to be the same for everyone and stay 
 So when the site has stood still for less than 12 days, nobody notices. After that, days from before come again until it's updated.
 
 New cards for more weeks: `node build/games-cent-plan.js 80 dist`. Weeks that are settled in the project keep their cards.
+
+## "Mixed-up foils"
+
+A beta: `beta` in `web/games/list.js` puts the mark beside its name. The foils of six cards lie on the wrong ones. Four checks, and each one only says how many are right. It draws with the site's own foil (`web/games/foils-gl.js`): any card's foil on any other card. The puzzles are made ahead by programs outside the project and only hold ids, so names and pictures are always today's.
+
+`site/games/foils.json`, one entry a day:
+
+- `cards`: six ids, `foils`: the foil of each (`key` in `site/foilrooms.json`), all different
+- `at`: which card's foil lies on each of them at the start (never its own)
+- `sure`: the one that's plain to see, exactly one a day, and `why`: `ball` or `balls` (one large ball, or many small ones, on the only card with today's gray border) or `circle` (a type sign in a circle that only one card has as its type). Never the same kind two days running
+- `face`: some scans already show their own foil. There the picture of the same card without foil is taken; 0 for all others
+
+No two foils of a day come from the same family (cosmos and starlight, two ball patterns, …), and on every one of the six cards any two of them differ by at least 16 gray levels when each piece of one is laid on the piece of the other it's most like. The same foil on two cards of its own differs by up to 9.
 
 ## "Lights off"
 

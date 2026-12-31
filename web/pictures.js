@@ -1,5 +1,6 @@
 // Card pictures come from TCGdex, pokemontcg.io and Scrydex. TCGdex addresses are kept without the size on the end.
 import { GALLERY, NONE, SETS } from './second.js';
+import { lazy } from './get.js';
 import { alarm, LATE, lateAfter } from './late.js';
 
 // The same picture at Scrydex, for when TCGdex is slow or away. Both addresses of a pair know each other.
@@ -29,13 +30,20 @@ function pair(src, size, theirs, swap) {
 }
 // As TCGdex has it; the build asks whether it's there.
 export const own = src => bare(src) ? `${src}/low.webp` : src;
-export const address = src => bare(src) ? pair(src, 'low', 'small', false) : src;
+export const address = src => src?.includes('#v=') ? kept(address, src) : bare(src) ? pair(src, 'low', 'small', false) : src;
+const kept = (to, src) => { const at = src.indexOf('#v='); return marked(to(src.slice(0, at)), src.slice(at + 3)); }; // another size of a picture that has its marks already (below)
 
 // With what this version has on it and the scan doesn't (stamps.js). It's behind the #, so the host is asked for the plain scan.
 export function marked(url, st) {
-  if (!url || !st) return url; const all = u => `${u}#v=${st}`, twin = twins.get(url);
+  if (!url || !st || url.includes('#v=')) return url; const all = u => `${u}#v=${st}`, twin = twins.get(url);
   if (twin) { twins.set(all(url), all(twin)); twins.set(all(twin), all(url)); } return all(url);
 }
+
+// A card's small picture, as this version looks.
+export const pictureOf = c => marked(address(c?.img), c?.st) || '';
+// Such an address in an <img> shows the plain scan, and then what's on it is drawn, on every page.
+export const dress = i => { if (i.src.includes('#v=')) lazy(() => import('./stamps.js')).then(m => m.dress(i)).catch(() => {}); };
+globalThis.document?.addEventListener?.('load', e => { if (e.target.tagName === 'IMG') dress(e.target); }, true);
 
 // What has to be drawn on the large picture of a version: a reverse holo's small print (foil.js: ink) and its stamps
 export const inked = (st, area) => [area?.ink && `print,${area.ink}`, st].filter(Boolean).join(';');
@@ -44,7 +52,7 @@ export const inked = (st, area) => [area?.ink && `print,${area.ink}`, st].filter
 const LACKING = /^https:\/\/images\.pokemontcg\.io\/xyp\/(XY39|XY46|XY68)\.png$/;
 
 export function large(src) {
-  if (!src) return src;
+  if (!src) return src; if (src.includes('#v=')) return kept(large, src);
   if (src.startsWith(TCGDEX)) return bare(src) ? pair(src, 'high', 'large') : src.replace(/\/low\.webp$/, '/high.webp');
   if (src.startsWith('https://images.scrydex.com/')) return src.replace(/\/small$/, '/large');
   const lacking = src.match(LACKING);

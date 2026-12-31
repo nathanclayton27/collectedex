@@ -39,6 +39,11 @@ const SHOW = {
       await pause(el, 2600); cards.forEach((c, i) => play(c, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-30%)' }], { duration: 300, delay: i * 50, fill: 'forwards' }).finished.then(a => { c.style.opacity = 0; a.cancel(); }, () => {})); await pause(el, 700); set(0); await pause(el, 700);
     }
   },
+  // Sheets of foil that change places
+  async 'mixed-up-foils'(el, list) {
+    el.innerHTML = '<div class="three"></div>'; const box = el.firstChild; box.append(...await all(list)); const film = [0, 1, 2].map(k => { const f = document.createElement('span'); f.className = `film f${k}`; f.at = k; box.append(f); return f; }), put = f => `translateX(${f.at * 112}%)`; film.forEach(f => { f.style.transform = put(f); }); if (calm.matches) return;
+    for (let n = 0; ; n++) { await pause(el, 1700); const [a, b] = [[0, 1], [1, 2], [0, 2]][n % 3].map(k => film.find(f => f.at === k)), from = [put(a), put(b)]; [a.at, b.at] = [b.at, a.at]; [a, b].forEach((f, i) => { const up = i ? 1 : -1, mid = `translateX(${(a.at + b.at) / 2 * 112}%) translateY(${up * 34}%) translateZ(${70 - i * 30}px) rotateZ(${up * -9}deg)`; f.style.transform = put(f); play(f, [{ transform: from[i] }, { transform: mid }, { transform: put(f) }], { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'none' }); }); await pause(el, 900); }
+  },
   // A row of cards that grows, and what each two of them share
   async 'from-card-to-card'(el, list) {
     el.innerHTML = '<div class="chain"><div></div></div>'; const box = el.querySelector('.chain>div'), cards = await all(list), ties = ['p', 's', 'a', 'p'].map(k => { const t = document.createElement('i'); t.innerHTML = SIGN[k]; return t; }); cards.forEach((c, i) => box.append(...i ? [ties[i - 1], c] : [c])); const at = k => { box.style.transform = `translateX(calc(var(--step)*${-k}))`; }; if (calm.matches) return; cards.forEach(c => { c.style.opacity = 0; }); ties.forEach(t => { t.style.opacity = 0; });

@@ -1,12 +1,11 @@
 // Profile: one screen of tiles, and each of them opens into a page of its own. The pages are made of the sections that are there anyway (collection.html): which of them show is said by data-room on <html> (bento.css).
 // Every page has an address (#shelf, #settings …), so Back, a reload and a link work. collection.js tells what's in the tiles: part('value', …).
 import { lazy } from './get.js';
-import { large } from './pictures.js';
+import { dress, large } from './pictures.js';
 import { badge } from './pending.js';
 import { bring } from './keepplace.js';
 const html = document.documentElement, $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], phone = matchMedia('(max-width:559px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
 const NAMES = { worth: 'What they’re worth', numbers: 'Add cards', near: 'Closest to complete', shelf: 'Shelf', wished: 'Wish list', spare: 'Trades', show: 'Show them off', settings: 'Settings', share: 'Share', bring: 'From another app', safe: 'Back up' };
-import { address } from './pictures.js';
 const above = r => ({ bring: 'settings', safe: 'settings', share: 'show' })[r] ?? 'home', roomOf = globalThis.roomOf, board = $('#bento'), bar = $('#inroom'), whole = document.title;
 const tile = k => $(`[data-k="${k}"]`, board), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), nf = n => n.toLocaleString('en-US'), some = (n, one, more = one + 's') => `${nf(n)} ${n === 1 ? one : more}`;
 badge($('b', tile('spare'))); // how many trades are pending
@@ -51,7 +50,7 @@ const text = (k, big, small) => { const t = tile(k); if (big !== undefined) $('b
 const html3 = new Map(), pics = (k, list) => { const key = list.join(); if (html3.get(k) === key) return; html3.set(k, key); const l = list.slice(0, 3), order = l.length > 2 ? [l[1], l[0], l[2]] : l.reverse(), mid = (order.length - 1) / 2; $('.pics', tile(k)).innerHTML = order.map((src, i) => `<img crossorigin="anonymous" src="${esc(sharp(src))}" alt="" style="--m:${i - mid};--r:${(i - mid) * 7}deg;z-index:${src === list[0] ? 3 : 1}">`).join(''); }; // the first one in the middle and on top
 const sharp = src => !phone.matches && devicePixelRatio > 1.2 ? large(src) : src; // a screen with finer dots gets the larger picture
 let art = '', empty = null;
-function paint(src) { if (!src || src === art) return; art = src; const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => { if (art !== src) return; const old = $('.best', tile('worth')); i.className = 'best'; old ? old.replaceWith(i) : tile('worth').prepend(i); if (!calm.matches) i.animate([{ opacity: 0, scale: '1.08' }, { opacity: 1, scale: '1' }], { duration: 700, easing: 'cubic-bezier(.16,.9,.24,1)' }); }; i.src = src; }
+function paint(src) { if (!src || src === art) return; art = src; const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => { if (art !== src) return; const old = $('.best', tile('worth')); i.className = 'best'; old ? old.replaceWith(i) : tile('worth').prepend(i); dress(i); if (!calm.matches) i.animate([{ opacity: 0, scale: '1.08' }, { opacity: 1, scale: '1' }], { duration: 700, easing: 'cubic-bezier(.16,.9,.24,1)' }); }; i.src = src; }
 // The five best ones fanned out on the wide tile, the dearest in the middle. On a phone there's only its picture (paint).
 let held = ''; function deck(list) { const l = list.filter(Boolean), key = l.join(); if (key === held && $('.deck', board).firstChild) return; held = key; const order = [3, 1, 0, 2, 4].map(i => l[i]).filter(Boolean), mid = order.indexOf(l[0]); $('.deck', board).innerHTML = order.map((src, i) => `<img crossorigin="anonymous" loading="lazy" src="${esc(src)}" alt="" style="--i:${i - mid};--d:${Math.abs(i - mid)};z-index:${9 - Math.abs(i - mid)}">`).join(''); }
 const TOLD = { getting: 'Getting your cards…', waiting: 'One question first', saving: 'Saving…', later: 'In your account later', saved: 'Saved to your account', failed: 'Can’t reach your account' };
@@ -72,7 +71,7 @@ const PARTS = {
   },
   nearly({ imgs, missing }) { if (empty) return; tile('near').classList.toggle('missing', missing); pics('near', imgs); },
   failed(why) { text('worth', '<span class="num">–</span>', esc(why)); },
-  best(imgs) { paint(large(imgs[0])); deck(imgs.map(address)); },
+  best(imgs) { paint(large(imgs[0])); deck(imgs); },
   wishes({ n, usd, imgs }) { text('wished', undefined, `${some(n, 'card')}, ${usd}`); pics('wished', imgs); },
   spares({ n, imgs }) { text('spare', undefined, n ? some(n, 'spare') : 'Swap cards with friends'); if (imgs) pics('spare', imgs); },
   // Over the tiles stands who's signed in (web/me.js), and on a phone how it's going. What the browser still remembers of somebody while the account can't be reached counts too.

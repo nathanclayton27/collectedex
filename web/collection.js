@@ -3,7 +3,7 @@ import { lazy } from './get.js';
 import { shortMoney } from './calc.js';
 import { daysOf, getJson, have, lost, putSince, read, SESSION, since as days, store, wish } from './pages.js';
 import { forgets, keep } from './keep.js';
-import { address, marked } from './pictures.js';
+import { address, pictureOf } from './pictures.js';
 import { matchList, readList, textOf } from './importer.js';
 import { packed, pathOf } from './share.js';
 import { collect, totalsOf, since } from './tally.js';
@@ -41,7 +41,7 @@ async function draw() {
   // The total and the line below are for one of each. What's there more than once is said next to it.
   const cost = new Map(now.best.flatMap(b => [[b.id.split('-')[0], b.price], [b.id, b.price]])), more = besides(valueOf(spares(), id => cost.get(id)), usd);
   const t = totalsOf(now), day = new Date(all.asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  $('#sum').innerHTML = `<b>${usd(t.value)}</b>for ${some(t.versions, 'card')}${t.versions > t.cards ? `, ${count(t.cards)} of them different` : ''}${more ? `<small class="more">${more}</small>` : ''}<small>TCGplayer market prices as of ${day}${t.unpriced ? `, ${some(t.unpriced, 'card')} without a price` : ''}</small>`;
+  $('#sum').innerHTML = `<b>${usd(t.value)}</b>for ${some(t.versions, 'card')}${t.versions > t.cards ? `, ${count(t.cards)} of them different` : ''}${more ? `<small class="more">${more}</small>` : ''}<small>TCGplayer market prices as of ${day}${t.unpriced ? `</small><small>${some(t.unpriced, 'card')} without a price` : ''}</small>`;
   const then = since(read('past', []), all.asOf.slice(0, 10), now.best); write('past', then.past);
   if (then.from && Math.abs(then.change) >= .01) $('#sum').insertAdjacentHTML('beforeend', `<small>${then.change > 0 ? 'Up' : 'Down'} ${usd(Math.abs(then.change))} since ${new Date(`${then.from}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small>`);
   doors(now.best.slice(0, 5).map(b => b.id), now.dex[0], now.pokemon.map(p => p.key.slice(2)));
@@ -84,8 +84,8 @@ async function wishes(ids) {
   const bare = totalsOf(w).unpriced; $('#wishes').textContent = `${some(ids.length, 'card')}, ${usd(w.value)} at today’s market prices.${bare ? ` ${count(bare)} ${bare > 1 ? 'have no price and aren’t' : 'has no price and isn’t'} counted.` : ''}`;
   const got = new Map(), get = async l => { for (const c of (await Promise.all([...new Set(l.map(b => b.set))].filter(Boolean).map(async set => (await file(`data/sets/${set}.json`)).cards))).flat()) got.set(c.id, c); return l.map(b => got.get(b.id)).filter(Boolean); };
   for (const id of ticked) if (!ids.includes(id)) ticked.delete(id);
-  const first = await get(w.best.slice(0, 12)); if (mine !== asked) return; part('wishes', { n: ids.length, usd: usd(w.value), imgs: first.slice(0, 12).map(c => c.img).filter(Boolean).map(address) });
-  const box = $('#want'), put = l => box.insertAdjacentHTML('beforeend', l.map(c => toTick(c, c.img && marked(address(c.img), c.st), ticked.has(c.id))).join('')); box.innerHTML = ''; put(first);
+  const first = await get(w.best.slice(0, 12)); if (mine !== asked) return; part('wishes', { n: ids.length, usd: usd(w.value), imgs: first.slice(0, 12).map(pictureOf).filter(Boolean) });
+  const box = $('#want'), put = l => box.insertAdjacentHTML('beforeend', l.map(c => toTick(c, pictureOf(c), ticked.has(c.id))).join('')); box.innerHTML = ''; put(first);
   const cost = new Map(w.best.map(b => [b.id, b])), draw = () => { cart ??= bar(document.body, { ids: JSON.parse($('#own').textContent || '{}') }); cart.set([...ticked].map(id => ({ id, d: got.get(id)?.d, price: got.get(id)?.price ?? cost.get(id)?.price ?? null })), [...got.keys()]); }; if (ticked.size || cart) draw();
   box.onclick = e => { const t = e.target.closest('.buy-tile'); if (!t) return; const id = t.dataset.id; if (!ticked.delete(id)) ticked.add(id); t.setAttribute('aria-pressed', ticked.has(id)); draw(); };
   more?.disconnect(); let at = 12, busy = false; const end = $('#wantmore'); if (w.best.length <= at) return;
@@ -110,16 +110,15 @@ function eras() {
   $('#eras').innerHTML = list.map(e => `<div class="era"><span>${esc(e.name)}</span><div><i style="--w:${(e.value / top).toFixed(4)}"></i><em>${!e.value ? 'No price' : e.value < 1000 ? usd(e.value) : shortMoney(e.value)} · ${some(e.versions, 'card')}</em></div></div>`).join('');
 }
 // The five dearest, from the files of the sets they're in.
-document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.src.includes('#v=')) lazy(() => import('./stamps.js')).then(m => m.dress(i)).catch(() => {}); }, true);
 let fanned = '';
 async function fan() {
   const box = $('#fan'), best = now.best.slice(0, 14), key = best.map(b => b.id).join(); if (key === fanned) return; fanned = key;
   const cards = (await Promise.all([...new Set(best.map(b => b.set))].map(async set => { try { return (await file(`data/sets/${set}.json`)).cards.map(c => ({ ...c, home: set })); } catch { return []; } }))).flat(), seen = new Set();
   const five = best.map(b => cards.find(c => c.id === b.id)).filter(c => c?.img && !seen.has(c.img) && seen.add(c.img)).slice(0, 5);
-  if (key !== fanned || !five.length) return; part('best', five.map(c => c.img));
+  if (key !== fanned || !five.length) return; part('best', five.map(pictureOf));
   // The dearest in the middle, on top.
   const order = [3, 1, 0, 2, 4].map(i => five[i]).filter(Boolean), mid = order.indexOf(five[0]);
-  box.innerHTML = order.map((c, i) => `<a href="${esc(pathOf(`set=${c.home}`))}" tabindex="-1" style="--i:${i - mid};--d:${Math.abs(i - mid)};--n:${Math.abs(i - mid)};z-index:${9 - Math.abs(i - mid)}" title="${esc(`${c.name}, ${c.set}`)}"><img crossorigin="anonymous" src="${esc(marked(address(c.img), c.st))}" alt=""></a>`).join('');
+  box.innerHTML = order.map((c, i) => `<a href="${esc(pathOf(`set=${c.home}`))}" tabindex="-1" style="--i:${i - mid};--d:${Math.abs(i - mid)};--n:${Math.abs(i - mid)};z-index:${9 - Math.abs(i - mid)}" title="${esc(`${c.name}, ${c.set}`)}"><img crossorigin="anonymous" src="${esc(pictureOf(c))}" alt=""></a>`).join('');
   for (const img of $$('img', box)) img.onerror = () => img.closest('a').remove();
   const room = $('#room'), i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { room.style.backgroundImage = `url("${i.src}")`; room.classList.add('on'); }; i.src = address(five[0].img);
 }

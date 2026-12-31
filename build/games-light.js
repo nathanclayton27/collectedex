@@ -1,4 +1,4 @@
-// What "Lights off" needs besides its puzzles (build/games.js): what each foil is called and which years and places on a card it was used for, and the names one can answer with.
+// What the two games about foil need besides their puzzles (build/games.js): what each foil is called and which years and places on a card it was used for, and the names one can answer with.
 // The puzzles themselves are made ahead: docs/GAMES.md says how. They only hold ids, so a card that changes its name or picture changes here too.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,5 +14,7 @@ export function foilFacts(pockets, rooms = read('site/foilrooms.json').rooms, ki
 export const names = species => species.map(s => [s.id, s.name, s.line]).sort((a, b) => a[0] - b[0]);
 let once = null; const facts = ctx => once ??= foilFacts(ctx.pockets);
 export const games = {
+  // face: a card whose picture already shows its own foil lies there with the picture of the same card without foil.
+  'mixed-up-foils': { cards: e => [...e.cards, ...(e.face ?? []).filter(Boolean)], files: ctx => ({ foils: facts(ctx) }) },
   'lights-off': { files: ctx => ({ foils: facts(ctx), names: names(ctx.species ?? []) }) },
 };

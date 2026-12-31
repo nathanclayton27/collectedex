@@ -3,7 +3,7 @@
 import { copies, copiesOf, MANY, putCopies } from './copies.js';
 import { addedFrom, find, order, shelve } from './numbers-find.js';
 import { label, rank, titleOf } from './numbers.js';
-import { address, large } from './pictures.js';
+import { large, pictureOf } from './pictures.js';
 
 const DEL = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.500h11.500v13H9L3 12zM12 9.500l5 5M17 9.500l-5 5"/></svg>', TICK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const KEYS = ['1', '2', '3', 'del', '4', '5', '6', '/', '7', '8', '9', '0'], NAMED = { del: 'Delete', '/': 'Slash' };
@@ -84,7 +84,7 @@ export function any(box, { file, usd, esc, have, wish, changed }) {
     shown.forEach((h, i) => {
       const { own, e } = h, c = own?.find(c => c.img) ?? own?.[0], el = h.el ??= Object.assign(document.createElement('button'), { type: 'button' }), title = own && titleOf(own[0]), s = own ? own[0].set : sets.get(e.set)?.name ?? '', d = own?.[0].d ?? sets.get(e.set)?.d;
       if (room.children[i] !== el) room.insertBefore(el, room.children[i] ?? null); el.dataset.i = i; el.disabled = !own; const text = `<b>${own ? esc(title) : '&nbsp;'}</b><small>${esc(s)}</small><small>${d ? year(d) : ''}</small>`;
-      if (h.drawn !== text) { h.drawn = text; el.innerHTML = `<span class="n-pic">${c?.img ? `<img crossorigin="anonymous" src="${esc(address(c.img))}" alt="" draggable="false">` : own ? `<b>${esc(title)}</b>` : ''}</span><span class="n-tx">${text}</span>`; const img = el.querySelector('img'); if (img) img.onerror = () => { img.replaceWith(Object.assign(document.createElement('b'), { textContent: title })); }; }
+      if (h.drawn !== text) { h.drawn = text; el.innerHTML = `<span class="n-pic">${c?.img ? `<img crossorigin="anonymous" src="${esc(pictureOf(c))}" alt="" draggable="false">` : own ? `<b>${esc(title)}</b>` : ''}</span><span class="n-tx">${text}</span>`; const img = el.querySelector('img'); if (img) img.onerror = () => { img.replaceWith(Object.assign(document.createElement('b'), { textContent: title })); }; }
       if (own) { const mine = own.some(have.has); el.classList.toggle('got', mine); el.setAttribute('aria-label', `Add ${title}, ${s}, ${year(d)}${mine ? '. You have it' : ''}`); }
       if (fresh) play(el, [{ opacity: 0, transform: 'translateY(22px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i, 8) * 45, fill: 'backwards' });
     });
@@ -104,13 +104,13 @@ export function any(box, { file, usd, esc, have, wish, changed }) {
     f.animate([{ transform: 'none' }, { transform: `translate(${x * .3}px,${y * .5 - 30}px) scale(1.06) rotate(-5deg)`, offset: .35 }, { transform: `translate(${x}px,${y}px) scale(${28 / r.width}) rotate(6deg)`, opacity: .9 }], { duration: 560, easing: 'cubic-bezier(.5,0,.3,1)' }).finished.finally(() => { f.remove(); pile(true); }); return true;
   }
   function pile(more) {
-    pileOf.hidden = !got.length; const l = got.slice(-3).map(x => pictureOf(x)).filter(Boolean); $('.n-pile span').innerHTML = l.map(src => `<img crossorigin="anonymous" src="${esc(src)}" alt="">`).join(''); const sum = got.reduce((a, x) => a + (x.c.price ?? 0), 0);
+    pileOf.hidden = !got.length; const l = got.slice(-3).map(shot).filter(Boolean); $('.n-pile span').innerHTML = l.map(src => `<img crossorigin="anonymous" src="${esc(src)}" alt="">`).join(''); const sum = got.reduce((a, x) => a + (x.c.price ?? 0), 0);
     $('.n-pile b').textContent = got.length ? `${got.length}${sum ? ` · ${usd(sum)}` : ''}` : ''; pileOf.setAttribute('aria-label', `${got.length} added${sum ? `, ${usd(sum)}` : ''}`); if (more) play(pileOf, [{ scale: 1 }, { scale: 1.16 }, { scale: 1 }], { duration: 380, easing: BACK });
   }
-  const pictureOf = x => { const img = x.c.img ?? x.own.find(c => c.img)?.img; return img && address(img); };
+  const shot = x => pictureOf(x.c.img ? x.c : x.own.find(c => c.img));
   const versions = x => [...x.own, ...x.more].map((c, i) => `<button type="button" data-v="${i}" aria-pressed="${c === x.c}"><span>${esc(label(c))}</span>${c.price == null ? '' : `<small>${usd(c.price)}</small>`}</button>`).join('');
   function added() {
-    const x = got.at(-1), n = x.was.was + 1, src = pictureOf(x), title = titleOf(x.c);
+    const x = got.at(-1), n = x.was.was + 1, src = shot(x), title = titleOf(x.c);
     const html = `<div class="n-added" tabindex="-1"><span class="n-pic">${src ? `<img crossorigin="anonymous" src="${esc(src)}" alt="" draggable="false">` : `<b>${esc(title)}</b>`}</span><div><p class="n-ok">${TICK}<span>${n > 1 ? `You have ${n} now` : 'Added'}</span><button type="button" data-do="undo">Undo</button></p><h3>${esc(title)}</h3><small>${esc(x.own[0].set)} · ${esc(x.c.no)}</small>${have.kept() ? '' : '<p class="n-kept">This browser isn’t saving your cards. They’ll be gone when you close this page.</p>'}<div class="n-vers" role="group" aria-label="Version"></div></div></div>`;
     if (show(`added ${got.length} ${x.c.grp} ${x.c.id} ${n}`, html, `${title}, ${x.own[0].set}, added.`)) { put(x); play(found.firstChild, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); }
   }

@@ -46,7 +46,7 @@ import { findColors, yearsPage } from './years.js';
 import { findPrints, knownPrints, learnedFrom, scanFiles } from './scan.js';
 import { findColors as findMatches, known as matched, matchFile, once as reader } from './match.js';
 import { lastChanged, mark } from './changed.js';
-import { addresses as gameAddresses, gameFiles, gameOf, gamePages, listOf as gameList, saidOf as gameWords } from './games.js';
+import { addresses as gameAddresses, beta, gameFiles, gameOf, gamePages, listOf as gameList, saidOf as gameWords } from './games.js';
 import { wallPages } from './by.js';
 import { FILES as OVERVIEWS, slotsOf, withWays } from './lists.js';
 import { overviewsOf } from './overviews.js';
@@ -168,7 +168,7 @@ export function pages({ cloud = json('site/cloud.json'), base = '/', popular, bi
     '{{{foils}}}': () => foilText(foils), '{{foils}}': () => String(foils.length),
     '{{repo}}': () => escape(repo), '{{email}}': () => escape(email),
     // games.html, and the page of each game
-    '{{{games}}}': gameList, '{{game}}': f => escape(gameOf(f)?.name), '{{gameabout}}': f => escape(gameOf(f)?.about), '{{slug}}': f => gameOf(f)?.slug ?? '',
+    '{{{games}}}': gameList, '{{game}}': f => escape(gameOf(f)?.name), '{{{beta}}}': f => beta(gameOf(f)), '{{gameabout}}': f => escape(gameOf(f)?.about), '{{slug}}': f => gameOf(f)?.slug ?? '',
     // sets.html
     '{{{years}}}': () => years?.html ?? '', '{{sets}}': () => years?.count.toLocaleString('en-US') ?? 'All', '{{from}}': () => String(years?.from ?? 1999), '{{rail}}': () => String(years?.rail ?? 1039), '{{strips}}': () => String(years?.strips ?? 29),
     ...slotsOf(overviews),

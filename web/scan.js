@@ -9,7 +9,7 @@ import { printsOf } from './numbers-any.js';
 import { addedFrom } from './numbers-find.js';
 import { enter, label, rank, takeBack } from './numbers.js';
 import { lost, store } from './pages.js';
-import { address } from './pictures.js';
+import { address, pictureOf } from './pictures.js';
 import { load } from './scan/engine.js';
 import { rect } from './scan/geom.js';
 import { settle, watcher } from './scan/rules.js';
@@ -44,7 +44,7 @@ const fill = async r => r.c ? r : r.coming ??= (async () => {
   } catch (e) { console.warn(e); } finally { r.coming = null; draw(); } return r;
 })();
 const prints = async r => { r.more ??= await printsOf(api.file, r.file, r.own).catch(e => { console.warn(e); return null; }) ?? undefined; };
-const pictureOf = r => address(r.c?.img ?? r.own?.find(c => c.img)?.img ?? r.src), money = r => r.c?.price == null ? '' : api.usd(r.c.price);
+const seen = r => { const c = r.c?.img ? r.c : r.own?.find(c => c.img); return c ? pictureOf(c) : address(r.src); }, money = r => r.c?.price == null ? '' : api.usd(r.c.price);
 // of: the cards from other sets it could be, too
 function add(i, of = []) {
   const k = engine.card(i); let r = rows.find(r => r.id === k.id); const had = r?.n ?? 0; if (r) { r.n = Math.min(MANY, r.n + 1); rows.splice(rows.indexOf(r), 1); } else r = { id: k.id, base: k.id, file: k.file, n: 1, name: k.name, set: k.set, no: k.no, src: k.src };
@@ -81,7 +81,7 @@ function draw() {
   const n = count(), pill = $('.sc-pill'), panel = $('.sc-panel'), offers = now?.open && now.r === last ? options() : '', special = !offers && last?.c && last.own?.[0] !== last.c, live = mode === 'live', { esc } = api; pill.hidden = !n || view !== 'camera'; if (pill.textContent !== some(n)) pill.textContent = some(n); box.classList.toggle('asks', !!asking);
   const words = t => `<p class="sc-words">${esc(t)}</p>`, html = asking ? question() : told ? `<p class="sc-words">${esc(told)}${undone ? ' <button type="button" class="sc-link" data-do="undo">Undo</button>' : ''}</p>`
     : failed ? `<p class="sc-words">${esc(lost('This didn’t load.'))} <button type="button" class="sc-link" data-do="again">Try again</button></p>` : /wait|late/.test(mode) && !last ? '' : !engine ? words(`Loading ${Math.round(part * 100)} %`) : hint ? words(hint)
-    : last ? `<button type="button" class="sc-one" data-do="list">${img(pictureOf(last))}<b><span>${esc(last.name)}</span>${last.n > 1 ? `<i> ×${last.n}</i>` : ''}</b><small><span>${esc(last.set)}</span>${special ? `<i> · </i><span class="sc-ver">${esc(label(last.c))}</span>` : last.no ? `<i> · ${esc(last.no)}</i>` : ''}</small><em>${money(last)}</em></button><button type="button" class="sc-more" data-do="more" aria-label="One more ${esc(last.name)}">+1</button>${offers}` : live ? words('Hold up a card') : '';
+    : last ? `<button type="button" class="sc-one" data-do="list">${img(seen(last))}<b><span>${esc(last.name)}</span>${last.n > 1 ? `<i> ×${last.n}</i>` : ''}</b><small><span>${esc(last.set)}</span>${special ? `<i> · </i><span class="sc-ver">${esc(label(last.c))}</span>` : last.no ? `<i> · ${esc(last.no)}</i>` : ''}</small><em>${money(last)}</em></button><button type="button" class="sc-more" data-do="more" aria-label="One more ${esc(last.name)}">+1</button>${offers}` : live ? words('Hold up a card') : '';
   panel.hidden = !html; const had = $('.sc-opts'); if (put(panel, html) && !had && $('.sc-opts')) play($('.sc-opts'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 300 }); if (view === 'list') drawList(); if (view === 'leave') drawLeave(); if (box.open && !box.contains(document.activeElement)) box.focus({ preventScroll: true }); // what had it is gone; keys must not get to the page under this
 }
 // The other printings of what came in last, and the other sets it could be from: what counts now is marked
@@ -104,7 +104,7 @@ function drawList() {
 }
 function drawRow(r) {
   const li = r.el ??= Object.assign(document.createElement('li'), { innerHTML: '<span class="sc-pic"></span><div class="sc-tx"></div><div class="sc-vers" role="group"></div><div class="sc-n" role="group"></div>' }), [pic, text, vers, num] = li.children, { esc } = api, all = [...r.own ?? [], ...r.more ?? []]; li.row = r;
-  put(pic, img(pictureOf(r))); put(text, `<b>${esc(r.name)}</b><em>${money(r)}</em><small>${where(r)}</small>`);
+  put(pic, img(seen(r))); put(text, `<b>${esc(r.name)}</b><em>${money(r)}</em><small>${where(r)}</small>`);
   vers.hidden = all.length < 2; vers.classList.toggle('many', all.length > 4); vers.setAttribute('aria-label', `Version of ${r.name}`); if (put(vers, all.length > 1 ? all.map((c, i) => `<button type="button" data-v="${i}">${esc(label(c))}</button>`).join('') : '')) vers.scrollLeft = 0; [...vers.children].forEach((b, i) => b.setAttribute('aria-pressed', all[i] === r.c));
   num.setAttribute('aria-label', `Copies of ${r.name}`); if (!num.firstChild) num.innerHTML = `<button type="button" data-n="-1"></button><b></b><button type="button" data-n="1" aria-label="One more">${MORE}</button>`; put(num.firstChild, r.n > 1 ? LESS : BIN); num.firstChild.setAttribute('aria-label', r.n > 1 ? 'One less' : `Take ${r.name} out`); num.children[1].textContent = r.n;
 }

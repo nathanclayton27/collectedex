@@ -75,7 +75,7 @@ function put() {
   const r = document.querySelector('.places')?.getBoundingClientRect(), z = $('.zoom', panel).getBoundingClientRect(), W = panel.clientWidth, from = r?.width ? r.right + 12 : 12, to = z.left - 12, by = r?.width && r.top > z.top - 40 ? r : z, H = panel.clientHeight, mid = (by.top + by.bottom) / 2;
   // in the open
   const even = 2 * Math.min(W / 2 - from, to - W / 2) - 16, all = to - from - 16; tell(false); el.style.cssText = ''; let row = 0; if (!phone.matches) { panel.classList.add('told'); for (const w of [even, all]) if (w > 200 && !row) { ul.style.maxWidth = w + 'px'; if (ul.offsetHeight < (H > 760 ? 70 : 36)) row = w; } }
-  panel.classList.toggle('told', !!row); ul.inert = !row; far.style.paddingBottom = ''; if (row) { el.style.left = (row === even ? W / 2 : (from + to) / 2) + 'px'; el.style.bottom = Math.max(4, H - mid - ul.offsetHeight / 2) + 'px'; far.style.paddingBottom = H - mid + ul.offsetHeight / 2 + 24 + 'px'; return; } ul.style.maxWidth = '';
+  panel.classList.toggle('told', !!row); ul.inert = !row; far.style.paddingBottom = ''; if (row) { el.style.left = (row === even ? W / 2 : (from + to) / 2) + 'px'; el.style.bottom = Math.max(4, H - mid - ul.offsetHeight / 2) + 'px'; far.style.paddingBottom = H - mid + ul.offsetHeight / 2 + 24 + 'px'; api.clear(); return; } ul.style.maxWidth = '';
   key.classList.remove('slim'); key.classList.toggle('slim', key.offsetWidth > to - from); const half = key.offsetWidth / 2, x = Math.max(from + half, Math.min(to - half, W / 2)), wide = ul.offsetWidth / 2 + 12;
   el.style.left = x.toFixed(1) + 'px'; el.style.bottom = (H - mid - key.offsetHeight / 2).toFixed(1) + 'px'; ul.style.setProperty('--x', (Math.max(wide, Math.min(W - wide, x)) - x).toFixed(1) + 'px');
 }

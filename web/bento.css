@@ -92,7 +92,7 @@ html.closing::view-transition-group(room){animation-duration:.38s;animation-timi
   :root{--side:max(20px,3.4vw);--t:clamp(34px,4.4vw,60px)}.small-only.small-only{display:none}
   /* what page this is stands at the left, the buttons that belong to it at the right, each at a place of its own: no word moves a button */
   :is(#inroom,.hero) :is(h1,h2){font:650 var(--t)/1.05 var(--face);font-stretch:112%;padding:.1em 0;-webkit-text-fill-color:#0000;background:linear-gradient(100deg,#fff 0 24%,#ffb3d6 33%,#ffe58f 40%,#fff 47% 53%,#93eeff 61%,#bfa6ff 68%,#fff 77%);-webkit-background-clip:text;background-clip:text}
-  #inroom{--t:clamp(32px,3.2vw,46px);padding:max(0px,31px - .625*var(--t)) var(--side) 0 calc(3.4vw + 42px);@media(max-width:859px){padding-left:58px}& button{display:none}}
+  #inroom{--t:clamp(28px,2.6vw,34px);padding:calc(33px - .625*var(--t)) var(--side) 8px calc(3.4vw + 42px);@media(max-width:859px){padding-left:58px}& button{display:none}}
   main.wrap{position:relative}
 
   html[data-room=home]{
@@ -147,7 +147,7 @@ html.closing::view-transition-group(room){animation-duration:.38s;animation-timi
   main>:is(#settings,#further,#leave,.ways,#bring,#safe,#share){width:100%;justify-self:center}html[data-room=settings] #account{margin-inline:auto}
   html[data-room=numbers] main>#numbers{width:100%;max-width:var(--col);justify-self:center}main #numbers>#any{max-width:none}
 }
-@media(min-width:860px){:is(#shelf,#near) .row{margin-top:calc(-.625*var(--t) - 22px - clamp(12px,2.4vh,24px))}}
+@media(min-width:860px){:is(#shelf,#near) .row{margin-top:calc(-32px - .625*clamp(28px,2.6vw,34px) - clamp(12px,2.4vh,24px))}/* .625 of the title’s size, as over #inroom */}
 @media(min-width:560px) and (max-width:859px){:is(#shelf,#near) .row{justify-self:start}#pick{order:1}}
 @media(min-width:560px) and (max-width:959px){#bento{--r:clamp(168px,(100vh - var(--places) - 1.25*var(--t) - 74px)/3,330px);--r:clamp(168px,(100svh - var(--places) - 1.25*var(--t) - 74px)/3,330px);grid-template:repeat(3,var(--r))/repeat(4,minmax(0,1fr))}}
 /* On a phone trades and settings have their sign over their name. */

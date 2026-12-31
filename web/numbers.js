@@ -4,7 +4,7 @@ import { copies, copiesOf, MANY, putCopies } from './copies.js';
 import { lazy, style } from './get.js';
 import { addedFrom } from './numbers-find.js';
 import { lost, read as setting } from './pages.js';
-import { address } from './pictures.js';
+import { pictureOf } from './pictures.js';
 import { pathOf } from './share.js';
 
 const bare = s => String(s ?? '').split('/')[0].replace(/\s+/g, '').toUpperCase().replace(/^([A-Z]*)0+(?=\d)/, '$1');
@@ -139,7 +139,7 @@ export function numbers(box, { file, some, usd, esc, have, wish, store, changed,
   function lay() {
     const seen = tiles.find(x => x.t.isConnected && x.t.offsetTop + x.t.offsetHeight / 2 > grid.scrollTop)?.l[0], off = seen && grid.scrollTop ? tileOf(seen).offsetTop - grid.scrollTop : null; every = prints(); versions(null);
     tiles = [...map].flatMap(([n, l]) => every ? l.map(c => ({ n, l: [c], many: l.length > 1 })) : [{ n, l }]); each.hidden = [...map.values()].every(l => l.length < 2); for (const b of each.children) b.setAttribute('aria-pressed', (b.dataset.each === '1') === every);
-    grid.innerHTML = tiles.map(({ n, l: [c], many }, i) => `<button type="button" data-n="${esc(n)}" data-i="${i}">${many ? badge(c) : ''}${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(address(c.img))}" alt="" draggable="false">` : `<b>${esc(name(c))}</b>`}<span></span></button>`).join(''); tiles.forEach((x, i) => { x.t = grid.children[i]; });
+    grid.innerHTML = tiles.map(({ n, l: [c], many }, i) => `<button type="button" data-n="${esc(n)}" data-i="${i}">${many ? badge(c) : ''}${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(pictureOf(c))}" alt="" draggable="false">` : `<b>${esc(name(c))}</b>`}<span></span></button>`).join(''); tiles.forEach((x, i) => { x.t = grid.children[i]; });
     for (const i of grid.querySelectorAll('img')) i.onerror = () => { i.replaceWith(Object.assign(document.createElement('b'), { textContent: name(map.get(i.closest('button').dataset.n)[0]) })); };
     if (off !== null && tileOf(seen)) grid.scrollTop = tileOf(seen).offsetTop - off;
   }
