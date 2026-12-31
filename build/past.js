@@ -100,12 +100,25 @@ const lines = (days, rows) => ({ days, of: rows.map(([id, values]) => `${id} ${r
 // data/past/<group>.json: what a card's details need, one for every group, also when there's nothing in it yet. The last month has every day, the time before it one day a week.
 // data/past/all-0.json to all-3.json: every card, for the worth of a large collection: the last month day by day, the last half year, the half before it, and every fourth week of the time before that.
 // There a week without a price has the last one before it. In the groups' files it's a gap.
+// A slip at TCGplayer: a price five times off for a week or two, with the same one before and after. It counts as no price, or it would be the lowest ever, and a dip in someone's whole collection.
+// The archive (api/, site/history) keeps it. values in cents, null for none. The newest price is never a slip: nobody knows yet what comes after it.
+const OFF = 5, SAME = 1.25, SLIP = 10 * DAY, SMALL = 500;
+export function steady(days, values) {
+  const at = values.flatMap((v, i) => v > 0 ? [i] : []); let out = values;
+  for (let k = 1; k < at.length - 1; k++) {
+    const before = values[at[k - 1]], off = i => values[i] < before / OFF || values[i] > before * OFF; let j = k;
+    while (j < at.length && off(at[j]) && Date.parse(days[at[j]]) - Date.parse(days[at[k]]) <= SLIP) j++;
+    const after = values[at[j]]; if (j === k || !after || off(at[j]) || Math.max(before, after) > SAME * Math.min(before, after) || Math.max(before, values[at[k]]) < SMALL) continue;
+    if (out === values) out = [...values]; for (; k < j; k++) out[at[k]] = null;
+  }
+  return out;
+}
 export function pastFiles({ pockets, past: { all: weeks, days: single = nothing() } }) {
   const { days, of } = join([single, weeks], byDay), files = {}, groups = new Map(), every = [], seen = new Set();
   for (const p of pockets) {
     if (!groups.has(p.gid)) groups.set(p.gid, []);
     // A price that isn't TCGplayer's market price has no past here.
-    const values = !seen.has(p.id) && !p.saved && of.get(p.id); seen.add(p.id);
+    const found = !seen.has(p.id) && !p.saved && of.get(p.id), values = found && steady(days, found); seen.add(p.id);
     if (values) { groups.get(p.gid).push([p.id, values]); every.push([p.id, values]); }
   }
   for (const [gid, rows] of groups) {

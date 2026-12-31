@@ -109,6 +109,27 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
+  # Tells Bing which pages are new. The sitemap says so too, only slower: when this doesn't work, nothing is lost.
+  tell:
+    needs: [due, build, deploy]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: '${{ github.ref }}' }
+      - uses: actions/cache/restore@v6
+        with:
+          path: cache
+          key: feed-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: feed-
+      - run: node build/newpages.js
+        continue-on-error: true
+        env:
+          SITE_URL: ${{ needs.due.outputs.url }}
+
   # Once a month: what the builds have learned goes into the project.
   keep:
     needs: [build, deploy]

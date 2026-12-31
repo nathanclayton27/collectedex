@@ -20,6 +20,10 @@ When TCGdex is slow, a visitor's browser takes the same scan from Scrydex. For a
 
 To recognize cards held up to the camera, the build looks at the picture of every new card once and turns it into 64 numbers (`site/scan/prints.txt`): up to 400 pictures a day, the newest cards first. Without a picture a card can't be recognized yet.
 
+When there are pages the site didn't have before, Bing hears of them right after the upload, through [IndexNow](https://www.indexnow.org) (`build/newpages.js`). DuckDuckGo and a few others get them from there. Only the addresses are sent. The key in `site/settings.json` is no secret; without one nothing is sent.
+
+[Pinterest](https://help.pinterest.com/en/business/article/auto-publish-pins-from-your-rss-feed) reads `pins.xml` and makes a pin of everything new in it. The pins are in `site/pins.json`, their pictures (1000 × 1500) in `web/icons/pins/`; each joins the feed the day before its `day` (`build/pins.js`).
+
 **When a source fails**, the site uses what it had:
 
 | What | If it's away or sends nonsense |

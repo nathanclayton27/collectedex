@@ -8,7 +8,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { gather, readDay, soFar, wrong, yearly } from '../build/backfill.js';
 import { learned } from '../build/keep.js';
 import { forgetSites, pace } from '../build/net.js';
-import { addToday, byDay, dayOf, join, loadPast, nothing, pastFiles, read, tableOf, weekOf, write } from '../build/past.js';
+import { addToday, byDay, dayOf, join, loadPast, nothing, pastFiles, read, tableOf, weekOf, write, steady } from '../build/past.js';
 import { cents, changed, cut, datesFor, figures, footOf, lineOf, rowsOf, scaleOf, spansFor, valuesOf, worthOf } from '../web/past.js';
 import { sample } from './past.sample.js';
 
@@ -179,3 +179,14 @@ test('the files in the project can be read', () => {
 });
 
 test('a row of changes', () => { assert.deepEqual(valuesOf('7328,-12,,x,5'), [7328, 7316, 7316, null, 7321]); assert.deepEqual(valuesOf('x'), [null]); });
+
+test('a slip of a week or two counts as no price, a real rise or fall doesn’t', () => {
+  const weeks = n => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 6, 2 + 7 * i)).toISOString().slice(0, 10)), s = v => steady(weeks(v.length), v);
+  assert.deepEqual(s([125300, 125300, 1289, 125300]), [125300, 125300, null, 125300]);
+  assert.deepEqual(s([59534, 4800, 4900, 59534, 60000]), [59534, null, null, 59534, 60000]);
+  assert.deepEqual(s([949, 7360, 949]), [949, null, 949]);
+  assert.deepEqual(s([125300, null, 1289, null, 125300]), [125300, null, null, null, 125300]);
+  for (const real of [[125300, 1289, 1289, 1289, 125300], [70100, 385000, 212000, 385000], [125300, 1289], [1289, 125300, 125300], [100, 900, 5000, 5100], [12, 99, 12], [125300, 30000, 125300], [5000, 500, 9000]]) { const got = s(real); assert.deepEqual(got, real); assert.equal(got, real); }
+  const days = Array.from({ length: 12 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`), v = days.map((_, i) => i > 2 && i < 9 ? 1289 : 125300); // six days running, from the daily prices
+  assert.deepEqual(steady(days, v), v.map(x => x === 1289 ? null : x)); assert.equal(v[4], 1289);
+});

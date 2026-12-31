@@ -10,7 +10,7 @@ export function placed(rows, one = false) {
 const count = n => n.toLocaleString('en-US');
 export const worth = n => n >= 100 ? '$' + count(Math.round(n)) : '$' + n.toFixed(2);
 // "332 cards, 2003, 33 without a price": the last only where it's more than a few.
-export const facts = (r, one = false) => { const n = one ? r.n1 : r.n; return [`${count(n)} card${n === 1 ? '' : 's'}`, r.y, !one && r.none / r.n > .02 && `${count(r.none)} without a price`].filter(Boolean).join(', '); };
+export const facts = (r, one = false) => { const n = one ? r.n1 : r.n; return [`${count(n)} card${n === 1 ? '' : 's'}`, r.y, !one && r.none / r.n > .02 && `${count(r.none)}\u00a0without a price`].filter(Boolean).join(', '); };
 // Someone's own: "46 of 220, $35,729 to go". got: how many they have, left: what the others cost.
 export const owned = (r, got, left, one = false, short = false) => { const n = one ? r.n1 : r.n; return got >= n ? 'You have them all' : got && !short ? `${count(got)} of ${count(n)}, ${worth(left)} to go` : `${count(got)} of ${count(n)}`; };
 

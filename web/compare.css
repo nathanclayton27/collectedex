@@ -1,5 +1,5 @@
-/* The comparison page. Colors, type and shapes follow the app (app/app.css); --s1 to --s5 are one hue in even steps, from cheap to dear. */
-:root{color-scheme:dark;--night:9 11 15;--dim:#ffffffcc;--line:#ffffff2e;--sheet:#101218;--s1:#565ba6;--s2:#747bcf;--s3:#989ff0;--s4:#bfc4fb;--s5:#e8eaff;
+/* What the pages besides the binders have in common. Colors, type and shapes follow the app (app/app.css). The charts of the comparison are in side.css. */
+:root{color-scheme:dark;--night:9 11 15;--dim:#ffffffcc;--line:#ffffff2e;--sheet:#101218;--s4:#bfc4fb;
   --face:Anybody,'Arial Black',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -27,49 +27,32 @@ header .asof{font-size:15px;margin-top:14px}
 .pick input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:26px;height:26px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M5 5l10 10M15 5L5 15'/%3E%3C/svg%3E") 50%/20px no-repeat}
 #found{position:absolute;left:0;right:0;top:calc(100% + 6px);padding:6px;border-radius:16px;background:#1b1e27;box-shadow:inset 0 0 0 1px #ffffff33,0 20px 44px #000b}
 #found button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:11px;background:none;color:#fff;font:500 16px/1.25 var(--text);text-align:left;cursor:pointer}#found button:hover,#found button:focus-visible{background:#ffffff1f}#found button:focus-visible{outline-offset:-2px}#found span{font-size:14px;color:var(--dim);white-space:nowrap}#found p{padding:10px 12px;color:var(--dim)}
-#picked{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px}#picked:empty{display:none}#picked button{height:38px;padding:0 14px;border:0;border-radius:19px;background:#fff;color:#0a0c11;font:600 15px/1 var(--text);cursor:pointer}#picked button[data-out]::after{content:'×';margin-left:8px;font-size:18px;line-height:0}#picked .clear{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
 :where(main) .seg button{height:36px;padding:0 15px;border:0;border-radius:18px;background:none;color:#ffffffe0;font:600 15px/1 var(--text);cursor:pointer}
 :where(main) .seg [aria-pressed=true]{background:#fff;color:#0a0c11}
 main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*{max-width:none}
-#charts{display:grid;gap:52px}#charts:has(#cost:empty){visibility:hidden}
 .small{font-size:15px;color:var(--dim)}
 :where(main) .card{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:22px}
 :where(main) .card .sub{color:var(--dim);font-size:16px;max-width:84ch}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim);list-style:none}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:7px;vertical-align:-1px}
-.s1{background:var(--s1)}.s2{background:var(--s2)}.s3{background:var(--s3)}.s4{background:var(--s4)}.s5{background:var(--s5)}
-.chart{position:relative;--lab:clamp(186px,19vw,250px);--val:78px;font-size:15px}
-.chart.full{--val:8px}.plotbox{position:relative}
 .more{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 0 var(--lab)}.more:empty{display:none}.more button{height:40px;padding:0 17px;border:0;border-radius:20px;background:#ffffff26;color:#fff;font:600 15px/1 var(--text);cursor:pointer}.more button:hover{background:#ffffff42}
 .bar{color:inherit;text-decoration:none;display:grid;grid-template-columns:var(--lab) 1fr;align-items:center;height:30px;border-radius:6px}
 .bar:hover{background:#ffffff14}
-.bar .lab{color:var(--dim);text-align:end;padding-inline-end:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plot{position:relative;height:18px;margin-inline-end:var(--val)}
-.segs{display:flex;gap:2px;height:100%}
-.segs i:last-child{border-radius:0 4px 4px 0}
-.plot .val{position:absolute;top:50%;translate:7px -50%;white-space:nowrap;font-variant-numeric:tabular-nums}
 .grid{position:absolute;inset:0 var(--val) 0 var(--lab);pointer-events:none}
 .grid i{position:absolute;top:0;bottom:0;width:1px;background:#ffffff1c}
 .rows{position:relative}
-.axis{position:relative;height:26px;margin:0 var(--val) 0 var(--lab);color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
-.axis span{position:absolute;top:5px;translate:-50% 0}
 .tip{position:absolute;z-index:2;pointer-events:none;background:#1b1e27;border:1px solid #ffffff40;border-radius:10px;box-shadow:0 10px 26px #0009;padding:10px 14px;font-size:15px;line-height:1.45;max-width:min(320px,90vw)}
 .tip b{display:block}
-@media(max-width:600px){h1{font-stretch:92%}.chart{--lab:0px;--val:68px;font-size:15px}.bar{grid-template-columns:1fr;height:48px;align-content:center}.bar .lab{text-align:start;padding:0 0 3px}.axis{font-size:13px}.chart.full{--val:4px}.more{padding-left:0}.pick{max-width:none}#charts{gap:42px}}
+@media(max-width:600px){h1{font-stretch:92%}.bar{grid-template-columns:1fr;height:48px;align-content:center}.more{padding-left:0}.pick{max-width:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Windows contrast themes take away backgrounds: bars, their legend and what's chosen get lines and the theme's colors. */
 @media(forced-colors:active){
   :where(main) .seg [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
-  .segs i,.legend i{forced-color-adjust:none;border:1px solid CanvasText}
   .more button,#found{border:1px solid ButtonText}
 }
-.by-touch{display:none}@media(pointer:coarse){.by-touch{display:inline}.by-mouse{display:none}}
 /* Phones: buttons as high as a fingertip, and the row of kinds fades out where it goes on */
 @media(max-width:599px){
   :where(main) .seg button{height:38px;border-radius:19px;position:relative}:where(main) .seg button::after{content:'';position:absolute;inset:-3px -1px}
-  .choose .seg:first-child{padding-right:30px;mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}
-  .pick input{height:44px;border-radius:22px}#picked button{height:44px;border-radius:22px}
+  .pick input{height:44px;border-radius:22px}
 }
 
 /* On paper: black on white. Browsers leave out the backgrounds and only make white text pale gray. */
@@ -78,5 +61,3 @@ main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*{max-width:none}
   body *{color:#000!important;-webkit-text-fill-color:currentcolor!important;text-shadow:none!important}body text{fill:#000!important}h1{background:none!important}
   body :is(input,select,button),:where(main) .seg{background:none!important}.back,dialog,#room,.places{display:none!important}
 }
-/* What it says there is longer for some kinds of binders than for others. Its lines are kept free, so the buttons under it stay where they are. */
-#takeaway{min-height:4.5em}@media(min-width:1100px){#takeaway{max-width:112ch;min-height:3em}}@media(max-width:599px){#takeaway{min-height:6em}}@media(max-width:459px){#takeaway{min-height:7.5em}}@media(max-width:374px){#takeaway{min-height:9em}}

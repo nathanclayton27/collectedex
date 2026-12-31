@@ -5,13 +5,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { build } from './build.js';
 import { due, learned } from './keep.js';
-import { load, save } from './net.js';
+import { ask, load, save } from './net.js';
+import { listFile, newPages } from './newpages.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), out = path.join(ROOT, 'dist'), fresh = `${out}.new`, dir = path.join(ROOT, 'cache'), why = path.join(dir, 'why.json');
 const tell = (file, text) => process.env[file] && fs.appendFileSync(process.env[file], `${text}\n`);
 
 try {
   await build({ out: fresh, dir, base: `${process.env.BASE_PATH ?? ''}/`, online: process.env.SITE_URL?.replace(/\/*$/, '/') || null, accept: process.env.ACCEPT === 'true' });
+  // Which pages the site hasn't had so far, for Bing (newpages.js).
+  const sitemap = path.join(fresh, 'sitemap.xml'), before = fs.existsSync(sitemap) && process.env.SITE_URL ? await ask(`${process.env.SITE_URL.replace(/\/*$/, '')}/sitemap.xml`).then(r => r.ok ? r.body : '', () => '') : '';
+  save(listFile(dir), { run: process.env.GITHUB_RUN_ID ?? '', pages: before ? newPages({ before, now: fs.readFileSync(sitemap, 'utf8') }) : [] });
   fs.rmSync(out, { recursive: true, force: true });
   fs.renameSync(fresh, out);
   fs.rmSync(why, { force: true });

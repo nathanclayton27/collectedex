@@ -26,6 +26,7 @@ import { doors, room, ROOM, roomsOf } from './doors.js';
 import { faceCards, faceFile, faceIndex, facePages, facesOf, faceTiles } from './face.js';
 import { pairRooms, pairsOf } from './pairs.js';
 import { checklistIndex, checklists, listed } from './checklists.js';
+import { pinFeed } from './pins.js';
 import { DEAREST, dearestSlots, outside, ranked, rowsOf } from './dearest.js';
 import { maskFiles, withTwins } from './masks.js';
 import { addToday, loadPast, pastFiles, write as pastText } from './past.js';
@@ -226,7 +227,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
   // The pages, once more when the first list on the front page is known.
   const front = (popular, binders, words, foils, years, lists, overviews, seen, days) => { for (const [f, html] of Object.entries(pages({ cloud, base, popular, binders, words, foils, years, lists, overviews, seen, days }))) write(f, html); };
   front();
-  const { address: domain, name, repo } = json('site/settings.json'); if (domain) write('CNAME', domain); write('data/version.json', { v: VERSION });
+  const { address: domain, name, repo, indexnow } = json('site/settings.json'); if (domain) write('CNAME', domain); write('data/version.json', { v: VERSION });
   // So phones can put the site on their home screen like an app.
   write('site.webmanifest', { name, short_name: name.length > 14 ? 'Binders' : name, description: 'Flip through every English Pokémon card and mark the ones you have.', start_url: './', scope: './', display: 'standalone', background_color: '#090b0f', theme_color: '#090b0f',
     icons: [['icon-192', 192], ['icon-512', 512], ['icon-512-full', 512, 'maskable']].map(([f, n, purpose]) => ({ src: `web/icons/${f}.png?2`, sizes: `${n}x${n}`, type: 'image/png', ...(purpose && { purpose }) })) });
@@ -346,6 +347,8 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     const pairs = pairsOf({ sets, kinds }), binders = [...roomsOf({ pokemon: index.pokemon, ...shelves }), ...pairRooms(pairs)], byKey = new Map([['set', sets], ['t', trainers], ['artist', artists], ['kind', kinds], ['kind', pairs], ['c', collections]].flatMap(([what, l]) => l.map(x => [`${what}=${x.slug}`, x.cards]))), bySlug = new Map(species.map(s => [`p=${s.slug}`, s.id])), inIt = new Map([...bySlug.values()].map(id => [id, []])); for (const c of pockets) for (const id of c.sp) inIt.get(id)?.push(c);
     const changed = await lastChanged({ marks: Object.fromEntries(binders.map(b => [b.key, mark(b, byKey.get(b.key) ?? inIt.get(bySlug.get(b.key)) ?? [])])), dir, online, log }); write('api/changed.json', changed);
     write('robots.txt', `User-agent: *\nAllow: /\n${domain ? `Sitemap: https://${domain}/sitemap.xml\n` : ''}`);
+    if (domain) write('pins.xml', pinFeed({ pins: json('site/pins.json'), domain, name, size: f => fs.statSync(path.join(ROOT, 'web/icons/pins', f)).size }));
+    if (domain && indexnow) write(`${indexnow}.txt`, indexnow); // newpages.js
     if (domain) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...['', 'sets', ...[...OVERVIEWS, ...DEAREST].map(f => f.replace('.html', '')), 'checklist', 'wall', 'foils', 'face', ...gameAddresses(), 'about', 'privacy', ...[...overviews.by.keys()].map(s => `artists/${s}`)].map(u => [u]), ...faces.map(f => [`face/${f.slug}`, changed[`p=${f.slug}`]?.[1]]), ...binders.map(b => [pathOf(b.key), changed[b.key]?.[1]]), ...listed(sets).map(s => [`checklist/${s.slug}`, changed[`set=${s.slug}`]?.[1]])].map(([u, day]) => `<url><loc>https://${domain}/${escape(u)}</loc>${day ? `<lastmod>${day}</lastmod>` : ''}</url>`).join('')}</urlset>\n`);
     const titles = buildTitles({ pockets, species, trainers, sets });
     write('data/titles.json', { rows: titles.rows }); write('data/numbers.json', { sets: sets.map(s => s.slug), cards: titles.cards });
