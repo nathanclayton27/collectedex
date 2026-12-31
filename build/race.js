@@ -6,7 +6,7 @@ import { num, ones, others, short, text, yearOf } from './lists.js';
 import { open } from './shelves.js';
 
 export const FRONT = 12, START = 1999; // how many run at a time
-const ODD = ['break', 'legend', 'v-union', 'metal-card', 'full-art', 'alt-art'];
+const ODD = ['break', 'legend', 'v-union', 'metal-card', 'full-art', 'alt-art', 'gold'];
 // → [{ p, y: cards by the end of each year, n: all of them, c: a card to show its face, type }], in the order of the Pokédex
 export function growth({ pokemon, pockets, last }) {
   const by = new Map(); for (const c of pockets) for (const id of c.sp ?? []) by.has(id) ? by.get(id).push(c) : by.set(id, [c]);

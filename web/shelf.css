@@ -23,8 +23,7 @@
 /* one was put there or taken off: the others only move together */
 .still .bk,.still .art{transition:none}
 /* it's off, and back with a press */
-.offed{position:fixed;z-index:60;left:50%;bottom:26px;translate:-50% 0;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 24px);min-height:52px;padding:0 6px 0 18px;border-radius:26px;background:#fff;color:#0a0c11;font:500 16px/1.25 var(--text);box-shadow:0 14px 40px -8px #000c}.offed button{flex:none;height:44px;padding:0 14px;border:0;border-radius:22px;background:none;color:inherit;font:700 16px/1 var(--text);cursor:pointer}.offed button:hover{background:#0a0c1114}
-@media(max-width:619px){.offed{bottom:calc(var(--places) + 4px)}}
+.offed{position:fixed;z-index:60;left:50%;bottom:calc(var(--places) + 4px);translate:-50% 0;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 24px);min-height:52px;padding:0 6px 0 18px;border-radius:26px;background:#fff;color:#0a0c11;font:500 16px/1.25 var(--text);box-shadow:0 14px 40px -8px #000c}.offed button{flex:none;height:44px;padding:0 14px;border:0;border-radius:22px;background:none;color:inherit;font:700 16px/1 var(--text);cursor:pointer}.offed button:hover{background:#0a0c1114}
 /* one of them on its way to another place (shelfmove.js) */
 #shelf .sp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #shelf .moving .bk,#shelf .settling .bk{translate:var(--mx,0px) var(--my,0px);transform:none;transition:translate .26s cubic-bezier(.2,.9,.3,1),scale .2s,--p 1.1s}#shelf .moving .lift{z-index:9;scale:1.05;transition:scale .2s}.moving,.moving *{cursor:grabbing!important}

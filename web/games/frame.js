@@ -8,6 +8,7 @@ import { GAMES } from './list.js';
 import { dateOf, KEY, read, record, today, withRead, withResult, withState } from './record.js';
 
 const main = $('#game'), game = GAMES.find(g => g.slug === main.dataset.game), WEEK = 7, head = $('body > header'), bNow = $('#now'), bDays = $('#days'), bHow = $('#howto'), toast = $('.g-toast'), told = $('#told'), title = document.title;
+addEventListener('scroll', () => document.body.classList.toggle('under', scrollY > 3), { passive: true });
 const saved = () => read(store.get(KEY)), change = f => store.set(KEY, JSON.stringify(f(saved()))), mine = () => saved()[game.slug];
 const nf = n => n.toLocaleString('en-US'), BEFORE = 35, numberIn = hash => { const [, old, d] = hash.match(/^#(no-)?(\d{1,5})$/) ?? [], n = +(d ?? NaN) + (old ? BEFORE : 0); return n >= 1 && n - 1 <= today() ? n - 1 : null; }; // #no-1: from the first evening, when December 29 was number 1. A day that isn't there yet, by this clock: today's
 let kit = null, count = 0, day = -1, run = null, turn = 0, end = null, shown = 'null'; // shown: the round as the game has it

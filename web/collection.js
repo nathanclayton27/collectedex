@@ -271,7 +271,7 @@ if (cloud) {
   const start = () => sync ??= lazy(() => import('./account.js')).then(m => m.account({ cloud, ask: whose, tell, redraw() { settings(); draw(); byNumber.draw(); } })).catch(e => { console.warn(e); sync = null; tell({ state: 'out', problem: 'failed' }); });
   const busy = async (b, f) => { b.disabled = true; try { return await f(await start()); } catch (e) { return e.message; } finally { b.disabled = false; } };
   tell({ state: 'out' });
-  const back = /[#&](id_token|error)=/.test(location.hash); if (back || store.get(SESSION)) { enter.hidden = true; me.textContent = 'Opening your account…'; coming(back); start(); }
+  const back = /[#&](id_token|error)=/.test(location.hash); if (back || store.get(SESSION)) { enter.hidden = true; me.textContent = 'Opening your account…'; coming(back); if (store.get(SESSION)) part('ours', read('ours-tile', null)); start(); }
   // The button in the settings, and the one beside the title.
   for (const b of [enter, $('[data-in]')]) b.addEventListener('click', async () => { const why = await busy(b, s => s?.signIn()); if (why) { console.warn(why); tell({ state: 'out', problem: 'failed' }); } });
   out.addEventListener('click', () => busy(out, s => s.signOut()));

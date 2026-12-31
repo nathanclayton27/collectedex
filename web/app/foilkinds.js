@@ -121,6 +121,7 @@ export const KINDS = [
   ['league-mirror', 'mirror', { print: 'reverse', version: /league|championship/i, among: among({ 'Dark Explorers': '94', 'Boundaries Crossed': '134', 'Plasma Storm': '120', 'Legendary Treasures': '109', 'Kalos Starter Set': '34 36 39', BREAKthrough: '78 101-103 138 145', 'Steam Siege': '103 104' }) }],
   ['stamped-plasma', 'crosshatch', { print: 'reverse', set: /^Plasma Freeze$/, no: numbers('106'), version: /Play! Pok/ }],
   ['league-prizes', 'crosshatch', { print: 'reverse', from: 200711, before: 201501, version: PRIZE }], // from autumn 2015 on they have the reverse holo of their set
+  ['blister-mirror', 'mirror', { print: 'reverse', version: /^blister/i, among: among({ 'Dark Explorers': '67' }) }], // the Variety Blisters of September 2012
   ['ancient-trait', 'mirror', { print: 'reverse', trait: 1 }], // only around the picture
   ['team-plasma', 'mirror', { print: 'reverse', tag: ['team-plasma'] }],
   ['double-crisis', 'mirror', { print: 'reverse', set: /^Double Crisis$/ }],

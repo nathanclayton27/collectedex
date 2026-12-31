@@ -299,6 +299,8 @@ async function ready() {
   return !failed;
 }
 
+const around = () => [1, -1, 2].flatMap(s => cardsOn(S.b, S.spread + s)).filter(c => c.img); // the next page first
+
 export const Glass = {
   // Loads three.js and sets up the graphics before a binder is opened.
   prepare() { if (!gl) ready(); },
@@ -314,16 +316,18 @@ export const Glass = {
     const fine = () => me === call && S.view === 'binder' && S.mode === 'pages' && !S.far && !dlg.open && !turning && !!$('.book .spread', app) && !$('.book .spread .solo', app); // a first page that's alone is solid: it has nothing to show in 3D, and turns as a stiff sheet (look.js)
     if (!fine()) return;
     view = $('.view', app); measure();
-    await Promise.race([Promise.all(pages.flatMap(g => g.cards.map(m => m.ready))), limit(900)]);
+    const there = Promise.all(pages.flatMap(g => g.cards.map(m => m.ready))); there.then(() => { if (me === call && S.view === 'binder' && S.b) for (const c of around()) texture(faceOf(c)); }); // the pages next to it, while this one gets its foils
+    await Promise.race([there, limit(900)]);
     for (const end = performance.now() + 4000; fine() && lacking().length && performance.now() < end; await new Promise(r => requestAnimationFrame(r))) { side.poll(); complete(); } // behind the plain pages
     if (!fine()) return;
     if (view.clientWidth !== Math.round(W) || view.clientHeight !== Math.round(H)) measure();
     await rings.ready; if (!fine()) return;
+    for (const g of pages) for (const m of g.cards) if (m.got) m.material.uniforms.ready.value = 1; // they were there on the plain pages: no fading in
     view.prepend(gl.domElement); on = true; began = last = performance.now(); stale = 3; drew = false;
     if (near.t < 0) { near.x = near.tx = bx; near.y = near.ty = by; }
     cancelAnimationFrame(ticket); // of the view before, or it would go on next to this one
     ticket = requestAnimationFrame(t => { frame(t); if (on) view.classList.add('glass'); });
-    sharpen(); if (pages.every(g => g.cards.every(m => m.material.uniforms.ready.value))) Glass.warm();
+    sharpen(); there.then(() => { if (me === call) Glass.warm(); });
   },
   // Paper cards got another look (paper.js): the new pictures take the place of the old ones as they come.
   relook() { for (const g of pages) for (const m of g.cards) { const key = m.pocket.dataset.paper; if (key) load(key, map => { if (m.pocket.dataset.paper === key) { m.material.uniforms.map.value = map; m.got = true; } }); } Glass.warm(); },
@@ -333,7 +337,7 @@ export const Glass = {
   warm() {
     if (!on || turning) return;
     for (const c of cardsOn(S.b, S.spread)) if (c.img) ahead(c); // keeps their programs too
-    for (const s of [1, -1, 2]) for (const c of cardsOn(S.b, S.spread + s)) if (c.img) { const face = faceOf(c); if (face === c.img) ahead(c); if (!tex.get(face)?.asked) { load(face); tex.get(face).asked = true; } }
+    for (const c of around()) { const face = faceOf(c); if (face === c.img) ahead(c); if (!tex.get(face)?.asked) { load(face); tex.get(face).asked = true; } }
   },
   hide() {
     cover?.lose(); call++; on = false; if (!view) return;

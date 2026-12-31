@@ -4601,6 +4601,24 @@
     ]
    }
   ],
+  "blister-mirror": [
+   {
+    "title": "Scraggy 67 of Dark Explorers from the Variety Blisters",
+    "look": "Smooth, no pattern.",
+    "where": "all but the picture",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Scraggy_(Dark_Explorers_67)",
+      "shows": "reprinted in September 2012 as a Mirror Reverse Holofoil, only in the Black & White Variety Blisters"
+     },
+     {
+      "url": "https://www.pokecardvalues.co.uk/cards/scraggy-67-108-reverse-holo-mirror-promo-dark-explorers/bw5-67-3-43/",
+      "shows": "Scraggy 67/108, Reverse Holo, Mirror Promo"
+     }
+    ]
+   }
+  ],
   "promos-mirror": [
    {
     "title": "Thundurus BW41, Tornadus BW42 and Lillipup BW52",
@@ -5561,7 +5579,7 @@
     "sure": "none"
    },
    {
-    "title": "Genesect BW99, Pikachu SM4 and others",
+    "title": "Genesect BW99 and others",
     "look": "Two sources say different things, or say there’s no foil at all.",
     "where": "picture; the Pokémon is flat",
     "sure": "none"

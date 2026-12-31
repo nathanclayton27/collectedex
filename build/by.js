@@ -6,7 +6,7 @@ import { artistsOf, open } from './shelves.js';
 import { nameOf } from './written.js';
 
 export const LEAST = 20; // artists a Pokémon needs for a wall of its own
-const ODD = ['break', 'legend', 'v-union', 'metal-card'], SHAPE = 5 / 3; // cards with their art elsewhere, or half of it; and how wide a picture is for its height
+const ODD = ['break', 'legend', 'v-union', 'metal-card', 'gold'], SHAPE = 5 / 3; // cards with their art elsewhere, or half of it; and how wide a picture is for its height
 
 // → [{ slug, name, line, l: [{ slug, name, n: cards with this Pokémon, all: all their cards, span, c: the one that's shown, at }] }], those with the most artists first
 export function wallsOf({ pokemon, pockets, facts, faces = {}, artists = [], least = LEAST }) {

@@ -74,6 +74,11 @@ const PARTS = {
   best(imgs) { paint(large(imgs[0])); deck(imgs); },
   wishes({ n, usd, imgs }) { text('wished', undefined, `${some(n, 'card')}, ${usd}`); pics('wished', imgs); },
   spares({ n, imgs }) { text('spare', undefined, n ? some(n, 'spare') : 'Swap cards with friends'); if (imgs) pics('spare', imgs); },
+  // Only for whoever's in a binder that several people fill. What it said last time is there at once, and ours-send.js asks again.
+  ours(o) {
+    let t = tile('ours'); if (!o?.n) { t?.remove(); return; } if (!t) { t = document.createElement('a'); t.className = 'bt'; t.dataset.k = 'ours'; tile('shelf').after(t); }
+    const one = o.n === 1; t.href = one ? `ours#${o.id}` : 'ours'; t.innerHTML = `${o.img ? `<img crossorigin="anonymous" src="${esc(o.img)}" alt="">` : ''}<span><b>Shared binders</b><small>${one ? `${esc(o.title)} · ${nf(+o.got)} of ${nf(+o.of)}` : some(+o.n, 'binder')}</small></span><span class="with" aria-hidden="true">${o.who.slice(0, 6).map(([l, seat]) => `<em${l.length > 1 ? ' class="long"' : ''} style="--c:var(--seat${+seat})">${esc(l)}</em>`).join('')}</span>`;
+  },
   // Over the tiles stands who's signed in (web/me.js), and on a phone how it's going. What the browser still remembers of somebody while the account can't be reached counts too.
   account({ user, state, crowded, problem }) {
     delete html.dataset.back; const known = 'me' in html.dataset; $('#person h1').textContent = html.dataset.me || 'Profile'; $('#person small').textContent = user ? crowded?.length ? 'Not everything is saved' : state === 'saved' ? 'Signed in' : TOLD[state] ?? '' : known ? TOLD.failed : problem && problem !== 'cancelled' ? 'That didn’t work' : '';

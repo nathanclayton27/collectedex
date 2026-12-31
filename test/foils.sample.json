@@ -634,6 +634,9 @@
   {"id":"88172-h","pid":88172,"name":"Plusle HGSS16","no":"HGSS16","set":"HGSS Promos","d":201007,"type":"Promo","sp":[311],"tags":["holo","promo","lightning-type"],"img":"https://assets.tcgdex.net/en/hgss/hgssp/HGSS16","where":"window plain"},
   {"id":"86097-h","pid":86097,"name":"Hitmonchan HGSS24","no":"HGSS24","set":"HGSS Promos","d":201011,"type":"Promo","sp":[107],"tags":["holo","promo","fighting-type"],"img":"https://images.pokemontcg.io/hsp/HGSS24.png","where":"window plain"}
  ],
+ "blister-mirror": [
+  {"id":"739639","pid":739639,"name":"Scraggy 67","no":"67/108","set":"Dark Explorers","d":201205,"type":"Common","variant":"Blister exclusive","sp":[559],"tags":["stamped","darkness-type"],"foil":"r","img":"https://assets.tcgdex.net/en/bw/bw5/67","where":"reverse"}
+ ],
  "promos-mirror": [
   {"id":"89975-r","pid":89975,"name":"Tornadus BW42","no":"BW42","set":"Black and White Promos","d":201206,"type":"Promo","sp":[641],"tags":["reverse-holo","promo","colorless-type"],"img":"https://assets.tcgdex.net/en/bw/bwp/BW42","where":"reverse"},
   {"id":"87677-h","pid":87677,"name":"N BW100","no":"BW100","set":"Black and White Promos","d":201311,"type":"Promo","sp":[],"tags":["holo","promo","supporter","trainer"],"foil":"r","img":"https://assets.tcgdex.net/en/bw/bwp/BW100","where":"reverse"}

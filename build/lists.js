@@ -20,7 +20,7 @@ export const slotsOf = overviews => Object.fromEntries(FILES.flatMap(f => [...re
 export function withWays(words, ways = {}) {
   const link = (to, t) => `<a href="${to}">${text(t)}</a>`, page = to => here(`${to.split('#')[0]}.html`), own = b => { const [what, slug] = b.key.split('='); return (ways[what]?.(slug, b) ?? []).filter(([to]) => page(to) || to.includes('/')); };
   return { ...words, of: b => { const w = words.of(b), l = w.html ? own(b) : []; return l.length ? { ...w, html: w.html.replace('<h2>', () => `<p>${l.map(([to, t]) => link(to, t)).join(' ')}</p><h2>`) } : w; },
-    front: () => { const w = words.front(), l = PAGES.filter(([p]) => p !== 'sets' && p !== 'foils' && here(`${p}.html`)); return { ...w, html: w.html.replace('</article>', () => `<p>${l.map(([p, , t]) => link(p, t)).join(' ')}</p></article>`) }; } };
+    front: () => { const w = words.front(), l = PAGES.filter(([p]) => p !== 'sets' && p !== 'foils' && here(`${p}.html`)); return { ...w, html: w.html.replace('</article>', () => `<p class="ways">${l.map(([p, , t]) => link(p, t)).join(' ')}</p></article>`) }; } };
 }
 // The pages there are, for the line at the end of each that leads to the others. One that isn't in web/ yet isn't named.
 const PAGES = [['sets', 'Sets by year'], ['symbols', 'Set symbols', 'All set symbols'], ['artists', 'Artists', 'All card artists'], ['trainers', 'Trainers', 'All Trainer cards'], ['kinds', 'Kinds of card', 'All kinds of card'], ['most-cards', 'Most cards', 'The Pokémon with the most cards'], ['foils', 'Foils']];

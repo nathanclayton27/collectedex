@@ -23,15 +23,16 @@ export function cover([l, t, r, b, x, y], ratio) { const K = 63 / 88, w = Math.m
 // How coarse the small picture is in this box: 1 is a dot of it for each dot of the screen.
 const coarse = box => box.clientWidth * devicePixelRatio * 1000 / box.put.at[2] / 245;
 // The large picture over the small one, which goes once it's there.
-export const enlarge = async box => { if (await add(box, marked(large(full(box.put.src)), box.put.v), box.put.at, 'sharp')) for (const i of box.querySelectorAll('img:not(.sharp)')) i.remove(); };
+export const enlarge = async (box, src = large(full(box.put.src))) => { if (await add(box, marked(src, box.put.v), box.put.at, 'sharp')) for (const i of box.querySelectorAll('img:not(.sharp)')) i.remove(); };
 export const isCoarse = box => !!box.put && coarse(box) > 1.35;
 
-// ── sharper ── Only TCGdex has a middle size (80 KB); the others' large pictures are ten times that.
+// ── sharper ── TCGdex has a middle size (80 KB) and Scrydex one (130 KB); the others' large pictures are ten times that.
+const middle = src => /^https:\/\/images\.scrydex\.com\/.+\/small$/.test(src) ? src.replace(/small$/, 'medium') : undefined;
 export const slowLine = () => { const c = navigator.connection, speed = lineSpeed(performance.getEntriesByType('resource').filter(e => e.name.startsWith(location.origin))); return c?.saveData || /2g|3g/.test(c?.effectiveType) || speed > 0 && speed < .12; }; // KB per ms: about 1 Mbit/s
 const wanted = []; let running = 0;
-function next() { while (running < 2 && wanted.length) { const box = wanted.shift(), { src, at } = box.put; if (!box.isConnected || !box.seen) { box.asked = false; continue; } running++; enlarge(box).then(() => { running--; next(); }); } }
+function next() { while (running < 2 && wanted.length) { const box = wanted.shift(), { src, at } = box.put; if (!box.isConnected || !box.seen) { box.asked = false; continue; } running++; enlarge(box, box.all ? undefined : middle(src)).then(() => { running--; next(); }); } }
 // all: the others', too, for a page with a handful of them
-export function sharpen(boxes, all = false) { let s; for (const box of boxes) { if (!box.put || box.asked || !all && box.put.src.includes('://') || !isCoarse(box) || (s ??= slowLine())) continue; box.asked = true; wanted.push(box); } next(); }
+export function sharpen(boxes, all = false) { let s; for (const box of boxes) { if (!box.put || box.asked || !all && box.put.src.includes('://') && !middle(box.put.src) || !isCoarse(box) || (s ??= slowLine())) continue; box.asked = true; box.all = all; wanted.push(box); } next(); }
 
 // run(el, true) when an element gets near the window, run(el, false) when it's far again. still(list): what's in sight once nothing has moved for a moment.
 // root() → the box that scrolls instead of the page, asked again when `again` (a media query) changes.
