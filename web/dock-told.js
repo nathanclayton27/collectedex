@@ -5,6 +5,7 @@ import { copies, spares } from './copies.js';
 import { made } from './made.js';
 import { getJson, have, read, wish } from './pages.js';
 import { address, large } from './pictures.js';
+import { line } from './stand.js';
 
 const KEY = 'binder-hand', nf = n => n.toLocaleString('en-US');
 export const some = (n, one, more = one + 's') => `${nf(n)} ${n === 1 ? one : more}`;
@@ -12,26 +13,26 @@ export const usd = v => v.toLocaleString('en-US', { style: 'currency', currency:
 // A short sign for a list of cards: another one as soon as a card comes or goes. Their order doesn't matter.
 export const sign = (...lists) => lists.map(l => { let h = 0, n = 0; for (const id of l) { let x = 7; for (const ch of String(id)) x = Math.imul(x, 31) + ch.charCodeAt(0) | 0; h = h + Math.imul(x ^ x >>> 15, 2246822519) | 0; n++; } return `${n}.${(h >>> 0).toString(36)}`; }).join('_');
 const today = () => new Date().toISOString().slice(0, 10);
-// The binders on someone's shelf, in its order (shelf.js): their own ones, then the pinned ones.
-export const shelfOf = (own, pins) => [...own.filter(m => m.slots.some(Boolean)).map(m => ({ key: `made=${m.id}`, name: m.name })), ...(Array.isArray(pins) ? pins : []).filter(p => typeof p?.key === 'string' && !/^(made|plan)=/.test(p.key)).map(p => ({ key: p.key }))];
 // What each card says. Nothing there yet: what it's for, never a zero.
 export function words({ cards = 0, wishes = 0, spare = 0, binders = 0, usd: value = '', wished = '' }) {
   return {
-    cards: [cards ? some(cards, 'card') : 'Your cards and their worth', cards ? value : ''], shelf: [binders ? some(binders, 'binder') : cards ? 'Your top sets' : 'Your own and pinned binders'],
+    cards: [cards ? some(cards, 'card') : 'Your cards and their worth', cards ? value : ''], shelf: [binders ? some(binders, 'binder') : cards ? 'Your sets and binders' : 'Every set you have cards of'],
     wish: [wishes ? some(wishes, 'card') + (wished ? `, ${wished}` : '') : 'The cards you’re after'], trades: [spare ? `${some(spare, 'spare')} to swap` : 'Swap cards with friends'], show: ['Case and wall'], settings: ['Your account'],
   };
 }
 export function here() {
-  const ids = have.list(), wants = wish.list(); copies(); const kept = read('hand', null), same = kept?.of === sign(ids, wants) && kept.on === today() ? kept : null, shelf = shelfOf(made(), read('pins', []));
-  return { cards: ids.length, wishes: wants.length, spare: spares().reduce((a, x) => a + x[1], 0), shelf, binders: shelf.length, set: [read('prints', true) !== false, read('prizes', false) === true, read('3d', true) !== false], ...(same && { usd: same.usd, wished: same.wished, best: same.best, wants: same.wants, sets: same.sets, whole: true }) };
+  const ids = have.list(), wants = wish.list(); copies(); const kept = read('hand', null), same = kept?.of === sign(ids, wants) && kept.on === today() && Array.isArray(kept.sets) && kept.sets.every(s => 'have' in s) ? kept : null, h = { cards: ids.length, wishes: wants.length, spare: spares().reduce((a, x) => a + x[1], 0), shelf: line(made(), []), set: [read('prints', true) !== false, read('prizes', false) === true, read('3d', true) !== false] };
+  return same ? full(h, same) : { ...h, binders: ids.length ? 0 : h.shelf.length }; // which sets stand on the shelf isn't known yet, so no number
 }
+// With what they're worth, and with the sets on the shelf.
+export const full = (h, w) => { const shelf = line(made(), w.sets); return { ...h, usd: w.usd, wished: w.wished, best: w.best, wants: w.wants, shelf, binders: shelf.length, whole: true }; };
 let asked = null, asking = '';
 export function worth() {
   const ids = have.list(), wants = wish.list(), of = sign(ids, wants); if (asked && asking === of) return asked; asking = of;
   return asked = (async () => {
     const [{ collect }, all, { sets, eras }] = await Promise.all([lazy(() => import('./tally.js')), getJson('data/all.json'), getJson('data/shelves.json')]), sum = ids => collect({ all, sets, eras, pokemon: [], ids, prizes: true }), mine = sum(ids), wished = sum(wants), files = new Map(), pics = async (l, n) => {
       const out = []; for (const b of l.slice(0, 8)) { if (out.length === n) break; if (!b.set) continue; if (!files.has(b.set)) files.set(b.set, getJson(`data/sets/${b.set}.json`)); const img = (await files.get(b.set)).cards.find(c => c.id === b.id)?.img; if (img && !out.includes(address(img))) out.push(address(img)); } return out; };
-    const r = { of, on: today(), usd: usd(mine.value), wished: wants.length ? usd(wished.value) : '', best: await pics(mine.best, 2), wants: await pics(wished.best, 2), sets: [...mine.sets].sort((a, b) => b.have - a.have).slice(0, 5).map(s => ({ key: s.key, name: s.name })) };
+    const r = { of, on: today(), usd: usd(mine.value), wished: wants.length ? usd(wished.value) : '', best: await pics(mine.best, 2), wants: await pics(wished.best, 2), sets: mine.sets.map(s => ({ key: s.key, name: s.name, have: s.have })) };
     try { localStorage.setItem(KEY, JSON.stringify(r)); } catch {} return r;
   })().catch(e => { asked = null; throw e; });
 }

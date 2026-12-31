@@ -8,6 +8,7 @@ import { KEY, makeCardSearch, makeSearch } from '../search.js';
 import { esc, S, store, total } from './base.js';
 import { pairName, setsWith, unpacked } from '../share.js';
 import { besides, copiesOf, worthOf } from '../copies.js';
+import { lookOf, putOn, relook, settle, stands, takeOff } from '../stand.js';
 import { fromLink, made, madeOne, nameless, ownBy, pagesOf as slotsOf, perPage, resize } from '../made.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -248,7 +249,7 @@ export const amongAll = b => b.by || b.face ? [...(b.face && !b.filter?.line ? [
 export const sparesOf = b => b.key === 'mine=all' ? sparesIn(b.every ?? b.cards ?? []) : '';
 export const years = b => { const x = b.now ?? b; return !x.first ? '' : x.first === x.last ? `${x.first}` : `${x.first}–${x.last}`; };
 
-// ── pins ── The binders someone wants first on the front page, a new one first until they’re put in another order. Each keeps its filters, so it opens the way it was left.
+// ── pins ── The binders someone wants first on the front page (not those on their shelf: ../stand.js), a new one first until they’re put in another order. Each keeps its filters, so it opens the way it was left.
 let pins = [];
 // Read again before every change, so two open tabs don't undo each other's pins.
 const readPins = () => { const l = store.get('pins', pins); pins = Array.isArray(l) ? l.filter(p => typeof p?.key === 'string') : []; };
@@ -256,8 +257,13 @@ readPins();
 export const pinsAgain = () => { readPins(); return loadPins(); };
 const savePins = () => store.set('pins', pins);
 export const pinned = b => pins.some(p => p.key === b.key);
-export function pin(b, on) { readPins(); pins = pins.filter(p => p.key !== b.key); if (on) pins.unshift({ key: b.key, filter: { ...b.filter } }); return savePins(); }
-export function keepPin(b) { readPins(); const p = pins.find(x => x.key === b.key); if (p) { p.filter = { ...b.filter }; savePins(); } }
+export function pin(b, on) { settle(); readPins(); pins = pins.filter(p => p.key !== b.key); if (on) pins.unshift({ key: b.key, filter: { ...b.filter } }); return savePins(); }
+export function keepPin(b) { readPins(); const p = pins.find(x => x.key === b.key); if (p) { p.filter = { ...b.filter }; savePins(); } relook(b.key, b.filter); }
+// Whether it stands on their shelf, how it was set there, and putting it there or taking it off. A set they have a card of stands there by itself.
+const some = b => !!b.all?.some(owned);
+export const shelved = b => stands(b.key, some(b));
+export const shelfLook = b => { const f = lookOf(b.key); return f && { line: false, form: '', kind: '', ...f }; };
+export const shelve = (b, on) => on ? putOn(b.key, some(b), b.filter) : !!takeOff(b.key);
 // Another order. keys: those on the front page. One that couldn't be loaded today isn't among them and stays in its place.
 export function orderPins(keys) { readPins(); const of = new Map(pins.map(p => [p.key, p])), next = keys.filter(k => of.has(k)); let i = 0; pins = pins.map(p => next.includes(p.key) ? of.get(next[i++]) : p); return savePins(); }
 // Their cards are needed for the front page. One that doesn't load, or no longer exists, is left out this time.

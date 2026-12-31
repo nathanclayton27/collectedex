@@ -31,7 +31,7 @@ test('every pocket is in the list of all cards once, in its real set if it has o
 test('a collection: what it is worth, and how far each binder is', () => {
   const r = run(['1-r', '3-n', '77-n']);
   assert.deepEqual([r.versions, r.cards, r.value, r.unpriced], [3, 3, 4, 1]);
-  assert.deepEqual(r.sets, [{ key: 'set=one', name: 'One', have: 2, cards: 3, missing: 10 }]); // the prize card doesn't count
+  assert.deepEqual(r.sets, [{ key: 'set=one', name: 'One', own: 2, all: 4, have: 2, cards: 3, missing: 10 }]); // the prize card doesn't count
   assert.deepEqual(r.pokemon.map(p => [p.key, p.have, p.cards, p.missing]), [['p=charizard', 1, 2, 10], ['p=pikachu', 1, 2, 10]]);
   assert.equal(r.best[0].id, '1-r'); assert.deepEqual(r.in, ['one']);
 });

@@ -1,4 +1,4 @@
-// A binder pulled out of the shelf (shelf.js): it turns until its cover shows, a drag turns it further and moves the light on it, and a press opens the binder. Under it is how much of it someone has, the way to the next one, and "Open".
+// A binder pulled out of the shelf (shelf.js): it turns until its cover shows, a drag turns it further and moves the light on it, and a press opens the binder. Under it is how much of it someone has, the way to the next one, "Open", and the way off the shelf.
 // Two kinds of covers: a set with a logo is leather with that logo pressed in (coverstamp.js), every other binder shows all of its cards as little mirrors (covertiles.js). A cover is made when its binder is pulled out and gone when it's back, and so is the WebGL that lights it (covergl.js).
 import { end } from './covergl.js';
 import { getFile, lazy, style } from './get.js';
@@ -27,9 +27,10 @@ export function room(row, i, cover, W, { goal, above, edge = 6, gap = 4 }) {
 
 const ARROW = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 // box: the section with the shelf. board: its boards. spines(): what stands there, in order, as shelf.js has laid it out.
-export function covers(box, { board, spines, base, data, faces, pathOf }) {
+// off(spine): takes it off the shelf.
+export function covers(box, { board, spines, base, data, faces, off }) {
   const calm = base.calm, finger = matchMedia('(pointer: coarse)'), cap = document.createElement('div'); let up = null, all = new Set(), held = null, mx = 0, my = 0, tx = 0, ty = 0, frame = 0, was = 0, first = true;
-  cap.className = 'cap'; cap.hidden = true; cap.innerHTML = `<div class="step"><button type="button" aria-label="The binder before">${ARROW('M15 5l-7 7 7 7')}</button><button type="button" aria-label="The next binder">${ARROW('M9 5l7 7-7 7')}</button></div><p class="num" aria-live="polite"></p><a class="big">Open</a>`; board.after(cap);
+  cap.className = 'cap'; cap.hidden = true; cap.innerHTML = `<div class="step"><button type="button" aria-label="The binder before">${ARROW('M15 5l-7 7 7 7')}</button><button type="button" aria-label="The next binder">${ARROW('M9 5l7 7-7 7')}</button></div><p class="num" aria-live="polite"></p><a class="big">Open</a><button type="button" class="off">Remove from shelf</button>`; board.after(cap); cap.querySelector('.off').addEventListener('click', () => { if (up) off(up.s); });
   const els = () => [...board.querySelectorAll('.bk')], num = cap.querySelector('.num'), open = cap.querySelector('a');
 
   // ── moving ──
@@ -60,12 +61,12 @@ export function covers(box, { board, spines, base, data, faces, pathOf }) {
     if (up?.el === el) return; const i = els().indexOf(el), s = spines()[i]; if (!s) return; const last = up; if (last) back(last, last.el.parentNode !== el.parentNode); for (const o of [...all]) if (o.el === el) away(o);
     const line = row(el), at = [...el.parentNode.children].indexOf(el), t = el.offsetWidth, h = el.offsetHeight, w = Math.round(h * Math.min(1.05, s.cols / s.rows * .8)), W = el.parentNode.clientWidth, slim = W < 560, tallest = Math.max(...line.map(r => r.h)), goal = Math.min(1.62, Math.max(1, Math.min(slim ? 392 : 470, innerHeight - (slim ? 250 : 210)) / Math.max(tallest * .92, h)));
     const r = room(line, at, w, W, { goal, above: el.parentNode.getBoundingClientRect().top - board.getBoundingClientRect().top + el.offsetTop + 4, edge: slim ? 6 : 12 }), cv = document.createElement('a'), W_ = Math.round(w * r.big), H_ = Math.round(h * r.big), home = line[at].x + t / 2;
-    cv.className = `cv ${kindOf(s)}`; cv.href = pathOf(s.key); cv.tabIndex = -1; cv.draggable = false; cv.setAttribute('aria-hidden', true); cv.style.cssText = `width:${W_}px;height:${H_}px;--k:${(w / W_).toFixed(5)},${(h / H_).toFixed(5)}`; /* as large as it's going to be seen, or the browser would draw it small and blow it up */ cv.innerHTML = '<span class="face"></span>'; el.append(cv); el.style.setProperty('--z', r.big.toFixed(4)); el.classList.add('out', 'up'); [...el.parentNode.children].forEach((e, n) => e.style.setProperty('--go', `${n === at ? 0 : r.go[n].toFixed(1)}px`)); el.parentNode.classList.add('apart');
+    cv.className = `cv ${kindOf(s)}`; cv.href = s.href; cv.tabIndex = -1; cv.draggable = false; cv.setAttribute('aria-hidden', true); cv.style.cssText = `width:${W_}px;height:${H_}px;--k:${(w / W_).toFixed(5)},${(h / H_).toFixed(5)}`; /* as large as it's going to be seen, or the browser would draw it small and blow it up */ cv.innerHTML = '<span class="face"></span>'; el.append(cv); el.style.setProperty('--z', r.big.toFixed(4)); el.classList.add('out', 'up'); [...el.parentNode.children].forEach((e, n) => e.style.setProperty('--go', `${n === at ? 0 : r.go[n].toFixed(1)}px`)); el.parentNode.classList.add('apart');
     const o = up = { el, s, cv, t, h, w, W: W_, H: H_, x: r.x, big: r.big, low: r.low, home, hinge: line[at].x + t, a: 0, va: 0, u: 0, vu: 0, turn: REST, at: performance.now(), front: null }; all.add(o); el.querySelector('.sp').setAttribute('aria-expanded', true);
     if (quiet) { o.a = REST; o.u = 1; o.at = -1e9; } make(o); words(o); place(o, quiet); remember(s.key); go(); if (focus) open.focus({ preventScroll: true });
   }
   async function make(o) {
-    const kind = kindOf(o.s), face = o.cv.firstChild; let kit; try { kit = await need(kind); } catch { return; } if (o.dead) return; const [m, file] = kit, again = () => { if (!o.dead) go(); };
+    const kind = kindOf(o.s), face = o.cv.firstChild; let kit; try { [kit] = await Promise.all([need(kind), o.s.load?.(o.s)]); } catch { return; } if (o.dead || kind === 'tiles' && !o.s.of) return; const [m, file] = kit, again = () => { if (!o.dead) go(); };
     o.front = m.build({ face, w: o.W, h: o.H, s: o.s, tone: file?.[o.s.key.slice(4)], data: file, picture: base.picture, owned: data.owned, faces, calm: calm.matches, again, phone: finger.matches && innerWidth < 900 }); if (kind === 'stamp') strip(o); o.cv.classList.add('made'); again(); go();
   }
   // The art on the spine goes a little way around the edge, in the same colors: the spine's own layers once more, moved by its width.
@@ -77,9 +78,9 @@ export function covers(box, { board, spines, base, data, faces, pathOf }) {
   function close(focus) { const o = up; if (!o) return false; back(o); cap.hidden = true; box.style.removeProperty('--room'); remember(null); if (focus) o.el.querySelector('.sp').focus({ preventScroll: true }); return true; }
 
   // ── under it ──
-  function words({ s }) { num.innerHTML = `<b>${count(s.got)} of ${count(s.all)}</b><span>${s.p === 1 ? `Complete, ${s.cols}×${s.rows}` : `cards, ${s.cols}×${s.rows} pages`}</span>`; open.href = pathOf(s.key); open.setAttribute('aria-label', `Open ${s.name}`); }
+  function words({ s }) { num.innerHTML = `<b>${count(s.got)} of ${count(s.all)}</b><span>${s.p === 1 ? `Complete, ${s.cols}×${s.rows}` : `cards, ${s.cols}×${s.rows} pages`}</span>`; open.href = s.href; open.setAttribute('aria-label', `Open ${s.name}`); }
   function place(o, quiet) {
-    cap.hidden = false; const at = box.getBoundingClientRect(), b = o.el.parentNode.getBoundingClientRect(), W = box.clientWidth, c = cap.offsetWidth, x = b.left - at.left + o.x, y = b.top - at.top + o.el.offsetTop + o.h + o.low + 14; cap.style.left = `${Math.round(clamp(x - c / 2, 0, Math.max(0, W - c)))}px`; cap.style.top = `${Math.round(y)}px`; box.style.setProperty('--room', `${Math.max(0, Math.round(y + cap.offsetHeight + 14 - (board.getBoundingClientRect().bottom - at.top)))}px`); // what's below the shelf makes room, too if (!quiet && !calm.matches) cap.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    cap.hidden = false; const at = box.getBoundingClientRect(), b = o.el.parentNode.getBoundingClientRect(), W = box.clientWidth, c = cap.offsetWidth, x = b.left - at.left + o.x, y = b.top - at.top + o.el.offsetTop + o.h + o.low + 14; cap.style.left = `${Math.round(clamp(x - c / 2, 0, Math.max(0, W - c)))}px`; cap.style.top = `${Math.round(y)}px`; box.style.setProperty('--room', `${Math.max(0, Math.round(y + cap.offsetHeight + 14 - (board.getBoundingClientRect().bottom - at.top)))}px`); /* what's below the shelf makes room, too */ if (!quiet && !calm.matches) cap.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
     // All of it in the window: from its top edge down to what's under it. Not when the shelf was only laid out anew: someone may be further down the page.
     if (quiet) return; const z = at.top + y, top = z - 14 - o.h * o.big, foot = innerHeight - low(), end_ = z + cap.offsetHeight + 12, by = end_ > foot ? end_ - foot : top < head() ? top - head() : 0; if (Math.abs(by) > 2) scrollBy({ top: by > 0 ? Math.min(by, Math.max(0, top - head())) : by, behavior: calm.matches ? 'instant' : 'smooth' });
   }

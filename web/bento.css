@@ -77,7 +77,7 @@ html.closing::view-transition-group(room){animation-duration:.38s;animation-timi
   html:not([data-room=home]) header{padding:0 0 10px}html:not([data-room=worth],[data-room=settings],[data-room=home]) header{display:none}html:not([data-room=home]) header>.wrap{padding-inline:18px}
   #fan{width:min(100%,330px)}html[data-room=worth] header{overflow-x:clip}#sum{margin-top:4px}#acts{margin-top:18px}
   #account{margin-top:4px;padding:16px 18px;border-radius:20px;background:#ffffff14}#whose{padding:16px 18px;border-radius:20px;background:#262b38;box-shadow:inset 0 0 0 1px #ffffff2e}html[data-room=home] #account{padding:0;background:none}
-  #shelf .row{gap:10px}#pick{order:1}.boards{padding-top:4px}
+  #shelf .row{gap:10px;justify-content:flex-start}#pick{order:1}.boards{padding-top:4px}
   /* wishes and spares: all in view, three beside each other */
   :is(#want,#extra):not(:empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;overflow:visible;padding:0}:is(#want,#extra) a{width:auto;font-size:14.5px}:is(#want,#extra) :is(img,.no){margin-bottom:7px}
   .under .big{flex:1 1 auto;justify-content:center;padding-inline:18px}
@@ -139,6 +139,13 @@ html.closing::view-transition-group(room){animation-duration:.38s;animation-timi
   #wished .under{order:-1}#wished #text{order:1}#wished .sub{order:-2}
   :is(#want,#extra):not(:empty){display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(112px,11.4vw,172px),1fr));gap:22px clamp(12px,1.5vw,20px);max-width:none;overflow:visible;padding:4px 0}:is(#want,#extra) a{width:auto}
   #showing .doors{max-width:none}#showing .door{height:clamp(240px,46vh,460px)}
+}
+/* In a wide window a page of text and switches is a column in the middle, and its title begins where it does. --col: how wide that is; the other pages are as wide as .wrap lets them. */
+@media(min-width:1000px){
+  html{--col:calc(1560px - 2*var(--side))}html:is([data-room=settings],[data-room=share],[data-room=bring],[data-room=safe],[data-room=numbers]){--col:1000px}html[data-room=bring]:has(#bring.asks){--col:1420px}html[data-room=numbers]:has(#any.keyed){--col:640px}
+  #inroom{padding-left:max(3.4vw + 42px,(100% - var(--col))/2)}
+  main>:is(#settings,#further,#leave,.ways,#bring,#safe,#share){width:100%;justify-self:center}html[data-room=settings] #account{margin-inline:auto}
+  html[data-room=numbers] main>#numbers{width:100%;max-width:var(--col);justify-self:center}main #numbers>#any{max-width:none}
 }
 @media(min-width:860px){:is(#shelf,#near) .row{margin-top:calc(-.625*var(--t) - 22px - clamp(12px,2.4vh,24px))}}
 @media(min-width:560px) and (max-width:859px){:is(#shelf,#near) .row{justify-self:start}#pick{order:1}}

@@ -81,7 +81,7 @@ try { var day = new Date(), many = JSON.parse(localStorage.getItem('binder-have'
  <section id="shelf" class="card">
   <div class="row"><h2>Your shelf</h2>
    <div class="seg" role="group" aria-label="What the spines show"><button type="button" data-spine="own">Own art</button><button type="button" data-spine="one">One picture</button></div>
-   <button type="button" class="big plain" id="pick" hidden>Choose the picture</button><a class="big plain" href="plan">New binder</a></div>
+   <button type="button" class="big plain" id="pick" hidden>Choose the picture</button><button type="button" class="big plain" id="choose" aria-haspopup="dialog">Choose binders</button><a class="big plain" href="plan">New binder</a></div>
   <div class="boards"></div>
   <p class="sub note"></p>
   <p class="under small-only"><a class="big plain" href="case">Display case</a><a class="big plain" href="wall">All Pokémon on a wall</a></p>
@@ -190,6 +190,11 @@ try { var day = new Date(), many = JSON.parse(localStorage.getItem('binder-have'
  <p class="ways"><a href="about">About</a><a href="privacy">Privacy</a></p>
 </main>
 {{{bar}}}
+<dialog id="onshelf" aria-labelledby="onshelf-name">
+ <header><h2 id="onshelf-name">Your shelf</h2><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+ <form><input type="search" aria-label="Find a binder" placeholder="Find a binder" autocomplete="off" enterkeyhint="search"></form>
+ <div class="lns"></div>
+</dialog>
 <dialog id="pickart" aria-labelledby="pickart-name">
  <header><h2 id="pickart-name">Choose the picture</h2><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
  <div class="peek" aria-hidden="true"></div>

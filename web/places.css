@@ -36,7 +36,7 @@ html[data-room=numbers] .places[data-at=mine]:not(.up){--at:2;& [data-place=mine
   .goback{position:fixed;z-index:30;left:calc(3.4vw - 10px);top:9px;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:#fff;view-transition-name:goback;transition:background .2s;& svg{width:28px;height:28px;stroke-width:1.5;transition:transform .3s cubic-bezier(.2,.9,.3,1.3)}& b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}&.over{background:#171b26d9;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px #ffffff2e,0 10px 30px -8px #000c}&:focus-visible{outline:2px solid #fff;outline-offset:-2px}@media(hover:hover){&:hover svg{transform:translateX(-5px)}}
     @media(max-width:1099px){top:6px}@media(max-width:859px){left:4px}}
   html:is([data-room=home],.guest) .goback{display:none}
-  body:has(>.goback){& a.back{visibility:hidden}& a.back[href='./']>b{visibility:visible}}
+  body:has(>.goback){& a.back{visibility:hidden}& a.back[href='./']>b{visibility:visible}& .wrap>a.back[href='./']>b{margin-left:calc(-1*clamp(0px,(100vw - 1560px)/2,42px))}}
   /* the front page's first screen: what one can go on to stands beside the bar */
   #app[data-look=art] .home{
     & .index{bottom:calc(var(--places) - 6px);height:50px}& .figs{bottom:calc(var(--places) + 56px)}& .huge{--foot:calc(var(--places) + 108px)}

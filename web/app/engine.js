@@ -7,7 +7,7 @@ import { nowOf } from '../moved.js';
 import { CONDITIONS, rel, shops as shopsOf } from '../shops.js';
 import { closeJoined, joinedOpen, openJoined, showFrames } from './joined.js';
 import { $, $$, app, calm, clamp, copyText, count, dlg, esc, flicked, icon, limit, mix, offerTour, ownSwipe, phone, picture, S, signs, slim, spring, store, tell, usd, total } from './base.js';
-import { binderOf, byDate, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, narrow, oldest, owned, pin, pinned, pinsAgain, setPrizes, slotPages, sparesIn, sparesOf, symbolOf, tagOn, titleOf, worth } from './data.js';
+import { binderOf, byDate, byId, cardIn, choose, emblem, factsOf, findBinder, index, keepPin, load, narrow, oldest, owned, pin, pinned, pinsAgain, setPrizes, shelfLook, shelve, shelved, slotPages, sparesIn, sparesOf, symbolOf, tagOn, titleOf, worth } from './data.js';
 import { close as closeSizes, onSize, sizeFrom, sizeName, sizeShown } from './sizes.js';
 import { drawMarker, holdCard, markBar, markMany, markOne, markSwitch, startMarking, useMarking } from './marking.js';
 import { hiddenOpen, isHidden, openHidden, refreshHidden, shutHidden, tileOf } from './hidden.js';
@@ -232,6 +232,7 @@ export const viewSwitch = b => `<div class="views" role="group" aria-label="Show
   <div class="views" role="group" aria-label="Which cards"><button data-prints="1">Every version</button><button data-prints="0">One per card</button></div>`}`;
 const PIN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300z"/><path d="M12 14.500V21"/></svg>';
 export const pinIcon = PIN;
+const SHELF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 4.500h4v15h-4zM8.500 4.500h4v15h-4zM13.700 5.700l3.700-1 3.900 14.400-3.700 1z"/></svg>';
 const PRINTER = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.500v-5h10v5M7 17H4.500a1 1 0 0 1-1-1v-6.500a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H17M7 14h10v6.500H7z"/></svg>';
 const CAMERA = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.500L9.500 4h5L16 6.500h3.500a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="12.500" r="3.600"/></svg>';
 const PENCIL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a1.800 1.800 0 0 1 2.600 0l.9.9a1.800 1.800 0 0 1 0 2.600L8.500 19z"/></svg>';
@@ -239,12 +240,12 @@ const ownTool = b => b?.key?.startsWith('made=') ? `<a class="pin own-it" href="
 // Filling a binder together with others (/ours, ours.js): only where the site has that.
 const TOGETHER = /"shared":true/.test($('#cloud')?.textContent), withOthers = b => TOGETHER && /^(p|set|artist|t|c|kind)=/.test(b?.key) && !b.large && !b.dex ? `ours#start=${b.key}` : ''; // as canShare() in ours-plan.js
 const othersTool = b => withOthers(b) ? `<a class="pin with-it" href="${withOthers(b)}" title="Fill it together"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4zM2.5 19.5c.4-3.6 2.9-5.5 6.5-5.5s6.1 1.9 6.5 5.5M15.5 4.4a3.7 3.7 0 0 1 0 6.8M17.8 14.4c2.2.7 3.5 2.5 3.8 5.1"/></svg><span>Fill it together</span></a>` : '';
-export const pinSwitch = () => `<div class="acts">${ownTool(S.b)}${markSwitch()}${othersTool(S.b)}<button class="pin" data-pin aria-pressed="false">${PIN}<span></span></button><button class="pin print-it" data-paper aria-pressed="${!!S.paper}" title="Print paper cards for the empty pockets">${PRINTER}<span>Print</span></button><button class="pin pic-it" data-poster aria-pressed="${!!S.poster}" title="Make a picture of this page to post">${CAMERA}<span>Picture</span></button></div>`;
+export const pinSwitch = () => `<div class="acts">${ownTool(S.b)}${markSwitch()}${othersTool(S.b)}<button class="pin" data-pin aria-pressed="false">${PIN}<span></span></button>${S.b.key.startsWith('plan=') ? '' : `<button class="pin on-shelf" data-shelf aria-pressed="false">${SHELF}<span></span></button>`}<button class="pin print-it" data-paper aria-pressed="${!!S.paper}" title="Print paper cards for the empty pockets">${PRINTER}<span>Print</span></button><button class="pin pic-it" data-poster aria-pressed="${!!S.poster}" title="Make a picture of this page to post">${CAMERA}<span>Picture</span></button></div>`;
 // The size of a page. A choice made during a turn waits for its end.
 export function setSize(cols, rows) {
   if (cols === S.cols && rows === S.rows) return;
   if (S.busy || turning) { setTimeout(setSize, 90, cols, rows); return; }
-  const first = S.spread && cardsOn(S.b, S.spread)[0]; Object.assign(S, { cols, rows }); if (!S.b.size) store.set('size', sizeName(cols, rows)); if (pinned(S.b) && !S.b.size) { S.b.filter.size = sizeName(cols, rows); keepPin(S.b); } /* on the shelf it's as tall as its pages */ S.spread = first ? spreadOf(S.b, first) : 0;
+  const first = S.spread && cardsOn(S.b, S.spread)[0]; Object.assign(S, { cols, rows }); if (!S.b.size) store.set('size', sizeName(cols, rows)); if ((pinned(S.b) || shelfLook(S.b)) && !S.b.size) { S.b.filter.size = sizeName(cols, rows); keepPin(S.b); } /* on the shelf it's as tall as its pages */ S.spread = first ? spreadOf(S.b, first) : 0;
   redraw(() => {}).then(() => { look.resized($('.book', app)); sizeShown(); });
 }
 onSize(setSize); [S.cols, S.rows] = sizeFrom(store.get('size', 3));
@@ -330,7 +331,8 @@ export function refresh() {
   for (const el of $$('[data-got]')) { const all = b.whole ?? b.cards, n = all.filter(owned).length, what = worth(b).what, mine = b.ids && !b.slots; el.innerHTML = mine ? `${count(all.length)} ${all.length === 1 ? what.replace(/s$/, '') : what}` : `<i class="ring" style="--v:${all.length ? n / all.length * 100 : 0}"></i><span aria-hidden="true">${count(n)} of ${count(all.length)}</span><span class="sr">${tally(b, what)}</span>`; } // on phones, at the top
   for (const el of $$('.pocket[data-card]')) { const c = byId.get(el.dataset.card); el.classList.toggle('have', owned(c)); el.classList.toggle('lack', !el.dataset.paper && lacks(c)); el.setAttribute('aria-label', wordsOf(c) + (el.dataset.paper ? ', prints as a paper card' : '')); if (S.marking) el.setAttribute('aria-pressed', owned(c)); }
   for (const el of $$('button[data-mode]')) el.setAttribute('aria-pressed', el.dataset.mode === S.mode);
-  for (const el of $$('[data-pin]')) { const on = pinned(b); el.setAttribute('aria-pressed', on); $('span', el).textContent = on ? 'Pinned' : 'Pin'; el.title = on ? 'Pinned to the front page. Click to unpin.' : 'Pin to the front page'; }
+  for (const el of $$('[data-pin]')) { const on = pinned(b); el.setAttribute('aria-pressed', on); $('span', el).textContent = on ? 'Pinned' : 'Pin'; el.title = on ? 'Pinned to the front page. Click to unpin.' : 'Pin to the front page'; if (el.matches('.pin-top')) el.setAttribute('aria-label', on ? 'Unpin' : 'Pin to the front page'); }
+  for (const el of $$('[data-shelf]')) { const on = shelved(b); el.setAttribute('aria-pressed', on); $('span', el).textContent = on ? 'On my shelf' : 'Put on shelf'; el.title = on ? 'On your shelf. Click to remove it.' : 'Put on shelf'; }
   for (const el of $$('[data-prints]')) el.setAttribute('aria-pressed', el.dataset.prints === String(+S.prints));
   for (const el of $$('[data-tick]')) { const on = owned(byId.get(el.dataset.tick)); el.setAttribute('aria-checked', on); el.closest('tr').classList.toggle('got', on); }
   if (S.view === 'binder') {
@@ -440,7 +442,7 @@ export async function fromAddress() {
   if (!b) { look.setPlace(history.state?.place); S.view = 'home'; draw(); if (key) { say(/^mine=/.test(key) ? `No cards here yet. Open a card and choose “Add to my ${slim.matches ? 'cards' : 'collection'}”.` : /^wish=/.test(key) ? 'Your wish list is empty. Open a card and choose “Add to wish list”.' : /^made=/.test(key) ? 'That binder isn’t saved in this browser. If it’s on another device, sign in on both.' : /^(cards|plan)=/.test(key) ? 'That link is incomplete. Ask for it again.' : 'There’s no binder at this address.'); history.replaceState(history.state, '', ROOT); } return; }
   Object.assign(b.filter, filtersFrom(q, key)); asChosen();
   try { await load(b); if (mine !== opening) return; } catch (e) { console.error(e); if (mine !== opening) return; S.view = 'home'; draw(); say('The cards didn’t load. Please try again.'); return; }
-  [S.cols, S.rows] = sizeFrom(b.size || pinned(b) && b.filter.size || store.get('size', 3)); S.view = 'binder'; S.b = b; choose(b); S.spread = spreadOfFirst(history.state?.first);
+  [S.cols, S.rows] = sizeFrom(b.size || pinned(b) && b.filter.size || shelfLook(b)?.size || store.get('size', 3)); S.view = 'binder'; S.b = b; choose(b); S.spread = spreadOfFirst(history.state?.first);
   const [id] = nowOf([q.get('card')]), c = id && /^\d+(-\w+)?$/.test(id) && b.all.find(x => x.id === id);
   if (c && b.cards.includes(c)) S.spread = spreadOf(b, c); draw(); keepSpread();
   history.replaceState(history.state, '', addressOf(b)); // as this site writes it: else closing a card with Back draws the whole binder again
@@ -468,11 +470,11 @@ export async function openBinder(key, tile, filter, card, first, every) {
   // Where the front page stood goes with its entry in the browser's history.
   if (S.view === 'home') history.replaceState({ ...history.state, place: look.keepPlace() }, '');
   const b = binderOf(key);
-  // A pinned binder opens the way it was left, any other one with all its cards.
-  if (filter || !pinned(b)) Object.assign(b.filter, { by: '', own: '', frame: false }, filter ?? { line: false, form: '', kind: '' });
+  // A pinned binder opens the way it was left, and one that was put on the shelf the way it stands there. Any other one opens with all its cards.
+  const stood = !pinned(b) && shelfLook(b); if (filter || !pinned(b)) Object.assign(b.filter, { by: '', own: '', frame: false }, filter ?? (stood || { line: false, form: '', kind: '' }));
   const slow = setTimeout(() => tile?.classList.add('waiting'), 250);
   try { await load(b); } catch (e) { console.error(e); if (mine === opening) { S.busy = loading = false; asChosen(); say('The cards didn’t load. Please try again.'); } return; } finally { clearTimeout(slow); tile?.classList.remove('waiting'); }
-  if (mine !== opening) return; loading = false; [S.cols, S.rows] = sizeFrom(b.size || pinned(b) && b.filter.size || store.get('size', 3));
+  if (mine !== opening) return; loading = false; [S.cols, S.rows] = sizeFrom(b.size || pinned(b) && b.filter.size || stood?.size || store.get('size', 3));
   const c = card && cardIn(b, ...card);
   const show = () => { if (panelNow()) leavePanel(); S.view = 'binder'; S.b = b; const at = c && (b.cards.includes(c) ? c : b.cards.find(x => x.grp === c.grp)); S.spread = at ? spreadOf(b, at) : first ? spreadOfFirst(first) : 0; draw(); S.busy = true; route(); return $('.view', app); };
   if (!calm.matches) await safely(look.enter({ b, tile, show })); else show();
@@ -737,6 +739,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-open]')) { e.preventDefault(); openBinder(el.dataset.open, el, el.dataset.kind ? { kind: el.dataset.kind, line: false, form: '' } : undefined, el.dataset.in && [el.dataset.in, el.dataset.no]); }
   else if (at('[data-keep]')) { const b = S.b, id = newId(); if (keepMade({ id, name: b.name, size: b.size, slots: b.slots }) === false) say('There’s no room left in this browser.'); else { pin({ key: `made=${id}`, filter: {} }, true); location.href = `plan?b=${id}`; } }
   else if (at('[data-pin]')) { const on = !pinned(S.b); if (on) S.b.filter.size = sizeName(S.cols, S.rows); const saved = pin(S.b, on); refresh(); say(!saved ? 'This browser isn’t saving your pins. They’ll be gone when you close this page.' : on ? 'Pinned to the front page.' : 'Unpinned.'); }
+  else if (at('[data-shelf]')) { const on = !shelved(S.b); if (on && !S.b.size) S.b.filter.size = sizeName(S.cols, S.rows); const saved = shelve(S.b, on); refresh(); say(!saved ? 'This browser isn’t saving your shelf. It’ll be as it was when you close this page.' : on ? 'On your shelf.' : 'Off your shelf.'); }
   else if (el = at('.written a')) { const key = words.keyOf(el); if (key) { e.preventDefault(); openBinder(key); } }
   else if (at('[data-home]')) { if (performance.now() - closed > 500) { if (e.isTrusted && !e.target.closest('.brand') && fromElsewhere()) history.back(); else goHome(); } }
   else if (el = at('[data-turn]')) turn(+el.dataset.turn);

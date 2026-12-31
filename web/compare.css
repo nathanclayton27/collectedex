@@ -30,7 +30,7 @@ header .asof{font-size:15px;margin-top:14px}
 #picked{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px}#picked:empty{display:none}#picked button{height:38px;padding:0 14px;border:0;border-radius:19px;background:#fff;color:#0a0c11;font:600 15px/1 var(--text);cursor:pointer}#picked button[data-out]::after{content:'×';margin-left:8px;font-size:18px;line-height:0}#picked .clear{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
 :where(main) .seg button{height:36px;padding:0 15px;border:0;border-radius:18px;background:none;color:#ffffffe0;font:600 15px/1 var(--text);cursor:pointer}
 :where(main) .seg [aria-pressed=true]{background:#fff;color:#0a0c11}
-main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*,#charts{max-width:1280px}
+main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*{max-width:none}
 #charts{display:grid;gap:52px}
 .small{font-size:15px;color:var(--dim)}
 :where(main) .card{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:22px}

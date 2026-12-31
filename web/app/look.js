@@ -82,12 +82,13 @@ function fit(text, width, size) {
 const PLATE = 376; // of 480: the title page is 81% wide
 const plateSize = () => 176 * Math.min(1, S.rows / S.cols);
 // The name on the title page: on as many lines as make it largest. → { lines, size, axis }
-function plateFit(text, most = 3, part = 1) {
+// first: how much of the width the first line may take.
+function plateFit(text, most = 3, part = 1, first = 1) {
   const words = text.split(' '); let best;
   for (let n = 1; n <= Math.min(most, words.length); n++) {
     const lines = Array.from({ length: n }, () => ''), each = text.length / n; let k = 0;
     for (const w of words) { if (lines[k] && k < n - 1 && lines[k].length + w.length / 2 > each) k++; lines[k] = lines[k] ? `${lines[k]} ${w}` : w; }
-    const f = lines.map(l => fit(l, PLATE, plateSize() * part * (n === 1 ? 1 : 1.22 / n))).reduce((a, x) => x.size < a.size || x.size === a.size && x.axis < a.axis ? x : a);
+    const f = lines.map((l, i) => fit(l, i ? PLATE : PLATE * first, plateSize() * part * (n === 1 ? 1 : 1.22 / n))).reduce((a, x) => x.size < a.size || x.size === a.size && x.axis < a.axis ? x : a);
     // Narrow letters count as smaller ones.
     const worth = f.size * (.55 + Math.min(100, f.axis) / 220) * (n === 1 ? 1.12 : 1); if (lines.every(Boolean) && (!best || worth > best.worth)) best = { lines, size: f.size, axis: f.axis, worth };
   }
@@ -98,7 +99,11 @@ export const only = b => ['own', 'form', 'kind', 'era'].map(k => k === 'own' ? {
 const onlyThose = b => [only(b) && `${only(b)} only`, b.filter.frame && b.choices?.frame && 'With gold-framed cards'].filter(Boolean).join(' · ');
 const below = line => /[gjpqy]/.test(line) ? .24 : /[Q,;]/.test(line) ? .14 : 0; // how far the letters reach under the line, for one of their size
 const HEART = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z"/></svg>';
-const plateName = b => { const text = titleOf(b), f = plateFit(text, b.logo && text.length < 26 ? 1 : b.about ? 2 : 3, b.nums && b.logo ? .74 : 1); return `<h2 style="font-size:calc(${(f.size / 4.8).toFixed(2)}cqw*var(--k,1));font-stretch:${f.axis.toFixed(1)}%;--low:${below(f.lines.at(-1))}">${f.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</h2>`; };
+// The name leaves the pin its corner on phones. Over the logo of a set on a small one it's so small that it does so anyway (--k in app.css).
+const small = (b, text) => b.logo && text.length < 26 && !onlyThose(b) && !b.soon && app.clientWidth < 376 && S.rows <= S.cols;
+const plateName = b => { const text = titleOf(b), f = plateFit(text, b.logo && text.length < 26 ? 1 : b.about ? 2 : 3, b.nums && b.logo ? .74 : 1, phone.matches && !small(b, text) ? .8 : 1); return `<h2 style="font-size:calc(${(f.size / 4.8).toFixed(2)}cqw*var(--k,1));font-stretch:${f.axis.toFixed(1)}%;--low:${below(f.lines.at(-1))}">${f.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</h2>`; };
+// On phones the first page has the pin itself, in its corner (phone.css): the bar with the other one isn't shown there.
+const pinTop = b => { const on = pinned(b); return `<button type="button" class="pin-top" data-pin aria-pressed="${on}" aria-label="${on ? 'Unpin' : 'Pin to the front page'}">${pinIcon}<span class="sr">${on ? 'Pinned' : 'Pin'}</span></button>`; };
 const setFit = (el, f) => { el.style.fontSize = f.size.toFixed(1) + 'px'; el.style.fontStretch = f.axis.toFixed(1) + '%'; };
 
 function fitBar(view = $('.view.binder', app)) {
@@ -821,10 +826,10 @@ export const look = {
 
   titlePage(b) {
     const w = worth(b), x = b.now ?? b, all = b.whole ?? b.cards, what = b.dex ? 'Pokémon' : S.prints && !b.slots ? 'versions' : 'cards';
-    if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(onlyThose(b))}</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p></div>`;
+    if (!b.cards.length && b.whole?.length) return `<div class="plate">${plateName(b)}<p class="about">${esc(onlyThose(b))}</p><p>${b.filter.own === 'no' ? `Nothing is missing: you have all ${count(all.length)} ${what} here.` : `You don’t have any of the ${count(all.length)} ${what} here yet.`}</p>${pinTop(b)}</div>`;
     const buying = `<span class="do"><button type="button" class="enter buy" data-buy-rest aria-haspopup="dialog" hidden>${CART}<span></span></button></span>`, strip = taped(b), wall = strip || b.ids || b.nums /* a set's page is full */ ? '' : amongAll(b).map(([to, t]) => `<a class="enter all${to.startsWith('face/') ? ' face' : ''}" href="${esc(to)}">${esc(t)}</a>`).join(''); return `<div class="plate${strip ? ' hung' : ''}">${plateName(b)}${onlyThose(b) ? `<p class="about">${esc(onlyThose(b))}</p>` : b.about ? `<p class="about">${esc(b.about)}</p>` : b.soon ? `<p class="about">Comes out ${esc(new Date(`${b.soon}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}. These are the cards known so far.</p>` : ''}${b.logo ? `<img class="logo" crossorigin="anonymous" src="${esc(b.logo)}" alt="">` : ''}${fanned(b)}
       <dl>${b.dex || b.slots ? `<div><dt>${b.dex ? 'Pokémon' : 'Cards'}</dt><dd>${count(all.length)}</dd></div>` : `<div><dt>Different cards</dt><dd>${count(x.count)}</dd></div><div><dt>All versions</dt><dd>${count(x.printings)}</dd></div>`}<div><dt>${/–/.test(years(b)) ? 'Years' : 'Year'}${b.face && !b.filter.line && !b.ids ? `<a class="every" href="face/${esc(b.slug)}">Flipbook</a>` : ''}</dt><dd>${years(b)}</dd></div><div class="sum"><dt>${S.prints || b.dex || b.slots ? 'Total value' : 'One of each card'}${w.part ? ` <span class="part">${w.part}</span>` : ''}</dt><dd>${total(w.total)}</dd></div></dl>
-      ${/^(mine|wish)=/.test(b.key) ? sparesOf(b) ? `<p>Not in the total: ${sparesOf(b).replace('plus ', '')}</p>` : b.key === 'wish=all' ? `<p class="mine">${buying}</p>` : '' : `<p class="mine${wall ? ' two' : ''}${all.length > 999 ? ' long' : ''}"><span><b data-had aria-hidden="true"></b><span class="sr" data-count="${what}"></span></span>${b.slots ? buying : b.ids ? '' : `<span class="do"><button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>${buying.slice(17)}`}${wall}</p>`}${strip}</div>`;
+      ${/^(mine|wish)=/.test(b.key) ? sparesOf(b) ? `<p>Not in the total: ${sparesOf(b).replace('plus ', '')}</p>` : b.key === 'wish=all' ? `<p class="mine">${buying}</p>` : '' : `<p class="mine${wall ? ' two' : ''}${all.length > 999 ? ' long' : ''}"><span><b data-had aria-hidden="true"></b><span class="sr" data-count="${what}"></span></span>${b.slots ? buying : b.ids ? '' : `<span class="do"><button type="button" class="enter" data-wish-all hidden>${HEART}<span></span></button>${buying.slice(17)}`}${wall}</p>`}${strip}${pinTop(b)}</div>`;
   },
   endPage: b => `<div class="plate last"><p>That was the last page of ${esc(titleOf(b))}.</p></div>`,
 

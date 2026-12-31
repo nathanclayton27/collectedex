@@ -71,13 +71,15 @@ for (const e of ['online', 'offline']) addEventListener(e, async () => { if (sw 
 const back = location.hash.match(/^#from=(.*)$/); if (back) { let to = ''; try { to = decodeURIComponent(back[1]); } catch {} const u = new URL(to || './', document.baseURI); $('#instead').hidden = false; $('#instead a').href = u.origin === location.origin ? u.href : './'; history.replaceState(null, '', location.pathname); }
 let turn = 0;
 async function start() {
-  const me = ++turn, ids = wish.list(); have.list(); copies(); draw();
+  const me = ++turn, ids = wish.list(); have.list(); copies(); draw(); if (cards.size) await standing(ids); // with the list, so nothing moves down later
   if (ids.length) try {
     const { cardsWith } = await lazy(() => import('./findcards.js')), { index } = await lazy(() => import('./app/data.js')), l = await cardsWith(ids); if (me !== turn) return;
     const all = l.map(c => brief(c, rarityOf(c)?.[1] ?? c.rarity)); fresh = true; day = index.home.asOf.slice(0, 10); for (const c of all) cards.set(c.id, c); store.set('binder-want', JSON.stringify({ day, cards: all })); draw();
   } catch (e) { if (me !== turn) return; console.warn(e); if (!cards.size) { $('#lead').textContent = 'The cards didn’t load. Please open this page again when there’s internet.'; return; } }
-  try { if (!sw || !globalThis.caches) return; if (await isKept()) { ready(); if (navigator.onLine && fresh) await save(true); } else if (ids.length) offer(); } catch (e) { console.warn(e); }
+  if (await standing(ids) && navigator.onLine && fresh) await save(true);
 }
+// The box about using it without internet: is the page kept on this device?
+async function standing(ids) { try { if (!sw || !globalThis.caches || busy) return false; if (await isKept()) { ready(); return true; } if (ids.length && keep.hidden) offer(); } catch (e) { console.warn(e); } return false; }
 have.watch(draw); wish.watch(start);
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
 await start();

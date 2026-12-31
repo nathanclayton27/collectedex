@@ -20,7 +20,7 @@ export const store = {
 export const fits = (v, d) => v == null || d && typeof d === 'object' && (typeof v !== 'object' || Array.isArray(v) !== Array.isArray(d)) ? d : v;
 export const read = (k, d) => { try { return fits(JSON.parse(store.get('binder-' + k)), d); } catch { return d; } };
 
-for (const key of ['binder-pins', 'binder-last', 'binder-finds']) { const was = store.get(key), now = renamed(was); if (now !== was) store.set(key, now); }
+for (const key of ['binder-pins', 'binder-last', 'binder-finds', 'binder-stand']) { const was = store.get(key), now = renamed(was); if (now !== was) store.set(key, now); }
 
 export const getJson = (url, ms) => getFile(url, r => r.json(), ms);
 

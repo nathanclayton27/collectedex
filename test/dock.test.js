@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { bar, PLACE } from '../build/bar.js';
-import { shelfOf, sign, some, usd, words } from '../web/dock-told.js';
+import { full, here, sign, some, usd, words } from '../web/dock-told.js';
 const WEB = path.join(import.meta.dirname, '../web'), read = f => fs.readFileSync(path.join(WEB, f), 'utf8'), pages = fs.readdirSync(WEB).filter(f => f.endsWith('.html') && !['404.html', 'visit.html', 'cross.html', 'match.html', 'faceone.html'].includes(f)); // someone's cards (visit.html) stand alone; the last three fill the window and have a way back of their own
 
 test('every page has the bar in its HTML, and the build knows where each belongs', () => {
@@ -20,6 +20,7 @@ test('the bar: five places in the same order, one of them lit, links that work w
 test('the way back is on every page behind the first two, and leads to the one it belongs to', () => {
   const to = f => bar(f).match(/<a class="goback" href="([^"]+)"/)?.[1]; assert.equal(to('index.html'), undefined); 
   for (const f of ['plan.html', 'case.html', 'wall.html', 'want.html', 'trade.html', 'collection.html']) assert.equal(to(f), 'collection', f); for (const f of ['games.html', 'sets.html', 'foils.html', 'compare.html', 'about.html', 'privacy.html']) assert.equal(to(f), './', f);
+  assert.match(bar('about.html'), /class="goback".*<\/a><script>.*history\.back\(\)/); assert.doesNotMatch(bar('collection.html') + bar('index.html'), /history\.back/);
   assert.match(bar('collection.html'), /class="goback"[^>]* data-shut/); assert.doesNotMatch(bar('case.html'), /data-shut/);
 });
 test('the hand leads only to pages and parts that exist', () => {
@@ -34,8 +35,9 @@ test('with cards they say how many and what they’re worth', () => {
   const w = words({ cards: 1000, wishes: 1, spare: 150, binders: 1, usd: '$25,509', wished: '$12.50' }); assert.deepEqual(w.cards, ['1,000 cards', '$25,509']); assert.deepEqual(w.wish, ['1 card, $12.50']); assert.deepEqual(w.trades, ['150 spares to swap']); assert.deepEqual(w.shelf, ['1 binder']);
   assert.deepEqual(words({ cards: 2 }).cards, ['2 cards', ''], 'before the prices are there'); assert.equal(words({ wishes: 4 }).wish[0], '4 cards'); assert.equal(some(1, 'card'), '1 card'); assert.equal(usd(12.5), '$12.50'); assert.equal(usd(25508.7), '$25,509');
 });
-test('the shelf has someone’s own binders first, then the pinned ones, and nothing broken', () => {
-  assert.deepEqual(shelfOf([{ id: 'a', name: 'Mine', slots: [null, '1-n'] }, { id: 'b', name: 'Empty', slots: [null] }], [{ key: 'set=151' }, null, { key: 7 }, { key: 'made=a' }, { key: 'plan=1' }, { key: 'p=mew' }]), [{ key: 'made=a', name: 'Mine' }, { key: 'set=151' }, { key: 'p=mew' }]); assert.deepEqual(shelfOf([], 'nonsense'), []);
+test('the shelf has every set with a card once they’re known, and no number before that', () => {
+  const kept = { 'binder-have': '["1-n"]', 'binder-made': JSON.stringify([{ id: 'abcd1234', name: 'Mine', size: '3', slots: ['1-n'] }]) }; globalThis.localStorage = { getItem: k => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } }; const h = here(); assert.equal(h.binders, 0); assert.equal(words(h).shelf[0], 'Your sets and binders');
+  const w = full(h, { usd: '$1', wished: '', best: [], wants: [], sets: [{ key: 'set=a', name: 'A', have: 1 }, { key: 'set=b', name: 'B', have: 7 }] }); assert.deepEqual(w.shelf.map(b => b.name), ['Mine', 'B', 'A']); assert.equal(words(w).shelf[0], '3 binders'); kept['binder-have'] = '[]'; delete globalThis.localStorage;
 });
 test('the sign for a list changes with its cards, not with their order', () => {
   assert.equal(sign(['1-n', '2-r'], ['3-n']), sign(['2-r', '1-n'], ['3-n'])); const seen = new Set([sign([], []), sign(['1-n'], []), sign([], ['1-n']), sign(['1-r'], []), sign(['1-n', '2-n'], []), sign(['1-n', '3-n'], [])]); assert.equal(seen.size, 6); assert.ok(sign(Array.from({ length: 5000 }, (_, i) => `${i}-n`), []).length < 24);

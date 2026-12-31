@@ -41,8 +41,8 @@ export function mergePins(last, mine, theirs) {
 // Binders someone put together: by their id, each with its name, size and pockets as one thing.
 const byId = own => Object.fromEntries((Array.isArray(own) ? own : []).filter(b => typeof b?.id === 'string').map(({ id, ...b }) => [id, b])), asOwn = map => Object.entries(map).map(([id, b]) => ({ id, ...b }));
 const object = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list = v => Array.isArray(v) ? v : [], parsed = t => { try { return JSON.parse(t); } catch { return null; } };
-// The settings, each as one thing, except the wall: there every Pokémon’s card is a choice of its own. And someone's trades, pending and done (swaps.js): each counts by itself.
-const mergeSettings = (last, mine, theirs) => { const all = mergeMap(last, mine, theirs); for (const k of ['wall', 'swapped', 'pending']) if (mine[k] && theirs[k]) all[k] = mergeMap(last && object(last[k]), object(mine[k]), object(theirs[k])); return all; };
+// The settings, each as one thing, except the wall: there every Pokémon’s card is a choice of its own. And someone's trades, pending and done (swaps.js), and the binders on the shelf (stand.js): each counts by itself. The first time a device sends its shelf, the account's counts.
+const mergeSettings = (last, mine, theirs) => { const all = mergeMap(last, mine, theirs); for (const k of ['wall', 'swapped', 'pending', 'stand']) if (mine[k] && theirs[k]) all[k] = mergeMap(k === 'stand' && !last?.stand ? null : last && object(last[k]), object(mine[k]), object(theirs[k])); return all; };
 export function merge(last, mine, theirs) {
   return {
     cards: mergeList(last?.cards ?? [], mine.cards, theirs.cards), wishes: mergeList(last?.wishes ?? [], mine.wishes, theirs.wishes),

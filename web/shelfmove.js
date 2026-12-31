@@ -2,12 +2,12 @@
 import { moved, place } from './changeplaces.js';
 
 const LINE = 1e5; // the boards one after the other as one long line, this much for each
-// board: all the boards. fixed(): how many at the beginning stay where they are, Infinity if nothing can be moved. spots(order): where each spine stands in that order, as [x, y] of its lower left corner. put(order): makes it so. ready(): puts a binder that's out back first.
+// board: all the boards. fixed(): how many at the beginning stay where they are. spots(order): where each spine stands in that order, as [x, y] of its lower left corner. put(order): makes it so. ready(): puts a binder that's out back first.
 export function start(board, { fixed, spots, put, ready, name, calm }) {
   const els = () => [...board.querySelectorAll('.bk')], can = el => { const l = els(); return el && !el.classList.contains('out') && l.length - fixed() > 1 && l.indexOf(el) >= fixed(); }; let on = null;
   // For screen readers.
   const heard = Object.assign(document.createElement('p'), { className: 'sr' }); heard.setAttribute('role', 'status'); board.after(heard); const tell = text => { heard.textContent = ''; setTimeout(() => { heard.textContent = text; }, 90); };
-  const say = to => { const l = els(), n = l.length - fixed(); tell(`${name(fixed() + to)} is number ${to + 1} of your ${n} pinned binders now.`); };
+  const say = to => { const l = els(), n = l.length - fixed(); tell(`${name(fixed() + to)} is number ${to + 1} of ${n} on your shelf now.`); };
   function lift() {
     ready(); const l = els(), f = fixed(), at = spots(moved(l.length, 0, 0)), feet = [...new Set(at.map(p => p[1]))].sort((a, b) => a - b), i = l.indexOf(on.el); Object.assign(on, { up: true, l, f, at, feet, i, to: i - f, w: l.map(e => e.offsetWidth), s: scrollY }); on.mid = l.slice(f).map((_, k) => feet.indexOf(at[f + k][1]) * LINE + at[f + k][0] + on.w[f + k] / 2);
     board.classList.add('moving'); on.el.classList.add('lift'); if (on.touch) navigator.vibrate?.(8); move(on.x, on.y); edge();

@@ -2,7 +2,7 @@
 // engine.js opens and closes them and keeps the browser's history in step; their buttons are the ones a computer has in its bars, with the same names.
 import { lazy } from './get.js';
 import { $, $$, app, calm, count, esc, lead, offerTour, S, total } from './app/base.js';
-import { amongAll, byId, owned, pinned, sparesOf, worth } from './app/data.js';
+import { amongAll, byId, owned, pinned, shelved, sparesOf, worth } from './app/data.js';
 import { ownForm, sketch } from './app/sizes.js';
 import { drawing, symbolsOf, wordsFor } from './app/symbols.js';
 import { have } from './pages.js';
@@ -15,7 +15,7 @@ const ICON = {
   x: 'M6 6l12 12M18 6L6 18', list: 'M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5', pages: 'M5 3.500h14v17H5zM5 9.200h14M5 14.800h14M9.700 3.500v17M14.300 3.500v17', print: 'M7 8.500v-5h10v5M7 17H4.500a1 1 0 0 1-1-1v-6.500a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H17M7 14h10v6.500H7z',
   cam: 'M8 6.500L9.500 4h5L16 6.500h3.500a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7.500a1 1 0 0 1 1-1zM12 16.100a3.600 3.600 0 1 0 0-7.200a3.600 3.600 0 0 0 0 7.200', pin: 'M9 3.500h6l-.8 6.200 3.300 3.300v1.500h-11v-1.500l3.300-3.300zM12 14.500V21', share: 'M12 15V4m-4.500 4L12 3.500 16.500 8M6 12.500H4.500V20h15v-7.500H18',
   folk: 'M9 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zM2.500 19.500c.4-3.600 2.900-5.500 6.500-5.500s6.100 1.900 6.500 5.500M15.500 4.400a3.700 3.700 0 0 1 0 6.800M17.800 14.400c2.200.7 3.500 2.500 3.800 5.100',
-  heart: 'M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z', mark: 'M3 12.500l4.200 4.200L15 8M12.500 16.200l.6.6L21 8', eye: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6', pen: 'M4 20l1-4.500L16.500 4a1.800 1.800 0 0 1 2.600 0l.9.9a1.800 1.800 0 0 1 0 2.600L8.500 19z', keep: 'M12 4v11M7 10.500l5 5 5-5M5 20h14', tour: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z',
+  heart: 'M12 20S4 15.200 4 9.400A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20z', mark: 'M3 12.500l4.200 4.200L15 8M12.500 16.200l.6.6L21 8', eye: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6', pen: 'M4 20l1-4.500L16.500 4a1.800 1.800 0 0 1 2.600 0l.9.9a1.800 1.800 0 0 1 0 2.600L8.500 19z', keep: 'M12 4v11M7 10.500l5 5 5-5M5 20h14', shelf: 'M4.500 4.500h4v15h-4zM8.500 4.500h4v15h-4zM13.700 5.700l3.700-1 3.900 14.400-3.700 1z', tour: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z',
 };
 
 // ── a sheet that follows the finger ── up: what it can be pulled up by. open(): whether it is. set(on): opens or closes it. Inside, its head pulls it down, and so does its text once that's at the top.
@@ -69,6 +69,7 @@ function html() {
     ${c.frame ? `<button type="button" role="switch" class="row sw" data-frame aria-checked="${!!f.frame}"><span>${esc(c.frame[0][1])}</span><i aria-hidden="true"></i></button>` : ''}
     <div class="lines">${some ? `<button type="button" class="row" data-wish-all>${line(ICON.heart)}<span></span></button>` : ''}
     ${marks ? `<button type="button" class="row" data-mark-all>${line(ICON.mark)}<span>${b.cards.every(owned) ? `Take the marks off all ${count(n)}` : `I have all ${count(n)}: mark them`}</span></button>` : ''}
+    ${b.key.startsWith('plan=') ? '' : `<button type="button" class="row" data-press="[data-shelf]">${line(ICON.shelf)}<span>${shelved(b) ? 'Remove from shelf' : 'Put on shelf'}</span></button>`}
     ${b.dex ? `<a class="row" href="wall">${line(ICON.wall)}<span>All of them on one wall</span></a>` : ''}
     ${b.ids ? '' : amongAll(b).map(([to, t]) => `<a class="row" href="${esc(to)}">${line(to.startsWith('face/') ? ICON.face : ICON.wall)}<span>${esc(t)}</span></a>`).join('')}
     ${api.others ? `<a class="row" href="${api.others}">${line(ICON.folk)}<span>Fill it together</span></a>` : ''}

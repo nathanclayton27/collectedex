@@ -467,7 +467,10 @@ body:has(#card[open]) #fx{visibility:hidden}
   @media(hover:hover){&[data-view=home]{scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.4) #0000}}
   .up{position:sticky;bottom:18px;z-index:3;display:flex;align-items:center;gap:9px;width:max-content;height:46px;margin:34px 0 0 auto;padding:0 18px 0 14px;border-radius:23px;background:#fff;color:#0a0c11;font-weight:600;box-shadow:0 8px 24px rgb(0 0 0/.5);transition:transform .3s cubic-bezier(.2,.9,.3,1.3);&:hover{transform:translateY(-3px)}}
   .pin{display:flex;align-items:center;gap:7px;padding:0 6px;font-weight:600;font-size:15px;color:rgb(255 255 255/.86);& svg{transition:transform .35s cubic-bezier(.2,.9,.3,1.5);transform:rotate(38deg)}&:hover{color:#fff}&[aria-pressed=true] svg{transform:none;fill:#fff}&[aria-pressed=true]{color:#fff}}
-  .acts{display:flex;align-items:center;gap:10px;& :is([data-marking],.print-it,.pic-it,.own-it) svg{transform:none!important;fill:none!important} & .own-it{text-decoration:none}} &[data-mode=list] :is(.print-it,.pic-it){display:none} .low{display:none}
+  .pin-top{display:none} /* only on phones (phone.css) */
+  /* On my shelf: where the bar has room for it. In the options of a phone it's a line of its own. */
+  .on-shelf{display:none}
+  .acts{display:flex;align-items:center;gap:10px;& :is([data-marking],.print-it,.pic-it,.own-it) svg{transform:none!important;fill:none!important} & .on-shelf svg{transform:none!important} & .own-it{text-decoration:none}} &[data-mode=list] :is(.print-it,.pic-it){display:none} .low{display:none}
   /* Marking many cards */
   .marking{--more:26px;& .book{touch-action:none;cursor:cell} & .pocket[data-card]{cursor:cell} & .list tr.row{cursor:pointer}}
   .marker{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding-top:4px;& p{margin-right:10px;color:var(--dim);& b{color:#fff;font-variant-numeric:tabular-nums;margin-right:.35em}}
@@ -764,6 +767,7 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 .emblem.large{width:76px;height:76px;margin:0;font:600 14px/1 var(--text);transition:transform .3s cubic-bezier(.2,.9,.3,1.3)}
 @media(hover:hover){.by-sign:hover .emblem{transform:scale(1.1)}}
 /* The button for a picture of the page: only its icon where the bar has no room for the word. Where the name would have to make room for it, on phones and in narrow windows, it's below the page instead, by the symbols. */
+@container app (min-width:1340px){#app[data-look=art] .acts .on-shelf{display:flex;width:40px;justify-content:center;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}
 @container app (max-width:1339px){#app[data-look=art] .acts .pic-it{width:40px;justify-content:center;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}
 @container app (min-width:560px) and (max-width:739px){#app[data-look=art] .bar h1{margin-right:162px}}
 @container app (min-width:740px) and (max-width:859px) and (min-height:601px){#app[data-look=art] .bar h1{margin-right:324px}}

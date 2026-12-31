@@ -1,0 +1,40 @@
+// Which binders stand on the shelf (web/stand.js): every set someone has a card of, their own ones, and what they put there by hand. Pins have no part in it any more.
+import { test, beforeEach } from 'node:test'; import assert from 'node:assert/strict';
+const kept = new Map(); globalThis.localStorage = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: k => kept.delete(k) }; beforeEach(() => kept.clear());
+const { arrange, fromPins, join, line, lookOf, putOn, received, relook, sent, settle, stand, stands, takeOff, tidy } = await import('../web/stand.js'), { merge } = await import('../web/sync.js'), { local, takes } = await import('../web/account.js');
+const put = (k, v) => kept.set(`binder-${k}`, JSON.stringify(v)), set = (slug, have) => ({ key: `set=${slug}`, name: slug, have }), SETS = [set('a', 5), set('b', 50), set('c', 9), set('d', 1)], keys = (own = [], sets = SETS) => line(own, sets).map(x => x.key).join(' ').replaceAll('set=', ''), OWN = [{ id: 'mine', name: 'Mine', slots: ['1-n'] }, { id: 'empty', name: 'Empty', slots: ['', ''] }], pin = key => ({ key, filter: {} });
+
+test('every set with a card stands there by itself, most cards first, behind their own binders', () => { assert.equal(keys(OWN), 'made=mine b c a d'); assert.equal(keys([], []), ''); assert.ok(!kept.has('binder-stand'), 'and nothing is saved for that'); });
+test('what was pinned until now still stands there, in the same order, and the other sets come after it', () => {
+  put('pins', [pin('p=mew'), pin('set=d'), pin('made=mine'), { key: 'plan=x' }, null, { key: 7 }, { key: 't=lillie', filter: { size: '4x3', kind: 'full-art', own: 'no', by: 'dear', odd: { a: 1 } } }]); assert.equal(keys(OWN), 'made=mine p=mew d t=lillie b c a'); assert.deepEqual(lookOf('t=lillie'), { size: '4x3', kind: 'full-art' });
+  settle(); put('pins', []); assert.equal(keys(OWN), 'made=mine p=mew d t=lillie b c a', 'unpinning all of them takes none off'); put('pins', [pin('p=eevee')]); settle(); assert.ok(!keys().includes('eevee'), 'and a new pin puts nothing there');
+});
+test('somebody with nothing pinned who pins for the first time: it isn’t on the shelf', () => { settle(); put('pins', [pin('p=eevee')]); assert.equal(keys(), 'b c a d'); });
+test('taken off it stays off, and comes back just where it was', () => {
+  const back = takeOff('set=b'); assert.equal(keys(), 'c a d'); assert.ok(!stands('set=b', true)); assert.equal(keys([], [set('b', 60), ...SETS.slice(2)]), 'c d', 'also with more cards'); back(); assert.equal(keys(), 'b c a d'); assert.deepEqual(stand(), {});
+  putOn('p=mew', false, { size: '4' }); arrange(['set=c', 'p=mew', 'set=b', 'set=a', 'set=d'], SETS); assert.equal(keys(), 'c p=mew b a d'); const again = takeOff('p=mew'); assert.equal(keys(), 'c b a d'); again(); assert.equal(keys(), 'c p=mew b a d'); assert.deepEqual(lookOf('p=mew'), { size: '4' });
+  takeOff('made=mine'); assert.equal(keys(OWN).includes('made'), false); putOn('made=mine'); assert.ok(keys(OWN).startsWith('made=mine '));
+});
+test('put there by hand: first, and it stays without a card', () => { putOn('p=mew', false); putOn('p=eevee', false); putOn('set=z', false, { size: '2' }); assert.equal(keys(), 'z p=eevee p=mew b c a d'); assert.ok(stands('set=z', false)); assert.ok(!stands('set=y', false)); assert.ok(stands('set=y', true)); assert.ok(stands('made=x', false)); assert.ok(!stands('p=onix', true), 'a Pokémon only by hand'); });
+test('a set with cards that was taken off goes back to where it belongs', () => { takeOff('set=c'); putOn('set=c', true); assert.deepEqual(stand(), {}); });
+test('another order: only as many get a place as it takes, so the others still come by their cards', () => {
+  arrange(['set=c', 'set=b', 'set=a', 'set=d'], SETS); assert.deepEqual(stand(), { 'set=c': 1 }); assert.equal(keys(), 'c b a d'); assert.equal(keys([], [...SETS, set('new', 30)]), 'c b new a d'); arrange(['set=b', 'set=c', 'set=a', 'set=d'], SETS); assert.deepEqual(stand(), {}, 'and put back in order nothing is left');
+  arrange(['set=b', 'set=c', 'set=d', 'set=a'], SETS); assert.equal(keys(), 'b c d a'); assert.equal(Object.keys(stand()).length, 3); putOn('p=mew', false); arrange(['set=d', 'set=b', 'set=c', 'set=a', 'p=mew'], SETS); assert.equal(keys(), 'd b c a p=mew');
+  kept.clear(); const same = [set('x', 3), set('y', 3), set('z', 3)]; arrange(['set=x', 'set=y', 'set=z'], same); assert.deepEqual(stand(), {}); arrange(['set=y', 'set=x', 'set=z'], same); assert.equal(keys([], same), 'y x z', 'sets with as many cards each');
+});
+test('its page size goes along only for what was put there by hand', () => { putOn('p=mew', false, { size: '3' }); relook('p=mew', { size: '4', own: 'no', line: true }); assert.deepEqual(lookOf('p=mew'), { line: true, size: '4' }); relook('set=b', { size: '4' }); assert.equal(lookOf('set=b'), null); });
+test('nonsense that was saved breaks nothing', () => {
+  for (const v of ['x', 7, [], [1], true]) { put('stand', v); assert.equal(keys(), 'b c a d'); } put('pins', 'nonsense'); assert.equal(keys(), 'b c a d'); assert.deepEqual(tidy({ 'set=a': true, 'set=b': 'no', 'set=c': [], 'set=d': ['1', {}], 'plan=x': 1, nokey: false, 'p=mew': [2, 'x'], 'p=eevee': [3, { size: 'x'.repeat(99), line: 1 }], 't=x': null }), { 'p=mew': [2, {}], 'p=eevee': [3, {}] }); assert.deepEqual(fromPins({ a: 1 }), {});
+});
+// ── two devices ──
+const at = settings => ({ cards: [], wishes: [], pins: [], settings, own: [], copies: {}, since: {} }), joined = (last, mine, theirs) => merge(last && at(last), at(mine), at(theirs)).settings.stand;
+test('what two devices changed goes together, binder by binder', () => {
+  assert.deepEqual(joined({ stand: { 'set=a': 1 } }, { stand: { 'set=a': 1, 'set=b': false } }, { stand: { 'set=a': 1, 'p=mew': [0, {}] } }), { 'set=a': 1, 'set=b': false, 'p=mew': [0, {}] }); assert.deepEqual(joined({ stand: { 'set=a': false } }, { stand: {} }, { stand: { 'set=a': false, 'set=c': false } }), { 'set=c': false }, 'put back here');
+  assert.deepEqual(joined({}, { stand: { 'p=mew': [1, {}], 'p=onix': [2, {}] } }, { stand: { 'p=mew': false } }), { 'p=mew': false, 'p=onix': [2, {}] }, 'an old device that still goes by its pins doesn’t undo what was taken off, and loses none of its own'); assert.deepEqual(joined(null, { stand: { 'set=a': false } }, { stand: { 'set=a': 3 } }), { 'set=a': 3 }); assert.deepEqual(joined({ stand: { 'set=a': 1 } }, { stand: { 'set=a': 1 } }, {}), undefined);
+});
+test('the account gets it, within its room, and gives it back', () => {
+  takes({ roomy: true }); assert.ok(!('stand' in local.get().settings), 'nothing to say'); put('pins', [pin('p=mew')]); assert.deepEqual(local.get().settings.stand, { 'p=mew': [1, {}] }); assert.deepEqual(stand(), { 'p=mew': [1, {}] }); const long = `cards=${'x'.repeat(900)}`; put('stand', { [long]: [1, {}], 'set=a': false }); assert.deepEqual(sent(), { 'set=a': false }); received({ 'set=b': 2, nonsense: 1 }); assert.deepEqual(stand(), { [long]: [1, {}], 'set=b': 2 }, 'a shared collection stays on this device');
+  put('stand', Object.fromEntries(Array.from({ length: 210 }, (_, i) => [`set=${'a-long-name-'.repeat(1)}${i}`, i % 2 ? false : i]))); assert.equal(Object.keys(local.get().settings.stand).length, 210, 'every set there is, moved or taken off'); put('wall', Object.fromEntries(Array.from({ length: 1025 }, (_, i) => [i + 1, '1234567-n']))); put('pending', { a: 'x'.repeat(4000) }); const s = local.get().settings; assert.ok(new TextEncoder().encode(JSON.stringify(s)).length <= 24_000); assert.ok(s.wall);
+  local.set({ settings: { stand: { 'set=q': false } } }, ['settings']); assert.deepEqual(stand(), { 'set=q': false }); local.set({ settings: { stand: 'nonsense' } }, ['settings']); assert.deepEqual(stand(), { 'set=q': false });
+});
+test('a copy that was saved to a file joins what’s here', () => { takeOff('set=a'); join(undefined, [pin('p=mew'), pin('set=a')]); assert.equal(keys(), 'p=mew b c d', 'from before: its pins were the shelf'); join({ 'set=b': false, 'p=mew': false }, [pin('p=onix')]); assert.equal(keys(), 'p=mew c d'); });

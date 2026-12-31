@@ -8,17 +8,17 @@ export function collect({ all, sets, eras, pokemon, ids, prizes = false }) {
   const versions = [], distinct = new Set(), sum = { versions: 0, value: 0, unpriced: 0, cards: 0 };
   const tally = (slug, text) => {
     // One entry per card: whether any version of it is there, and the cheapest one.
-    const cards = new Map();
+    const cards = new Map(); let all = 0, own = 0;
     for (const x of text ? text.split(';') : []) {
       const [id, at, price, kin = ''] = x.split('|'), prize = kin.endsWith('!'), got = has(id), cost = price === '' ? null : +price;
       if (got) { sum.versions++; if (cost === null) sum.unpriced++; else sum.value += cost; best.push({ id, set: slug, price: cost ?? 0 }); versions.push({ id, cost: cost ?? 0, kin: (prize ? kin.slice(0, -1) : kin).split('.').filter(Boolean) }); inside.add(slug); const e = series.get(about.get(slug)?.era); if (e) { e.versions++; e.value += cost ?? 0; } }
-      if (prize && !prizes && !got) continue;
+      if (prize && !prizes && !got) continue; all++; own += got;
       const c = cards.get(at) ?? { id, got: false, low: null, kin: (prize ? kin.slice(0, -1) : kin).split('.').filter(Boolean) }; cards.set(at, c);
       c.got ||= got; if (cost !== null && (c.low === null || cost < c.low)) { c.low = cost; c.id = id; }
     }
     const list = [...cards.values()]; if (slug && list.some(c => c.got)) lists.set(`set=${slug}`, list); for (const [at, c] of cards) if (c.got) distinct.add(at); sum.cards = distinct.size;
     for (const [at, c] of cards) for (const id of c.kin) { const p = who.get(id) ?? new Map(); who.set(id, p); const e = p.get(at) ?? { id: c.id, got: false, low: null }; p.set(at, e); e.got ||= c.got; if (c.low !== null && (e.low === null || c.low < e.low)) { e.low = c.low; e.id = c.id; } }
-    return { have: list.filter(c => c.got).length, cards: list.length, missing: list.reduce((a, c) => a + (c.got ? 0 : c.low ?? 0), 0) };
+    return { own, all, have: list.filter(c => c.got).length, cards: list.length, missing: list.reduce((a, c) => a + (c.got ? 0 : c.low ?? 0), 0) };
   };
   for (const [slug, text] of all.sets) { const r = tally(slug, text), s = about.get(slug); if (r.have && s) rows.push({ key: `set=${slug}`, name: s.name, ...r }); }
   tally('', all.rest);

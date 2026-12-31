@@ -1,7 +1,7 @@
 // The hand of cards behind the bar (places.js): point at Binders or Profile, hold it with a finger and slide to a card, or press arrow up, and its pages rise as six small cards. A plain press still goes straight to the place.
 // Loaded when the pointer comes near or a finger comes down. What's on the cards comes from dock-told.js and the index of the binders (app/data.js).
 import { lazy, style } from './get.js';
-import { here, words, worth } from './dock-told.js';
+import { full, here, words, worth } from './dock-told.js';
 
 let css; const styled = () => css ??= style(new URL('./dock.css', import.meta.url)).then(() => true, () => { css = null; return false; }); // without it there's no hand
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), nf = n => n.toLocaleString('en-US'), $ = (q, e) => e.querySelector(q), $$ = (q, e) => [...e.querySelectorAll(q)];
@@ -18,7 +18,7 @@ let api, bar, hand = null, up = null, timer, rest = null, hold = null, quiet = f
 const LAMP = '<i class="lamp"></i>', SWAP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>';
 function draw(k) {
   if (k === 'binders') { kinds(); return; } let h = here(); fill(h);
-  if ((h.cards || h.wishes) && !h.whole) worth().then(w => { h = { ...h, ...w, whole: true }; if (up === 'mine') { fill(h); spines(h); } }).catch(e => console.warn(e)); spines(h);
+  if ((h.cards || h.wishes) && !h.whole) worth().then(w => { h = full(h, w); if (up === 'mine') { fill(h); spines(h); } }).catch(e => console.warn(e)); spines(h);
 }
 const put = (k, html) => { const e = $(`[data-c="${k}"] .pc`, hand); if (e && e.innerHTML !== html) { e.innerHTML = html; } }, say = (k, [small, big]) => { const c = $(`[data-c="${k}"]`, hand); if (!c) return; $('small', c).textContent = small ?? ''; const b = $('em', c); if (b) b.textContent = big || ''; };
 function fill(h) {
@@ -29,7 +29,7 @@ function fill(h) {
 }
 // The first binders of the shelf with their names, two of them with a picture. Their names come from the index of the binders.
 async function spines(h) {
-  const l = (h.shelf.length ? h.shelf : h.sets ?? []).slice(0, 5), html = l => l.map(b => `<span class="sp"${b.src ? ` style="background-image:url('${esc(b.src)}')"` : ''}><b>${esc(b.name || 'My binder')}</b></span>`).join('');
+  const l = h.shelf.slice(0, 5), html = l => l.map(b => `<span class="sp"${b.src ? ` style="background-image:url('${esc(b.src)}')"` : ''}><b>${esc(b.name || 'My binder')}</b></span>`).join('');
   if (!l.length) { put('shelf', '<span class="sp"></span><span class="sp"></span><span class="sp"></span>'); return; } if (l.every(b => b.name)) put('shelf', html(l));
   try { const { binderOf, needIndex } = await lazy(() => import('./app/data.js')); await needIndex(); const { address } = await lazy(() => import('./pictures.js')); let n = 0; const full = l.map(b => { const x = b.key.startsWith('made=') ? null : binderOf(b.key), src = x?.src && n < 2 ? (n++, address(x.src)) : ''; return { name: b.name ?? x?.name, src }; }).filter(b => b.name); if (up === 'mine') put('shelf', html(full)); } catch (e) { console.warn(e); }
 }
