@@ -31,7 +31,7 @@ header .asof{font-size:15px;margin-top:14px}
 :where(main) .seg button{height:36px;padding:0 15px;border:0;border-radius:18px;background:none;color:#ffffffe0;font:600 15px/1 var(--text);cursor:pointer}
 :where(main) .seg [aria-pressed=true]{background:#fff;color:#0a0c11}
 main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*{max-width:none}
-#charts{display:grid;gap:52px}
+#charts{display:grid;gap:52px}#charts:has(#cost:empty){visibility:hidden}
 .small{font-size:15px;color:var(--dim)}
 :where(main) .card{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:22px}
 :where(main) .card .sub{color:var(--dim);font-size:16px;max-width:84ch}

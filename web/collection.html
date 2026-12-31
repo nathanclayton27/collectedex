@@ -61,6 +61,7 @@ try { var day = new Date(), many = JSON.parse(localStorage.getItem('binder-have'
 <main class="wrap">
  <section id="keep" class="card" hidden aria-label="Keep your cards safe"></section>
  <nav id="bento" aria-label="Profile">
+ <script>try { if ((JSON.parse(localStorage.getItem('binder-have')) || []).length < 1) document.getElementById('bento').className = 'empty'; } catch (e) {} // the tiles of an empty collection have other sizes (bento.js)</script>
  <a class="yd" data-k="year" href="collection#year"><span><b></b><small></small></span><span class="yd-cards" aria-hidden="true"></span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8.500 5l11 7-11 7z"/></svg></i></a>
  <a class="bt" data-k="worth" href="#worth"><span class="deck" aria-hidden="true"></span><span><b>My collection</b><small></small></span></a>
  <a class="bt" data-k="numbers" href="#numbers"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span><b>Add cards</b><small></small></span></a>

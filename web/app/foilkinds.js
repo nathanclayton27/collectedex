@@ -62,6 +62,7 @@ export const KINDS = [
   ['sv-energy-symbols', 'chains', { set: /^Scarlet & Violet Energies$/, version: /reverse/i, no: numbers('0-8') }],
   ['sv-energy-tinsel', 'tinsel', { set: /^Scarlet & Violet Energies$/, version: /reverse/i }],
   ['tcg-classic', 'confetti', { set: /^Trading Card Game Classic$/, name: /^(?!.* ex\b)/ }], // finer than the others: glitter
+  ['double-rare-ex', 'stars', { set: /^Trading Card Game Classic$/ }], // its three Pokémon ex
   ['celebrations-classics', 'beads', { set: /^Celebrations: Classic Collection$/ }],
   ['small-confetti', 'confetti', { set: /^McDonald's/ }],
   ['starless', 'sheen', { version: /starless/i }],
@@ -205,7 +206,7 @@ export const KINDS = [
   // nobody has shown or described these
   ['unproven', 'sheen', { ...PICTURE, apart: true, from: 200200, before: 202303 }], ['holo-bw', 'tinsel', { ...PICTURE, set: /^BW Trainer Kit/ }], ['holo-sm', 'web', { ...PICTURE, set: /^SM Trainer Kit/ }],
   ['unproven', 'sheen', { print: 'holo', tag: BASIC, set: /^League & Championship Cards$/, before: 202303 }],
-  ['unproven', 'mirage', { ...PICTURE, apart: true, from: 202303 }], ['unproven', 'mirage', { set: /^Trading Card Game Classic$/ }],
+  ['unproven', 'mirage', { ...PICTURE, apart: true, from: 202303 }],
   ['celebration-30', 'mirage', { ...PICTURE, set: /^30th Celebration$/ }],
   ['black-white-flare', 'tinsel', { set: /^(Black Bolt|White Flare)$/, partNot: 'full' }],
   ['shining-delta', 'rainbow', { subject: 'foil', before: 200704 }], // the Pokémon itself is foil, without dots

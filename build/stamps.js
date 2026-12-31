@@ -6,6 +6,7 @@
 import { foilOf } from '../web/foil.js';
 import { foilUniforms } from '../web/app/foilfx.js';
 import { tagWidth, wideOf } from '../web/stampart.js';
+import { homeOf } from './sources.js';
 
 const n = x => String(+x.toFixed(3)).replace(/^0(?=\.)/, ''), at = (name, side, x, y, w, words) => [name, side, n(x), n(y), n(w), ...(words ? [encodeURIComponent(words)] : [])].join(',');
 // The sets whose scans all show a 1st Edition card.
@@ -145,7 +146,7 @@ const label = (p, w) => { const { box: [L, , , B] } = foilOf(p); return at('tag'
 const WORLDS_SCAN = { 649940: 'This version has a Winner stamp and a large Play! Pokémon logo in its text box, drawn onto the picture here. It doesn’t have the World Championships stamp: that’s on the other version.', 716740: 'This version has a Winner stamp, drawn onto the picture here. Where the picture has the World Championships stamp, the real card has the Play! Pokémon logo.' };
 const GRID = /^(no foil|foil |energy symbols in the foil|no strip)/;
 // hand: site/stamps.json, for scans that aren't what the lists say: an id → its stamps, 'tag:' and words for a label, or '' for none.
-export function logosOf(pockets) { const logos = new Map(); for (const p of pockets) { const m = /tcgdex\.net\/en\/(\w+\/[\w.]+)\//.exec(p.img ?? ''); if (m && !p.mixed && !logos.has(p.set) && !/promo/i.test(p.set)) logos.set(p.set, m[1]); } return logos; }
+export function logosOf(pockets) { const logos = new Map(); for (const p of pockets) { const at = homeOf(p.img); if (at && !p.mixed && !logos.has(p.set) && !/promo/i.test(p.set)) logos.set(p.set, at); } return logos; }
 // TCGdex doesn't have the logo of every set: the same one at pokemontcg.io, or none.
 export async function checkLogos(logos, there) { for (const [set, at] of logos) if (!await there(`https://assets.tcgdex.net/en/${at}/logo.webp`)) { const other = `https://images.pokemontcg.io/${at.split('/')[1].replace(/^([a-z]+)0+(?=\d)/, '$1').replace('.', 'pt')}/logo.png`; if (await there(other)) logos.set(set, other); else logos.delete(set); } return logos; }
 export function addStamps(pockets, { differs = {}, own = {}, hand = {}, logos = logosOf(pockets) } = {}) {

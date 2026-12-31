@@ -135,7 +135,7 @@ export async function start(box, { card: begun, state, from, note, leave, named,
   for (const k of ['a', 'p']) {
     const bar = $('.cross-years', sides[k]), year = e => { const r = bar.getBoundingClientRect(); return FROM + clamp(Math.floor((e.clientX - r.left) / r.width * (TO - FROM + 1)), 0, TO - FROM); }; let id = null; ownSwipe(bar);
     const aim = y => { const n = lines[k] ? perYear(lines[k].list, y, y)[0] : 0; $('.cross-on', sides[k]).textContent = y == null ? '' : `${y}: ${count(n)}`; $$('b', bar).forEach((b, i) => b.classList.toggle('aim', FROM + i === y)); };
-    bar.addEventListener('pointerdown', e => { if (e.button || !lines[k]) return; id = e.pointerId; bar.setPointerCapture(id); aim(year(e)); }); bar.addEventListener('pointermove', e => { if (lines[k] && (id === e.pointerId || e.pointerType === 'mouse')) aim(year(e)); });
+    bar.addEventListener('pointerdown', e => { if (e.button || !lines[k]) return; id = e.pointerId; try { bar.setPointerCapture(id); } catch {} aim(year(e)); }); bar.addEventListener('pointermove', e => { if (lines[k] && (id === e.pointerId || e.pointerType === 'mouse')) aim(year(e)); });
     bar.addEventListener('pointerup', e => { if (id !== e.pointerId) return; id = null; const y = year(e); aim(null); toYear(k, y); }); for (const x of ['pointercancel', 'pointerleave']) bar.addEventListener(x, e => { if (id === e.pointerId && x === 'pointerleave') return; id = null; aim(null); });
   }
   function toYear(k, y) { settle(); if (!lines[k]) return; const n = firstOf(lines[k].list, y); if (n >= 0 && n !== spot(k)) go(k, n); }

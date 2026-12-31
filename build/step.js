@@ -8,6 +8,7 @@ import { lineOf } from '../web/past.js';
 import { OWN, filled } from '../web/stepday.js';
 import { yearOf } from '../web/stepplan.js';
 import { ask, load, save } from './net.js';
+import { homeOf } from './sources.js';
 import { nameOf } from './written.js';
 
 export const START = '2026-12-29', AHEAD = 31; // AHEAD: how many days after today are fixed and on the site, so it has a card for each of them when no build works for a month
@@ -19,7 +20,7 @@ export function proven(c, { rooms, kinds }) {
   const kind = kindOf(x), at = placeOf(rooms, kind, x); return at && (at.part.by ?? 'photo') === 'photo' && (kinds[kind[0]] ?? []).some(k => k.sure === 'photo' || k.sure === 'scan') ? at.room : null;
 }
 // Its picture shows this very version, with nothing drawn on it, and comes in both sizes, so the small one is there at once.
-export const pictured = c => /^https:\/\/assets\.tcgdex\.net\//.test(c.img ?? '') && !c.like && !c.st;
+export const pictured = c => !!homeOf(c.img) && !c.like && !c.st;
 const PLAIN = /^(Common|Uncommon|Rare)?$/, OUT = new Set(['prize', 'jumbo', 'reverse-holo']);
 // → [{ c, room }]: every card that can be the card of the day, one version of each. least: how many pockets the binder of its Pokémon has at least, so there's something to step back to.
 export function candidates({ pockets, rooms, kinds, least = 12 }) {

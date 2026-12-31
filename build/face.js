@@ -61,7 +61,7 @@ export function* facePages({ faces, facts, sets, artists, page, domain, name }) 
     const slots = {
       [FACE.title]: text(withSite(title, name)), [FACE.about]: text(about), [FACE.body]: html, [FACE.slug]: f.slug, [FACE.name]: text(faceTitle(f)),
       [FACE.address]: here ? `<link rel="canonical" href="${here}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="${text(name)}">\n<meta property="og:title" content="${text(title)}">\n<meta property="og:description" content="${text(about)}">\n<meta property="og:url" content="${here}">\n<meta property="og:image" content="${text(plainPicture(address(first.img)))}">\n<meta property="og:image:alt" content="${text(`${called(first)}, ${first.set}`)}">\n<meta name="twitter:card" content="summary">\n${ld}` : '',
-      [FACE.head]: `<link rel="preload" as="fetch" crossorigin href="data/face/${f.slug}.json">`,
+      [FACE.head]: `<link rel="preload" as="fetch" crossorigin href="data/face/${f.slug}.json">\n<link rel="preload" as="image" crossorigin="anonymous" fetchpriority="high" href="${text(address(first.img).split('#')[0])}">`,
     };
     yield [`face/${f.slug}.html`, Object.entries(slots).reduce((p, [slot, value]) => p.replaceAll(slot, () => value), page)];
   }

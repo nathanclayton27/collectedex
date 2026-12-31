@@ -486,9 +486,9 @@ export const ART = {
         else { vec2 s = fxCloth(u, H, vec2(l, k)); F = v * v * .20 * l + v * .80 * s.x * (.18 + .82 * l) + w * s.y * (.06 + .56 * k); F *= 1. + .35 * rim; fxTop = v * s.x * s.x * (.08 + .20 * l); tone = .80 + .16 * max(s.x * l, s.y * k); }
     } ` },
 
-  // gold ink over rough foil: grain with a light and a dark side, fine wavy ridges, a white spark here and there, and the level sheen in yellow, orange and green (photos of Charizard ex 228, Japanese, and of Pikachu ex 247 and 179)
+  // gold ink over rough foil: grain with a light and a dark side, fine wavy ridges (Mega Hyper Rares have theirs in the picture), a white spark here and there, and the level sheen in yellow, orange and green (photos of Charizard ex 228, Japanese, and of Pikachu ex 247 and 179)
   gilt: { name: 'Gold with glitter', rest: 0.89, tint: .50, draw: `
-      vec2 s = fxRough(u, 290.); float e = fxRidges(u, 210., .26), l = fxLit(s.y * 1.5 + dot(H, vec2(1.5, 1.2)) + .3 * s.x, .42) * smoothstep(-.10, .45, s.x + .12); vec2 g = u * 95., i = floor(g); float a = fxSand(i), b = fxSand(i + 7.3), far = clamp(95. / fxW * 2.2 - .3, 0., 1.);
+      float mega = step(.5, fxa.y); vec2 s = fxRough(u, 290.) * mix(1., .50, mega); float e = mix(fxRidges(u, 210., .26), .5, mega), l = fxLit(s.y * 1.5 + dot(H, vec2(1.5, 1.2)) + .3 * s.x, .42) * smoothstep(-.10, .45, s.x + .12); vec2 g = u * 95., i = floor(g); float a = fxSand(i), b = fxSand(i + 7.3), far = clamp(95. / fxW * 2.2 - .3, 0., 1.);
       float spark = mix(fxDown(.12 + .24 * b * b, .03, length(fract(g) - .5 - (vec2(b, fxSand(i + 3.1)) - .5) * .8)) * step(.45, a) * (.25 + .75 * fxLit(a * 7. + dot(H, vec2(b, a) * 4. - 2.), .5)), .03, far);
       F = (fxLevels(u, H, .66) * (.72 + .24 * e) * (fxa.y > .5 ? .34 : .74) + .07 + .08 * e + (.16 + .26 * exp(-dot(H, H) * 1.5)) * l) * vec3(1., .84, .40); fxTop = spark * vec3(1., .97, .86) * .95; tone = .88 + .26 * s.x + .07 * (e - .5);
     ` },

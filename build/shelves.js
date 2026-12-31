@@ -5,6 +5,7 @@ import { PRIZES, shardOf, SHARDS } from '../web/names.js';
 import { packProducts } from '../web/share.js';
 import { ERAS, eraOf, TAGS } from './tags.js';
 import { insideOf, setName } from './catalog.js';
+import { homeOf } from './sources.js';
 
 // Sets that were sold inside another one. A master set has both, with these at the back.
 const INSIDE = {
@@ -55,14 +56,14 @@ export function buildSets(pockets, groups, seriesOf = () => undefined) {
     const dates = cards.map(c => c.d).sort((a, b) => a - b), d = /^\d{4}-\d\d/.test(g.date) && !mixed && dates.includes(+g.date.slice(0, 7).replace('-', '')) ? +g.date.slice(0, 7).replace('-', '') : dates[0];
     let slug = slugOf(name); if (!slug || first.get(slug) !== g.id) slug = `${slug || 'set'}-${g.id}`;
     // TCGdex's address for the set is in its cards' pictures; the logo and symbol sit next to them.
-    const homes = cards.map(c => c.img?.match(/^https:\/\/assets\.tcgdex\.net\/en\/([^/]+\/[^/]+)\//)?.[1]).filter(Boolean), home = homes.sort((a, b) => homes.filter(x => x === b).length - homes.filter(x => x === a).length)[0];
+    const homes = cards.map(c => homeOf(c.img)).filter(Boolean), home = homes.sort((a, b) => homes.filter(x => x === b).length - homes.filter(x => x === a).length)[0];
     sets.push({
       slug, name, code: [prefix, g.code].filter((c, i, all) => c && c !== 'PR' && all.indexOf(c) === i).join(' '), era: EARLY[g.id] ?? seriesOf(g) ?? eraOf(d).slug, d, last: dates.at(-1), ...(!mixed && !g.undated && g.date > new Date().toISOString().slice(0, 10) && { soon: g.date }), ...(mixed && { mixed: true }), groups: parts.map(x => x.id),
       parts: parts.length > 1 ? parts.map(x => setName(x.name)) : undefined, home: mixed ? undefined : home, cards,
     });
   }
   // Small promo sets are full of other sets' pictures. The address belongs to the set with the most cards from it.
-  const share = s => s.cards.filter(c => c.img?.includes(`/${s.home}/`)).length;
+  const share = s => s.cards.filter(c => homeOf(c.img) === s.home).length;
   for (const same of Map.groupBy(sets.filter(s => s.home), s => s.home).values()) for (const s of same.sort((a, b) => share(b) - share(a)).slice(1)) delete s.home;
   return sets.sort((a, b) => a.d - b.d);
 }

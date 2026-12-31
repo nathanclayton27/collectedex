@@ -36,7 +36,7 @@ import { Prices } from './prices.js';
 import { dotsFile, wallOf } from './wall.js';
 import { insideFiles } from './inside.js';
 import { BIG, buildArtists, withRims, buildKinds, buildSets, buildTitles, buildTrainers, compareRows, everyCard, open, popularLists, productSets, shelfIndex, size, tagCounts } from './shelves.js';
-import { loadPictures, loadProducts, pictureCheck } from './sources.js';
+import { goodColors, loadPictures, loadProducts, pictureCheck } from './sources.js';
 import { loadSpecies } from './species.js';
 import { addRarities, ERAS } from './tags.js';
 import { addTwins, codesOf, readTwins, secondJs } from './twins.js';
@@ -265,7 +265,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     await fillPictures({ pockets, groups, index: pictures, open, codes: codesOf(readTwins({ root: ROOT, dir })), settled: json('site/facts/sets.json'), loads, dir, log });
     noteShared(pockets);
     // No two versions of a card may look the same.
-    { const logos = await checkLogos(logosOf(pockets), loads.sure), r = addStamps(pockets, { differs, own: printings, hand: json('site/stamps.json'), logos }); log(`stamps drawn on ${r.count} versions, a label on ${r.labels}; ${r.left.length} still look like another`); }
+    { const logos = await checkLogos(logosOf(pockets), loads.sure); if (!away.has('images.scrydex.com')) for (const p of pockets) p.img = goodColors(p.img); const r = addStamps(pockets, { differs, own: printings, hand: json('site/stamps.json'), logos }); log(`stamps drawn on ${r.count} versions, a label on ${r.labels}; ${r.left.length} still look like another`); }
     // Where visitors find the same scan when TCGdex is slow. Instead of the one in web/, which is for working on the pages.
     write('web/second.js', secondJs(await addTwins({ pockets, cards: open.cards, loads, root: ROOT, dir, log }), pockets.map(p => p.img)));
   }

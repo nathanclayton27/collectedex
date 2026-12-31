@@ -157,7 +157,7 @@ function follow(e) {
   clearTimeout(scrub.rest); scrub.rest = setTimeout(() => goTo(s), 170);
   clearTimeout(scrub.fetch); scrub.fetch = setTimeout(() => { for (const c of cardsOn(S.b, s)) if (c.img) picture(faceOf(c)); }, 40);
 }
-app.addEventListener('pointerdown', e => { const bar = e.target.closest?.('.thread'); if (!bar || e.button || S.busy) return; bar.setPointerCapture(e.pointerId); bar.classList.add('held-bar'); scrub = { bar, id: e.pointerId, s: -1 }; follow(e); });
+app.addEventListener('pointerdown', e => { const bar = e.target.closest?.('.thread'); if (!bar || e.button || S.busy) return; try { bar.setPointerCapture(e.pointerId); } catch {} bar.classList.add('held-bar'); scrub = { bar, id: e.pointerId, s: -1 }; follow(e); });
 app.addEventListener('pointermove', e => { if (scrub?.id === e.pointerId) follow(e); });
 for (const ev of ['pointerup', 'pointercancel']) app.addEventListener(ev, e => { if (scrub?.id !== e.pointerId) return; const { bar, s, rest } = scrub; clearTimeout(rest); scrub = null; bar.classList.remove('held-bar'); goTo(s); });
 
@@ -173,7 +173,7 @@ function dragPages(book) {
       if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(e.clientY - y0)) return;
       if (!landNow() || S.busy) { id = null; return; }
       end = !beginTurn(dx < 0 ? 1 : -1); // past the first or last page
-      on = true; wide = book.clientWidth; book.setPointerCapture(id); book.classList.add('dragging');
+      on = true; wide = book.clientWidth; try { book.setPointerCapture(id); } catch {} book.classList.add('dragging');
     }
     if (end) { look.pull(dx); return; }
     v = mix(v, (e.clientX - lastX) / Math.max(1, e.timeStamp - lastT), .5); lastX = e.clientX; lastT = e.timeStamp;

@@ -35,7 +35,7 @@ export function follow(sheet, { up = [], open, set }) {
   const hush = () => { const stop = e => { e.stopPropagation(); e.preventDefault(); }; document.addEventListener('click', stop, true); setTimeout(() => document.removeEventListener('click', stop, true), 60); };
   const hand = (el, from) => {
     el.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || open() !== (from === 'down') || from === 'up' && sheet.closest('.low')) return; begin(e, from); });
-    el.addEventListener('pointermove', e => { if (g?.from === from && move(e.clientX, e.clientY, e.timeStamp) && !el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if (g?.from === from && move(e.clientX, e.clientY, e.timeStamp) && !el.hasPointerCapture(e.pointerId)) try { el.setPointerCapture(e.pointerId); } catch {} });
     el.addEventListener('pointerup', () => end()); el.addEventListener('pointercancel', () => end(true));
   };
   for (const el of up) if (el) hand(el, 'up'); for (const el of $$(':scope > :is(header,.grab)', sheet)) hand(el, 'down');

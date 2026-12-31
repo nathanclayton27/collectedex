@@ -38,6 +38,7 @@ try { if (/^#case=/.test(location.hash) || /"cards":\["/.test(localStorage.getIt
   <div id="tray" role="group" aria-label="The cards in the case, in their order"></div>
   <p id="said" role="status"></p>
  </section>
+ <script>/* The seven places have theirs from the start, so the stage doesn't move when the cards come. */ (function () { try { var get = function (k) { return JSON.parse(localStorage.getItem('binder-' + k)) || {}; }, n = (get('case').cards || []).length, id = function (x) { return document.getElementById(x); }, root = document.documentElement; if (root.classList.contains('guest') || !n && !get('have').length) return; root.classList.toggle('filled', n > 0); id('many').innerHTML = 'In the case: <b>' + n + ' of 7</b>'; id('acts').hidden = !n; id('tray').innerHTML = new Array(8).join('<span class="slot"></span>'); id('choose').hidden = false; } catch (e) {} })();</script>
  <section id="podium" class="podium none" aria-label="The stage">
   <div class="wash" aria-hidden="true"></div><div class="beams" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div>
   <div class="ring" aria-hidden="true"></div>

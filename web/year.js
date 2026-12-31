@@ -76,7 +76,7 @@ function runs(el, n) { if (calm.matches) return; const t0 = performance.now() + 
 // Something one can pull along with a finger, the mouse or the arrow keys. While someone does, the story waits.
 function pulled(el, hold, { at, by }) {
   const pull = e => { hold(true); at(e); };
-  el.addEventListener('pointerdown', e => { e.stopPropagation(); el.setPointerCapture?.(e.pointerId); pull(e); }); el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) pull(e); }); el.addEventListener('pointerleave', () => hold(false)); for (const k of ['pointerup', 'pointercancel', 'click']) el.addEventListener(k, e => { e.stopPropagation(); if (e.pointerType !== 'mouse') hold(false); });
+  el.addEventListener('pointerdown', e => { e.stopPropagation(); try { el.setPointerCapture?.(e.pointerId); } catch {} pull(e); }); el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) pull(e); }); el.addEventListener('pointerleave', () => hold(false)); for (const k of ['pointerup', 'pointercancel', 'click']) el.addEventListener(k, e => { e.stopPropagation(); if (e.pointerType !== 'mouse') hold(false); });
   el.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return; e.preventDefault(); e.stopPropagation(); hold(true); by(k); }); el.addEventListener('blur', () => hold(false));
 }
 // Which years the cards are from: a bar for each, and one of the cards of the year under the finger.

@@ -4,5 +4,6 @@
   "google": "732641138132-3r1fi01k5r3ljumirc31edt2eor1su9l.apps.googleusercontent.com",
   "since": true,
   "games": true,
-  "roomy": true
+  "roomy": true,
+  "shared": true
 }

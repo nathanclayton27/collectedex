@@ -935,7 +935,7 @@ export const look = {
     tidy(back);
     room.push(1, 1.5, 500);
     play($('.room', dlg), [{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-in-out' });
-    for (const x of [pane, ...$$('.close, .prev, .next, .reach', dlg)]) play(x, [{ transform: 'none', opacity: 1 }, { transform: x === pane ? 'translateX(60px)' : 'none', opacity: 0 }], { duration: 170, easing: 'linear' });
+    for (const x of [pane, ...$$('.close, .prev, .next, .reach', dlg)]) play(x, x === pane && !slim.matches ? [{ transform: 'none', opacity: 1 }, { transform: 'translateX(60px)', opacity: 0 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'linear' }); // on a phone a button in it is fixed to the screen, and anything that moves would take it along
     for (const x of $$('.flank', dlg)) play(x, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${x.dataset.step * 50}px 0` }], { duration: 200, easing: 'ease-in' });
     if (rect) await glide(big, rect, { back: true, k: 170, d: 24 });
     else await play(big, [{ transform: 'none', opacity: 1 }, { transform: 'perspective(1200px) translateY(60px) translateZ(-500px) rotateX(-30deg)', opacity: 0 }], { duration: 320, easing: soft }).finished;

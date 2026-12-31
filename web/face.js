@@ -18,14 +18,15 @@ let at = 0, want = null, runs = false, hold = 0, waits = 0, dir = 1, sweep = fal
 const card = j => list[((j % n) + n) % n], quick = () => calmly;
 
 // ── the pictures ── A small and a large one for each card, as everywhere on the site: a late one is asked for at its other address too (base.js). Only what's about to be seen is asked for, a few at a time.
-const coming = new Set(); let used = 0;
+// The very first one comes alone: on a slow line it would share it with three large ones, and the page stays dark for so long. If it takes its time, they're asked for too.
+const coming = new Set(); let used = 0, alone = true;
 const small = c => marked(address(c.img), c.st), full = c => marked(large(c.img), c.st);
 function load() {
   if (!n) return; const now = ((Math.round(at) % n) + n) % n, going = want === null ? now : clamp(Math.round(want), 0, n - 1), l = wanted({ at: sweep || Math.abs(going - now) > 3 ? going : now, n, dir, sweep, loop: runs });
   for (const [i, big] of l) {
-    if (coming.size >= (sweep ? 8 : 4)) return; const c = list[i], k = big ? 'big' : 'small', id = `${c.id}${k}`; if (c[k] !== undefined || coming.has(id) || big && c.lacks) continue;
-    coming.add(id); find(big ? full(c) : small(c)).then(async img => { await img?.decode?.().catch(() => {}); return img; }, () => null).then(img => {
-      coming.delete(id); c[k] = img; if (big && !img) c.lacks = true; if (big) { c.used = ++used; tidy(); } if (c.small === null && (c.big === null || c.lacks)) without(c); wake(); load();
+    if (coming.size >= (alone ? 1 : sweep ? 8 : 4)) return; const c = list[i], k = big ? 'big' : 'small', id = `${c.id}${k}`; if (c[k] !== undefined || coming.has(id) || big && c.lacks) continue;
+    coming.add(id); if (alone) setTimeout(() => { if (alone) { alone = false; load(); } }, 1200); find(big ? full(c) : small(c)).then(async img => { await img?.decode?.().catch(() => {}); return img; }, () => null).then(img => {
+      coming.delete(id); alone = false; c[k] = img; if (big && !img) c.lacks = true; if (big) { c.used = ++used; tidy(); } if (c.small === null && (c.big === null || c.lacks)) without(c); wake(); load();
     });
   }
 }

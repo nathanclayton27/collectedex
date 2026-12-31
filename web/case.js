@@ -12,7 +12,7 @@ let mode = 'own', c = { name: '', cards: [] }, list = [], turn = 0, at = 0, y = 
 const show = stage($('#podium'), i => { at = i; mark(); try { history.replaceState({ ...history.state, at: i }, ''); } catch {} }); // a reload stays with the same card
 
 // ── what's in it ──
-const find = async ids => { const need = ids.filter(id => !known.has(id)); for (const x of await fewCards(need)) { known.set(x.id, x); if (need.includes(String(x.pid))) known.set(String(x.pid), x); } return ids.map(id => known.get(id)).filter(Boolean); };
+const find = async ids => { const need = ids.filter(id => !known.has(id)), asked = new Set(need); for (const x of await fewCards(need)) { known.set(x.id, x); if (asked.has(String(x.pid))) known.set(String(x.pid), x); } return ids.map(id => known.get(id)).filter(Boolean); };
 async function start({ first } = {}) {
   const me = ++turn, hash = location.hash, was = mode; mode = /^#case=/.test(hash) ? 'guest' : hash === '#friend' ? 'friend' : 'own'; const link = mode === 'guest' ? fromLink(hash) : null; c = mode === 'guest' ? link ?? { name: '', cards: [] } : kept();
   if (mode === 'friend' && !c.cards.length) { history.replaceState(null, '', location.pathname + location.search); mode = 'own'; }

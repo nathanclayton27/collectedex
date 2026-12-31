@@ -28,9 +28,16 @@ function pair(src, size, theirs, swap) {
   twins.set(own, twin); twins.set(twin, own);
   return swap ? twin : own;
 }
+// The other way round, for the ones that come from Scrydex: TCGdex's, or pokemontcg.io's for Ultra Prism, as TCGdex has that in the wrong colors (build/sources.js).
+const HOMES = Object.fromEntries(Object.entries(SETS).map(([home, code]) => [code, home]));
+const also = src => {
+  const [, code, n, size] = src.match(/^https:\/\/images\.scrydex\.com\/pokemon\/(\w+)-(\d+)\/(small|large)$/) ?? [], home = HOMES[code], big = size === 'large';
+  const twin = code === 'sm5' ? `https://images.pokemontcg.io/sm5/${n}${big ? '_hires' : ''}.png` : home && `${TCGDEX}${home}/${/\/(sv|me)\//.test(home) ? n.padStart(3, '0') : n}/${big ? 'high' : 'low'}.webp`;
+  if (twin) { twins.set(src, twin); twins.set(twin, src); } return src;
+};
 // As TCGdex has it; the build asks whether it's there.
 export const own = src => bare(src) ? `${src}/low.webp` : src;
-export const address = src => src?.includes('#v=') ? kept(address, src) : bare(src) ? pair(src, 'low', 'small', false) : src;
+export const address = src => src?.includes('#v=') ? kept(address, src) : bare(src) ? pair(src, 'low', 'small', false) : src && also(src);
 const kept = (to, src) => { const at = src.indexOf('#v='); return marked(to(src.slice(0, at)), src.slice(at + 3)); }; // another size of a picture that has its marks already (below)
 
 // With what this version has on it and the scan doesn't (stamps.js). It's behind the #, so the host is asked for the plain scan.
@@ -54,7 +61,7 @@ const LACKING = /^https:\/\/images\.pokemontcg\.io\/xyp\/(XY39|XY46|XY68)\.png$/
 export function large(src) {
   if (!src) return src; if (src.includes('#v=')) return kept(large, src);
   if (src.startsWith(TCGDEX)) return bare(src) ? pair(src, 'high', 'large') : src.replace(/\/low\.webp$/, '/high.webp');
-  if (src.startsWith('https://images.scrydex.com/')) return src.replace(/\/small$/, '/large');
+  if (src.startsWith('https://images.scrydex.com/')) return also(src.replace(/\/small$/, '/large'));
   const lacking = src.match(LACKING);
   return lacking ? `https://images.scrydex.com/pokemon/xyp-${lacking[1]}/large` : src.replace(/(?<!_hires)\.png$/, '_hires.png');
 }

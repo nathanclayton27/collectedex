@@ -255,7 +255,7 @@ img{display:block;max-width:100%}
   .leaf .sheen{position:absolute;inset:0;border-radius:7px;opacity:0;pointer-events:none;background:linear-gradient(112deg,rgb(255 255 255/.5),rgb(255 255 255/.06) 34%,rgb(255 255 255/.3) 58%,rgb(255 255 255/0) 82%)}
 
   .plate{position:absolute;inset:6% 12% 6% 7%;display:flex;flex-direction:column;
-    &::before{content:'';position:absolute;z-index:-1;inset:16% -30% -10%;background:radial-gradient(closest-side,rgb(var(--night)/.62),rgb(var(--night)/.4) 55%,#0000)}
+    &::before{content:'';position:absolute;z-index:-1;inset:16% -30% -10%;pointer-events:none;background:radial-gradient(closest-side,rgb(var(--night)/.62),rgb(var(--night)/.4) 55%,#0000)}
     & h2{width:max-content;min-width:100%;padding-inline:0 .08em!important;font-family:var(--face);font-weight:650;line-height:1;white-space:nowrap;font-kerning:none;margin:-.2em 0 0 -.04em;padding:.12em 0 .3em;-webkit-text-fill-color:#0000;background:var(--prism) calc((1 - var(--s,.5))*160% - 30%) 0/260% 100%;-webkit-background-clip:text;background-clip:text}
     & dl{margin-top:auto}
     & dl div{display:flex;justify-content:space-between;align-items:baseline;padding:2.6cqw 0;border-top:1px solid var(--line)}
@@ -901,6 +901,7 @@ body:has(#app[data-view=home]) #say{bottom:auto;top:92px}
 @container app (max-height:600px) and (min-width:660px) and (max-width:1099px){#app[data-look=art] .view.binder{--right:calc(3cqw + 146px)}}
 @container app (max-height:600px) and (min-width:560px) and (max-width:659px){#app[data-look=art] .bar{gap:0 4px;& .views button{padding-inline:9px;font-size:14px}& .pin{width:34px}}#app[data-look=art] .foot .left{padding-block:7px;line-height:1.25}}
 @container app (max-height:430px) and (min-width:560px) and (max-width:1099px){#app[data-look=art] .binder{& .bar h1{-webkit-line-clamp:5;line-clamp:5}}#app[data-look=art] .binder .foot{& .left,& [data-wish-all]{display:none}& .under{flex-wrap:nowrap;gap:0 8px;& .legend{min-width:0}& .low{flex:none;& span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}}}}
+@container app (min-height:440px) and (max-height:600px) and (min-width:560px) and (max-width:1099px){#app[data-look=art] .binder .bar h1{-webkit-line-clamp:6;line-clamp:6}}
 @container app (max-height:380px) and (min-width:560px) and (max-width:1099px){#app[data-look=art] .binder{& .bar h1{top:calc(var(--top) + 6px);font-size:19px;-webkit-line-clamp:3;line-clamp:3}& .foot:not(:has(.marker)){padding-bottom:64px}& .at .part{display:none}}}
 @container app (max-height:430px){#app[data-look=art] .plate a.enter{display:none}} /* "Add cards" in the bar does the same */
 /* A phone held sideways has no room in its bar, but beside the page. */

@@ -128,7 +128,7 @@ function material(frag, { defines, ...own }) {
 // Pictures go to the graphics chip one per frame, or a few while nothing moves. Nine at once, as a page has, would hold up a turn.
 const parcels = []; let sending = 0;
 function send(f) { parcels.push(f); sending ||= requestAnimationFrame(post); }
-function post() { sending = 0; const t0 = performance.now(); do parcels.shift()(); while (parcels.length && !turning && performance.now() - t0 < 5); if (parcels.length) sending = requestAnimationFrame(post); }
+function post() { sending = 0; const t0 = performance.now(); do parcels.shift()(); while (parcels.length && (!turning || turning.waits && !turning.ending) && performance.now() - t0 < 5); if (parcels.length) sending = requestAnimationFrame(post); }
 function texture(url) {
   let t = tex.get(url);
   if (!t) {
@@ -361,7 +361,8 @@ export const Glass = {
       lose() { mine.end(); from.style.visibility = 'hidden'; },
     };
     return {
-      ready,
+      // Until the new pages' cards are on the graphics chip; what's there then doesn't fade in.
+      ready: Promise.all([ready, ...next.flatMap(g => g.cards.map(m => m.ready))]).then(() => { for (const g of next) for (const m of g.cards) if (m.got) m.material.uniforms.ready.value = 1; }),
       set(t) {
         u = dir > 0 ? t : 1 - t; const [a, z] = bends = bendAt(u);
         const on = onRing(rings.s, a, z, long.W.value + long.gap.value); by = on.by; rings.part(on.angle);

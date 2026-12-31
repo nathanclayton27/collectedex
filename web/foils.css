@@ -16,6 +16,7 @@ header{padding-bottom:26px}
 .reel .pic :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.reel canvas{opacity:0;transition:opacity .4s}.reel .lit canvas{opacity:1}.reel [aria-current=true] .pic::after{content:'';position:absolute;inset:0;border:3px solid #fff}
 .reel b{display:block;font:650 17px/1 var(--face);padding:12px 6px 4px;font-stretch:112%}.reel b+span{display:block;font-size:15px;line-height:1.25;padding:0 6px;color:var(--dim)}.reel button:focus-visible{outline-offset:-4px}
 #one .go{position:absolute;z-index:2;top:51px;display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;background:#000b;transition:background .2s}#one .go:hover{background:#000}.go.before{left:10px}.go.after{right:10px}
+html[data-waits] main>:is(.every,.ways){display:none}
 .every{width:100%;padding-block:clamp(44px,5vw,76px) 20px}.every>p{color:var(--dim);max-width:78ch;margin-top:12px;text-wrap:pretty}
 .every ol{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 clamp(26px,4vw,60px)}
 .every li{padding:16px 0 6px;border-top:1px solid var(--line)}.every h3{margin:0;font:650 20px/1.2 var(--face);font-stretch:112%}.every h3 a{display:inline-block;padding-block:9px;margin-block:-9px;text-decoration:none}.every h3 a:hover{text-decoration:underline}

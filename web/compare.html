@@ -27,10 +27,11 @@
 </header>
 <main class="wrap">
  <section class="choose" aria-label="What to compare">
-  <div class="seg" role="group" aria-label="Which binders"><button type="button" data-of="all">All</button><button type="button" data-of="p">Pokémon</button><button type="button" data-of="set">Sets</button><button type="button" data-of="t">Trainers</button><button type="button" data-of="artist">Artists</button><button type="button" data-of="kind">Kinds of card</button><button type="button" data-of="c">Collections</button><button type="button" data-of="mine">My pins</button></div>
+  <div class="seg" role="group" aria-label="Which binders"><button type="button" data-of="all">All</button><button type="button" data-of="p">Pokémon</button><button type="button" data-of="set">Sets</button><button type="button" data-of="t">Trainers</button><button type="button" data-of="artist">Artists</button><button type="button" data-of="kind">Kinds of card</button><button type="button" data-of="c">Collections</button><button type="button" data-of="mine" hidden>My pins</button></div>
   <div class="seg" role="group" aria-label="Which cards"><button type="button" data-one="0">Every version</button><button type="button" data-one="1">One per card</button></div>
   <div class="pick"><label for="pick-one">Or pick your own</label><input id="pick-one" type="search" autocomplete="off" placeholder="Add Charizard, Jungle, Misty…"><div id="found" hidden></div><p class="sr" id="many" role="status"></p></div>
   <div id="picked"></div>
+  <script>try { if ((localStorage.getItem('binder-pins') || '[]') !== '[]') document.querySelector('[data-of=mine]').hidden = false; } catch (e) {}</script>
  </section>
  <p id="empty" hidden>No binders here yet. Pin some, or pick your own above.</p>
  <div id="charts">

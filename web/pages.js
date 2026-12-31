@@ -70,5 +70,9 @@ function listOf(key, days) {
     },
   };
 }
+// How many rows of a long list were drawn, for this tab: after Back or a reload the page is as long again, so the place is there. (Not in history.state: Safari's engine loses that when one comes back from another page.)
+const ROWS = 'binder-rows', rowsKept = () => { try { return Object(JSON.parse(sessionStorage.getItem(ROWS))); } catch { return {}; } };
+export const keepRows = n => { try { sessionStorage.setItem(ROWS, JSON.stringify({ ...rowsKept(), [location.pathname]: n })); } catch {} };
+export const rowsBefore = () => /^(reload|back_forward)$/.test(performance.getEntriesByType('navigation')[0]?.type) ? +rowsKept()[location.pathname] || 0 : 0;
 export const have = listOf('binder-have', dated);
 export const wish = listOf('binder-wish');

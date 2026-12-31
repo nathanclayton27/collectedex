@@ -1,7 +1,7 @@
 // The wish list to take to a card show: by set, large enough to read at a table, and a tap puts a card into the collection.
 // What it shows is kept in this browser (binder-want), so it's there at once and also without internet. With "Save for offline" the page itself and the pictures are kept too (sw.js).
 import { lazy } from './get.js';
-import { have, SESSION, store, wish } from './pages.js';
+import { have, keepRows, rowsBefore, SESSION, store, wish } from './pages.js';
 import { copies, copiesOf, setCopies } from './copies.js';
 import { $, $$, count, esc, find, usd } from './app/base.js';
 import { large, other } from './pictures.js';
@@ -21,12 +21,19 @@ function lead() {
   const l = shown(), left = l.filter(c => !got.has(c.id)), sum = left.reduce((a, c) => a + (c.price ?? 0), 0), on = day && new Date(`${day}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   $('#lead').textContent = !l.length ? 'Your wish list, made for card shows.' : [left.length ? `${some(left.length, 'card')} to find${sum ? `, ${usd(sum)} at market prices${on ? ` of ${on}` : ''}` : ''}.` : 'Everything on your list is found.', got.size ? `${some(got.size, 'card')} found today.` : ''].filter(Boolean).join(' ');
 }
-let last = '';
+// It comes in parts, set by set, so thousands of wishes are no more work than a few. After a change as many are there as before.
+const PART = 120; let last = '', sets = [], at = 0, drawn = rowsBefore(); const end = new IntersectionObserver(l => { if (l.at(-1).isIntersecting) further(); }, { rootMargin: '1500px' });
+function further(least = drawn + PART) {
+  let html = ''; for (; at < sets.length && drawn < least; at++) { drawn += sets[at][0]; html += sets[at][1]; } $('#list').insertAdjacentHTML('beforeend', html); if (drawn > PART) keepRows(drawn);
+  for (const i of $$('img[data-v]')) { const src = i.dataset.v; delete i.dataset.v; find(src).then(p => { if (p && i.isConnected) i.src = p.src; }); }
+  end.disconnect(); if (at < sets.length) end.observe($('#list').lastElementChild);
+}
+addEventListener('beforeprint', () => { if (at < sets.length) further(Infinity); });
 function draw() {
   const all = shown(), text = $('#q').value.trim(), l = text ? all.filter(c => fits(c, text)) : all; $('#find').hidden = all.length < 7; lead();
-  const html = l.length ? bySet(l).map(s => `<section class="set"><h2>${esc(s.set)}<small>${some(s.cards.length, 'card')}</small></h2><ul>${s.cards.map(row).join('')}</ul></section>`).join('')
-    : `<p class="none">${text ? 'Nothing on your list fits that.' : wish.list().length ? fresh ? 'These cards aren’t in the list of cards any more.' : '' : 'It’s empty. Open a card you’re after and press “Add to wish list”. Every card you do that with is here when you need it.'}</p>${text || wish.list().length ? '' : '<p class="find"><a class="big" href="./">Find a binder</a></p>'}`;
-  if (html === last) return; last = html; $('#list').innerHTML = html; for (const i of $$('img[data-v]')) { const src = i.dataset.v; delete i.dataset.v; find(src).then(p => { if (p && i.isConnected) i.src = p.src; }); }
+  const pieces = l.length ? bySet(l).map(s => [s.cards.length, `<section class="set"><h2>${esc(s.set)}<small>${some(s.cards.length, 'card')}</small></h2><ul>${s.cards.map(row).join('')}</ul></section>`])
+    : [[0, `<p class="none">${text ? 'Nothing on your list fits that.' : wish.list().length ? fresh ? 'These cards aren’t in the list of cards any more.' : '' : 'It’s empty. Open a card you’re after and press “Add to wish list”. Every card you do that with is here when you need it.'}</p>${text || wish.list().length ? '' : '<p class="find"><a class="big" href="./">Find a binder</a></p>'}`]], html = pieces.map(x => x[1]).join('');
+  if (html === last) return; last = html; const before = Math.max(drawn, PART); sets = pieces; at = drawn = 0; $('#list').innerHTML = ''; further(before);
 }
 $('#q').addEventListener('input', draw);
 $('#list').addEventListener('click', e => {

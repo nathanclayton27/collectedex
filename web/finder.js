@@ -50,6 +50,7 @@ export async function openFinder(c, from, opened, act) {
   opened?.(); dlg.append(box); dlg.classList.add('with-joined'); dlg.scrollTop = 0;
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || open !== me) return;
     if ('back' in b.dataset) { const was = me.were.pop(); if (was) { Object.assign(me, was); turn(me); } }
+    else if (me.going) return; // the answers of the question before are still there
     else if ('unsure' in b.dataset) go(me, { skip: [...me.skip, me.step.q.k] });
     else if ('own' in b.dataset) { act.mark(me.found, !act.owned(me.found)); own(me); }
     else if ('none' in b.dataset) go(me, { none: true });
@@ -78,7 +79,7 @@ async function turn(me) {
   const { box, plan, cards } = me, left = me.left, ours = left.filter(i => real(plan, i)), none = me.none || !ours.length, run = ++me.run, opts = $('.answers', box), step = me.step = none ? null : next(plan, left, me.skip); me.found = !none && !step && ours.length === 1 ? cards[ours[0]].own : null;
   // Versions that can't be it any more fall out of the row; Back brings them in again.
   [...$('.lineup', box).children].forEach((x, i) => { const on = left.includes(i); if (!on && !x.classList.contains('out')) { x.classList.add('out'); setTimeout(() => x.classList.toggle('gone', x.classList.contains('out')), calm.matches ? 0 : 540); play(x, [{ transform: 'none', opacity: 1 }, { transform: `translateY(90px) rotate(${i % 2 ? 26 : -26}deg)`, opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.5,0,.9,.6)' }); } else if (on && x.classList.contains('out')) { x.classList.remove('out', 'gone'); play(x, [{ transform: 'translateY(-40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360 }); } });
-  if (opts.children.length) { me.shown = []; play(opts, [{ opacity: 1 }, { opacity: 0 }], { duration: 140 }); await wait(150); if (run !== me.run || open !== me) return; } play(opts, [{ opacity: 1 }, { opacity: 1 }], { duration: 1 });
+  if (opts.children.length) { me.going = true; me.shown = []; play(opts, [{ opacity: 1 }, { opacity: 0 }], { duration: 140 }); await wait(150); if (run !== me.run || open !== me) return; me.going = false; } play(opts, [{ opacity: 1 }, { opacity: 1 }], { duration: 1 });
   const ask = $('.ask', box), hint = $('.how', box); $('[data-back]', box).hidden = !me.were.length; $('[data-unsure]', box).hidden = !step; $('.moves [data-none]', box).hidden = none || !!me.found; const report = $('[data-report]', box); report.hidden = true; box.classList.toggle('found', !!me.found); let list;
   if (none) {
     // An honest end: this site doesn't have it. We may know what it is

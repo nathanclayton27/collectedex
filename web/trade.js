@@ -2,7 +2,7 @@
 // Setting one up changes nothing: it's pending, and it happens in real life. Only when somebody says “We traded” does their collection change.
 // #trade=… somebody's spares and wishes. #swap=… a trade somebody has set up, for one's own pending ones. #show=… only cards, large, for a message about them (swapwords.js). history.state: deal says that somebody has gone on from the other one's cards to the table (on a phone), set is the number of the pending trade that's on show, done of one that has happened, so a reload still shows it and Back is the table again.
 import { lazy } from './get.js';
-import { have, lost, SESSION, store, wish } from './pages.js';
+import { have, keepRows, lost, rowsBefore, SESSION, store, wish } from './pages.js';
 import { $, $$, copyText, count, esc, usd } from './app/base.js';
 import { binderOf, byId, fewCards, index, load, needIndex } from './app/data.js';
 import { copies, copiesOf, fromTrade, MANY, setCopies, spares, tradeLink } from './copies.js';
@@ -22,7 +22,7 @@ const where = () => `${location.hash}|${history.state?.done ?? ''}|${history.sta
 // Somebody's list as it was in their link, for as long as a trade from it is pending: changing the trade opens their binder again. In this browser only.
 const LISTS = 'binder-theirs', listsKept = () => { try { const o = JSON.parse(store.get(LISTS)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
 function keepList(id, text) { const o = { ...listsKept(), [id]: text }, used = new Set(pendings().map(p => p.list)); store.set(LISTS, JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k]) => used.has(k)))), false); }
-const known = new Map(), find = async ids => { const need = ids.filter(id => !known.has(id)); for (const c of await fewCards(need)) { known.set(c.id, c); if (need.includes(String(c.pid))) known.set(String(c.pid), c); } return id => known.get(id); };
+const known = new Map(), find = async ids => { const need = ids.filter(id => !known.has(id)), asked = new Set(need); for (const c of await fewCards(need)) { known.set(c.id, c); if (asked.has(String(c.pid))) known.set(String(c.pid), c); } return id => known.get(id); };
 const same = (a, b) => a.length === b.length && new Set([...a, ...b]).size === new Set(a).size;
 // What one can still give away: a card that's promised isn't offered to anybody else.
 const offered = () => { const p = promised(instead); return spares().map(([id, n]) => [id, n - (p.get(id)?.n ?? 0)]).filter(x => x[1] > 0); };
@@ -194,9 +194,15 @@ $('#theirs').addEventListener('paste', () => setTimeout(() => { if (/#(trade|swa
 $('#scan').hidden = !navigator.mediaDevices?.getUserMedia; $('#scan').addEventListener('click', () => lazy(() => import('./swapscan.js'), true).then(m => m.scan({ box: $('#shown'), enter, good: linkIn, found: async text => { await settled(); open(text); } })).catch(e => { console.error(e); $('#wrong').textContent = 'The camera didn’t load. Please try again.'; }));
 
 // ── how many of each ──
+// The rows come in parts, so thousands of spares are no more work than a few. After a change as many are there as before.
+const PART = 120; let rows = [], drawn = rowsBefore(); const end = new IntersectionObserver(l => { if (l.at(-1).isIntersecting) further(); }, { rootMargin: '1500px' });
+function further(least = 0) {
+  const box = $('#own'), next = rows.slice(drawn, Math.max(least, drawn + PART)); if (next.length) { drawn += next.length; box.insertAdjacentHTML('beforeend', next.map(x => x()).join('')); pictures(box); if (drawn > PART) keepRows(drawn); }
+  end.disconnect(); if (drawn < rows.length) end.observe(box.lastElementChild);
+}
 function own(mode) {
-  const p = promised(), l = spares().map(([id, n]) => ({ c: known.get(id), n })).filter(x => x.c).sort(dear), box = $('#spares'), n = l.reduce((a, x) => a + x.n, 0); box.hidden = mode !== 'alone' || !l.length; if (box.hidden) { $('#own').innerHTML = ''; return; } $('.sub', box).textContent = `${some(n, 'card')} you can give away, ${usd(l.reduce((a, x) => a + (x.c.price ?? 0) * x.n, 0))} at today’s market prices. One of each stays with you.`;
-  $('#own').innerHTML = l.map(({ c, n }) => `<div class="it" data-own="${esc(c.id)}">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(c.img.split('#')[0])}"${c.img.includes('#') ? ` data-v="${esc(c.img)}"` : ''} alt="">` : '<i class="no"></i>'}<span><b>${esc(titled(c))}</b><em>${esc(about(c))}</em><em>${c.price == null ? '' : `${usd(c.price)}${n > 1 ? ' each' : ''}`}</em>${p.has(c.id) ? `<em>${count(p.get(c.id).n)} promised to ${esc(p.get(c.id).who || 'someone')}</em>` : ''}<span class="step" role="group" aria-label="Copies of ${esc(titled(c))}"><button type="button" data-by="-1" aria-label="One less">−</button><b>${n + 1}</b><button type="button" data-by="1" aria-label="One more"${n + 1 >= MANY ? ' disabled' : ''}>+</button></span></span></div>`).join(''); pictures($('#own'));
+  const p = promised(), l = spares().map(([id, n]) => ({ c: known.get(id), n })).filter(x => x.c).sort(dear), box = $('#spares'), n = l.reduce((a, x) => a + x.n, 0); box.hidden = mode !== 'alone' || !l.length; const before = drawn; rows = []; drawn = 0; if (box.hidden) { $('#own').innerHTML = ''; end.disconnect(); return; } $('.sub', box).textContent = `${some(n, 'card')} you can give away, ${usd(l.reduce((a, x) => a + (x.c.price ?? 0) * x.n, 0))} at today’s market prices. One of each stays with you.`;
+  rows = l.map(({ c, n }) => () => `<div class="it" data-own="${esc(c.id)}">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(c.img.split('#')[0])}"${c.img.includes('#') ? ` data-v="${esc(c.img)}"` : ''} alt="">` : '<i class="no"></i>'}<span><b>${esc(titled(c))}</b><em>${esc(about(c))}</em><em>${c.price == null ? '' : `${usd(c.price)}${n > 1 ? ' each' : ''}`}</em>${p.has(c.id) ? `<em>${count(p.get(c.id).n)} promised to ${esc(p.get(c.id).who || 'someone')}</em>` : ''}<span class="step" role="group" aria-label="Copies of ${esc(titled(c))}"><button type="button" data-by="-1" aria-label="One less">−</button><b>${n + 1}</b><button type="button" data-by="1" aria-label="One more"${n + 1 >= MANY ? ' disabled' : ''}>+</button></span></span></div>`); $('#own').innerHTML = ''; further(before);
 }
 $('#own').addEventListener('click', async e => { const b = e.target.closest('[data-by]'); if (!b) return; const id = b.closest('[data-own]').dataset.own, by = b.dataset.by; have.list(); copies(); setCopies(id, copiesOf(known.get(id)) + +by); await start({ again: true }); ($(`[data-own="${CSS.escape(id)}"] [data-by="${by}"]:not(:disabled)`) ?? $('#own button'))?.focus({ preventScroll: true }); });
 

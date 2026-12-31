@@ -76,6 +76,14 @@ export async function loadPictures({ dir, url = PICTURES, log = console.log }) {
   }
 }
 
+// Sets whose scans at TCGdex have the wrong colors, all of them the same way: from the outside they look like any others, so they were found by laying them next to the same pictures elsewhere. Scrydex's code of the set.
+// (All 151 sets were compared on December 31, 2026. Scans of 2003 to 2009 differ a little, as they're two scans of a real card. This one is a picture file turned to other colors: brown is orange, blue turquoise.)
+const OFF = { 'sm/sm5': 'sm5' }, GOOD = Object.fromEntries(Object.entries(OFF).map(([home, code]) => [code, home]));
+const DEX = /^https:\/\/assets\.tcgdex\.net\/en\/([^/]+\/[^/]+)\/([^/]+)$/, SCRY = /^https:\/\/images\.scrydex\.com\/pokemon\/([^/-]+)-([^/]+)\/small$/;
+export const goodColors = src => { const [, home, n] = src?.match(DEX) ?? [], code = OFF[home]; return code ? `https://images.scrydex.com/pokemon/${code}-${n.replace(/^0+(?=\d)/, '')}/small` : src; };
+// "sm/sm5" of a picture from there or of the one instead of it, else null
+export const homeOf = src => { const at = src?.match(DEX); if (at) return at[1]; const [, code] = src?.match(SCRY) ?? []; return GOOD[code] ?? null; };
+
 // Scrydex answers with a card back, or a standard logo, for what it doesn't have. This is how to tell: the same address with a card that can't exist.
 const NOTHING = [[/^(https:\/\/images\.scrydex\.com\/pokemon\/)[^/]+(\/(?:small|medium|large))$/, '$1none-0$2'], [/^(https:\/\/images\.scrydex\.com\/pokemon\/)[^/]+(\/logo)$/, '$1none0-logo$2']];
 const mark = res => res.headers.get('etag') ?? res.headers.get('content-length');

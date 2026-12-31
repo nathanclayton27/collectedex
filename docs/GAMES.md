@@ -43,7 +43,7 @@ New cards for more weeks: `node build/games-cent-plan.js 80 dist`. Weeks that ar
 
 ## "Mixed-up foils"
 
-A beta: `beta` in `web/games/list.js` puts the mark beside its name. The foils of six cards lie on the wrong ones. Four checks, and each one only says how many are right. It draws with the site's own foil (`web/games/foils-gl.js`): any card's foil on any other card. The puzzles are made ahead by programs outside the project and only hold ids, so names and pictures are always today's.
+A beta: `beta` in `web/games/list.js` puts the mark beside its name. The foils of six cards lie on the wrong ones. Three checks. After each one the foils that are right turn green and stay (since December 31, 2026; before that there were four checks that only said how many were right, and games begun then keep their four). It draws with the site's own foil (`web/games/foils-gl.js`): any card's foil on any other card. The puzzles are made ahead by programs outside the project and only hold ids, so names and pictures are always today's.
 
 `site/games/foils.json`, one entry a day:
 

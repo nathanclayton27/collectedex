@@ -1,11 +1,11 @@
-// Mixed-Up Foils: the foils of six cards are on the wrong cards. Put each one back. A check says how many are right, not which.
+// Mixed-Up Foils: the foils of six cards are on the wrong cards. Put each one back. After a check the ones that are right turn green and stay.
 // The puzzles are made ahead (build/games-light.js says how): { cards: six ids, at: which card's foil lies on each of them at the start, sure: the one that's plain to see, foils: the name of each one's foil, face: where a card's own scan shows its foil already, the same card without foil, whose scan is taken instead }.
 import { esc, ownSwipe, play, rest } from '../app/base.js';
 import { painter } from './foils-gl.js';
-import { CHECKS, LETTERS, pointsOf, revive, rightOf, why } from './foils-rules.js';
+import { LETTERS, pointsOf, revive, rightOf, stays, why } from './foils-rules.js';
 
 export const LOUD = 1.5; // how much stronger the foil is on the small cards than on the site’s: one has to see at a glance what it is (tools that measure the puzzles take the same)
-export const how = '<p>Every card wears the foil of another one. Tap two cards to swap their foils.</p><p>You have four checks. Each one says how many foils are right, but not which.</p><p>White letters haven’t moved since that check. Tap a check to go back to it.</p><p>Hold a card to see it large.</p>';
+export const how = '<p>Every card wears the foil of another one. Tap two cards to swap their foils.</p><p>You have three checks. Foils that are right turn green and stay.</p><p>Hold a card to see it large.</p>';
 const HOLD = 420; // ms until a card counts as held
 export { score } from './foils-rules.js';
 
@@ -15,14 +15,15 @@ export function start(stage, env) {
   stage.innerHTML = `<div class="f-board"><div class="f-cards" role="group" aria-label="Six cards"></div></div><div class="f-side"><p class="f-say" aria-live="polite"></p><ol class="f-log" aria-label="Your checks"></ol><div class="f-do"><span></span><button type="button" class="big">Check</button></div></div><div class="f-end" hidden></div>`; stage.classList.toggle('f-went', s.log.length > 0 || s.at.some((k, i) => k !== P.at[i])); // from the first swap on a phone has no line above the checks
   const board = $('.f-board'), many = $('.f-cards'), log = $('.f-log'), left = $('.f-do span'), check = $('.f-do button'), says = $('.f-say'), end = $('.f-end'), light = { x: .4, y: .35, to: [.4, .35], free: 0, run: null }, letter = Object.fromEntries(P.at.map((k, i) => [k, LETTERS[i]])); stage.classList.toggle('f-words', !can);
   many.innerHTML = cards.map((c, i) => `<button type="button" data-i="${i}"${i ? ' tabindex="-1"' : ''}><span class="f-face"></span><em></em></button>`).join(''); [...many.children].forEach((b, i) => { const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); b.firstChild.append(env.picture(cards[i], 'large'), cv); });
-  const keep = r => env.keep({ at: s.at, log: s.log }, r), nap = ms => new Promise(r => setTimeout(r, calm ? 0 : ms)), say = t => { if (says.textContent !== t) says.textContent = t; }, nameOf = k => foils?.[P.foils[k]], same = (a, b) => a.every((v, i) => v === b[i]);
+  const keep = r => env.keep({ at: s.at, log: s.log, most: s.most }, r), nap = ms => new Promise(r => setTimeout(r, calm ? 0 : ms)), say = t => { if (says.textContent !== t) says.textContent = t; }, nameOf = k => foils?.[P.foils[k]], same = (a, b) => a.every((v, i) => v === b[i]);
   const hint = () => { if (!s.over) say(sel >= 0 ? `Where does foil ${letter[s.at[sel]]} go?` : s.log.length ? `${rightOf(s.log.at(-1))} of 6 right` : 'Tap two cards to swap their foils'); };
-  function names() { [...many.children].forEach((b, i) => { const k = s.at[i], x = nameOf(k), c = cards[i]; b.classList.toggle('f-sel', s.over ? look === i : sel === i); b.lastChild.innerHTML = s.over ? `<span>${esc(x?.n ?? '')}</span>` : `<b>${letter[k]}</b>${can ? '' : `<span>${esc(x?.tell ?? '')}</span>`}`; b.setAttribute('aria-label', `${c.name}, ${c.set}. Foil ${s.over ? x?.n ?? '' : `${letter[k]}${x ? `: ${x.tell}` : ''}`}`); b.setAttribute('aria-pressed', s.over ? look === i : sel === i); }); }
-  // Every check stays as a row. Letters that are still where they were then are bright, so you see what a new arrangement has in common with an old one. The first row is the start: none was right.
+  const fixed = i => !s.over && stays(s, i);
+  function names() { [...many.children].forEach((b, i) => { const k = s.at[i], x = nameOf(k), c = cards[i], ok = fixed(i); b.classList.toggle('f-sel', s.over ? look === i : sel === i); b.classList.toggle('f-ok', ok); if (ok) b.setAttribute('aria-disabled', true); else b.removeAttribute('aria-disabled'); b.lastChild.innerHTML = s.over ? `<span>${esc(x?.n ?? '')}</span>` : `<b>${letter[k]}</b>${can ? '' : `<span>${esc(x?.tell ?? '')}</span>`}`; b.setAttribute('aria-label', `${c.name}, ${c.set}. Foil ${s.over ? x?.n ?? '' : `${letter[k]}${ok ? ', right' : x ? `: ${x.tell}` : ''}`}`); b.setAttribute('aria-pressed', s.over ? look === i : sel === i); }); }
+  // Every check stays as a row, with the right ones in green. The first row is the start: none was right.
   function rows(fresh) {
-    log.innerHTML = Array.from({ length: CHECKS + 1 }, (_, n) => { const at = n ? s.log[n - 1] : P.at, k = at && rightOf(at); return at ? `<li><button type="button" data-row="${n}" aria-label="${n ? `Check ${n}` : 'At the start'}: ${k} right. Lay them like this again."${s.over ? ' disabled' : ''}><span>${at.map((v, j) => `<i class="${s.over ? v === j ? 'yes' : '' : v === s.at[j] ? 'on' : ''}">${letter[v]}</i>`).join('')}</span><b>${k}<small> right</small></b></button></li>` : `<li class="f-none"><span>${'<i></i>'.repeat(N)}</span></li>`; }).join(''); log.scrollTop = log.scrollHeight;
+    log.innerHTML = Array.from({ length: s.most + 1 }, (_, n) => { const at = n ? s.log[n - 1] : P.at, k = at && rightOf(at); return at ? `<li><p><span>${at.map((v, j) => `<i class="${v === j ? 'yes' : ''}">${letter[v]}</i>`).join('')}</span><b>${k}<small> right</small></b></p></li>` : `<li class="f-none"><span>${'<i></i>'.repeat(N)}</span></li>`; }).join(''); log.scrollTop = log.scrollHeight;
     if (fresh) play(log.children[s.log.length], [{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, fill: 'backwards' });
-    const n = CHECKS - s.log.length, twice = same(P.at, s.at) || s.log.some(l => same(l, s.at)); left.textContent = s.over ? '' : twice && s.log.length ? 'Already Checked' : n === 1 ? 'Last Check' : `${n} Checks Left`; check.disabled = s.over || busy || twice;
+    const n = s.most - s.log.length, twice = same(P.at, s.at) || s.log.some(l => same(l, s.at)); left.textContent = s.over ? '' : twice && s.log.length ? 'Already Checked' : n === 1 ? 'Last Check' : `${n} Checks Left`; check.disabled = s.over || busy || twice;
   }
   // As large as they get: two, three or six next to each other. On a phone held upright (--up in foils.css) always three, from edge to edge, with the letter on the card and nothing below it.
   function layout() {
@@ -39,11 +40,10 @@ export function start(stage, env) {
       play(c, [{ transform: 'none', opacity: .2 }, { transform: `translate(${(to.x - from.x) / 2}px,${(to.y - from.y) / 2 + up * 22}px) scale(1.08) rotate(${up * 4}deg)`, opacity: 1, offset: .5 }, { transform: `translate(${to.x - from.x}px,${to.y - from.y}px)`, opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.45,.05,.3,1)' }).finished.then(() => c.remove(), () => c.remove()); } drawn = '';
   }
   const swap = (a, b) => { [s.at[a], s.at[b]] = [s.at[b], s.at[a]]; stage.classList.add('f-went'); fly(a, b); };
-  function press(i) { if (busy) return; if (s.over) { look = i; names(); fact(); return; } if (sel < 0) sel = i; else { const a = sel; sel = -1; if (a !== i) { swap(a, i); keep(); rows(); } } names(); hint(); }
+  function press(i) { if (busy || fixed(i)) return; if (s.over) { look = i; names(); fact(); return; } if (sel < 0) sel = i; else { const a = sel; sel = -1; if (a !== i) { swap(a, i); keep(); rows(); } } names(); hint(); }
   check.addEventListener('click', async () => {
-    if (busy || s.over) return; const k = rightOf(s.at); sel = -1; s.log.push([...s.at]); busy = true; keep(k === N || s.log.length === CHECKS ? result(k === N) : undefined); names(); check.disabled = true; sweep(); await nap(460); busy = false; if (stopped) return; if (k === N || s.log.length === CHECKS) return finish(k === N); rows(true); names(); hint();
+    if (busy || s.over) return; const k = rightOf(s.at); sel = -1; s.log.push([...s.at]); busy = true; keep(k === N || s.log.length === s.most ? result(k === N) : undefined); names(); check.disabled = true; sweep(); await nap(460); busy = false; if (stopped) return; if (k === N || s.log.length === s.most) return finish(k === N); rows(true); names(); hint();
   });
-  log.addEventListener('click', e => { const b = e.target.closest('[data-row]'); if (!b || s.over || busy) return; const to = +b.dataset.row ? s.log[+b.dataset.row - 1] : P.at; sel = -1; for (let i = 0; i < N; i++) if (s.at[i] !== to[i]) swap(i, s.at.indexOf(to[i])); keep(); names(); rows(); hint(); });
   function sweep() { if (calm) return; const t0 = performance.now(); light.free = t0 + 900; light.run = t => { const k = (t - t0) / 800; if (k >= 1) { light.run = null; return; } light.to = [k * 1.3 - .15, .5 - .3 * Math.cos(k * 6.28)]; }; }
 
   // ── the end ── Every foil goes home, with its name. A card says why the foil that was on it can't be right.
