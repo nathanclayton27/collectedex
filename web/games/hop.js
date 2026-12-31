@@ -6,7 +6,6 @@ import { RATIO, table } from './table.js';
 
 const TRIES = 4, WIDE = 900, FIELD = { a: 'by', s: 'set', p: 'p' }, LEGEND = { a: 'Same Artist', s: 'Same Set', p: 'Same Pokémon', x: 'Artist or Set' }, FEW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const tried = n => `${n} ${n === 1 ? 'try' : 'tries'}`;
-export const score = p => p ? tried(TRIES + 1 - p) : '–';
 export const how = `<p>The first and the last card are given. You pick the ones in between from the twelve on the table. Exactly one way works.</p>
   <ul class="hop-signs"><li>${SIGN.a}<span>Both cards were drawn by the same artist.</span></li><li>${SIGN.s}<span>Both are from the same set.</span></li><li>${SIGN.p}<span>Both show the same Pokémon. Mr. Mime ex counts as Mr. Mime, and an Alolan Marowak as a Marowak.</span></li><li>${SIGN.x}<span>Same artist or same set. It doesn’t say which.</span></li></ul>
   <p>The bottom of each card is covered, because the artist and the set are printed there. A check uncovers the cards you’ve laid down. You have four checks.</p>
@@ -104,11 +103,9 @@ export function start(root, env) {
     else if (s.done) { say(over()); await wait(1100); if (gone) return; s.laid = [...D.way]; list.forEach((_, i) => open.add(i)); draw(); await wait(1500); } else say(told());
     if (gone) return; busy = false; if (s.done) list.forEach((_, i) => open.add(i)); draw(); if (s.done) finish();
   }
-  // The cards that were true and still led nowhere: more by the same artists, more from the same sets.
-  const also = () => { const w = way(), rest = [...list.keys()].filter(i => !w.includes(i)), out = [], seen = new Set(), names = l => { const n = [...new Set(l.map(i => name(list[i])))]; return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)} are` : `${n[0]} is`; }; K.forEach((_, i) => { for (const [q, word] of [['by', 'by'], ['set', 'from']]) { const x = D[q][w[i]]; if (x !== D[q][w[i + 1]] || seen.has(x)) continue; seen.add(x); const l = rest.filter(c => D[q][c] === x); if (l.length) out.push(`${names(l)} ${word} ${esc(x)} too.`); } }); return out.length ? `<p class="hop-also">${out.slice(0, 2).join(' ')}</p>` : ''; };
   async function finish(quiet) {
     const w = way().map(i => list[i]), r = resultOf(s, D);
-    end.innerHTML = `<div class="hop-top"><button type="button" class="x" aria-label="Back to the cards"></button><b class="foil">${r.title}</b></div><ol>${K.map((k, i) => { const a = w[i], b = w[i + 1], q = k === 'x' ? (a.by === b.by ? 'a' : 's') : k; return `<li>${SIGN[q]}<b>${esc(a[FIELD[q]])}</b><small>${q === 'p' ? `${esc(a.set)}, ${esc(b.set)}` : `${name(a)}, ${name(b)}`}</small></li>`; }).join('')}</ol>${also()}<div class="hop-chat"><pre></pre></div><div class="hop-row"></div>`;
+    end.innerHTML = `<div class="hop-top"><button type="button" class="x" aria-label="Back to the cards"></button><b class="foil">${r.title}</b></div><ol>${K.map((k, i) => { const a = w[i], b = w[i + 1], q = k === 'x' ? (a.by === b.by ? 'a' : 's') : k; return `<li>${SIGN[q]}<b>${esc(a[FIELD[q]])}</b><small>${q === 'p' ? `${esc(a.set)}, ${esc(b.set)}` : `${name(a)}, ${name(b)}`}</small></li>`; }).join('')}</ol><div class="hop-chat"><pre></pre></div><div class="hop-row"></div>`;
     await env.done({ ...r, into: $('.hop-row', end) }); if (gone) return; $('.hop-chat pre', end).textContent = $('.g-end', end)?.words ?? ''; end.hidden = false; covered(); if (quiet) return; play(end, [{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: 480, fill: 'backwards' }); $('[data-do=share]', end)?.focus({ preventScroll: true });
   }
   end.addEventListener('click', e => { if (e.target.closest('.x')) { end.hidden = true; covered(); check.focus({ preventScroll: true }); } });

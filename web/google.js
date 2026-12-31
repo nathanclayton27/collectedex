@@ -1,10 +1,14 @@
 // Signing in with Google. Google sends people back to this site itself, so its page names the site's own address and not the database's.
 // They come back with a signed note that says who they are (an ID token). It only works together with a secret number this browser made before it left, so nobody else can use it, and no link can sign anyone in as someone else.
+import { outside, within } from './inside.js';
+
 const GOOGLE = 'https://accounts.google.com/o/oauth2/v2/auth', KEY = 'binder-google';
 const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join(''), random = () => hex(crypto.getRandomValues(new Uint8Array(32)));
 
 // google: the number of the site's client there. home: the site's address, the only one Google sends people back to (with "collection" behind it).
-export async function toGoogle({ google, home }) {
+// → false when they stay here, because the browser is one that Google refuses (inside.js).
+export async function toGoogle({ google, home }, sure = false) {
+  const app = !sure && within(); if (app) { await outside(app, () => toGoogle({ google, home }, true)); return false; }
   if (new URL(home).origin !== location.origin) return location.assign(home + 'collection'); // a copy of the site somewhere else
   const nonce = random(), state = random(), proof = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)));
   sessionStorage.setItem(KEY, JSON.stringify({ nonce, state }));

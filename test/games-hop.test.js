@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import test from 'node:test';
 import { chance, faults, play, share as shares, TRIES, wayOf, ways, weekday, WHO } from '../build/games-hop-make.js';
 Object.assign(globalThis, { document: { querySelector: () => null, querySelectorAll: () => [] }, matchMedia: () => ({ matches: true }), localStorage: { getItem: () => null, setItem() {} } });
-const { linksOf, resultOf, score, share, stateOf } = await import('../web/games/hop.js');
+const { linksOf, resultOf, share, stateOf } = await import('../web/games/hop.js');
 const json = f => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', f), 'utf8')), days = json('site/games/hop.json').days, artists = json('site/games/hop-artists.json').artists, doors = json('site/games/doors.json')['from-card-to-card'], copy = d => JSON.parse(JSON.stringify(d)), off = d => d.cards.map((_, i) => i).filter(i => !wayOf(d).includes(i));
 
 test('card to card: every day has exactly one way', () => { assert.ok(days.length >= 245 && days.length % 7 === 0, `${days.length} days`); for (const [i, d] of days.entries()) assert.deepEqual(faults(d), [], `day ${i}`); });
@@ -30,6 +30,5 @@ test('card to card: what was kept, and what counts', () => {
   let s = stateOf({ l: [o[1], o[1], 0, d.way[3]], t: [bad] }, d); assert.deepEqual([s.laid[0], s.laid[1], s.laid[2], s.laid[3], s.tries.length, s.done], [o[1], null, null, d.way[3], 1, ''], 'a card lies in one place only');
   s = stateOf({ l: [], t: [bad, d.way, bad] }, d); assert.deepEqual([s.tries.length, s.done, s.laid], [2, 'won', d.way], 'nothing comes after the right one'); let r = resultOf(s, d); assert.deepEqual([r.points, r.tries, r.won, r.title, r.line], [3, 2, true, '2 tries', 'Found in 2 tries']); assert.equal(r.row, `${row.map(x => x ? '🟩' : '🟥').join('')}\n${'🟩'.repeat(n + 1)}`);
   s = stateOf({ l: bad, t: [bad, bad, bad, bad, d.way] }, d); r = resultOf(s, d); assert.deepEqual([s.done, s.laid, r.points, r.won, r.title, r.line], ['lost', d.way, 0, false, 'Not Found', `${row.filter(Boolean).length} of ${n + 1} right after 4 tries`]); for (const t of [r.line, r.row]) for (const x of [...d.by, ...d.set, ...d.p]) assert.ok(!t.includes(x), 'nothing of the answer in what’s shared');
-  assert.deepEqual([4, 3, 2, 1, 0].map(score), ['1 try', '2 tries', '3 tries', '4 tries', '–']);
 });
 test('card to card: the cards of the moving picture on the list give no day away', () => { assert.equal(doors.length, 5); days.forEach((d, i) => assert.ok(!doors.some(c => d.cards.some(x => parseInt(x) === parseInt(c))), `day ${i}`)); });

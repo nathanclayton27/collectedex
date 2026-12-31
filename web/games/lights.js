@@ -7,7 +7,6 @@ import { exact, plain, revive, suggest, TRIES } from './lights-rules.js';
 import { maskOf } from '../app/foilfx.js';
 
 export const how = '<p>The foil shines, the Pokémon doesn’t. Say which Pokémon it is.</p><p>You have five tries. After each one the shine gets larger, and you’re told whether the Pokédex number is higher or lower.</p><p>“More Light” costs a try, too.</p>';
-export { score } from './lights-rules.js';
 
 const MOONS = ['🌑', '🌒', '🌓', '🌔', '🌕'], K = 88 / 63, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 export function start(stage, env) {

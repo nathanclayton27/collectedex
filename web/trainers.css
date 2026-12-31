@@ -3,7 +3,7 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-grad
 .top{background:linear-gradient(#5e282d var(--solid),#5e282d00)}
 #booth{overflow-x:clip} /* a strip that hangs askew at the edge doesn’t make the page wider */
 @media(min-width:700px) and (max-width:869px){#many{display:none}.tabs button{padding:0 11px}} /* the title and four choices take all of it */
-section{scroll-margin-top:200px;padding:0 max(var(--side),(100vw - 1500px)/2)}.strip{scroll-margin-top:104px}@media(max-width:699px){section{padding-inline:8px}.strip{scroll-margin-top:66px}}
+main section{scroll-margin-top:200px;padding:0 max(var(--side),(100vw - 1500px)/2)}.strip{scroll-margin-top:104px}@media(max-width:699px){main section{padding-inline:8px}.strip{scroll-margin-top:66px}}
 .lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:0 6px}
 .strip{position:relative;padding:30px 0 26px}.strip::before{content:'';position:absolute;left:-6px;right:-6px;top:20px;height:2px;background:#e9d9b8;box-shadow:0 3px 4px #0008}
 .strip::after{content:'';position:absolute;left:50%;top:9px;width:10px;height:32px;margin-left:-5px;z-index:2;border-radius:3px;background:linear-gradient(90deg,#c99a5b,#eec98f 45%,#a9783d);box-shadow:0 2px 4px #0007;pointer-events:none}

@@ -2,6 +2,7 @@
 // A card with several printings comes in as the ordinary one, one from several sets as the usual one; the panel offers the others until one is tapped or the next card is there. Nothing waits for an answer.
 // The picture never leaves the device. Without a camera, or without https, where a browser gives no live picture, each card is a photo.
 // In the browser's history the camera is { scan: 1 }, the list { scan: 2 } and the question about cards that aren't added yet { scan: 3 }, so Back closes one after the other.
+import { within } from './inside.js';
 import { ownSwipe } from './app/base.js';
 import { another, drop, here, picture, want } from './camera.js';
 import { copies, copiesOf, MANY } from './copies.js';
@@ -122,7 +123,7 @@ const live = () => !!navigator.mediaDevices?.getUserMedia, as = m => { mode = bo
 // again: pressed while the browser hasn't answered yet. Some never show their question the first time (Firefox, opened from another app), so whichever is answered first counts, and what comes after it is switched off.
 async function start(again) {
   const dark = again && (stream || trying); if (!again || dark) { turn++; stop(); as('wait'); quiet(); draw(); if (!live()) return off(''); } const me = turn, late = setTimeout(() => { if (me === turn && !stream && mode === 'wait') tell('Waiting for the camera'); }, 2500);
-  let s; asked++; try { s = await navigator.mediaDevices.getUserMedia(dark ? want(1280, 720) : want(1920, 1080)); } catch (e) { console.warn(e); if (me === turn && view && !stream) off(WHY[e.name] ?? 'No camera here'); return; } finally { asked--; clearTimeout(late); }
+  let s; asked++; try { s = await navigator.mediaDevices.getUserMedia(dark ? want(1280, 720) : want(1920, 1080)); } catch (e) { console.warn(e); if (me === turn && view && !stream) { const app = e.name === 'NotAllowedError' && within(); off(app ? `The camera is blocked inside ${app}` : WHY[e.name] ?? 'No camera here'); } return; } finally { asked--; clearTimeout(late); }
   if (stream || !view || view === 'leave' || mode === 'photo' || !here()) { drop(s); if (!stream && !here() && mode === 'wait') tell('Waiting for the camera'); return; } // closed while the browser was still asking, or a photo came first
   stream = s; as('wait'); quiet(); wire(s); if (!await picture($('video'), s, 3500, () => stream === s, () => { if (mode === 'wait') tell('Waiting for the camera'); })) { if (stream !== s) return; s = await others(s, me); if (!s) return; }
   if (stream !== s) return; shown = true; quiet(); as('live'); for (const t of s.getTracks()) t.enabled = view === 'camera'; rules?.forget(); empty = 0; draw(); lay(); next();

@@ -223,7 +223,7 @@ function drawSums(b) {
   const el = $('.list .sums', app); if (!el) return;
   const every = b.whole ?? b.cards, left = every.filter(c => !owned(c)), buy = left.reduce((a, c) => a + (c.price ?? 0), 0), worthy = every.reduce((a, c) => a + (c.price ?? 0), 0);
   const cash = n => n < .005 ? '$0' : total(n), more = sparesIn(every);
-  el.innerHTML = [[`${every.length - left.length} of ${every.length}`, 'in your collection'], [cash(worthy - buy), `value of your cards${more ? `, ${more}` : ''}`], [cash(buy), 'value of missing cards']].map(([n, t]) => `<p><b>${n}</b> <span>${t}</span></p>`).join('') + (own.tcgplayer ? '<p class="paid">Paid links: we earn a commission if you buy through them.</p>' : '') + '<button type="button" data-print>Print</button>';
+  el.innerHTML = [[`${every.length - left.length} of ${every.length}`, 'in your collection'], [cash(worthy - buy), `value of your cards${more ? `, ${more}` : ''}`], [cash(buy), 'value of missing cards']].map(([n, t]) => `<p><b>${n}</b> <span>${t}</span></p>`).join('') + (own.tcgplayer ? '<p class="paid">We may earn a commission when you buy through our links.</p>' : '') + '<button type="button" data-print>Print</button>';
 }
 
 // ── switches ── Shared by the bar of every binder.
@@ -500,7 +500,9 @@ const own = JSON.parse(document.getElementById('settings')?.textContent || '{}')
 export const shops = c => shopsOf(c, { cond: S.cond, ids: own, usd: v => v == null ? '' : usd(v) });
 // Under the shop links: which copies they look for, that some of them pay the site, and where to report a mistake.
 const report = c => { const about = `${c.name}${c.no ? ` ${c.nr ?? c.no}` : ''}, ${c.set}${c.variant ? `, ${c.variant}` : ''}`; return own.repo ? `https://github.com/${own.repo}/issues/new?template=card.yml&title=${encodeURIComponent(about)}&card=${encodeURIComponent(`${about} (${c.id})`)}` : own.email ? `mailto:${own.email}?subject=${encodeURIComponent(about)}` : ''; };
-export const underShops = c => `<p class="cond">${shops(c).some(s => s.paid) ? 'Paid links: we earn a commission if you buy through them. ' : ''}${S.cond === 'any' ? 'Shop links show copies in any condition.' : `Shop links show copies that are ${CONDITIONS[S.cond]}.`} <a href="collection#settings">Change</a>${report(c) ? ` <a class="wrong" href="${esc(report(c))}" target="_blank" rel="noopener">Report a mistake</a>` : ''}</p>`;
+const PAID = 'We may earn a commission when you buy through our links.', pays = c => shops(c).some(s => s.paid);
+export const paidNote = c => pays(c) ? `<p class="cond">${PAID}</p>` : '';
+export const underShops = (c, paid = pays(c)) => `<p class="cond">${paid ? PAID + ' ' : ''}${S.cond === 'any' ? 'Shop links show copies in any condition.' : `Shop links show copies that are ${CONDITIONS[S.cond]}.`} <a href="collection#settings">Change</a>${report(c) ? ` <a class="wrong" href="${esc(report(c))}" target="_blank" rel="noopener">Report a mistake</a>` : ''}</p>`;
 // What's strange about a price.
 const oddly = c => c.odd === 'low' ? c.alone ? 'The only copy for sale costs far more than recent sales.' : 'Copies for sale cost much more than this. It rarely sells, so this price may be out of date.' : 'Copies for sale cost much less than this. It rarely sells, so this price may be too high.';
 // Every version of this card in the binder, one click apart.

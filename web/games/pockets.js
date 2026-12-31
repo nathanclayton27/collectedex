@@ -7,7 +7,6 @@ import { goal, isAll, meets, more, need, open, points, pool, read, readMoves, SH
 import { finder, flat, HAND, LAST, packed, signOf, signsOf, stateOf, sumOf } from './pockets-state.js';
 
 const OWN = 2, FULL = 100, NAMES = ['', 'Easy', 'Fair', 'Tricky', 'Hard', 'Very hard'], EMPTY = () => Array(9).fill(null), VERSIONS = ['-n', '-h', '-u', '-uh', '-1', '-1h', '-r', '']; // as in build/games-pockets.js
-export const score = p => `${p} of ${FULL}`;
 export const how = `<p>Every row and every column has a rule. Put a card in each pocket that fits both.</p>
   <p>You have twelve cards. One that doesn’t fit is gone. Every set and every Pokémon only once on the page.</p>
   <p>The number in a pocket is how many cards still fit there.</p>

@@ -1,6 +1,6 @@
 # The games
 
-`/games` is the list, and each game has a page of its own. Everything is static: a puzzle for every day is made ahead, and what someone has played stays in their browser.
+`/games` is the list, and each game has a page of its own. Everything is static: a puzzle for every day is made ahead, and what someone has played stays in their browser. Only the results go to the database, see “Score, time and what's stored”.
 
 ## Where things are
 
@@ -10,6 +10,8 @@
 | `web/games.html`, `web/games.js`, `web/games/doors.js` | The list and its moving pictures. Their cards are in `site/games/doors.json`. |
 | `web/games/page.html`, `web/games/frame.js` | The page around a game: X, name, "Earlier days", "How it works", result, Share, record. |
 | `web/games/record.js` | What's saved: one entry in the browser, `binder-games`. |
+| `web/games/score.js` | The score out of 1,000, how fast it has to be, and the number of each game in the database. |
+| `web/games/results.js` | Sends results to the database (`supabase/results.sql`). |
 | `web/games/<file>.js` and `.css` | The game itself: `cent` is "Not a cent over", `pockets` is "Nine pockets" ([GAMES-POCKETS.md](GAMES-POCKETS.md)), `foils` is "Mixed-up foils", `lights` is "Lights off", `hop` is "From card to card". |
 | `site/games/<file>.json` | Its days: `{ "days": [ … ] }`, one entry a day, the first one for November 24, 2026. |
 | `build/games.js`, `build/games-*.js` | Puts the days into files of one week each, with the cards they need. |
@@ -20,7 +22,7 @@ Day 0 is Tuesday, November 24, 2026, by the player's own clock. The games came o
 
 ## A game's script
 
-It exports `how` (HTML for "How it works"), `score(points)` (how the best result reads) and `start(stage, env)`, which gives back `{ stop() }`. `env` has:
+It exports `how` (HTML for "How it works") and `start(stage, env)`, which gives back `{ stop() }`. `env` has:
 
 - `day`, `today`, `puzzle`, `mine` (ids of the cards someone has), `calm` (less motion)
 - `card(id)` for the cards named in the puzzle's `cards`, `await cards(ids)` for others, `picture(card, 'small' | 'large')`, `image(card, size)`, `foil(element, card)`, `backdrop(card)`, `file(name)`
@@ -28,6 +30,14 @@ It exports `how` (HTML for "How it works"), `score(points)` (how the best result
 - `done({ points, tries, won, title, text, line, row, into })`: the first result of a day counts. `row` (signs, one or more lines) and `line` (one short line) go into the shared text and never give the answer away. The text starts with the game’s `sign` and the number, ends with the address of that day (`#36`), and is copied at once. A link to a game shows its picture `web/icons/games/<slug>.jpg`, 1200×630
 - `say(text)` for a notice, `tell(text)` for screen readers only
 - `over(what)` opens a window over the game, with an entry in the browser's history. What's in it comes from the game: `start()` also gives back `over(what)` → `{ name, body }`, and `shut()` for when it closes
+
+## Score, time and what's stored
+
+Every game gives its own points to `done()`. `score.js` turns them into up to 800, and speed adds up to a quarter of that for a round that was won: all of it at 0:00, nothing any more after `slow` seconds. The frame runs the clock. It starts when the cards can be seen, and it stands still while the page is hidden or "How It Works" or the calendar is open.
+
+What's kept is the result and the seconds, never the score. So a rule in `score.js` can change, and everybody's old rounds are worth what the new rule says.
+
+With `"results": true` in `site/cloud.json`, each result goes to the database: the game's number, the day, whether it was played on its own day, points × 100, tries, won, seconds. Once without a name into `game_tally`, unless "Count what gets used" is off or the browser asks not to be tracked. Once more into `game_results` for somebody who's signed in. What couldn't be sent goes the next time a game is open. `game_day(which, what)` gives back how a round went for everybody, for percentiles. A new game needs a rule in `score.js` with a number nobody has had yet, up to 50. The database needs no change for it.
 
 ## "Not a cent over" and its prices
 

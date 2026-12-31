@@ -1,0 +1,38 @@
+// What the database hears of a round (web/games/results.js), and the script for it (supabase/results.sql) with a stand-in (results.db.js).
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { read, withSent } from '../web/games/record.js';
+import { left, tell } from '../web/games/results.js';
+import { RULES as GAMES } from '../web/games/score.js';
+import { database, RULES, SQL, stepOf } from './results.db.js';
+
+const kept = (o = {}) => ({ first: 20781, 'lights-off': { r: { 5: [5, 1, 3], 6: [0, 5, 1] }, k: { 7: { tries: [1] } }, s: { 5: 31, 7: 9 }, ...o } });
+test('what goes out: numbers, and nothing that says who or what was typed', () => {
+  assert.deepEqual(left(kept(), { person: false, count: true }).map(x => x.row), [[2, 5, 1, 500, 1, 1, 31, 0], [2, 6, 1, 0, 5, 0, -1, 0]]); assert.deepEqual(left(kept(), { person: false, count: false }), [], 'the switch is off');
+  assert.deepEqual(left(kept(), { person: true, count: false }).map(x => x.row[7]), [1, 1], 'with an account, but not for the tally'); assert.deepEqual(left(kept({ p: [5] }), { person: false, count: true }).map(x => x.day), [6]); assert.deepEqual(left(kept({ p: [5] }), { person: true, count: true }).map(x => [x.day, x.row[7]]), [[5, 1], [6, 0]], 'sent before the player signed in: once more, for the account'); assert.deepEqual(left(kept({ a: [5, 6] }), { person: true, count: true }), []);
+  assert.deepEqual(left({ first: 1, 'not-a-cent-over': { r: { 1: [99.7, 4, 3], 2: [1e6, 1, 3], 3: [1, 1e4, 3] }, k: {} }, other: { r: { 1: [1, 1, 1] }, k: {} } }, { person: false, count: true }).map(x => x.row), [[3, 1, 1, 9970, 4, 1, -1, 0]], 'only what the database takes');
+});
+const page = (o = {}) => { globalThis.location = { origin: o.origin ?? 'https://x.test' }; Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: 'Mozilla/5.0', ...o.nav } }); globalThis.localStorage = { getItem: () => o.off ? 'false' : null }; };
+const trial = (db, all, o = {}) => ({ cloud: { url: 'https://db.test', key: 'k', home: 'https://x.test/', results: true, ...o.cloud }, read: () => read(JSON.stringify(all)), change: f => { const n = f(read(JSON.stringify(all))); for (const k in all) delete all[k]; Object.assign(all, n); }, call: o.who && (async (name, args) => db[name](o.who, args)) });
+test('sent once, and what couldn’t be sent goes the next time', async t => {
+  const db = database({ now: () => Date.UTC(2026, 11, 31) }), asked = []; let down = false; t.mock.method(globalThis, 'fetch', async (u, q) => { asked.push([u, q]); if (down) throw new TypeError('Failed to fetch'); try { return Response.json(db.game_over(null, JSON.parse(q.body), 'home')); } catch (e) { return Response.json({ code: e.code, message: e.message }, { status: 400 }); } }); t.mock.method(console, 'warn', () => {});
+  page(); const all = kept(), o = trial(db, all); down = true; await tell(o); assert.equal(db.tally.size, 0); assert.equal(all['lights-off'].p, undefined); down = false; await tell(o); assert.deepEqual([...db.tally], [['2 5 1 500 1 1 30', 1], ['2 6 1 0 5 0 -1', 1]]); assert.deepEqual(all['lights-off'].p, [5, 6]); assert.equal(all['lights-off'].a, undefined); const n = asked.length; await tell(o); assert.equal(asked.length, n, 'nothing left');
+  assert.equal(asked[1][0], 'https://db.test/rest/v1/rpc/game_over'); assert.deepEqual(asked[1][1].headers, { apikey: 'k', 'content-type': 'application/json' }); assert.doesNotMatch(asked[1][1].body, /[a-z]{5,}|tries/);
+  await tell(trial(db, all, { who: 'papa' })); assert.equal(db.rows.size, 2); assert.deepEqual([...db.tally.values()], [1, 1], 'not twice in the tally'); assert.deepEqual(all['lights-off'].a, [5, 6]); db.gone('papa'); assert.equal(db.rows.size, 0); assert.equal(db.tally.size, 2);
+  for (const x of [{ off: true }, { nav: { globalPrivacyControl: true } }, { nav: { doNotTrack: '1' } }, { nav: { webdriver: true } }, { nav: { userAgent: 'HeadlessChrome' } }, { origin: 'http://10.0.0.5:8443' }]) { page(x); const k = asked.length; await tell(trial(db, kept())); assert.equal(asked.length, k, JSON.stringify(x)); } page(); const k = asked.length; await tell(trial(db, kept(), { cloud: { results: undefined } })); assert.equal(asked.length, k, 'the switch in site/cloud.json');
+});
+test('many at once, too many at once, and one that’s refused', async t => {
+  t.mock.method(console, 'warn', () => {}); page(); const db = database({ now: () => Date.UTC(2027, 5, 30) }), r = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [i, [3, 2, 3]])), all = { first: 20781, 'lights-off': { r, k: {} } }; await tell(trial(db, all, { who: 'mia' })); assert.equal(db.rows.size, 200); assert.equal(all['lights-off'].a.length, 200);
+  const more = { first: 20781, 'mixed-up-foils': { r, k: {} }, 'nine-pockets': { r, k: {} }, 'from-card-to-card': { r, k: {} } }; await tell(trial(db, more, { who: 'mia' })); await tell(trial(db, more, { who: 'mia' })); assert.ok(db.rows.size <= RULES.ahead / RULES.each, `${db.rows.size}`); assert.ok(left(more, { person: true, count: true }).length > 0, 'the rest waits');
+  const bad = kept(); await tell({ ...trial(db, bad), call: async () => { throw Object.assign(new Error('no'), { code: '23514' }); } }); assert.deepEqual(bad['lights-off'].a, [5, 6], 'it doesn’t try the same thing forever'); const out = kept(); await tell({ ...trial(db, out), call: async (n, a) => db[n](null, a) }); assert.equal(out['lights-off'].a, undefined, 'signed out meanwhile: later');
+});
+test('the script and its stand-in agree', () => {
+  assert.deepEqual([RULES.most, RULES.ahead / RULES.each], [60, 600]); for (const [k, ok, no] of [['game', [1, 50], [0, 51]], ['points', [0, 20000], [-1, 20001]], ['tries', [0, 99], [-1, 100]], ['secs', [-1, 86400], [-2, 86401]]]) { for (const n of ok) assert.ok(RULES[k](n), `${k} ${n}`); for (const n of no) assert.ok(!RULES[k](n), `${k} ${n}`); }
+  assert.match(SQL, /case when c < 0 then -1 when c <= 300 then c \/ 5 \* 5 when c <= 1800 then c \/ 15 \* 15 else least\(c \/ 60 \* 60, 3600\) end/); assert.deepEqual([-1, 0, 4, 299, 300, 301, 1799, 1801, 3599, 9000].map(stepOf), [-1, 0, 0, 295, 300, 300, 1785, 1800, 3540, 3600]); for (const { id } of Object.values(GAMES)) assert.ok(RULES.game(id)); assert.ok(SQL.includes('- 20781'), 'day 0 is the same as in record.js');
+  assert.equal(SQL.match(/^begin;$/gm).length, 1); assert.equal(SQL.match(/^commit;$/gm).length, 1); assert.ok(SQL.indexOf('\nbegin;') < SQL.indexOf('create table')); assert.ok(SQL.lastIndexOf('grant ') < SQL.indexOf('\ncommit;')); assert.equal((SQL.match(/security definer set search_path = ''/g) ?? []).length, 2);
+});
+test('the pages say it only where it’s on', async () => {
+  const { pages } = await import('../build/build.js'), fs = await import('node:fs'), cloud = JSON.parse(fs.readFileSync(new URL('../site/cloud.json', import.meta.url))), off = pages({ cloud: { ...cloud, results: undefined } }), on = pages({ cloud: { ...cloud, results: true } });
+  assert.match(on['privacy.html'], /When you finish a game, its result goes to our database/); assert.match(on['privacy.html'], /How your games went is kept there, too, and the results also go to us/); assert.match(on['collection.html'], /It also counts how games went/); assert.match(on['games/lights-off.html'], /"results":true/);
+  assert.doesNotMatch(off['privacy.html'], /When you finish a game|results also go/); assert.match(off['privacy.html'], /your trades, how your games went, pins/); assert.doesNotMatch(off['collection.html'], /how games went/); for (const h of [...Object.values(on), ...Object.values(off)]) assert.doesNotMatch(h, /<!--(if|end)/);
+});

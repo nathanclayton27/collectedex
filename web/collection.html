@@ -125,6 +125,7 @@ try { var day = new Date(), many = JSON.parse(localStorage.getItem('binder-have'
  <section id="wished" class="card" hidden>
   <h2>Wish list</h2>
   <p class="sub" id="wishes"></p>
+  <!--if paid--><p class="sub" id="pays">We may earn a commission when you buy through our links.</p><!--end-->
   <div id="want"></div><i id="wantmore" aria-hidden="true"></i>
   <p class="under"><a class="big" href="./?wish=all">View as a binder</a><button type="button" class="big plain" data-to="share" data-list="wish">Share</button><button type="button" class="big plain" id="text">Copy as text</button><a class="big plain" href="want">For card shows</a></p>
   <p class="under find"><a class="big" href="./">Find a binder</a></p>
@@ -160,7 +161,7 @@ try { var day = new Date(), many = JSON.parse(localStorage.getItem('binder-have'
    <button type="button" class="switch" role="switch" data-switch="prints" aria-labelledby="t-prints"><i></i></button></div>
   <div class="set"><div><h3 id="t-3d">3D pages</h3><p>Pages that bend and catch the light. Turn this off if flipping them isn’t smooth.</p></div>
    <button type="button" class="switch" role="switch" data-switch="3d" aria-labelledby="t-3d"><i></i></button></div>
-  <!--if visits--><div class="set"><div><h3 id="t-count">Count what gets used</h3><p>Which pages and features are used, so they can get better. Never your cards, what you type or who you are.</p></div>
+  <!--if visits--><div class="set"><div><h3 id="t-count">Count what gets used</h3><p>Which pages and features are used, so they can get better. Never your cards, what you type or who you are.<!--if results--> It also counts how games went.<!--end--></p></div>
    <button type="button" class="switch" role="switch" data-switch="count" aria-labelledby="t-count"><i></i></button></div><!--end-->
  </section>
  <nav id="further" aria-label="More settings"><a href="#safe"><b>Back up your cards</b><small>A copy, a spreadsheet, or bring a copy back</small></a><a href="#bring"><b>Cards from another app</b><small>TCGplayer, Collectr and most others</small></a></nav>

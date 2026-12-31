@@ -5,5 +5,6 @@
   "since": true,
   "games": true,
   "roomy": true,
-  "shared": true
+  "shared": true,
+  "results": true
 }

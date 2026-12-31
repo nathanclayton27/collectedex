@@ -5,7 +5,7 @@ import * as F from '../web/games/foils-rules.js'; import * as L from '../web/gam
 const json = f => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', f), 'utf8')), foils = json('site/games/foils.json').days, lights = json('site/games/lights.json').days, rooms = new Set(json('site/foilrooms.json').rooms.map(r => r.key)), masks = json('site/masks.json');
 
 test('foils: fewer checks count more, and solved more than nearly', () => {
-  assert.deepEqual([1, 2, 3, 4].map(n => F.pointsOf(true, n, 6)), [4, 3, 2, 1]); assert.equal(F.pointsOf(false, 4, 4), .4); assert.deepEqual([4, 3, 1, .4, 0].map(F.score), ['1 check', '2 checks', '4 checks', '4 of 6', '0 of 6']); assert.equal(F.rightOf([0, 2, 1, 3, 5, 4]), 2);
+  assert.deepEqual([1, 2, 3, 4].map(n => F.pointsOf(true, n, 6)), [4, 3, 2, 1]); assert.equal(F.pointsOf(false, 4, 4), .4); assert.equal(F.rightOf([0, 2, 1, 3, 5, 4]), 2);
 });
 test('foils: a kept game comes back, and nonsense doesn’t', () => {
   const start = [1, 0, 3, 2, 5, 4], done = [0, 1, 2, 3, 4, 5]; assert.deepEqual(F.revive(null, start), { at: start, log: [], most: 3, over: false }); for (const x of [{}, { at: [1, 1, 1, 1, 1, 1] }, { at: 'x', log: 4 }, { log: [[1], null, 'a'] }]) assert.deepEqual(F.revive(x, start), { at: start, log: [], most: 3, over: false });
@@ -31,7 +31,7 @@ test('lights: names as people type them', () => {
   for (const t of ['farfetchd', 'Farfetch\'d', 'FARFETCH’D ']) assert.equal(L.exact(list, t)?.[0], 83, t); assert.equal(L.exact(list, 'nidoran f')?.[0], 29); assert.equal(L.exact(list, 'pikach'), null); assert.equal(L.exact(list, 'nidoran female')?.[0], 29); assert.equal(L.exact(list, 'Alolan Raichu')?.[0], 26); assert.equal(L.exact(list, 'raichus'), null); assert.deepEqual(first('alolan raichu'), ['Raichu']); assert.deepEqual(first('alolan raichu', [26]), []); assert.equal(L.exact(list, ''), null);
 });
 test('lights: tries, and what was kept of them', () => {
-  assert.deepEqual([5, 3, 1, 0].map(L.score), ['1 try', '3 tries', '5 tries', 'Not found']); assert.deepEqual(L.revive({ tries: [4, 0, 25, 7] }, 25), { tries: [4, 0, 25], over: true, won: true }); assert.deepEqual(L.revive({ tries: [1, 2, 3, 4, 5, 6] }, 25), { tries: [1, 2, 3, 4, 5], over: true, won: false }); for (const x of [null, {}, { tries: 'x' }, { tries: ['a', -1, 1.5] }]) assert.deepEqual(L.revive(x, 25), { tries: [], over: false, won: false });
+  assert.deepEqual(L.revive({ tries: [4, 0, 25, 7] }, 25), { tries: [4, 0, 25], over: true, won: true }); assert.deepEqual(L.revive({ tries: [1, 2, 3, 4, 5, 6] }, 25), { tries: [1, 2, 3, 4, 5], over: true, won: false }); for (const x of [null, {}, { tries: 'x' }, { tries: ['a', -1, 1.5] }]) assert.deepEqual(L.revive(x, 25), { tries: [], over: false, won: false });
 });
 test('lights: every card has an exact outline, and the shine only grows', () => {
   assert.ok(lights.length % 7 === 0 && lights.length >= 200, `${lights.length} days`); assert.equal(new Set(lights.map(z => z.cards[0])).size, lights.length, 'a card twice'); let before = null;

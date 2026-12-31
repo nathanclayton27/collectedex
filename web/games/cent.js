@@ -5,7 +5,6 @@ import { RATIO, table } from './table.js';
 
 const COLORS = ['🟦', '🟪', '🟨', '🟩', '🟧'], MOST = 5, CARDS = 12, ROOM = 1.18, WIDE = 900, money = c => usd(c / 100), round = T => `$${T.toLocaleString('en-US')}`, word = v => v ? money(Math.round(v)) : '$0';
 const VERSION = { Holo: 'Holo', Unlimited: 'Unlimited', '1st Edition': '1st Edition', Normal: 'Normal' }, version = c => [c.rarity, VERSION[c.variant]].filter((x, i) => x && !(i && x === 'Holo' && /holo/i.test(c.rarity))).join(', ');
-export const score = p => p ? `${p}%` : '–';
 export const how = `<p>Lay down up to five of the twelve cards and get as close to the amount as you can. You see a card’s price only once it’s down, and then it stays there.</p>
   <p>One cent over and the day is lost. You can stop whenever you want, and look at the price of one card.</p>
   <p>Prices are TCGplayer’s, the same for everyone. Every day can be done to within half a percent.</p>
@@ -45,10 +44,10 @@ export function start(root, env) {
     if (wide) { tg = 14; cap = 42; ty = 10; tw = Math.min((H - ty - 14 - 3 * cap - 2 * 10) / 3 / RATIO, (W * .46 - 3 * tg) / 4); const right = 4 * tw + 3 * tg; tx = W - 30 - right; left = 30; lw = tx - left - 48; sg = 14; w = Math.min(150, (lw - 4 * sg) / 5); sx = left; const down = Math.max(0, (H - 460 - w * RATIO) / 2); sy = 150 + down; root.style.setProperty('--top', `${down}px`); }
     else { const pad = 12, top = 68, low = Math.max(112, act.offsetHeight + 62); tg = 7; left = pad; lw = W - 2 * pad; sg = 8; const full = Math.min(110, (lw - 4 * sg) / 5), fits = c => { const rows = CARDS / c, t = Math.min(150, (lw - (c - 1) * tg) / c), k = Math.min(1, (H - top - 28 - low - (rows - 1) * tg) / ((rows * t + full) * RATIO)); return [t * k, full * k]; };
       [tw, w] = fits(4); if (s.done) { const six = fits(6); if (six[0] > tw) { [tw, w] = six; cols = 6; } } // the result needs room: two rows of six, if that keeps the cards larger
-      sy = top; ty = sy + w * RATIO + 28; ty += Math.max(0, H - low - ty - CARDS / cols * (tw * RATIO + tg) + tg) * .5; sx = (W - 5 * w - 4 * sg) / 2; tx = (W - cols * tw - (cols - 1) * tg) / 2; }
+      sg = Math.max(sg, Math.min(56 - w, (lw - 5 * w) / 4)); sy = top; ty = sy + w * RATIO + 28; ty += Math.max(0, H - low - ty - CARDS / cols * (tw * RATIO + tg) + tg) * .5; sx = (W - 5 * w - 4 * sg) / 2; tx = (W - cols * tw - (cols - 1) * tg) / 2; }
     root.classList.toggle('six', cols === 6);
     G = { W, H, wide, w, tw, cols, slots: Array.from({ length: MOST }, (_, i) => ({ x: sx + i * (w + sg), y: sy })), table: list.map((_, i) => ({ x: tx + i % cols * (tw + tg), y: ty + Math.floor(i / cols) * (tw * RATIO + (wide ? cap + 10 : tg)) })) };
-    for (const [k, v] of [['--w', tw], ['--sw', w], ['--left', left], ['--lw', lw], ['--low', sy + w * RATIO], ['--act', act.offsetHeight]]) root.style.setProperty(k, `${v.toFixed(1)}px`);
+    for (const [k, v] of [['--w', tw], ['--sw', w], ['--each', w + sg], ['--left', left], ['--lw', lw], ['--low', sy + w * RATIO], ['--act', act.offsetHeight]]) root.style.setProperty(k, `${v.toFixed(1)}px`);
   }
   // Without anything flying: the window has another size.
   const fit = () => { root.classList.add('still'); measure(); draw(); requestAnimationFrame(() => root.classList.remove('still')); };

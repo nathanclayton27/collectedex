@@ -2,7 +2,6 @@
 export const CHECKS = 3, LETTERS = 'ABCDEF', BEFORE = 4; // BEFORE: until December 31, 2026 there were four checks. A game that was begun then keeps them.
 // Fewer checks are better, and any solved puzzle is better than an open one: 4, 3, 2 for one to three checks (1 for four, as there once were), tenths for how many were right at the last one.
 export const pointsOf = (won, checks, right) => won ? BEFORE + 1 - checks : right / 10;
-export const score = p => p >= 1 ? `${BEFORE + 1 - p} ${p === BEFORE ? 'check' : 'checks'}` : `${Math.round(p * 10)} of 6`;
 export const rightOf = at => at.reduce((n, k, i) => n + (k === i), 0);
 const count = a => Array.isArray(a) && a.length === 6 && [...a].sort().join('') === '012345';
 // What was kept of a game, if it makes sense: { at, log: [arrangements that were checked], most: how many checks it has }

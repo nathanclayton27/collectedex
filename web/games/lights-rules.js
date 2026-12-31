@@ -1,6 +1,5 @@
 // The rules of Lights off, without the page (lights.js).
 export const TRIES = 5;
-export const score = p => p >= 1 ? `${TRIES + 1 - p} ${p === TRIES ? 'try' : 'tries'}` : 'Not found';
 // Names as people type them: without accents, dots, hyphens and signs.
 export const plain = t => String(t).toLowerCase().replace(/♀/g, ' f').replace(/♂/g, ' m').replace(/\bfemale\b/g, 'f').replace(/\bmale\b/g, 'm').normalize('NFD').replace(/[\u0300-\u036f’'.:]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 // The Pokémon in a longer name, as printed on its card: “Hisuian Goodra”, “Gastrodon West Sea”, “Mega Charizard X”.

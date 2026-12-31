@@ -7,7 +7,6 @@ import { LETTERS, pointsOf, revive, rightOf, stays, why } from './foils-rules.js
 export const LOUD = 1.5; // how much stronger the foil is on the small cards than on the site’s: one has to see at a glance what it is (tools that measure the puzzles take the same)
 export const how = '<p>Every card wears the foil of another one. Tap two cards to swap their foils.</p><p>You have three checks. Foils that are right turn green and stay.</p><p>Hold a card to see it large.</p>';
 const HOLD = 420; // ms until a card counts as held
-export { score } from './foils-rules.js';
 
 export function start(stage, env) {
   const { calm, puzzle: P } = env, cards = P.cards.map((id, i) => { const c = env.card(id), f = P.face?.[i] ? env.card(P.face[i]) : null; return f ? { ...c, img: f.img, big: f.big } : c; }), s = revive(env.kept, P.at), N = 6; let foils = null, items = [], cols = 3, sel = -1, busy = false, drawn = '', ratio = Math.min(devicePixelRatio || 1, innerWidth < 720 ? 3 : 2), slow = 0, share = N, turn = 0, look = 0, stopped = false, frame = 0, large = null; // foils: what's known about each

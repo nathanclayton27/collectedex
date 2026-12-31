@@ -8,7 +8,7 @@ import { CART } from '../buy.js';
 import { browseHTML, browseReady } from './browse.js';
 import { amongAll, binderOf, choose, fillPins, front, index, load, orderPins, owned, pinned, sparesOf, titleOf, worth, years } from './data.js';
 import { joinedButton } from './joined.js';
-import { cardsOn, faceOf, filterRow, home, legendRow, part, pinIcon, pinSwitch, say, shops, sides, underShops, turning, viewSwitch, farButton } from './engine.js';
+import { cardsOn, faceOf, filterRow, home, legendRow, part, pinIcon, pinSwitch, say, shops, sides, paidNote, underShops, turning, viewSwitch, farButton } from './engine.js';
 import { sizeSwitch } from './sizes.js';
 import { covers } from './bend.js';
 import { foilOn, Glass } from './later.js';
@@ -48,7 +48,7 @@ const down = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke
 const nameOf = b => pinned(b) && b.cards ? titleOf(b) : b.name;
 // The way in, top right: the button to sign in, or the circle of whoever is, which leads to Profile (places.css shows one of them). Only where the site has accounts (index.html). The press goes to Google right away, and nothing of an account is loaded before.
 const wayIn = () => $('#way-in')?.innerHTML ?? '';
-async function signIn(b) { b.disabled = true; try { await (await lazy(() => import('../google.js'), true)).toGoogle(JSON.parse($('#cloud').textContent)); setTimeout(() => { b.disabled = false; }, 4000); } catch (e) { console.warn(e); b.disabled = false; say('That didn’t load. Please try again.'); } }
+async function signIn(b) { b.disabled = true; try { const gone = await (await lazy(() => import('../google.js'), true)).toGoogle(JSON.parse($('#cloud').textContent)); setTimeout(() => { b.disabled = false; }, gone === false ? 0 : 4000); } catch (e) { console.warn(e); b.disabled = false; say('That didn’t load. Please try again.'); } }
 // The binder someone had open last (engine.js keeps it).
 const again = () => { const l = kept.get('last', null); return l?.key && l.name && binderOf(l.key) ? `<button type="button" class="again" data-last>Continue: <b>${esc(l.name)}</b></button>` : ''; };
 const figures = b => { const mine = pinned(b) && !!b.cards, x = mine ? b : { ...b, now: null }, w = worth(x); const all = mine && (b.whole ?? b.cards); return `<p>${mine ? `${onlyThose(b) ? `<span class="sort">${esc(onlyThose(b))} · </span>` : ''}<b>${count(all.filter(owned).length)} of ${count(all.length)}</b> in your collection` : `${b.type === 'Pokémon' ? '' : `<span class="sort">${esc(b.type)} · </span>`}<b>${count(w.n)}</b> ${w.what}`}</p>${years(x) ? `<p><b>${years(x)}</b></p>` : ''}<p><b>${total(w.total)}</b> ${mine && b.filter.own === 'no' ? w.part?.replace('them', 'the missing ones') ?? 'for the missing ones' : w.label}${mine && sparesOf(b) ? `, ${sparesOf(b)}` : ''}</p>`; };
@@ -906,8 +906,8 @@ export const look = {
   head: c => `<span>${signs(c.name)}</span><b>${c.price == null ? '' : usd(c.price)}</b>`,
   rest: c => { const late = !c.facts && c.gid && c.price, list = [['Typical listing', c.mid], ...(S.cond === 'any' ? [['Lowest listing', c.low]] : [])].filter(x => x[1] || late), said = c.said || (c.price == null ? 'no recent sales' : `market price, ${index.day}`), cash = usd(c.price); return `<p class="about-price">${esc(said[0].toUpperCase() + said.slice(1))}${list.map(([n, v]) => `<span>${n} <b>${v ? usd(v) : '&nbsp;'}</b></span>`).join('')}</p>${part.odd(c)}
     <div class="yours"></div>${part.many()}<div class="past"></div>${part.onward(c)}
-    <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price === cash ? '' : s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.500 4H12v6.500"/></svg></a></li>`).join('')}</ul>
-    ${part.flavor(c)}${joinedButton(c)}${part.others(c) ? part.version(c) : ''}<div class="foil-name${c.foil ? ' due' : ''}"></div>${part.like(c)}${part.tags(c)}${part.artist(c)}${c.date ? `<p class="artist">Released ${esc(c.date)}</p>` : ''}${underShops(c)}`; },
+    <ul class="shops">${shops(c).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="${rel(s)}"><b>${s.name}</b><span>${s.note}</span><em>${s.price === cash ? '' : s.price}</em><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.500 4H12v6.500"/></svg></a></li>`).join('')}</ul>${paidNote(c)}
+    ${part.flavor(c)}${joinedButton(c)}${part.others(c) ? part.version(c) : ''}<div class="foil-name${c.foil ? ' due' : ''}"></div>${part.like(c)}${part.tags(c)}${part.artist(c)}${c.date ? `<p class="artist">Released ${esc(c.date)}</p>` : ''}${underShops(c, false)}`; },
 
   // The phone's row of cards (flank.js): one passes the middle, one has arrived there, one could be next.
   passing(c) { if (room.has(c)) room.show(c, 420); fitPane(); },
