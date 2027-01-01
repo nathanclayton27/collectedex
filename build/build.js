@@ -284,7 +284,7 @@ export async function build({ out, live = true, cloud = json('site/cloud.json'),
     const renamed = renamer(sets);
     write('data/joined.json', joinPictures({ groups: json('site/joined.json'), pockets, sets }));
     // Artist, flavor text and the like, one small file per set, read when a card is opened. Cardmarket is a link only: showing their prices needs their written consent.
-    const facts = factFiles({ pockets, products: groups, ...await loadFacts({ pockets, index: pictures, products: groups, open: open.cards, dir, root: path.join(ROOT, 'site/facts'), log }) });
+    const facts = factFiles({ pockets, products: groups, drawn: json('site/artists.json'), ...await loadFacts({ pockets, index: pictures, products: groups, open: open.cards, dir, root: path.join(ROOT, 'site/facts'), log }) });
     // Evolved Pokémon with the little picture of what they evolve from: no foil there.
     for (const p of pockets) { const stage = facts[p.gid]?.[p.pid]?.sub?.find(x => /^(Stage [12]|Restored)$/.test(x)); if (stage && foilOf({ ...p, stage }).badge) p.stage = stage; const sub = facts[p.gid]?.[p.pid]?.sub ?? []; if (sub.includes('Tera')) p.tera = 1; if (sub.includes('Ancient') || sub.includes('Future')) p.paradox = 1; }
     // The outlines of Pokémon that aren't foil on a foil background (site/masks.json), one small file per set.

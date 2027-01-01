@@ -3,7 +3,7 @@
 // Only what the lists really say goes in here: counts, dates, today's prices. No reviews, no opinions, no advice.
 import { address } from '../web/pictures.js';
 import { pathOf, tabTitle } from '../web/share.js';
-import { artistsOf, open } from './shelves.js';
+import { artistsOf, open, shownIn } from './shelves.js';
 import { masterSays, partsOf, tally } from './master.js';
 
 const FITS = 165; // letters of a description that a results page shows
@@ -51,7 +51,7 @@ export function writer({ pockets, species, sets, kinds, artists, trainers, colle
 
   function of(b) {
     if (b.key.startsWith('kind=') && b.key.includes('/')) return ofPair(b);
-    const at = b.key.indexOf('='), what = b.key.slice(0, at), slug = b.key.slice(at + 1), x = what === 'p' ? slugs.get(slug) : all[what].get(slug), cards = open(what === 'p' ? mine.get(x.id) ?? [] : x.cards), t = what === 'set' && x.cards.length ? tally(x) : null, year = d => Math.floor(d / 100), title = t?.master ? `${b.name} card list and master set` : tabTitle(b.key, b.name, cards.length ? { n: b.cards, first: year(Math.min(...cards.map(c => c.d))), last: year(Math.max(...cards.map(c => c.d))) } : {}), n = many(b.cards, 'card'), v = b.versions > b.cards ? ` in ${many(b.versions, 'version')}` : '';
+    const at = b.key.indexOf('='), what = b.key.slice(0, at), slug = b.key.slice(at + 1), x = what === 'p' ? slugs.get(slug) : all[what].get(slug), cards = shownIn(slug, what === 'p' ? mine.get(x.id) ?? [] : x.cards), t = what === 'set' && x.cards.length ? tally(x) : null, year = d => Math.floor(d / 100), title = t?.master ? `${b.name} card list and master set` : tabTitle(b.key, b.name, cards.length ? { n: b.cards, first: year(Math.min(...cards.map(c => c.d))), last: year(Math.max(...cards.map(c => c.d))) } : {}), n = many(b.cards, 'card'), v = b.versions > b.cards ? ` in ${many(b.versions, 'version')}` : '';
     if (!cards.length) return { title, about: `${many(b.cards, 'Pokémon card')} on binder pages, with today’s prices.`, html: '', ld: '' };
     const ones = lines(cards), [a, z] = span(cards), few = ones.length <= 4 ? `: ${list(ones.map(l => `${nameOf(l[0])}${l[0].no ? ` ${l[0].no}` : ''}`))}` : '', arts = most(ones.flatMap(l => drewIt(l[0]).map(a => a.name))), inSets = new Set(cards.map(c => home.get(c.gid)?.slug)).size, facts1 = [], more = [], ends = b.cards > 1 && !a.about && !z.about && a.d !== z.d && a.set && z.set ? `The first came out in ${a.set} (${when(a.d)}), the newest in ${z.set} (${when(z.d)}).` : '';
     if (what === 'set') {

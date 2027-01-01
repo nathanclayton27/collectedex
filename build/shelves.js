@@ -28,6 +28,8 @@ const byNumber = (a, b) => { const [x, m] = place(a.no), [y, n] = place(b.no); r
 const byDate = (a, b) => a.d - b.d || byNumber(a, b);
 // Without prize and staff cards, unless there's nothing else.
 export const open = cards => { const l = cards.filter(c => !c.tags.includes('prize')); return l.length ? l : cards; };
+// What the binder with that address shows: the few about prize and staff cards show those too.
+export const shownIn = (slug, cards) => PRIZES.has(slug) ? cards : open(cards);
 // How many cards and what they cost together. with: the same with prize and staff cards, where there are any. lack: how many of one of each and of all have no price, where some don't.
 export function size(cards, every) {
   const of = l => { const one = onePerCard(l); const no = l => l.filter(c => c.price == null).length; return { cards: one.length, pockets: l.length, total: sum(one), all: sum(l), ...(no(l) && { lack: [no(one), no(l)] }) }; }, l = every ? cards : open(cards);
@@ -180,7 +182,7 @@ export async function shelfIndex({ sets, kinds, artists, trainers, collections =
   }
   // By the set's era, or by the card's own date in the collections that run for years.
   const own = new Map(sets.filter(s => !s.mixed).flatMap(s => s.groups.map(g => [g, s.era]))), count = cards => { const n = {}; for (const c of cards) { const e = own.get(c.gid) ?? eraOf(c.d).slug; n[e] = (n[e] ?? 0) + 1; } return n; };
-  for (const { cards, ...k } of kinds) out.kinds.push({ ...k, ...size(cards, PRIZES.has(k.slug)), eras: count(PRIZES.has(k.slug) ? cards : open(cards)), first: cards[0].d, last: cards.at(-1).d, ...(cards.length > BIG && { big: true }), cover: await cover(cards) });
+  for (const { cards, ...k } of kinds) out.kinds.push({ ...k, ...size(cards, PRIZES.has(k.slug)), eras: count(shownIn(k.slug, cards)), first: cards[0].d, last: cards.at(-1).d, ...(cards.length > BIG && { big: true }), cover: await cover(cards) });
   for (const [list, to] of [[artists, out.artists], [trainers, out.trainers]]) for (const { cards, ...a } of list) to.push({ ...a, ...size(cards), first: cards[0].d, last: cards.at(-1).d, cover: await cover(cards) });
   // Not all of these are in order of date. The World Championships gave most of their cards as prizes.
   for (const { cards, ...c } of collections) { const d = cards.map(x => x.d); out.collections.push({ ...c, ...size(cards, PRIZES.has(c.slug)), first: Math.min(...d), last: Math.max(...d), cover: await cover(cards) }); }
@@ -240,6 +242,6 @@ export function compareRows({ pokemon, pockets, sets, kinds, artists, trainers, 
     return [key, name, one.length, cards.length, Math.round(sum(one)), Math.round(sum(cards)), Math.floor(from / 100), Math.floor(to / 100), band, top ? `${top.name}${top.variant ? `, ${top.variant}` : ''} (${top.set})` : '', top ? Math.round(top.price * 100) / 100 : 0];
   };
   const all = [...pokemon.filter(p => mine.has(p.id)).map(p => [`p=${p.slug}`, p.name, mine.get(p.id)]), ...[['set', sets], ['t', trainers], ['artist', artists], ['kind', kinds], ['c', collections]].flatMap(([k, l]) => l.map(x => [`${k}=${x.slug}`, x.name, x.cards]))];
-  const plainly = ([key, , cards]) => PRIZES.has(key.split('=')[1]) ? cards : open(cards);
+  const plainly = ([key, , cards]) => shownIn(key.split('=')[1], cards);
   return { rows: all.map(x => row(x[0], x[1], plainly(x))), with: all.filter(x => plainly(x).length < x[2].length).map(x => row(...x)) };
 }

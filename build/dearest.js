@@ -1,5 +1,5 @@
 // "The most expensive …" (web/dearest.html): every set, Pokémon, Trainer, artist and kind of card by what its cards cost together, five pages from one template. All of it is in the pages themselves: places, names, values, links.
-// A set is its master set, counted as its own page and its checklist say (master.js), the others are every version. Prize and staff cards don't count, as in the binders.
+// A set is its master set, counted as its own page and its checklist say (master.js), the others are every version. Prize and staff cards count where the binder shows them: in Tournament cards, nowhere else.
 import fs from 'node:fs';
 import { facts, LISTS, packed, placed, worth } from '../web/dear.js';
 import { onePerCard } from '../web/calc.js';
@@ -7,7 +7,7 @@ import { pathOf } from '../web/share.js';
 import { windowOf } from './artists.js';
 import { num, others, short, text, yearOf } from './lists.js';
 import { kindOfVersion, linesOf, tally } from './master.js';
-import { open } from './shelves.js';
+import { open, shownIn } from './shelves.js';
 
 export const DEAREST = LISTS.map(l => `${l.page}.html`);
 const sum = l => l.reduce((a, c) => a + (c.price ?? 0), 0), basic = c => c.tags.includes('basic-energy') || / Energy$/.test(c.name), apart = c => !c.no || !/\//.test(c.no) && basic(c); // as in master.js
@@ -20,7 +20,7 @@ const rowOf = (key, name, cards, all, i) => { const one = onePerCard(all); retur
 // → { set: [row], p: [row], … }: every binder that's worth something. cards: what's counted.
 export function rowsOf({ sets = [], trainers = [], artists = [], kinds = [], pokemon = [], pockets = [] }) {
   const mine = new Map(); for (const c of pockets) for (const id of c.sp ?? []) mine.has(id) ? mine.get(id).push(c) : mine.set(id, [c]);
-  const every = (what, l) => l.map((x, i) => { const cards = open(x.cards); return rowOf(`${what}=${x.slug}`, x.name, cards, cards, x.id ?? i); });
+  const every = (what, l) => l.map((x, i) => { const cards = shownIn(x.slug, x.cards); return rowOf(`${what}=${x.slug}`, x.name, cards, cards, x.id ?? i); });
   const all = { set: sets.filter(s => !s.mixed && s.cards.length).map(s => ({ ...rowOf(`set=${s.slug}`, s.name, masterCards(s), open(s.cards)), y: yearOf(Math.min(...s.cards.map(c => c.d))) })), p: every('p', pokemon.filter(p => mine.has(p.id)).map(p => ({ ...p, cards: mine.get(p.id) }))), t: every('t', trainers), artist: every('artist', artists), kind: every('kind', kinds) };
   return Object.fromEntries(Object.entries(all).map(([k, l]) => [k, l.filter(r => r.sum > 0)]));
 }
@@ -64,7 +64,7 @@ export function dearestPages({ faces = {}, tones = {}, asOf, rows, ...lists }) {
     };
   }
   // Collections and sets made of others can stand next to them too.
-  for (const [what, l] of [['c', lists.collections ?? []], ['set', (lists.sets ?? []).filter(s => s.mixed)]]) for (const x of l) { const c = dearestOf(open(x.cards), 1)[0]; if (c) sides[`${what}=${x.slug}`] = [pic(c, faces), ...tint(tones[c.pid])]; }
+  for (const [what, l] of [['c', lists.collections ?? []], ['set', (lists.sets ?? []).filter(s => s.mixed)]]) for (const x of l) { const c = dearestOf(shownIn(x.slug, x.cards), 1)[0]; if (c) sides[`${what}=${x.slug}`] = [pic(c, faces), ...tint(tones[c.pid])]; }
   return { pages, places, sides };
 }
 const small = src => src.startsWith('https://assets.tcgdex.net/') && !/\.\w{3,4}$/.test(src) ? `${src}/low.webp` : src; // address() in web/pictures.js

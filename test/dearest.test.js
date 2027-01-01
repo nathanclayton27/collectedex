@@ -63,10 +63,14 @@ test('someone’s own: how many, what the rest costs, one of each, and nothing w
   const rows = [{ key: 'set=ruby', n: 3, n1: 3 }]; assert.deepEqual([...await ownOf({ what: 'set', rows, ids: ['1-r', '4-n'], get })], [['set=ruby', { all: [1, 40], one: [1, 37] }]], 'the Energy counts only with one of each, the prize card never'); assert.deepEqual([...await ownOf({ what: 'set', rows, ids: ['1'], get })], [['set=ruby', { all: [2, 30], one: [1, 37] }]], 'a card saved without its version is all of them');
   assert.deepEqual([...await ownOf({ what: 'set', rows: [{ ...rows[0], n: 4 }], ids: ['1-n'], get })], [], 'rather no number than a wrong one'); assert.deepEqual([...await ownOf({ what: 'p', rows: [{ key: 'p=x', i: 4, n: 3, n1: 2 }], ids: ['5-n'], get })], [['p=x', { all: [1, 30], one: [1, 10] }]], 'no price adds nothing');
   assert.deepEqual((await ownOf({ what: 'set', rows, ids: ['9'], get: async f => f === 'data/outside.json' ? { not: { ruby: '3-n' }, order: { 0: '10' } } : files[f] })).get('set=ruby').one, [0, 57], 'the first version isn’t always the one that stands first');
-  assert.deepEqual(tallied([{ card: 1, price: 5, prize: true, own: true }]).all, [1, 1, 0], 'only prize cards: then they count'); assert.equal(versions(all, []).by.size, 6);
+  assert.deepEqual(tallied([{ card: 1, price: 5, prize: true, own: true }]).all, [1, 1, 0], 'only prize cards: then they count'); assert.deepEqual([false, true].map(e => tallied([{ card: 1, price: 5, prize: true, own: true }, { card: 2, price: 3 }], e).all), [[0, 1, 3], [1, 2, 3]], 'and where the binder is about them'); assert.equal(versions(all, []).by.size, 6);
 });
 test('side by side: a set says its master set, the others every version', () => {
   const r = { key: 'set=jungle', name: 'Jungle', cards: 64, versions: 180, one: 500, all: 3000, bands: [10, 80, 50, 10, 0], top: 'Snorlax - 11/64, 1st Edition Holo (Jungle)', topPrice: 400 }; const a = columnOf(r, ['x/y/1,1,2,3,4,5,6', '#111111', '#222222', 100, 2000, 20, 'Snorlax', 300]); assert.deepEqual(a.lines.map(l => [l[0], l[1]]), [['Master set', 2000], ['One of each card', 500], ['Cards', 100], ['Average card', 25]]); assert.deepEqual([a.card, a.price, a.from], ['Snorlax', 300, '']);
   const b = columnOf({ ...r, key: 'p=snorlax' }); assert.deepEqual(b.lines.map(l => [l[0], l[1]]), [['Every version', 3000], ['One of each card', 500], ['Cards, every version', 180], ['Average card', 20]]); assert.deepEqual([b.from, b.price], ['Jungle', 400]);
   assert.deepEqual(cardOf('Charizard Star δ (Dragon Frontiers)'), ['Charizard ★ δ', 'Dragon Frontiers']); assert.deepEqual(cardOf('Pikachu 58 (Base Set)'), ['Pikachu', 'Base Set']); assert.deepEqual(cardOf('Mewtwo'), ['Mewtwo', '']);
+});
+test('prize cards count where the binder shows them: in Tournament cards, not in other kinds', () => {
+  const cards = [card({ price: 3 }), card({ price: 500, tags: ['prize'] })], rows = rowsOf({ kinds: [{ slug: 'championship', name: 'Tournament cards', cards }, { slug: 'gold', name: 'Gold cards', cards }] });
+  assert.deepEqual(rows.kind.map(r => [r.key, r.sum, r.n]), [['kind=championship', 503, 2], ['kind=gold', 3, 1]]);
 });

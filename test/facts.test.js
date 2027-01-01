@@ -199,3 +199,8 @@ test('the committed facts', () => {
   assert.equal(cm[88636], 276510, 'Rayquaza Gold Star, not the plain Rayquaza');
   assert.equal(new Set([84832, 84833, 84834].map(pid => cm[pid])).size, 3, 'each Ditto has its own product');
 });
+test('artists read from the cards themselves fill in where no source has them', () => {
+  const pockets = [pocket(1, 'Gible', '5/50', { id: '1-n' }), pocket(4, 'Squirtle', '9/50'), pocket(5, 'Squirtle', '9/50', { id: '5-h', grp: '1-9-4' })], cards = new Map([[1, { artist: 'Kouki Saitou' }]]);
+  const files = factFiles({ pockets, cards, cardmarket: new Map(), drawn: { 'Mitsuhiro Arita': [1, 4] } }); assert.equal(files[1][1].artist, 'Kouki Saitou', 'a source goes first'); assert.equal(files[1][4].artist, 'Mitsuhiro Arita'); assert.equal(files[1][5].artist, 'Mitsuhiro Arita', 'its versions too');
+  const own = Object.values(JSON.parse(fs.readFileSync(new URL('../site/artists.json', import.meta.url), 'utf8'))).flat(); assert.ok(own.length > 200 && own.every(Number.isInteger)); assert.equal(new Set(own).size, own.length, 'each card once');
+});

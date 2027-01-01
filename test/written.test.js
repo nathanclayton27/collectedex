@@ -36,3 +36,7 @@ test('what one of each costs says how many have no price', () => {
   assert.equal(cost({}), 'One of each costs $4.50 together at today’s prices, every version $8.00.'); assert.equal(cost({ lack: 1 }), 'One of each costs $4.50 together at today’s prices, without the one that has no price yet, every version $8.00.'); assert.match(cost({ lack: 12 }), /prices, without the 12 that have no price yet, every/);
 });
 test('a title is never cut off on a results page: the site’s name goes first', () => { assert.equal(withSite('Lugia', 'Site'), 'Lugia · Site'); const long = 'Team Magma vs Team Aqua card list and master set'; assert.ok(across(`${long} · CollecteDex`) > ON_RESULTS); assert.equal(withSite(long, 'CollecteDex'), long); assert.ok(Math.abs(across('Pokémon') - 84.48) < .1, 'as wide as Arial at 20 px'); });
+test('Tournament cards: its page lists the prize cards too, as its binder does', () => {
+  const l = [card(50, 'Pikachu', '1/2'), card(51, 'Pikachu', '1/2', { grp: 'won', tags: ['prize'], price: 90 })], of = slug => writer({ pockets: l, species, sets, kinds: [{ slug, name: 'Some cards', cards: l }], artists: [], trainers: [], collections: [], facts: {}, ...site }).of(b(`kind=${slug}`, 'Some cards', 2, 2)).html;
+  assert.match(of('championship'), /<h2 class="all">All 2 cards, set by set/); assert.doesNotMatch(of('gold'), /All 2 cards, set by set/);
+});

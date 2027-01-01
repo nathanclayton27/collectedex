@@ -270,8 +270,9 @@ export function readTcgplayer(ext, title = '') {
 // One file per TCGplayer group: { product: { artist, flavor, hp, types, sub, dex, cm: { id, eur: { n, r } } } }. Whatever isn’t known is left out.
 // cm has ids: { n, h } instead of id where Cardmarket lists the two finishes apart.
 // Versions of a card (stamped, prerelease, pattern) have the card's own facts. eur is keyed by the printing at the end of a pocket's id.
-export function factFiles({ pockets, cards, cardmarket, products = [], guide = null }) {
-  const files = {}, listed = new Map(products.flatMap(g => g.products.map(p => [p.id, p])));
+// drawn: artists read from the cards themselves, where no source has them (site/artists.json): { artist: [TCGplayer's number of the card's first version] }.
+export function factFiles({ pockets, cards, cardmarket, products = [], guide = null, drawn = {} }) {
+  const files = {}, read = new Map(Object.entries(drawn).flatMap(([a, l]) => l.map(pid => [pid, a]))), listed = new Map(products.flatMap(g => g.products.map(p => [p.id, p])));
   const printing = p => p.id.split('-')[1] ?? '';
   for (const [pid, prints] of Map.groupBy(pockets, p => p.pid)) {
     const { gid, sp, grp } = prints[0], main = +grp.split('-').at(-1), { artist, flavor, hp, types, sub } = cards.get(main) ?? readTcgplayer(listed.get(main)?.ext, readName(listed.get(main)?.name ?? '').base);
@@ -282,7 +283,7 @@ export function factFiles({ pockets, cards, cardmarket, products = [], guide = n
       const figure = euros(guide.rows[id], { reverse, dollars: dollars(p), others });
       if (figure) eur[printing(p)] = figure;
     }
-    const card = tidy({ artist, flavor, hp, types, sub, dex: sp, cm: cm && tidy({ ...cm, eur: Object.keys(eur).length && eur }) });
+    const card = tidy({ artist: artist || read.get(main), flavor, hp, types, sub, dex: sp, cm: cm && tidy({ ...cm, eur: Object.keys(eur).length && eur }) });
     if (Object.keys(card).length) (files[gid] ??= {})[pid] = card;
   }
   return files;
