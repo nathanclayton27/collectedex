@@ -20,6 +20,8 @@
 
 Day 0 is Tuesday, November 24, 2026, by the player's own clock. The games came online on December 29, so there were 35 earlier rounds to play from the start. After the last day a game starts over, so the number of days is a multiple of seven and a Sunday stays a Sunday. Add days at the end, before they run out: that changes nothing for the days before.
 
+A game with `before` in `web/games/list.js` has so many more earlier rounds, from before day 0. “Lights Off” has 30, back to October 25, 2026. They are the last puzzles of its file, so they'd come a second time from August 2027 on: put new ones behind them by then, and give `before` its own place. They're kept as day 10001 (the day before day 0), 10002 and so on, their address ends in `#before-1`, and their results aren't sent to the database, which knows no days before the first.
+
 ## A game's script
 
 It exports `how` (HTML for "How it works") and `start(stage, env)`, which gives back `{ stop() }`. `env` has:

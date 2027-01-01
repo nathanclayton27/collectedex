@@ -5,13 +5,13 @@ import { asCards, fewCards } from '../app/data.js';
 import { lazy, style } from '../get.js';
 import { getJson, have, lost, SESSION, store } from '../pages.js';
 import { GAMES } from './list.js';
-import { dateOf, KEY, read, record, today, withRead, withResult, withSent, withState, withTime } from './record.js';
+import { dateOf, dayOf, KEY, OLD, placeOf, read, record, today, withRead, withResult, withSent, withState, withTime } from './record.js';
 import { clock, howTo, scoreOf, spoken } from './score.js';
 
 const main = $('#game'), game = GAMES.find(g => g.slug === main.dataset.game), WEEK = 7, head = $('body > header'), bNow = $('#now'), bDays = $('#days'), bHow = $('#howto'), toast = $('.g-toast'), told = $('#told'), title = document.title;
 addEventListener('scroll', () => document.body.classList.toggle('under', scrollY > 3), { passive: true });
 const saved = () => read(store.get(KEY)), change = f => store.set(KEY, JSON.stringify(f(saved()))), mine = () => saved()[game.slug];
-const nf = n => n.toLocaleString('en-US'), BEFORE = 35, numberIn = hash => { const [, old, d] = hash.match(/^#(no-)?(\d{1,5})$/) ?? [], n = +(d ?? NaN) + (old ? BEFORE : 0); return n >= 1 && n - 1 <= today() ? n - 1 : null; }; // #no-1: from the first evening, when December 29 was number 1. A day that isn't there yet, by this clock: today's
+const nf = n => n.toLocaleString('en-US'), BEFORE = 35, MORE = game.before ?? 0, hashOf = n => n > OLD ? `#before-${n - OLD}` : `#${n + 1}`, numberIn = hash => { const [, old, d] = hash.match(/^#(no-|before-)?(\d{1,5})$/) ?? []; if (old === 'before-') return +d >= 1 && +d <= MORE ? OLD + +d : null; const n = +(d ?? NaN) + (old ? BEFORE : 0); return n >= 1 && n - 1 <= today() ? n - 1 : null; }; // #no-1: from the first evening, when December 29 was number 1. A day that isn't there yet, by this clock: today's
 let kit = null, count = 0, day = -1, run = null, turn = 0, end = null, shown = 'null'; // shown: the round as the game has it
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}
 
@@ -30,7 +30,7 @@ const cloud = JSON.parse($('#cloud')?.textContent || 'null'); let call = null; c
 
 // ── a day ──
 const loadAll = () => kit ??= Promise.all([lazy(() => import(`./${game.file}.js`)), style(new URL(`./${game.file}.css`, import.meta.url)).catch(() => {}), getJson('data/games/days.json')]).then(([m, , days]) => { count = days[game.slug]; return m; }).catch(e => { kit = null; throw e; });
-const week = (n, now = n % count) => getJson(`data/games/${game.slug}/${Math.floor(now / WEEK)}.json`).then(f => ({ puzzle: f.days[now % WEEK], cards: f.cards }));
+const week = (n, now = n > OLD ? count + placeOf(n) : n % count) => getJson(`data/games/${game.slug}/${Math.floor(now / WEEK)}.json`).then(f => ({ puzzle: f.days[now % WEEK], cards: f.cards }));
 async function open(to) {
   holdTime(); ticking = false; const id = ++turn, late = setTimeout(() => main.classList.add('waits'), 250); day = to; clearEnd(); run?.stop?.(); run = null; main.className = ''; main.replaceChildren(); bNow.hidden = to === today(); head.classList.toggle('early', to !== today());
   try {
@@ -74,8 +74,8 @@ function say(text) { clearTimeout(quiet); toast.textContent = text; toast.hidden
 // ── the result ── In the game itself, if it has a place for it, or on a sheet from below.
 function clearEnd() { end?.remove(); end = null; }
 const nextOne = () => { const all = saved(), now = today(); return GAMES.find(g => g !== game && !(now in (all[g.slug]?.r ?? {})) && there.includes(g.slug)); }; let there = [];
-// The newest round before this one that hasn't been played, else the newest of all: there are five weeks of them from the start.
-const earlier = n => { const r = mine()?.r ?? {}; for (const from of [Math.min(n, today()), today()]) for (let d = from - 1; d >= 0; d--) if (!(d in r) && d !== n) return d; return null; };
+// The newest round before this one that hasn't been played, else the newest of all: there are five weeks of them from the start, and more in a game with some from before.
+const earlier = n => { const r = mine()?.r ?? {}; for (const from of [Math.min(placeOf(n), today()), today()]) for (let p = from - 1; p >= -MORE; p--) { const d = dayOf(p); if (!(d in r) && d !== n) return d; } return null; };
 async function show(m, n, r, first) {
   clearEnd(); const g = mine(), { played, best, row } = record(g, today(), (v, d) => scoreOf(game.slug, v, g?.s?.[d])), took = g?.s?.[n], score = scoreOf(game.slug, g?.r[n], took), id = turn, sheet = !r.into; if (!there.length) there = Object.keys(await getJson('data/games/days.json').catch(() => ({}))); if (id !== turn) return; const game2 = nextOne(), old = earlier(n), next = n === today() || old === null ? game2 : null, before = old === null ? '' : `<button type="button" class="soft" data-do="earlier" data-to="${old}">An Earlier One</button>`;
   const el = end = document.createElement('section'); el.className = sheet ? 'g-end g-sheet' : 'g-end'; el.setAttribute('aria-label', 'Result');
@@ -87,7 +87,7 @@ async function show(m, n, r, first) {
   (r.into ?? document.body).append(el); if (sheet) { play(el, [{ transform: 'translate(-50%,110%)' }, { transform: 'translate(-50%,0)' }], { duration: first ? 460 : 0, delay: first ? 500 : 0 }); if (first) $('h2', el).focus({ preventScroll: true }); }
 }
 // What goes into a chat: the game with the number of its puzzle, the signs, how it went, and the way to the same puzzle.
-const wordsOf = (n, r, score, took) => [`${game.sign} ${game.name} #${n + 1}`, r.row, r.line, `Score ${nf(score)}${took === undefined ? '' : `, ${clock(took)}`}`, `${new URL(`games/${game.slug}`, document.baseURI).href}#${n + 1}`].filter(Boolean).join('\n');
+const wordsOf = (n, r, score, took) => [`${game.sign} ${game.name}${n > OLD ? `, ${dateOf(n).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric' })}` : ` #${n + 1}`}`, r.row, r.line, `Score ${nf(score)}${took === undefined ? '' : `, ${clock(took)}`}`, `${new URL(`games/${game.slug}`, document.baseURI).href}${hashOf(n)}`].filter(Boolean).join('\n');
 async function share(b, text) {
   const ok = await copyText(text); b.textContent = ok ? 'Copied' : 'It didn’t work'; tell(b.textContent); setTimeout(() => { b.textContent = 'Share'; }, 2000);
 }
@@ -104,16 +104,16 @@ async function panel(what, back) {
 const shut = () => { if (history.state?.over) history.back(); else dlg.close(); };
 dlg.addEventListener('close', () => { from?.setAttribute('aria-expanded', false); run?.shut?.(); if (dlg.dataset.what === 'how' && !mine()?.h) change(all => withRead(all, game.slug)); if (history.state?.over) history.back(); });
 dlg.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === dlg || b?.matches('[data-shut]')) return shut(); if (b?.dataset.go) { month = +b.dataset.go; calendar(); $(`[data-go="${b.dataset.go}"]`, dlg)?.focus(); } else if (b?.dataset.day) go(+b.dataset.day); });
-dlg.addEventListener('keydown', e => { const b = e.target.closest('[data-day]'), by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!b || !by) return; e.preventDefault(); const n = +b.dataset.day + by; if (n < 0 || n > today()) return; const d = dateOf(n), k = d.getUTCFullYear() * 12 + d.getUTCMonth(); if (k !== month) { month = k; calendar(); } $(`[data-day="${n}"]`, dlg).focus(); });
+dlg.addEventListener('keydown', e => { const b = e.target.closest('[data-day]'), by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!b || !by) return; e.preventDefault(); const p = placeOf(+b.dataset.day) + by, n = dayOf(p); if (p < -MORE || p > today()) return; const d = dateOf(n), k = d.getUTCFullYear() * 12 + d.getUTCMonth(); if (k !== month) { month = k; calendar(); } $(`[data-day="${n}"]`, dlg).focus(); });
 // A month at a time. The only place with dates.
 function calendar() {
-  const now = today(), of = n => { const d = dateOf(n); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }, first = of(0), last = of(now); month ??= of(day); const y = Math.floor(month / 12), mo = month % 12, start = Date.UTC(y, mo, 1) / 864e5, days = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), zero = dateOf(0) / 864e5, { r = {}, k = {} } = mine() ?? {}, name = new Date(Date.UTC(y, mo, 1)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }), lead = new Date(Date.UTC(y, mo, 1)).getUTCDay();
-  const cell = i => { const n = start + i - zero; if (n < 0 || n > now) return `<span>${i + 1}</span>`; const how = n in r ? r[n][2] & 2 ? 'won' : 'lost' : n in k ? 'open' : '', words = dateOf(n).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }) + (n === now ? ', today' : '') + { won: ', solved', lost: ', not solved', open: ', started', '': '' }[how]; return `<button type="button" data-day="${n}" class="${how}${n === now ? ' now' : ''}"${n === day ? ' aria-current="true"' : ''} aria-label="${words}">${i + 1}</button>`; };
+  const now = today(), of = n => { const d = dateOf(n); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }, first = of(dayOf(-MORE)), last = of(now); month ??= of(day); const y = Math.floor(month / 12), mo = month % 12, start = Date.UTC(y, mo, 1) / 864e5, days = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), zero = dateOf(0) / 864e5, { r = {}, k = {} } = mine() ?? {}, name = new Date(Date.UTC(y, mo, 1)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }), lead = new Date(Date.UTC(y, mo, 1)).getUTCDay();
+  const cell = i => { const p = start + i - zero, n = dayOf(p); if (p < -MORE || p > now) return `<span>${i + 1}</span>`; const how = n in r ? r[n][2] & 2 ? 'won' : 'lost' : n in k ? 'open' : '', words = dateOf(n).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }) + (n === now ? ', today' : '') + { won: ', solved', lost: ', not solved', open: ', started', '': '' }[how]; return `<button type="button" data-day="${n}" class="${how}${n === now ? ' now' : ''}"${n === day ? ' aria-current="true"' : ''} aria-label="${words}">${i + 1}</button>`; };
   const turnTo = (k, words, on) => `<button type="button" class="soft ${k < month ? 'to' : 'on'}" data-go="${k}" aria-label="${words}"${on ? '' : ' disabled'}></button>`;
   $('.cal', dlg).innerHTML = `<div class="turn">${turnTo(month - 1, 'Month before', month > first)}<h3 aria-live="polite">${name}</h3>${turnTo(month + 1, 'Next month', month < last)}</div><div class="month" role="group" aria-label="${name}">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<i aria-hidden="true">${d}</i>`).join('')}${'<span></span>'.repeat(lead)}${Array.from({ length: days }, (_, i) => cell(i)).join('')}</div>`;
 }
 // To another day: the panel's entry in the history becomes that day's, so Back leads to the one before.
-function go(n) { const now = today(), own = !!history.state?.over, state = { deep: (history.state?.deep ?? 0) + (own ? 0 : 1) }; if (n === day) { shut(); return; } history[own ? 'replaceState' : 'pushState']({ deep: own ? state.deep + 1 : state.deep }, '', location.pathname + location.search + (n === now ? '' : `#${n + 1}`)); if (dlg.open) dlg.close(); open(n); }
+function go(n) { const now = today(), own = !!history.state?.over, state = { deep: (history.state?.deep ?? 0) + (own ? 0 : 1) }; if (n === day) { shut(); return; } history[own ? 'replaceState' : 'pushState']({ deep: own ? state.deep + 1 : state.deep }, '', location.pathname + location.search + (n === now ? '' : hashOf(n))); if (dlg.open) dlg.close(); open(n); }
 bHow.addEventListener('click', () => panel('how')); bDays.addEventListener('click', () => panel('days')); bNow.addEventListener('click', () => go(today()));
 const follow = () => { const s = history.state?.over; if (!s && dlg.open) dlg.close(); const n = numberIn(location.hash) ?? today(); if (n !== day) open(n); if (s && !dlg.open) panel(s, true); };
 addEventListener('popstate', follow); addEventListener('hashchange', follow);

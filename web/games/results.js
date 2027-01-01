@@ -1,7 +1,7 @@
 // Tells the database how rounds went (supabase/results.sql): the game, the day, the result and the seconds. From everybody without anything that says who, and once more with the account of whoever is signed in.
 // The nameless part follows the same switch as the visit counter, and browsers that ask not to be tracked. What couldn't be sent stays where it is and goes the next time a game is open.
 import { counted } from '../counted.js';
-import { withSent } from './record.js';
+import { OLD, withSent } from './record.js';
 import { RULES } from './score.js';
 
 const PART = 60; // so many rounds in one go
@@ -9,7 +9,7 @@ const PART = 60; // so many rounds in one go
 export function left(all, { person, count }) {
   const l = [];
   for (const [slug, { id }] of Object.entries(RULES)) for (const [d, [points, tries, flags]] of Object.entries(all[slug]?.r ?? {})) {
-    const day = +d, g = all[slug], told = !!g.p?.includes(day); if (person ? g.a?.includes(day) : told || !count) continue;
+    const day = +d; if (day > OLD) continue; /* the database knows no days before the first */ const g = all[slug], told = !!g.p?.includes(day); if (person ? g.a?.includes(day) : told || !count) continue;
     const row = [id, day, flags & 1, Math.round(points * 100), tries, flags >> 1 & 1, g.s?.[d] ?? -1, told || !count ? 1 : 0]; if (row.every(Number.isInteger) && row[3] >= 0 && row[3] <= 20000 && tries >= 0 && tries < 100) l.push({ slug, day, row });
   }
   return l;

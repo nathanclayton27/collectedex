@@ -1,12 +1,18 @@
 // The games: what's saved of them, days and their dates, the pages, and "Not a cent over" with its prices.
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import test from 'node:test';
 import { pages } from '../build/build.js'; import { addresses, gameFiles, games } from '../build/games.js'; import { amount, best, CARDS, fair, MOST, settle, settled, sum, text, WAYS, weeksIn } from '../build/games-cent.js'; import { weekOf } from '../build/past.js';
-import { GAMES } from '../web/games/list.js'; import { dateOf, dayAt, gamesIn, mergeGames, read, record, withRead, withResult, withState } from '../web/games/record.js';
+import { GAMES } from '../web/games/list.js'; import { left } from '../web/games/results.js'; import { dateOf, dayAt, dayOf, gamesIn, mergeGames, OLD, placeOf, read, record, withRead, withResult, withState } from '../web/games/record.js';
 const root = path.join(import.meta.dirname, '..'), file = f => fs.readFileSync(path.join(root, f), 'utf8'), DAY = 864e5, FIRST = Date.UTC(2026, 10, 24);
 
 test('a day is the player’s own, and never below the first', () => {
   assert.equal(dayAt(FIRST, 0), 0); assert.equal(dayAt(FIRST - 1, 0), 0); assert.equal(dayAt(FIRST + DAY - 1, 0), 0); assert.equal(dayAt(FIRST + DAY, 0), 1);
   assert.equal(dayAt(FIRST + DAY, 480), 0, 'in Los Angeles it’s still the evening before'); assert.equal(dayAt(FIRST + 11 * 36e5, -780), 1, 'in Auckland the next day has begun'); assert.equal(dateOf(0).toISOString().slice(0, 10), '2026-11-24'); assert.equal(dayAt(Date.UTC(2026, 11, 29), 0), 35, 'five weeks of earlier rounds on the day the games came'); assert.equal(dateOf(0).getUTCDay(), 2, 'a Tuesday');
+});
+test('the rounds from before the first day: numbers of their own, kept and merged like any other, and not told to the database', () => {
+  assert.equal(dayOf(-1), OLD + 1); assert.equal(dayOf(0), 0); for (const p of [-30, -1, 0, 1, 37]) assert.equal(placeOf(dayOf(p)), p); assert.equal(dateOf(dayOf(-1)).toISOString().slice(0, 10), '2026-11-23'); assert.equal(dateOf(dayOf(-30)).toISOString().slice(0, 10), '2026-10-25');
+  const all = withResult(read(''), 'lights-off', dayOf(-12), { points: 4, tries: 2, won: true }, 38), back = read(JSON.stringify(all)); assert.deepEqual(back['lights-off'].r, { 10012: [4, 2, 2] }); assert.equal(record(back['lights-off'], 38).row, 0); assert.equal(record(back['lights-off'], 38).played, 1);
+  assert.deepEqual(mergeGames(null, all, withResult(read(''), 'lights-off', 3, { points: 5, tries: 1, won: true }, 38))['lights-off'].r, { 3: [5, 1, 2], 10012: [4, 2, 2] }); withResult(all, 'lights-off', 3, { points: 5, tries: 1, won: true }, 38); assert.deepEqual(left(all, { person: true, count: true }).map(x => x.day), [3]);
+  for (const g of GAMES) if (g.before) { const n = JSON.parse(file(`site/games/${g.file}.json`)).days.length; assert.ok(g.before < n - 200, 'not the ones that come soon'); assert.ok(Date.now() < Date.UTC(2026, 10, 24) + (n - g.before - 30) * DAY, `${g.name}: its earlier rounds come again in a month, put new ones behind them`); }
 });
 test('two devices’ games come together', async () => {
   const of = (r, k, h) => ({ first: 20781, 'lights-off': { r, k, ...(h && { h: 1 }) } }), won = [5, 2, 3], lost = [0, 5, 1];
@@ -48,7 +54,7 @@ test('every game has a page of its own, and the list has them all', () => {
   assert.doesNotMatch(html['games.html'], /\{\{/); assert.match(file('web/404.html'), /\|games\|/); for (const f of ['index.html', 'collection.html', 'games.html']) assert.match(html[f], /<a href="games"[^>]* data-place="games"/, `${f}: Games in the bar`); assert.doesNotMatch(html['collection.html'], /data-k="games"/, 'no tile for it: it stands in the bar');
 });
 test('every game has puzzles for more than half a year, in whole weeks', () => { for (const g of games()) { const n = JSON.parse(file(`site/games/${g.file}.json`)).days.length; assert.ok(n >= 200 && n % 7 === 0, `${g.name}: ${n} days`); } });
-test('no dates and no small talk in the page itself: dates are made only by the calendar', () => { assert.equal(file('web/games/frame.js').split('toLocaleDateString').length, 3); for (const f of ['web/games/cent.js', 'web/games.js', 'web/games/doors.js']) assert.doesNotMatch(file(f), /toLocaleDateString|dateOf/, f); });
+test('no dates and no small talk in the page itself: dates are made only by the calendar, and for sharing a round that has no number', () => { assert.equal(file('web/games/frame.js').split('toLocaleDateString').length, 4); for (const f of ['web/games/cent.js', 'web/games.js', 'web/games/doors.js']) assert.doesNotMatch(file(f), /toLocaleDateString|dateOf/, f); });
 
 test('the cards of a week come with its puzzles, and a game with half a week is an error', async () => {
   const card = id => ({ id, name: `Card ${id}`, price: 5, set: 'Base Set', d: 199901 }), stored = JSON.parse(file('site/games/cent.json')).days, frozen = JSON.parse(file('site/games/cent-prices.json')), ids = new Set(Object.values(frozen.weeks).flatMap(w => w.days.flatMap(d => d.cards))), dir = fs.mkdtempSync(path.join(import.meta.dirname, '../.games-')), told = [];

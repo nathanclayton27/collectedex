@@ -7,7 +7,9 @@ const STATES = 40, LONG = 6000;
 // The player's own day, by the clock on their wall.
 export const dayAt = (ms, behind) => Math.max(0, Math.floor((ms - behind * 6e4) / 864e5) - FIRST);
 export const today = () => { const d = new Date(); return dayAt(d.getTime(), d.getTimezoneOffset()); };
-export const dateOf = day => new Date((FIRST + day) * 864e5); // read it as UTC
+// The rounds from before day 0 (before in list.js) are kept as 10001 for the day before it, 10002 for the one before that, and so on: a number like any other for whatever reads this.
+export const OLD = 10000, placeOf = day => day > OLD ? OLD - day : day, dayOf = place => place < 0 ? OLD - place : place; // placeOf: days from day 0 on, so below zero for those
+export const dateOf = day => new Date((FIRST + placeOf(day)) * 864e5); // read it as UTC
 
 const plain = x => x && typeof x === 'object' && !Array.isArray(x), days = (o, fits, by) => Object.fromEntries(plain(o) ? Object.entries(o).filter(([d, v]) => /^\d{1,5}$/.test(d) && +d + by >= 0 && fits(v)).map(([d, v]) => [+d + by, v]) : []);
 const LONGEST = 86400, time = v => Number.isInteger(v) && v >= 0 && v <= LONGEST, list = v => (Array.isArray(v) ? v : []).filter(d => Number.isInteger(d) && d >= 0);
