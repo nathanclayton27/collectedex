@@ -56,6 +56,7 @@ export const KINDS = [
   ['mcdonalds-first', 'mosaic', { set: /^McDonald's Promos 201[12]$/ }],
   ['radiant-collection', 'flakes', { set: /^Legendary Treasures: Radiant/ }], // a third smaller than the confetti of later promos
   ['victory-cup', 'crosshatch', { name: /^Victory Cup\b/ }], // around the picture
+  ['victory-cup', 'crosshatch', { name: /^Victory Medal$/, version: /2010–2011/ }], // on the medal and the logo
   ['league-first', 'cosmos', { set: /^League & Championship Cards$/, before: 200300 }], ['league-patches', 'patches', { set: /^League & Championship Cards$/, from: 200600, before: 200700, tag: BASIC }], ['league-mirror-energy', 'mirror', { set: /^League & Championship Cards$/, from: 200700, before: 200800, tag: BASIC }],
   ['league-energy', 'crosshatch', { set: /^League & Championship Cards$/, from: 200900, before: 201200, tag: BASIC }], // leagues and shops gave them away
   ['sv-energy-2023', 'cosmos', { set: /^Scarlet & Violet Energies$/, version: /2023/ }],

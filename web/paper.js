@@ -1,6 +1,7 @@
 // Paper cards for the pockets that are still empty: what they look like, the panel beside the binder, and the sheets for the printer.
 // Loaded when someone chooses Print. While it's open, S.paper answers which pockets hold a paper card (engine.js) and draws them (glass.js, look.js).
 import { style } from './get.js';
+import { printable } from './inside.js';
 import { $, $$, app, clamp, count, dlg, esc, find, limit, picture, S, store } from './app/base.js';
 import { byId, owned, titleOf } from './app/data.js';
 import { Glass } from './app/glass.js';
@@ -135,7 +136,7 @@ async function each(list, n, f) { let i = 0; await Promise.all(Array.from({ leng
 
 document.addEventListener('click', e => {
   if (!panel?.contains(e.target)) return; const at = q => e.target.closest(q), s = at('[data-set]');
-  if (at('[data-go-print]')) return void go().catch(x => { console.error(x); stop(); done(); api.say('The sheets couldn’t be made. Please try again.'); });
+  if (at('[data-go-print]')) return void printable(() => go()).then(ok => ok && go()).catch(x => { console.error(x); stop(); done(); api.say('The sheets couldn’t be made. Please try again.'); });
   const p = at('[data-part]'); if (p) { from = Math.max(0, from + MOST * p.dataset.part); lost = 0; stop(); drawPanel(); return; }
   if (s && set[s.dataset.set] !== s.dataset.value) { set[s.dataset.set] = s.dataset.value; if (s.dataset.set === 'look') relook(); changed(); } else if (at('[data-list]')) { set.list = !set.list; changed(); }
 });

@@ -1,5 +1,6 @@
 // A checklist to print (sheet.html): the sheet itself is in the page already (build/checklists.js). Here are the button that prints it and the one that ticks the cards someone has.
 // Those come from this browser's own list and are only drawn: nothing about them is sent anywhere, and the page's own files know nothing of them.
+import { printable } from './inside.js';
 import { have } from './pages.js';
 
 const $ = q => document.querySelector(q), mine = $('.mine'), boxes = [...document.querySelectorAll('.sheet [data-i]')], calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -10,5 +11,5 @@ function draw(fresh) {
   let i = 0; for (const b of boxes) { const t = on && all.has(b); if (t === !!b.firstChild) continue; b.innerHTML = t ? TICK : ''; b.classList.toggle('drawn', t && fresh && !calm.matches); if (t) b.style.setProperty('--i', i++); }
 }
 mine.addEventListener('click', () => { on = !on; draw(true); });
-$('.print').addEventListener('click', () => print());
+$('.print').addEventListener('click', async () => { if (await printable(() => print())) print(); });
 have.watch(() => draw()); draw();

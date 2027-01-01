@@ -222,7 +222,8 @@ function fillList(el, b) {
 // On paper the list is sheets of its own (listprint.js). A whole set has a checklist (build/checklists.js), with the cards ticked that someone has.
 const sheetOf = b => b.key.startsWith('set=') && b.byNumber && !b.soon && b.every.length > 1 && !Object.entries(b.filter).some(([k, v]) => v && k !== 'size' && k !== 'by') ? `checklist/${esc(b.slug)}#mine` : '';
 let paperList = null; const getPaperList = () => lazy(() => import('../listprint.js'), true).then(async m => { await m.ready(); return paperList = m; });
-const printList = () => getPaperList().then(async m => { if (S.mode !== 'list') return; m.put(sorted(S.b)); await Promise.race([Promise.all($$('#onpaper img').map(i => i.decode().catch(() => {}))), limit(900)]); print(); }).catch(e => { console.warn(e); print(); });
+const printList = () => lazy(() => import('../inside.js')).then(m => m.printable(() => listOut())).catch(() => true).then(ok => ok && listOut());
+const listOut = () => getPaperList().then(async m => { if (S.mode !== 'list') return; m.put(sorted(S.b)); await Promise.race([Promise.all($$('#onpaper img').map(i => i.decode().catch(() => {}))), limit(900)]); print(); }).catch(e => { console.warn(e); print(); });
 function drawSums(b) {
   const el = $('.list .sums', app); if (!el) return;
   const every = b.whole ?? b.cards, left = every.filter(c => !owned(c)), buy = left.reduce((a, c) => a + (c.price ?? 0), 0), worthy = every.reduce((a, c) => a + (c.price ?? 0), 0);

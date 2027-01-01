@@ -138,10 +138,26 @@
     "title": "Cracked ice holos of theme decks",
     "look": "By name cracked ice; no photo of these",
     "where": "picture",
-    "sure": "label",
+    "sure": "text",
     "sources": [
      {
       "shows": "the name of the version, or a grading company’s label"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Mind_Wipe_(TCG)",
+      "shows": "“Cracked Ice Holofoil” for Genesect 10, Plasma Blast"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Solar_Strike_(TCG)",
+      "shows": "the same for Volcarona 13"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Recon_(TCG)",
+      "shows": "the same for Tangrowth 34, Call of Legends"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Toxic_Tricks_(TCG)",
+      "shows": "the same for Scolipede 40, Emerging Powers; Krookodile 62 in Power Play"
      }
     ]
    },
@@ -790,6 +806,18 @@
      {
       "url": "https://www.elitefourum.com/uploads/default/original/3X/f/5/f5405382b3c428d5ac9a4841a092bc9a20c4b8ab.jpeg",
       "shows": "Victory Cup BW30, 2nd place, graded (elitefourum.com 38464): a crossed weave around the picture, faint in this light; the picture is flat"
+     }
+    ]
+   },
+   {
+    "title": "Victory Medal (Battle Roads autumn 2010 and spring 2011)",
+    "look": "Crosshatch",
+    "where": "the medal and the Play! Pokémon logo",
+    "sure": "text",
+    "sources": [
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Victory_Medal_(Battle_Road_promo)",
+      "shows": "both prints with Typhlosion “feature a Crosshatch Holofoil medal and Play! Pokémon logo”"
      }
     ]
    }
@@ -3686,6 +3714,26 @@
      {
       "url": "https://www.elitefourum.com/t/11788",
       "shows": "collectors’ list of other printings: “Cosmo Holo” for the theme decks of HeartGold & SoulSilver"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Polar_Frost_(TCG)",
+      "shows": "“Cosmos Holofoil” for Glaceon 20, Majestic Dawn; Leafeon 24 in Forest Force, Heatran 30 in Metal Surge, Regigigas 37 in Bombardment, Gyarados 19 in Raging Sea and Tyranitar 30 in Dark Rampage the same"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Jetstream_(TCG)",
+      "shows": "“Cosmos Holofoil” for Rayquaza 22, Deoxys; Deoxys 16 in Starcharge and Lugia 29 in Silvery Ocean the same"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Platinum_(TCG)",
+      "shows": "“Cosmos Holo” for Shaymin 38 and Giratina 28; the lists of Rising Rivals and Supreme Victors say the same of Gallade E4 20, Rhyperior E4 32 and Arcanine G 15"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Unleashed_(TCG)",
+      "shows": "“Cosmos Holo” for Tyranitar 26; Steelix 24 has it on its own page"
+     },
+     {
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Lavaflow_(TCG)",
+      "shows": "“Cosmos Holofoil” for Magmortar 31, Secret Wonders; Dusclops 14, Power Keepers, in Mind Game the same, and Bastiodon 21 in the list of Mysterious Treasures"
      }
     ]
    }
@@ -4384,7 +4432,7 @@
     "sure": "none"
    },
    {
-    "title": "Victory Medal (Battle Roads 2009 to 2011)",
+    "title": "Victory Medal (Battle Road autumn 2009)",
     "look": "unknown",
     "where": "unknown, now the picture",
     "sure": "none"
