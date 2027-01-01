@@ -30,7 +30,7 @@ const cloud = JSON.parse($('#cloud')?.textContent || 'null'); let call = null; c
 
 // ── a day ──
 const loadAll = () => kit ??= Promise.all([lazy(() => import(`./${game.file}.js`)), style(new URL(`./${game.file}.css`, import.meta.url)).catch(() => {}), getJson('data/games/days.json')]).then(([m, , days]) => { count = days[game.slug]; return m; }).catch(e => { kit = null; throw e; });
-const week = (n, now = n > OLD ? count + placeOf(n) : n % count) => getJson(`data/games/${game.slug}/${Math.floor(now / WEEK)}.json`).then(f => ({ puzzle: f.days[now % WEEK], cards: f.cards }));
+const week = (n, now = n > OLD ? game.ends + placeOf(n) : n % count) => getJson(`data/games/${game.slug}/${Math.floor(now / WEEK)}.json`).then(f => ({ puzzle: f.days[now % WEEK], cards: f.cards }));
 async function open(to) {
   holdTime(); ticking = false; const id = ++turn, late = setTimeout(() => main.classList.add('waits'), 250); day = to; clearEnd(); run?.stop?.(); run = null; main.className = ''; main.replaceChildren(); bNow.hidden = to === today(); head.classList.toggle('early', to !== today());
   try {
