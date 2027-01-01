@@ -10,8 +10,8 @@ const read = f => JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '
 export function foilFacts(pockets, rooms = read('site/foilrooms.json').rooms, kinds = read('site/foils.json').kinds) {
   return Object.fromEntries(foilRooms({ pockets, rooms, kinds }).map(r => [r.key, { n: r.name, y: r.years, tell: r.tell, years: [...new Set(r.list.map(c => Math.floor(c.d / 100)))].sort(), where: [...new Set(r.list.map(c => foilOf(c).kind))].filter(k => k !== 'none').sort() }]));
 }
-// → [[number, name, its family's number], …] of every Pokémon
-export const names = species => species.map(s => [s.id, s.name, s.line]).sort((a, b) => a[0] - b[0]);
+// → [[number, name, its family's number, what its page is called if that isn't just its name in small letters], …] of every Pokémon
+export const names = species => species.map(s => [s.id, s.name, s.line, ...(s.slug && s.slug !== s.name.toLowerCase() ? [s.slug] : [])]).sort((a, b) => a[0] - b[0]);
 let once = null; const facts = ctx => once ??= foilFacts(ctx.pockets);
 export const games = {
   // face: a card whose picture already shows its own foil lies there with the picture of the same card without foil.

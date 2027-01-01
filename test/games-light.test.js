@@ -40,5 +40,5 @@ test('lights: every card has an exact outline, and the shine only grows', () => 
 test('what the build adds: the foils with their years and places, all names, and the cards whose picture is taken', () => {
   assert.deepEqual(games['mixed-up-foils'].cards({ cards: ['a', 'b'], face: [0, 'c'] }), ['a', 'b', 'c']); assert.deepEqual(games['mixed-up-foils'].cards({ cards: ['a'] }), ['a']);
   const card = { id: '1-h', pid: 1, grp: '1-h', name: 'Alakazam 1', no: '1/102', set: 'Base Set', d: 199901, type: 'Holo Rare', variant: 'Unlimited', sp: [65] }, f = foilFacts([card], [{ ...json('site/foilrooms.json').rooms.find(r => r.key === 'starlight'), card: '1-h' }]);
-  assert.deepEqual([f.starlight?.years, f.starlight?.where], [[1999], ['window']]); assert.deepEqual(names([{ id: 2, name: 'Ivysaur', line: 1, slug: 'ivysaur' }, { id: 1, name: 'Bulbasaur', line: 1 }]), [[1, 'Bulbasaur', 1], [2, 'Ivysaur', 1]]);
+  assert.deepEqual([f.starlight?.years, f.starlight?.where], [[1999], ['window']]); assert.deepEqual(names([{ id: 2, name: 'Ivysaur', line: 1, slug: 'ivysaur' }, { id: 1, name: 'Bulbasaur', line: 1 }]), [[1, 'Bulbasaur', 1], [2, 'Ivysaur', 1]]); assert.deepEqual(names([{ id: 122, name: 'Mr. Mime', line: 122, slug: 'mr-mime' }]), [[122, 'Mr. Mime', 122, 'mr-mime']], 'the name of its page, when it can’t be told from its own');
 });
