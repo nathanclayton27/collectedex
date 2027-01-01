@@ -182,16 +182,17 @@ function draw(v, now) {
 // ── scrolling ──
 function atStep() {
   const n = Math.round(z), shown = calm.matches ? n : z; says.forEach((s, i) => { const a = clamp(1.5 - Math.abs(shown - i) * 3.4); s.style.opacity = a.toFixed(3); s.style.transform = calm.matches ? '' : `translateY(${((i - z) * 46).toFixed(1)}px)`; s.style.visibility = a > .02 ? '' : 'hidden'; });
-  shade(); rail.style.setProperty('--z', (shown / 3).toFixed(4)); nines.classList.toggle('on', Math.abs(z - 1) < .05 && !falling); if (n !== near) { near = n; tellNear(); } clearTimeout(still); still = setTimeout(settle, finger.matches ? 220 : 150);
+  shade(); rail.style.setProperty('--z', (shown / 3).toFixed(4)); nines.classList.toggle('on', Math.abs(z - 1) < .05 && !falling); if (n !== near) { near = n; tellNear(); } late = 0; clearTimeout(still); still = setTimeout(settle, finger.matches ? 220 : 150);
 }
 function tellNear() {
   const b = $('.step-on', el); b.classList.toggle('up', near === 3); b.setAttribute('aria-label', near === 3 ? 'Back to the card' : 'Step back'); for (const x of $$('button', rail)) x.setAttribute('aria-current', +x.dataset.to === near); cv.tabIndex = near === 3 ? 0 : -1; if (near !== 3) point(-1); apart();
 }
 const apart = () => { says.forEach((s, i) => { s.inert = i !== near; }); };
-// With a finger the browser itself comes to rest at a step (step.css). With a wheel or a trackpad it goes on to the next one as soon as they stop.
+// With a finger the browser itself comes to rest at a step (step.css). Where it stays between two of them, the page does it a moment later (late). With a wheel or a trackpad it goes on to the next one as soon as they stop.
 const closer = at => far?.nearer(at === 3 && V.length ? wall.w * r : 0, wall?.places, cur?.no);
+let late = 0;
 function settle() {
-  still = 0; if (!el || falling) return; if (held || fly) { still = setTimeout(settle, 150); return; } if (flight) return; if (Math.abs(where() - z) > .001) { wake(); return; } /* the last movement isn’t drawn yet: a slow browser would go on from where it was before */ const to = settled(was, z, way || undefined, Math.min(.09, FEW / one)); if (Math.abs(z - to) > .004 && !finger.matches && !calm.matches) return go(to); if (Math.abs(z - to) > .02) return; was = to; beside(to); note(); closer(to);
+  still = 0; if (!el || falling) return; if (held || fly) { still = setTimeout(settle, 150); return; } if (flight) return; if (Math.abs(where() - z) > .001) { wake(); return; } /* the last movement isn’t drawn yet: a slow browser would go on from where it was before */ const to = settled(was, z, way || undefined, Math.min(.09, FEW / one)); if (Math.abs(z - to) > .004 && !finger.matches && !calm.matches) return go(to); if (Math.abs(z - to) > .02) { if (finger.matches && late++) return go(to); if (finger.matches) still = setTimeout(settle, 350); return; } was = to; beside(to); note(); closer(to);
 }
 // Somebody scrolls on while it's on its way: it counts from where they set out, or a second turn of the wheel would lead back.
 // landed: where it came to rest, and when. When Firefox takes over again it may go back at once to the step it rested at before; that's undone (step).

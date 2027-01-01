@@ -89,14 +89,16 @@ export async function start(box, { card: begun, state, from, note, leave, named,
     factsOf(c).then(f => { if (me === turn && !gone) $('.cross-flavor', box).textContent = f?.flavor ? `“${f.flavor}”` : ''; });
   }
   function words(was) {
-    named(now.name); $('.cross-now h2', box).textContent = now.name; $('.cross-set', box).textContent = [[now.set, now.nr ?? now.no].filter(Boolean).join(' '), now.year].join(', '); $('.cross-price', box).textContent = now.price == null ? 'No price' : usd(now.price); if (was !== now) $('.cross-flavor', box).textContent = now.facts?.flavor ? `“${now.facts.flavor}”` : '';
+    named(now.name); $('.cross-now h2', box).textContent = now.name; $('.cross-set', box).textContent = [[now.set, now.nr ?? now.no].filter(Boolean).join(' '), now.year].join(', '); $('.cross-price', box).textContent = now.price == null ? 'No price' : usd(now.price); snug($('.cross-now h2', box)); if (was !== now) $('.cross-flavor', box).textContent = now.facts?.flavor ? `“${now.facts.flavor}”` : '';
     for (const k of ['a', 'p']) side_(k); const me = turn; if (now.img) picture(now.img).then(i => { if (i && me === turn && !gone) wash((g, w, h) => g.drawImage(i, i.width * .08, i.height * .1, i.width * .84, i.height * .5, 0, 0, w, h)); });
     for (const k of ['a', 'p']) for (const e of els[k].values()) mark(e);
   }
+  // A name that has one line and doesn't fit gets narrower letters, as far as they can be read.
+  const span = document.createRange(), snug = h => { h.style.fontStretch = ''; span.selectNodeContents(h); const w = h.getBoundingClientRect().width - .2, long = () => span.getBoundingClientRect().width; /* in fractions: Firefox’s scrollWidth is rounded */ if (w < 1 || long() <= w) return; let s = parseFloat(getComputedStyle(h).fontStretch) * w / long() + 8; do { s = Math.max(56, s - 4); h.style.fontStretch = `${s.toFixed(0)}%`; } while (s > 56 && long() > w); }, allSnug = () => { if (!gone) $$('h2', box).forEach(snug); };
   // What's said about a line. A card without an artist or without a Pokémon has only one, and says why.
   function side_(k, lost) {
     const b = sides[k], l = lines[k], n = l && perYear(l.list, FROM, TO), most = n && Math.max(...n), none = l === null; b.classList.toggle('none', none); b.classList.toggle('due', l === undefined); box.classList.toggle(`no-${k}`, none);
-    if (l !== undefined) $('h2', b).classList.toggle('long', l?.name.length > 14), $('h2', b).textContent = l?.name ?? (lost ? 'Didn’t load' : k === 'a' ? 'Artist unknown' : kindOf(now)); $('.cross-nth', b).textContent = l ? `Card ${count(l.spot(now) + 1)} of ${count(l.list.length)}` : '\u00a0';
+    if (l !== undefined) $('h2', b).classList.toggle('long', l?.name.length > 14), $('h2', b).textContent = l?.name ?? (lost ? 'Didn’t load' : k === 'a' ? 'Artist unknown' : kindOf(now)), snug($('h2', b)); $('.cross-nth', b).textContent = l ? `Card ${count(l.spot(now) + 1)} of ${count(l.list.length)}` : '\u00a0';
     $$('.cross-years b', b).forEach((e, i) => { e.style.transform = `scaleY(${n?.[i] ? Math.max(.09, n[i] / most).toFixed(3) : .03})`; e.className = n && FROM + i === now.year ? 'now' : n?.[i] ? 'some' : ''; });
     const bar = $('.cross-years', b); bar.tabIndex = l ? 0 : -1; bar.setAttribute('aria-valuenow', now.year); bar.setAttribute('aria-valuetext', n ? `${now.year}, ${count(n[now.year - FROM] ?? 0)} ${n[now.year - FROM] === 1 ? 'card' : 'cards'}` : `${now.year}`); $('.cross-on', b).textContent = '';
   }
@@ -153,9 +155,9 @@ export async function start(box, { card: begun, state, from, note, leave, named,
   arrive(now, true); const mid = els.a.get(now.grp); if (from && mid && !calm.matches) { mid.animate([{ transform: `translate(${from.left}px,${from.top}px) scale(${from.width / G.w})` }, { transform: mid.style.transform }], { duration: 560, easing: 'cubic-bezier(.3,.1,.1,1)' }); play($('.over-back', box), [{ opacity: 0 }, { opacity: 1 }], { duration: 420 }); for (const x of $$('.cross-now,.cross-line,.cross-way,.cross-wires', box)) play(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 200 }).finished.then(a => a.cancel()).catch(() => {}); }
   mid?.focus({ preventScroll: true });
   if (old.length > 1) fewCards(old).then(l => { const by = new Map(l.map(c => [c.id, c])), was = old.map(id => by.get(id)).filter(Boolean); if (gone || way.length > 1 || was.at(-1)?.grp !== now.grp) return; way = [...was.slice(0, -1), now]; trail(); save(); keep.changed(state.same === true); }).catch(e => console.warn(e));
-  const eye = new ResizeObserver(() => { measure(); $('.cross-steps', box).scrollLeft = 1e5; }); eye.observe(box);
+  document.fonts?.addEventListener?.('loadingdone', allSnug); const eye = new ResizeObserver(() => { measure(); allSnug(); $('.cross-steps', box).scrollLeft = 1e5; }); eye.observe(box);
   return {
-    key, place, show() {}, end() { gone = true; eye.disconnect(); },
+    key, place, show() {}, end() { gone = true; eye.disconnect(); document.fonts?.removeEventListener?.('loadingdone', allSnug); },
     // Back or X: the lines fold in, and if it's still the card that was open it flies back to its place there.
     async close(rect) {
       settle(); halt(); const e = els[axis].get(now.grp), home = rect && now.id === begun.id, o = { duration: 330, easing: 'cubic-bezier(.4,0,.2,1)' }; for (const k of ['a', 'p']) spring(k, fold[k], 0, x => { fold[k] = x; draw(); });

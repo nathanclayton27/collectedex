@@ -65,7 +65,7 @@ main>.card>.set{max-width:none}
 
 @media(max-width:760px){
   .hero{grid-template-columns:1fr;gap:6px;min-height:0}#fan{order:-1;width:min(100%,360px)}h1{font-size:44px}
-  .set{align-items:start}.set .seg{border-radius:20px;flex-wrap:wrap}.set>.switch{order:0}.set:has(>.switch){flex-wrap:nowrap}.set:has(>.switch)>div:first-child{flex-basis:0}
+  .set{align-items:start;column-gap:20px}.set .seg{border-radius:20px;flex-wrap:wrap}.set>.switch{order:0}.set:has(>.switch){flex-wrap:nowrap}.set:has(>.switch)>div:first-child{flex-basis:0}
   .era{grid-template-columns:112px 1fr;gap:10px;font-size:15px}.era i{width:calc(var(--w)*(100% - 148px))}
 }
 

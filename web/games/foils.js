@@ -26,10 +26,10 @@ export function start(stage, env) {
   }
   // As large as they get: two, three or six next to each other. On a phone held upright (--up in foils.css) always three, from edge to edge, with the letter on the card and nothing below it.
   function layout() {
-    const W = board.clientWidth, H = board.clientHeight, upright = !!getComputedStyle(stage).getPropertyValue('--up'), tag = upright ? 0 : can ? W < 500 ? 32 : 36 : 88, gap = W < 500 ? 8 : 18, K = 88 / 63; if (!W || !H) return; let best = null;
+    const W = board.clientWidth, H = board.clientHeight, upright = !!getComputedStyle(stage).getPropertyValue('--up'), tag = upright ? 0 : can ? W < 500 ? 32 : 36 : W < 360 ? 102 : 88, gap = W < 500 ? 8 : 18, K = 88 / 63; if (!W || !H) return; let best = null;
     for (const c of upright ? [3] : [2, 3, 6]) { const r = N / c, w = Math.floor(Math.min((W - gap * (c - 1)) / c, (H - gap * (r - 1) - tag * r) / r / K)); if (!best || w > best.w) best = { c, r, w }; }
-    const { c, r, w } = best, h = Math.round(w * K), x0 = (W - c * w - (c - 1) * gap) / 2, y0 = Math.max(0, (H - r * (h + tag) - (r - 1) * gap) / 2); cols = c;
-    items = [...many.children].map((b, i) => { const x = Math.round(x0 + i % c * (w + gap)), y = Math.round(y0 + Math.floor(i / c) * (h + tag + gap)); b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h + tag}px;--h:${h}px`; return { b, canvas: b.querySelector('canvas'), i, x, y, w, h, from: items[i]?.from ?? 0 }; }); drawn = '';
+    const { c, r, w } = best, h = Math.round(w * K), side = can ? gap : Math.min(56, Math.max(gap, (W - c * w) / c)), x0 = (W - c * w - (c - 1) * side) / 2, y0 = Math.max(0, (H - r * (h + tag) - (r - 1) * gap) / 2); cols = c;
+    items = [...many.children].map((b, i) => { const x = Math.round(x0 + i % c * (w + side)), y = Math.round(y0 + Math.floor(i / c) * (h + tag + gap)); b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h + tag}px;--h:${h}px;--out:${(side / 2 - 3).toFixed(1)}px`; return { b, canvas: b.querySelector('canvas'), i, x, y, w, h, from: items[i]?.from ?? 0 }; }); drawn = '';
   }
 
   // ── swapping ── Both foils lift off as sheets, cross each other and settle.
