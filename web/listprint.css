@@ -1,0 +1,16 @@
+/* A binder's list on paper (listprint.js), in the look of the checklists (sheet.css). On the screen there's nothing of it. */
+#onpaper{display:none}
+@media print{
+  html:has(body.listing),body.listing{display:block!important;position:static!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+  body.listing>:not(#onpaper){display:none!important}body.listing>#onpaper{display:block;color:#111;font:500 3.1mm/1.25 'Hanken Grotesk',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #onpaper section{display:flex;flex-direction:column;box-sizing:border-box;width:196mm;height:253mm;margin:0 auto;padding-top:6mm;overflow:hidden;break-inside:avoid}#onpaper section:not(:last-child){break-after:page}
+  #onpaper header{flex:none;height:19mm}#onpaper h1{margin:0;font-family:Anybody,'Arial Black',sans-serif;font-weight:800;font-stretch:118%;line-height:1.1;white-space:nowrap;color:#111;& small{font-size:.55em;font-weight:560;font-stretch:100%}}#onpaper header p{margin:1.2mm 0 0;font-size:3.4mm;color:#333}
+  #onpaper section>div{display:grid;grid-template-columns:repeat(2,95mm);justify-content:space-between;padding-top:1.4mm;border-top:.5mm solid #111}
+  #onpaper ol{list-style:none;margin:0;padding:0}#onpaper li{display:flex;align-items:center;height:var(--high);box-sizing:border-box;border-bottom:.1mm solid #ccc}
+  #onpaper i{position:relative;flex:none;width:3.5mm;height:3.5mm;box-sizing:border-box;margin-right:1.6mm;border:.3mm solid #111;border-radius:.6mm;& svg{position:absolute;left:-14%;top:-46%;width:150%;height:150%;overflow:visible}& path{fill:none;stroke:#1d3fd0;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}}
+  #onpaper li>b{flex:none;width:var(--no);padding-right:1.6mm;box-sizing:border-box;text-align:right;font-weight:500;color:#5a5a5a}
+  #onpaper li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:450;color:#444}#onpaper strong{font-weight:650;color:#111}#onpaper .sign{height:.85em;width:.85em;vertical-align:-.06em}
+  #onpaper li>span:has(small){font-size:3.4mm;& strong{display:block;line-height:1.2;overflow:hidden;text-overflow:ellipsis}& small{display:block;font-size:2.9mm;line-height:1.25;overflow:hidden;text-overflow:ellipsis}}
+  #onpaper em{flex:none;padding-left:2mm;font-style:normal;font-variant-numeric:tabular-nums;color:#111}
+  #onpaper footer{display:flex;align-items:center;gap:6mm;margin-top:auto;padding-top:1mm;font-size:2.8mm;font-weight:600;color:#555;& b{font:680 1em/1 var(--face);font-stretch:118%;color:#111}& .crest{display:inline-block;width:1.5em;height:1.5em;margin:-.25em .45em -.25em -.13em;vertical-align:-.42em}& span:last-child{margin-left:auto}}
+}

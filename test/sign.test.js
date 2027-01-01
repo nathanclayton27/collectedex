@@ -37,10 +37,10 @@ test('the address is drawn in one place', () => {
 });
 test('the name has the same letters and the same logo wherever it stands', () => {
   const rule = (f, r) => { const t = read(f).match(r)?.[0]; assert.ok(t, `${f}: ${r}`); return t; }, letters = t => [+t.match(/font:(\d+)/)[1], +t.match(/font-stretch:(\d+)%/)[1]];
-  for (const [f, r] of [['web/app/app.css', /\.back \.brand\{[^}]*\}/], ['web/app/app.css', /& h1\{font:680 20px[^}]*\}/], ['web/compare.css', /\.back b\{[^}]*\}/], ['web/step.css', /& p\{display:flex[^}]*\}/], ['web/sheet.css', /& b\{font:680[^}]*\}/]]) { const t = rule(f, r); assert.deepEqual(letters(t), [LOOK.weight, LOOK.stretch], f); assert.match(t, /var\(--face\)/); }
-  for (const f of ['web/app/app.css', 'web/compare.css', 'web/sheet.css']) { const t = rule(f, /\.crest\{display:inline-block[^}]*\}/); assert.ok(t.includes(`width:${LOOK.logo}em;height:${LOOK.logo}em`) && t.includes(`${LOOK.gap}em`.replace(/^0/, '')) && t.includes(`vertical-align:-${`${LOOK.low}`.slice(1)}em`), t); }
+  for (const [f, r] of [['web/app/app.css', /\.back \.brand\{[^}]*\}/], ['web/app/app.css', /& h1\{font:680 20px[^}]*\}/], ['web/compare.css', /\.back b\{[^}]*\}/], ['web/step.css', /& p\{display:flex[^}]*\}/], ['web/sheet.css', /& b\{font:680[^}]*\}/], ['web/listprint.css', /& b\{font:680[^}]*\}/]]) { const t = rule(f, r); assert.deepEqual(letters(t), [LOOK.weight, LOOK.stretch], f); assert.match(t, /var\(--face\)/); }
+  for (const f of ['web/app/app.css', 'web/compare.css', 'web/sheet.css', 'web/listprint.css']) { const t = rule(f, /\.crest\{display:inline-block[^}]*\}/); assert.ok(t.includes(`width:${LOOK.logo}em;height:${LOOK.logo}em`) && t.includes(`${LOOK.gap}em`.replace(/^0/, '')) && t.includes(`vertical-align:-${`${LOOK.low}`.slice(1)}em`), t); }
   // Beside the logo there's always the name, and in the head of a page nothing else.
-  for (const [f, t] of files.filter(([f]) => f !== 'build/build.js')) for (const m of t.matchAll(/<img[^>]*icon\.svg[^>]*>([^<]{0,20})/g)) assert.match(m[1], /^(\{\{site\}\}|\$\{siteName\(\)\}|\$\{text\(domain\)\})/, `${f}: ${m[0]}`);
+  for (const [f, t] of files.filter(([f]) => f !== 'build/build.js')) for (const m of t.matchAll(/<img[^>]*icon\.svg[^>]*>([^<]{0,20})/g)) assert.match(m[1], /^(\{\{site\}\}|\$\{siteName\(\)\}|\$\{(?:text|esc)\(domain\)\})/, `${f}: ${m[0]}`);
 });
 test('a sheet to print has it at its foot', () => {
   const cards = [1, 2, 3].map(n => ({ id: `${n}-n`, pid: n, name: `Snivy ${n}`, no: `00${n}/003`, type: 'Common', tags: ['common'], d: 202001, price: 1, variant: 'Normal' })), html = d => sheetsOf({ slug: 'test', name: 'Test', d: 202001, cards }, d).html;

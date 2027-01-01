@@ -57,7 +57,7 @@ main{padding-block:8px 72px;display:grid;gap:44px}main>.card>*{max-width:none}
 
 /* On paper: black on white. Browsers leave out the backgrounds and only make white text pale gray. */
 @media print{
-  :root{color-scheme:light;--dim:#000;--line:#999}html,body{background:#fff!important}
+  :root{color-scheme:light;--dim:#000;--line:#999}html,body{background:#fff!important}main,.below,:is(main,.below)>.card:not([hidden]){display:block!important} /* not grids: Firefox moves a whole item to the next page, and cuts what’s longer than a page */
   body *{color:#000!important;-webkit-text-fill-color:currentcolor!important;text-shadow:none!important}body text{fill:#000!important}h1{background:none!important}
   body :is(input,select,button),:where(main) .seg{background:none!important}.back,dialog,#room,.places{display:none!important}
 }

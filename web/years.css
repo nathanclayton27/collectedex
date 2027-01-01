@@ -9,7 +9,7 @@ h1,h2,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}button{font:inherit;color
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .foil{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:#0000;font-family:var(--face)}
 .hbar{flex:none;height:66px;display:flex;align-items:center;gap:6px;padding:0 22px 0 12px}.back{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:50%}.back:hover{background:#ffffff1f}.back svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.3)}.back:hover svg{transform:translateX(-3px)}
-h1{flex:none;font-size:28px;font-weight:820;font-stretch:112%;line-height:1.2;white-space:nowrap}.hbar p{margin-left:auto;color:var(--dim)}
+h1{flex:none;font-size:28px;font-weight:820;font-stretch:112%;line-height:1.2;white-space:nowrap}.hbar p{margin-left:auto;color:var(--dim);@media(max-width:699px){visibility:hidden;flex:1;width:0;height:0;margin:0;overflow:hidden}}.lists{flex:none;display:flex;align-items:center;height:44px;margin-left:14px;padding:0 18px;border-radius:22px;background:#ffffff24;color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}.lists:hover{background:#fff;color:#0a0c11}
 
 .rows{flex:1;min-height:0;display:flex;gap:3px;padding:0 8px 8px}
 /* --a: the art of the year's largest set, blurred, in eight colors from top to bottom; --b: in five from left to right (build/years.js) */

@@ -216,14 +216,18 @@ function fillList(el, b) {
   const more = () => {
     while (n < list.length && (n === 0 || box.scrollTop + box.clientHeight > box.scrollHeight - 900)) { body.insertAdjacentHTML('beforeend', list.slice(n, n + ROWS).map(rowHTML).join('')); n += ROWS; }
   };
-  box.addEventListener('scroll', more, { passive: true }); more();
+  box.addEventListener('scroll', more, { passive: true }); more(); if (!paperList) setTimeout(() => getPaperList().catch(() => {}), 1500); // the browser’s own print command doesn’t wait for it
   box.whole = () => { for (; n < list.length; n += ROWS) body.insertAdjacentHTML('beforeend', list.slice(n, n + ROWS).map(rowHTML).join('')); };
 }
+// On paper the list is sheets of its own (listprint.js). A whole set has a checklist (build/checklists.js), with the cards ticked that someone has.
+const sheetOf = b => b.key.startsWith('set=') && b.byNumber && !b.soon && b.every.length > 1 && !Object.entries(b.filter).some(([k, v]) => v && k !== 'size' && k !== 'by') ? `checklist/${esc(b.slug)}#mine` : '';
+let paperList = null; const getPaperList = () => lazy(() => import('../listprint.js'), true).then(async m => { await m.ready(); return paperList = m; });
+const printList = () => getPaperList().then(async m => { if (S.mode !== 'list') return; m.put(sorted(S.b)); await Promise.race([Promise.all($$('#onpaper img').map(i => i.decode().catch(() => {}))), limit(900)]); print(); }).catch(e => { console.warn(e); print(); });
 function drawSums(b) {
   const el = $('.list .sums', app); if (!el) return;
   const every = b.whole ?? b.cards, left = every.filter(c => !owned(c)), buy = left.reduce((a, c) => a + (c.price ?? 0), 0), worthy = every.reduce((a, c) => a + (c.price ?? 0), 0);
   const cash = n => n < .005 ? '$0' : total(n), more = sparesIn(every);
-  el.innerHTML = [[`${every.length - left.length} of ${every.length}`, 'in your collection'], [cash(worthy - buy), `value of your cards${more ? `, ${more}` : ''}`], [cash(buy), 'value of missing cards']].map(([n, t]) => `<p><b>${n}</b> <span>${t}</span></p>`).join('') + (own.tcgplayer ? '<p class="paid">We may earn a commission when you buy through our links.</p>' : '') + '<button type="button" data-print>Print</button>';
+  el.innerHTML = [[`${every.length - left.length} of ${every.length}`, 'in your collection'], [cash(worthy - buy), `value of your cards${more ? `, ${more}` : ''}`], [cash(buy), 'value of missing cards']].map(([n, t]) => `<p><b>${n}</b> <span>${t}</span></p>`).join('') + (own.tcgplayer ? '<p class="paid">We may earn a commission when you buy through our links.</p>' : '') + (sheetOf(b) ? `<a href="${sheetOf(b)}" data-print>Print</a>` : '<button type="button" data-print>Print</button>');
 }
 
 // ── switches ── Shared by the bar of every binder.
@@ -725,7 +729,7 @@ document.addEventListener('click', e => {
   else if (el = at('[data-last]')) { const l = store.get('last', null); if (l?.key && binderOf(l.key)) openBinder(l.key, null, l.filter ?? {}, null, l.first); }
   else if (at('[data-send]')) sendCard(byId.get(S.card));
   else if (at('[data-wish-all]')) wishAll();
-  else if (at('[data-print]')) print();
+  else if (at('button[data-print]')) printList();
   else if (el = at('[data-symbol]')) say(meaning(el.dataset.symbol), 7000, true);
   else if (el = at('[data-wish]')) { const c = byId.get(S.card), on = !wants.has(c); wants.mark(c, on); warn(); refresh(); if (on && !calm.matches) $('svg', el).animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.35)', offset: .45 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
   else if (el = at('[data-copies]')) { have.list(); copies(); /* another tab may have counted too */ const c = byId.get(S.card), n = copiesOf(c) + +el.dataset.copies; if (n > 0) { setCopies(c.id, n); warn(); refresh(); if (el.disabled) $('[data-copies="1"]', dlg)?.focus({ preventScroll: true }); } }
@@ -810,7 +814,7 @@ const blank = name => { const s = document.createElement('span'); s.className = 
 app.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const t = e.target.closest?.('.tile, .list tr'); if (t && e.target.tagName === 'IMG') { e.target.replaceWith(blank($('b', t)?.textContent ?? '')); return; } const p = e.target.closest?.('.pocket'); if (!p) return; if (!p.dataset.card) { e.target.remove(); return; } const c = byId.get(p.dataset.card); c.failed = Date.now(); p.outerHTML = pocket(c); }, true);
 app.addEventListener('error', e => { if (e.target.matches?.('.plate .logo')) e.target.remove(); }, true);
 ownSwipe(dlg); dlg.addEventListener('error', e => { const sign = e.target.closest?.('.emblem'); if (sign) { sign.remove(); return; } const face = e.target.closest?.('.big .face'), c = byId.get(S.card); if (!face || !c || e.target.tagName !== 'IMG') return; if (e.target.previousElementSibling) { e.target.remove(); return; } face.closest('.big').dataset.foil = 0; e.target.outerHTML = `<span class="nopic"><b>${esc(c.name)}</b>${esc(c.set)}<br>The picture isn’t loading right now.</span>`; }, true);
-addEventListener('beforeprint', () => $('.list .rows', app)?.whole?.());
+addEventListener('beforeprint', () => { if (S.view === 'binder' && S.mode === 'list' && paperList) paperList.put(sorted(S.b)); else { paperList?.clear(); $('.list .rows', app)?.whole?.(); } });
 let was;
 function resized() {
   const book = $('.book', app); if (book) sizeIcons(book); const k = sides(); if (k === was) return;
