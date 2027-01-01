@@ -5,7 +5,10 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '23 21 * * *' # tcgcsv.com updates around 20:00 UTC
+    # tcgcsv.com updates around 20:05 UTC. GitHub starts these 4 to 8 hours late, so the first two are due before that. If there's nothing new yet, they stop after a few seconds.
+    - cron: '37 14 * * *'
+    - cron: '11 17 * * *'
+    - cron: '23 21 * * *'
     # The next two are for days when that didn't work. If the site is up to date, they stop after a few seconds.
     - cron: '41 1 * * *'
     - cron: '17 8 * * *' # this one starts from nothing, in case it's the cache that is broken

@@ -4,7 +4,7 @@ Short version: you don't have to do anything. If the site ever needs you, GitHub
 
 ## What happens by itself
 
-Every day at 21:23 UTC, about an hour and a half after the prices are updated, GitHub builds the site and publishes it. If that doesn't work, it tries again at 01:41 and at 08:17. If the first two failed, the last one starts from nothing, in case the saved data is what's broken. Days like that show as green runs that published nothing; only a push or a run by hand turns red.
+The prices are updated every day around 20:05 UTC. GitHub is asked at 14:37, 17:11 and 21:23 UTC to build the site and publish it; it starts such runs 4 to 8 hours late (December 2026), and one that finds no new prices stops after a few seconds. If that doesn't work, it tries again at 01:41 and at 08:17. If the first two failed, the last one starts from nothing, in case the saved data is what's broken. Days like that show as green runs that published nothing; only a push or a run by hand turns red.
 
 **A new set** goes through this:
 
