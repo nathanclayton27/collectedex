@@ -1,7 +1,7 @@
 // Crossroads: a card lies where two lines cross. Sideways is everything its artist drew, up and down is every card of its Pokémon, both by date. A swipe goes along one of them, and wherever it ends the other line opens.
 // The way somebody took stays at the bottom, and can be kept as a binder. crossover.js opens this over a card or on a page of its own; crossline.js has the lines.
 import { have } from './pages.js';
-import { $, $$, calm, clamp, count, esc, mix, ownSwipe, picture, play, usd } from './app/base.js';
+import { $, $$, calm, clamp, count, esc, mix, ownSwipe, picture, play, signs, usd } from './app/base.js';
 import { byId, factsOf, fewCards, index, owned, toCard } from './app/data.js';
 import { artistOf, firstOf, hop, lineOf, perYear, placeOf, pokemonOf } from './crossline.js';
 import { keepAs } from './crosskeep.js';
@@ -89,7 +89,7 @@ export async function start(box, { card: begun, state, from, note, leave, named,
     factsOf(c).then(f => { if (me === turn && !gone) $('.cross-flavor', box).textContent = f?.flavor ? `“${f.flavor}”` : ''; });
   }
   function words(was) {
-    named(now.name); $('.cross-now h2', box).textContent = now.name; $('.cross-set', box).textContent = [[now.set, now.nr ?? now.no].filter(Boolean).join(' '), now.year].join(', '); $('.cross-price', box).textContent = now.price == null ? 'No price' : usd(now.price); snug($('.cross-now h2', box)); if (was !== now) $('.cross-flavor', box).textContent = now.facts?.flavor ? `“${now.facts.flavor}”` : '';
+    named(now.name); $('.cross-now h2', box).innerHTML = signs(now.name); $('.cross-set', box).textContent = [[now.set, now.nr ?? now.no].filter(Boolean).join(' '), now.year].join(', '); $('.cross-price', box).textContent = now.price == null ? 'No price' : usd(now.price); snug($('.cross-now h2', box)); if (was !== now) $('.cross-flavor', box).textContent = now.facts?.flavor ? `“${now.facts.flavor}”` : '';
     for (const k of ['a', 'p']) side_(k); const me = turn; if (now.img) picture(now.img).then(i => { if (i && me === turn && !gone) wash((g, w, h) => g.drawImage(i, i.width * .08, i.height * .1, i.width * .84, i.height * .5, 0, 0, w, h)); });
     for (const k of ['a', 'p']) for (const e of els[k].values()) mark(e);
   }
@@ -98,7 +98,7 @@ export async function start(box, { card: begun, state, from, note, leave, named,
   // What's said about a line. A card without an artist or without a Pokémon has only one, and says why.
   function side_(k, lost) {
     const b = sides[k], l = lines[k], n = l && perYear(l.list, FROM, TO), most = n && Math.max(...n), none = l === null; b.classList.toggle('none', none); b.classList.toggle('due', l === undefined); box.classList.toggle(`no-${k}`, none);
-    if (l !== undefined) $('h2', b).classList.toggle('long', l?.name.length > 14), $('h2', b).textContent = l?.name ?? (lost ? 'Didn’t load' : k === 'a' ? 'Artist unknown' : kindOf(now)), snug($('h2', b)); $('.cross-nth', b).textContent = l ? `Card ${count(l.spot(now) + 1)} of ${count(l.list.length)}` : '\u00a0';
+    if (l !== undefined) $('h2', b).classList.toggle('long', l?.name.length > 14), $('h2', b).innerHTML = signs(l?.name ?? (lost ? 'Didn’t load' : k === 'a' ? 'Artist unknown' : kindOf(now))), snug($('h2', b)); $('.cross-nth', b).textContent = l ? `Card ${count(l.spot(now) + 1)} of ${count(l.list.length)}` : '\u00a0';
     $$('.cross-years b', b).forEach((e, i) => { e.style.transform = `scaleY(${n?.[i] ? Math.max(.09, n[i] / most).toFixed(3) : .03})`; e.className = n && FROM + i === now.year ? 'now' : n?.[i] ? 'some' : ''; });
     const bar = $('.cross-years', b); bar.tabIndex = l ? 0 : -1; bar.setAttribute('aria-valuenow', now.year); bar.setAttribute('aria-valuetext', n ? `${now.year}, ${count(n[now.year - FROM] ?? 0)} ${n[now.year - FROM] === 1 ? 'card' : 'cards'}` : `${now.year}`); $('.cross-on', b).textContent = '';
   }

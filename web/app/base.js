@@ -8,8 +8,13 @@ export const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = docume
 // The site's name, already escaped (settings.json, through the page's meta tag).
 export const siteName = () => esc(document.querySelector('meta[name=site]').content);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// A heading with a word that's wider than its line: the letters get narrower, then smaller, so it isn't split.
+export function unsplit(h) {
+  const s = h.style, line = document.createRange(); s.fontStretch = s.fontSize = ''; line.selectNodeContents(h); if (!h.clientWidth) return; s.overflowWrap = 'normal'; const look = getComputedStyle(h), size = parseFloat(look.fontSize), own = parseFloat(look.fontStretch) || 100;
+  for (const [wide, k] of [[own, 1], [92, 1], [82, 1], [74, 1], [66, 1], [60, .92], [56, .84], [54, .74], [52, .64]]) { if (wide < own) s.fontStretch = `${wide}%`; if (k < 1) s.fontSize = `${(size * k).toFixed(1)}px`; if (line.getBoundingClientRect().width <= h.getBoundingClientRect().width) break; } s.overflowWrap = '';
+}
 // The star of Gold Stars and the diamond of Prism Stars, drawn: not every device has a letter for them.
-export const signs = s => esc(s).replace(/★/g, '<svg class="sign" viewBox="0 0 20 20" role="img" aria-label="Star"><path fill="currentColor" d="M10 .8l2.8 6.2 6.7.7-5 4.5 1.4 6.6L10 15.4l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7z"/></svg>').replace(/◇/g, '<svg class="sign" viewBox="0 0 20 20" role="img" aria-label="Prism star"><path fill="none" stroke="currentColor" stroke-width="2" d="M10 1.5L17 10l-7 8.5L3 10z"/></svg>');
+export const signs = s => esc(s).replace(/★/g, '<svg class="sign" width=".8em" height=".8em" viewBox="0 0 20 20" role="img" aria-label="Star"><path fill="currentColor" d="M10 .8l2.8 6.2 6.7.7-5 4.5 1.4 6.6L10 15.4l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7z"/></svg>').replace(/◇/g, '<svg class="sign" width=".8em" height=".8em" viewBox="0 0 20 20" role="img" aria-label="Prism star"><path fill="none" stroke="currentColor" stroke-width="2" d="M10 1.5L17 10l-7 8.5L3 10z"/></svg>');
 export const usd = n => n == null ? '' : '$' + n.toLocaleString('en-US', n >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const whole = n => '$' + Math.round(+(n ?? 0).toFixed(2)).toLocaleString('en-US');
 // What a binder's cards cost together. Some small promo sets have no price at all.

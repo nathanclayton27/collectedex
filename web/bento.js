@@ -53,6 +53,12 @@ let art = '', empty = null;
 function paint(src) { if (!src || src === art) return; art = src; const i = new Image(); i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => { if (art !== src) return; const old = $('.best', tile('worth')); i.className = 'best'; old ? old.replaceWith(i) : tile('worth').prepend(i); dress(i); if (!calm.matches) i.animate([{ opacity: 0, scale: '1.08' }, { opacity: 1, scale: '1' }], { duration: 700, easing: 'cubic-bezier(.16,.9,.24,1)' }); }; i.src = src; }
 // The five best ones fanned out on the wide tile, the dearest in the middle. On a phone there's only its picture (paint).
 let held = ''; function deck(list) { const l = list.filter(Boolean), key = l.join(); if (key === held && $('.deck', board).firstChild) return; held = key; const order = [3, 1, 0, 2, 4].map(i => l[i]).filter(Boolean), mid = order.indexOf(l[0]); $('.deck', board).innerHTML = order.map((src, i) => `<img crossorigin="anonymous" loading="lazy" src="${esc(src)}" alt="" style="--i:${i - mid};--d:${Math.abs(i - mid)};z-index:${9 - Math.abs(i - mid)}">`).join(''); }
+// Its name never ends in dots: narrower letters, then smaller ones, until its lines are enough and every word is whole.
+function fitNear() {
+  const b = $('b', tile('near')), s = b.style; s.fontStretch = s.fontSize = s.webkitLineClamp = ''; if (!b.clientWidth) return; s.overflowWrap = 'normal'; const look = getComputedStyle(b), own = parseFloat(look.fontStretch), size = parseFloat(look.fontSize), cut = () => b.scrollHeight > b.clientHeight + 2 || b.scrollWidth > b.clientWidth + 1;
+  for (const [wide, k, rows] of [[72, 1], [66, 1], [60, 1], [56, .94], [54, .88], [58, .86, 3], [52, .8, 3], [50, .74, 3]]) { if (!cut()) break; if (wide < own) s.fontStretch = `${wide}%`; if (k < 1) s.fontSize = `${(size * k).toFixed(1)}px`; if (rows) s.webkitLineClamp = rows; } s.overflowWrap = '';
+}
+new ResizeObserver(fitNear).observe(tile('near')); document.fonts?.ready.then(fitNear);
 const TOLD = { getting: 'Getting your cards…', waiting: 'One question first', saving: 'Saving…', later: 'In your account later', saved: 'Saved to your account', failed: 'Can’t reach your account' };
 const PARTS = {
   // How many there are, before the prices have loaded.
@@ -64,15 +70,15 @@ const PARTS = {
     if (!wishes) { text('wished', undefined, 'Cards you want'); pics('wished', []); } if (empty) { text('spare', undefined, 'Swap cards with friends'); pics('spare', []); }
   },
   value({ usd, cards, change, near, more }) {
-    text('worth', `<span class="sr">Your cards are worth </span><span class="num">${usd}</span>`, `${some(cards, 'card')}${change ? ` <span>· ${change}</span>` : ''}${more ? `<span class="more">${more}</span>` : ''}`);
+    text('worth', `${/^\$/.test(usd) ? '<span class="sr">Your cards are worth </span>' : ''}<span class="num">${usd}</span>`, `${some(cards, 'card')}${change ? ` <span>· ${change}</span>` : ''}${more ? `<span class="more">${more}</span>` : ''}`);
     const t = tile('near'), n = near && near.cards - near.have; $('.ring', t)?.remove(); if (!near) return text('near', 'Closest', 'No binder yet');
     const p = Math.floor(near.have / near.cards * 100); t.insertAdjacentHTML('afterbegin', `<span class="ring" style="--p:${near.have ? Math.max(p, 2) : 0}"><svg viewBox="0 0 78 78" aria-hidden="true"><circle cx="39" cy="39" r="35" pathLength="100"/><circle cx="39" cy="39" r="35" pathLength="100"/></svg>${p || !near.have ? p : '&lt;1'}%</span>`);
-    text('near', `<span class="sr">Closest to complete: </span>${esc(near.name)}`, n ? `${nf(n)} to go` : 'Complete'); $('b', t).parentNode.classList.toggle('long', /\S{8}/.test(near.name) || near.name.length > 15); // letters get narrower before a word breaks
+    text('near', `<span class="sr">Closest to complete: </span>${esc(near.name)}`, n ? `${nf(n)} to go` : 'Complete'); $('b', t).parentNode.classList.toggle('long', /\S{8}/.test(near.name) || near.name.length > 15); fitNear(); // letters get narrower before a word breaks
   },
   nearly({ imgs, missing }) { if (empty) return; tile('near').classList.toggle('missing', missing); pics('near', imgs); },
   failed(why) { text('worth', '<span class="num">–</span>', esc(why)); },
   best(imgs) { paint(large(imgs[0])); deck(imgs); },
-  wishes({ n, usd, imgs }) { text('wished', undefined, `${some(n, 'card')}, ${usd}`); pics('wished', imgs); },
+  wishes({ n, usd, imgs }) { text('wished', undefined, `${some(n, 'card')}${usd ? `, ${usd}` : ''}`); pics('wished', imgs); },
   spares({ n, imgs }) { text('spare', undefined, n ? some(n, 'spare') : 'Swap cards with friends'); if (imgs) pics('spare', imgs); },
   // Only for whoever's in a binder that several people fill. What it said last time is there at once, and ours-send.js asks again.
   ours(o) {

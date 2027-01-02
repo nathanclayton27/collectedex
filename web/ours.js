@@ -26,7 +26,14 @@ const disc = (m, tag = 'i') => `<${tag}${names[m.id]?.length > 1 ? ' class="long
 // ── a page without cards ──
 // The way back: the arrow in the page's head on a phone, the bar's own (places.js) everywhere else.
 const way = (href, name) => { Object.assign($('.back'), { href, ariaLabel: name }); const bar = $('.goback'); if (bar) bar.href = href; };
-function say(html, title = 'Shared binders') { main.dataset.show = 'plain'; plain.hidden = false; board.hidden = side.hidden = true; for (const x of $$('.right>*,#out')) x.hidden = true; $('.back').hidden = false; $('#sum').textContent = ''; h1.textContent = title; plain.innerHTML = html; box = null; if (asked(location.hash).id) way('ours', 'Shared binders'); else way('collection', 'Profile'); }
+// The title beside the buttons: two lines, three for the longest, and no word in two parts. The letters get narrower, then smaller.
+function fitTitle() {
+  Object.assign(h1.style, { fontStretch: '', fontSize: '', overflowWrap: '' }); if (!h1.clientWidth) return; const size = parseFloat(getComputedStyle(h1).fontSize), line = document.createRange(); line.selectNodeContents(h1); h1.style.overflowWrap = 'normal';
+  for (const [wide, k, most = 2] of [[112, 1], [100, 1], [90, 1], [80, 1], [72, 1], [66, 1], [60, .94], [72, 1, 3], [64, .94, 3], [56, .86, 3], [50, .76, 3]]) { h1.style.fontStretch = `${wide}%`; h1.style.fontSize = `${(size * k).toFixed(1)}px`; if (line.getBoundingClientRect().width <= h1.getBoundingClientRect().width && h1.offsetHeight < size * k * (most * 1.15 + .3)) return; }
+  h1.style.overflowWrap = '';
+}
+new ResizeObserver(fitTitle).observe($('.top')); document.fonts?.ready.then(fitTitle);
+function say(html, title = 'Shared binders') { main.dataset.show = 'plain'; plain.hidden = false; board.hidden = side.hidden = true; for (const x of $$('.right>*,#out')) x.hidden = true; $('.back').hidden = false; $('#sum').textContent = ''; h1.textContent = title; fitTitle(); plain.innerHTML = html; box = null; if (asked(location.hash).id) way('ours', 'Shared binders'); else way('collection', 'Profile'); }
 function signedOut() {
   if (dlg.open) dlg.close(); const q = asked(location.hash); say(`<p>${'start' in q ? 'Sign in to fill this binder with others.' : 'join' in q ? 'Sign in to open this invite.' : 'Sign in to see your shared binders.'}</p><button type="button" class="google">${GOOGLE}Sign in with Google</button>`);
   // Google sends people back to Profile. From there it goes on to here (ours-send.js).
@@ -53,7 +60,7 @@ function adopt(b, anew) {
   const had = box?.id; box = b; names = letters(b.members); if (box.id) sent = [...mine().cards]; if (matched || !box.id) mine().cards = ownIn(pockets, have.has);
   const now = shown(pockets, b.members); if (anew || had !== b.id || now.length !== list.length) { list = now; build(); }
   if (st.view !== 'all' && st.view !== 'none' && !b.members.some(m => m.id === st.view)) st.view = 'all'; if (st.sel >= list.length) st.sel = null;
-  main.dataset.show = 'board'; plain.hidden = true; board.hidden = side.hidden = false; way('ours', 'Shared binders'); h1.textContent = b.title; document.title = `${b.title} · ${site}`;
+  main.dataset.show = 'board'; plain.hidden = true; board.hidden = side.hidden = false; way('ours', 'Shared binders'); h1.textContent = b.title; fitTitle(); document.title = `${b.title} · ${site}`;
   again(anew); render(anew ? null : st); if (matched) push(0); if (anew && box.id && state === 'waiting') mayMark();
 }
 function build() {

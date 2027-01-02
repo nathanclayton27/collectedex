@@ -2,7 +2,7 @@
 // matchcolor.js knows what fits; the colors of all cards are one file (build/match.js) that only comes with this page. crossover.js opens it over a card or on a page of its own.
 import { getFile } from './get.js';
 import { have } from './pages.js';
-import { $, $$, calm, clamp, esc, limit, picture, play, S, usd } from './app/base.js';
+import { $, $$, calm, clamp, esc, limit, picture, play, S, signs, usd } from './app/base.js';
 import { byId, factsOf, fetchIds, owned, toCard } from './app/data.js';
 import { placeOf } from './crossline.js';
 import { best } from './crossover.js';
@@ -37,12 +37,12 @@ export async function start(box, { card: begun, state, from, note, leave, named,
       <div class="match-kept"><button type="button" class="match-keep">Keep this page</button><div class="match-pages" role="group" aria-label="Pages you kept"></div></div>
     </div>`);
   const page = $('.match-page', box), sheet = $('.match-sheet', box), hold = $('.match-cards', box), side = $('.match-side', box), els = new Map(), cards = new Map(), kept = [], seen = new Set();
-  let K = null, first = null, look = 'one', round = 0, only = false, swap = false, now = Array(9).fill(null), size = { w: 90, g: 6 }, gone = false, turn = 0, mine = null, flew = false;
+  let K = null, first = null, measured = 0, look = 'one', round = 0, only = false, swap = false, now = Array(9).fill(null), size = { w: 90, g: 6 }, gone = false, turn = 0, mine = null, flew = false;
 
   // ── where everything stands ──
   const spot = i => [size.g + i % 3 * (size.w + size.g), size.g + Math.floor(i / 3) * (size.w * HIGH + size.g)], move = (x, y, r = 0, s = 1) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg) scale(${s})`;
   function measure() {
-    const W = box.clientWidth, H = box.clientHeight, slim = H > W * 1.1 || W < 760 && H > W * .75; box.classList.toggle('slim', slim); if (!W || !H) return; let w, at;
+    const W = box.clientWidth, H = box.clientHeight, slim = H > W * 1.1 || W < 760 && H > W * .75; if (box.classList.contains('slim') !== slim || W !== measured) { measured = W; box.classList.toggle('slim', slim); snug(); } if (!W || !H) return; let w, at;
     // On a phone the X stands beside the page or above it, whichever leaves the larger cards.
     if (slim) { const free = H - side.offsetHeight, beside = Math.min((W - 54 - 8 - 20) / 3.18, (free - 18) / (3 * HIGH + .2)), above = Math.min((W - 20 - 20) / 3.18, (free - 72) / (3 * HIGH + .2)); w = Math.max(beside, above); at = beside >= above ? [54, 8, 8, free - 8] : [10, 58, 10, free - 8]; }
     else { const half = W * (W < 1000 ? .52 : .57); w = Math.min((half - 90 - 27) / 3.18, (H - 48) / (3 * HIGH + .2), 330); at = [70, 0, W - half, H]; }
@@ -87,8 +87,13 @@ export async function start(box, { card: begun, state, from, note, leave, named,
 
   // ── what stands beside it ──
   let hot = null;
+  // A long name gets narrower letters, then smaller ones: always one line, so nothing under it moves.
+  function snug() {
+    const h = $('.match-who', box); h.style.fontStretch = h.style.fontSize = ''; const size = parseFloat(getComputedStyle(h).fontSize), line = document.createRange(); line.selectNodeContents(h);
+    for (const [wide, k] of [[92], [80], [68], [58], [54, .92], [52, .84], [50, .76], [50, .66]]) { if (line.getBoundingClientRect().width <= h.getBoundingClientRect().width - .2) return; h.style.fontStretch = `${wide}%`; if (k) h.style.fontSize = `${(size * k).toFixed(1)}px`; }
+  }
   function info() {
-    const c = cards.get(hot ?? now[4]) ?? begun; $('.match-who', box).textContent = c.name; named((cards.get(now[4]) ?? begun).name);
+    const c = cards.get(hot ?? now[4]) ?? begun; $('.match-who', box).innerHTML = signs(c.name); snug(); named((cards.get(now[4]) ?? begun).name);
     const say = () => { $('.match-what', box).innerHTML = `<i>${esc([c.set, c.nr ?? c.no].filter(Boolean).join(' '))}, ${c.year}</i>${`<i class="match-artist">${esc(c.facts?.artist ?? '') || '&nbsp;'}</i>`}<b>${c.price == null ? 'No price' : usd(c.price)}</b>${own ? `<span> · ${owned(c) ? 'in your collection' : 'not in your collection'}</span>` : ''}`; }; say();
     if (!c.facts) factsOf(c).then(f => { if (f?.artist && !gone && c === (cards.get(hot ?? now[4]) ?? begun)) $('.match-artist', box).textContent = f.artist; });
   }

@@ -2,13 +2,14 @@
 // #case=… is somebody's link and shows only the stage. #friend shows one's own case the same way, #choose has the cards to choose from open.
 import { lazy } from './get.js';
 import { have, lost, SESSION, store } from './pages.js';
-import { $, $$, clamp, copyText, esc, ownSwipe, picture } from './app/base.js';
+import { $, $$, clamp, copyText, esc, ownSwipe, picture, unsplit } from './app/base.js';
 import { fewCards } from './app/data.js';
 import { fromLink, keep, kept, linkOf, MOST, moved, tame } from './caselink.js';
 import { spoken, stage } from './casestage.js';
 
 const cloud = JSON.parse($('#cloud')?.textContent || 'null'), root = document.documentElement, site = document.title.split(' · ').pop(), tray = $('#tray'), named = $('#name'), empty = $('#empty'), known = new Map();
 let mode = 'own', c = { name: '', cards: [] }, list = [], turn = 0, at = 0, y = 0, pick = null;
+function whole() { const h = $('.title'); if (!h.hidden) unsplit(h); } // the name of somebody's case, no word in two parts
 const show = stage($('#podium'), i => { at = i; mark(); try { history.replaceState({ ...history.state, at: i }, ''); } catch {} }); // a reload stays with the same card
 
 // ── what's in it ──
@@ -17,7 +18,7 @@ async function start({ first } = {}) {
   const me = ++turn, hash = location.hash, was = mode; mode = /^#case=/.test(hash) ? 'guest' : hash === '#friend' ? 'friend' : 'own'; const link = mode === 'guest' ? fromLink(hash) : null; c = mode === 'guest' ? link ?? { name: '', cards: [] } : kept();
   if (mode === 'friend' && !c.cards.length) { history.replaceState(null, '', location.pathname + location.search); mode = 'own'; }
   if (was === 'own' && mode !== 'own') y = scrollY; root.classList.toggle('guest', mode !== 'own'); $('#leave').hidden = mode !== 'friend'; if (was !== 'own' && mode === 'own') scrollTo({ top: y, behavior: 'instant' });
-  document.title = `${mode === 'own' ? 'Display case' : c.name || 'A display case'} · ${site}`; const h = $('.title'); h.textContent = c.name || 'A display case'; h.classList.toggle('sr', !c.name); h.hidden = mode === 'own'; if (document.activeElement !== named) named.value = c.name;
+  document.title = `${mode === 'own' ? 'Display case' : c.name || 'A display case'} · ${site}`; const h = $('.title'); h.textContent = c.name || 'A display case'; h.classList.toggle('sr', !c.name); h.hidden = mode === 'own'; whole(); if (document.activeElement !== named) named.value = c.name;
   try { const l = await find(c.cards); if (me !== turn) return; list = l; } catch (e) { console.error(e); if (me === turn) { show.set([]); $('#choose').hidden = $('#send').hidden = true; say('The cards didn’t load', lost('Please reload the page.')); } return; }
   show.set(list, first === null ? Math.floor(list.length / 2) : first); draw(link);
   if (hash === '#choose') choose(); else pick?.shut();
@@ -74,6 +75,7 @@ addEventListener('storage', e => { if (e.key === 'binder-case' && mode !== 'gues
 // ── the link ──
 $('#url').addEventListener('focus', e => e.target.select());
 $('#copy').addEventListener('click', async e => { const b = e.currentTarget, ok = await copyText(address()); b.textContent = ok ? 'Copied' : 'Press Ctrl+C'; if (!ok) $('#url').focus(); setTimeout(() => { b.textContent = 'Copy the link'; }, 2500); });
+addEventListener('resize', whole); document.fonts?.ready.then(whole);
 if (navigator.share) { const b = $('#share'); b.hidden = false; b.addEventListener('click', () => navigator.share({ title: c.name || 'My display case', url: address() }).catch(() => {})); }
 
 globalThis.fits = true; try { sessionStorage.removeItem('binder-again'); } catch {}

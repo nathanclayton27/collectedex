@@ -42,11 +42,11 @@ async function draw() {
   // The total and the line below are for one of each. What's there more than once is said next to it.
   const cost = new Map(now.best.flatMap(b => [[b.id.split('-')[0], b.price], [b.id, b.price]])), more = besides(valueOf(spares(), id => cost.get(id)), usd);
   const t = totalsOf(now), day = new Date(all.asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  $('#sum').innerHTML = `<b>${usd(t.value)}</b>for ${some(t.versions, 'card')}${t.versions > t.cards ? `, ${count(t.cards)} of them different` : ''}${more ? `<small class="more">${more}</small>` : ''}<small>TCGplayer market prices as of ${day}${t.unpriced ? `</small><small>${some(t.unpriced, 'card')} without a price` : ''}</small>`;
+  $('#sum').innerHTML = `<b>${t.value ? usd(t.value) : 'No price'}</b>for ${some(t.versions, 'card')}${t.versions > t.cards ? `, ${count(t.cards)} of them different` : ''}${more ? `<small class="more">${more}</small>` : ''}<small>TCGplayer market prices as of ${day}${t.unpriced ? `</small><small>${some(t.unpriced, 'card')} without a price` : ''}</small>`;
   const then = since(read('past', []), all.asOf.slice(0, 10), now.best); write('past', then.past);
   if (then.from && Math.abs(then.change) >= .01) $('#sum').insertAdjacentHTML('beforeend', `<small>${then.change > 0 ? 'Up' : 'Down'} ${usd(Math.abs(then.change))} since ${new Date(`${then.from}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small>`);
   doors(now.best.slice(0, 5).map(b => b.id), now.dex[0], now.pokemon.map(p => p.key.slice(2)));
-  const up = then.from && Math.abs(then.change) >= .01; part('value', worthOf = { usd: usd(t.value), cards: t.versions, more, change: up ? `${then.change > 0 ? 'up' : 'down'} ${usd(Math.abs(then.change))}` : '', near: nearest() });
+  const up = then.from && Math.abs(then.change) >= .01; part('value', worthOf = { usd: t.value ? usd(t.value) : 'No price', cards: t.versions, more, change: up ? `${then.change > 0 ? 'up' : 'down'} ${usd(Math.abs(then.change))}` : '', near: nearest() });
   tiles(); eras(); fan(); stand(); earlier(all.asOf.slice(0, 10), shelves.sets); nearCards().catch(e => console.warn(e));
 }
 let worthOf = null;
@@ -74,7 +74,7 @@ function earlier(day, sets) {
 async function extra() {
   const l = spares(), n = l.reduce((a, x) => a + x[1], 0); part('spares', { n, imgs: n ? null : [] }); $('#sparing').textContent = n ? `${some(n, 'card')} you have more than you need.` : 'Have a card more than once? Open it and set how many you have. Then a link shows a friend what you could swap.'; if (!n) { $('#extra').innerHTML = ''; return; }
   const { cardsWith } = await lazy(() => import('./findcards.js')), by = new Map((await cardsWith(l.map(x => x[0]))).map(c => [c.id, c])), all = l.filter(x => by.has(x[0])).sort((x, y) => (by.get(y[0]).price ?? 0) - (by.get(x[0]).price ?? 0)), worth = valueOf(all, id => by.get(id).price).value;
-  $('#sparing').textContent = `${some(n, 'card')} you have more than you need, ${usd(worth)} at today’s market prices.`;
+  $('#sparing').textContent = `${some(n, 'card')} you have more than you need${worth ? `, ${usd(worth)} at today’s market prices` : ''}.`;
   part('spares', { n, imgs: all.slice(0, 3).map(([id]) => by.get(id).img).filter(Boolean) });
   $('#extra').innerHTML = all.slice(0, 12).map(([id, k]) => { const c = by.get(id); return `<a href="trade">${c.img ? `<img crossorigin="anonymous" loading="lazy" src="${esc(c.img)}" alt="">` : '<i class="no"></i>'}<b>${esc(c.name)}</b><span>${esc([c.set, c.no].filter(Boolean).join(' '))}<br>${k} spare${c.price == null ? '' : `, ${usd(c.price)}${k > 1 ? ' each' : ''}`}</span></a>`; }).join('');
 }
@@ -82,10 +82,10 @@ async function extra() {
 const ticked = new Set(), STEP = 24; let cart, asked = 0, more;
 async function wishes(ids) {
   const mine = ++asked, [all, shelves] = await Promise.all(['data/all.json', 'data/shelves.json'].map(file)), w = collect({ all, sets: shelves.sets, eras: shelves.eras, pokemon: [], ids, prizes: true }); if (mine !== asked) return;
-  const bare = totalsOf(w).unpriced; $('#wishes').textContent = `${some(ids.length, 'card')}, ${usd(w.value)} at today’s market prices.${bare ? ` ${count(bare)} ${bare > 1 ? 'have no price and aren’t' : 'has no price and isn’t'} counted.` : ''}`;
+  const bare = totalsOf(w).unpriced; $('#wishes').textContent = `${some(ids.length, 'card')}${w.value ? `, ${usd(w.value)} at today’s market prices` : ''}.${bare ? ` ${count(bare)} ${bare > 1 ? 'have no price and aren’t' : 'has no price and isn’t'} counted.` : ''}`;
   const got = new Map(), get = async l => { for (const c of (await Promise.all([...new Set(l.map(b => b.set))].filter(Boolean).map(async set => (await file(`data/sets/${set}.json`)).cards))).flat()) got.set(c.id, c); return l.map(b => got.get(b.id)).filter(Boolean); };
   for (const id of ticked) if (!ids.includes(id)) ticked.delete(id);
-  const first = await get(w.best.slice(0, 12)); if (mine !== asked) return; part('wishes', { n: ids.length, usd: usd(w.value), imgs: first.slice(0, 12).map(pictureOf).filter(Boolean) });
+  const first = await get(w.best.slice(0, 12)); if (mine !== asked) return; part('wishes', { n: ids.length, usd: w.value && usd(w.value), imgs: first.slice(0, 12).map(pictureOf).filter(Boolean) });
   const box = $('#want'), put = l => box.insertAdjacentHTML('beforeend', l.map(c => toTick(c, pictureOf(c), ticked.has(c.id))).join('')); box.innerHTML = ''; put(first);
   const cost = new Map(w.best.map(b => [b.id, b])), draw = () => { cart ??= bar(document.body, { ids: JSON.parse($('#own').textContent || '{}'), from: cameFrom('wish=all') }); cart.set([...ticked].map(id => ({ id, d: got.get(id)?.d, price: got.get(id)?.price ?? cost.get(id)?.price ?? null })), [...got.keys()]); }; if (ticked.size || cart) draw();
   box.onclick = e => { const t = e.target.closest('.buy-tile'); if (!t) return; const id = t.dataset.id; if (!ticked.delete(id)) ticked.add(id); t.setAttribute('aria-pressed', ticked.has(id)); draw(); };

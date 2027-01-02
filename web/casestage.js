@@ -26,11 +26,12 @@ function fit(el) {
 export function stage(el, arrived = () => {}) {
   const ring = $('.ring', el), l = light(el), title = $('.who', el), sub = $('.where', el), back = $('.wash', el), dots = $('.dots', el), told = $('.told', el), arrows = [$('.go.back', el), $('.go.on', el)], pace = pacer(Math.min(devicePixelRatio || 1, 2));
   let list = [], pos = 0, to = 0, v = 0, w = 0, h = 0, cw = 0, ch = 0, top = 0, ratio = 0, shown = '', drag = null, seen = false, going = 0, last = 0;
+  const words = () => { fit(title); const one = parseFloat(getComputedStyle(sub).lineHeight) || 24; el.style.setProperty('--up', `${Math.max(0, Math.round(sub.offsetHeight - one))}px`); }; // a set's name on two lines grows up, so the name of the card makes room
   const at = () => clamp(Math.round(to), 0, Math.max(0, list.length - 1)), go = i => { to = clamp(i, 0, list.length - 1); wake(); };
   function wake() { if (!going && seen && !document.hidden && list.length) { last = performance.now(); going = requestAnimationFrame(step); } }
   function measure() {
     w = ring.clientWidth; h = el.clientHeight; const s = getComputedStyle(el), head = parseFloat(s.getPropertyValue('--head')) || 0, foot = parseFloat(s.getPropertyValue('--foot')) || 0; // what the name of the case takes at the top, and the words at the bottom
-    ch = Math.max(80, Math.min((h - head) * .62, w * 1.1, h - head - foot + 24)); cw = ch / 1.397; top = head + Math.max(0, (h - head - foot - ch) * .45); el.style.setProperty('--w', `${cw.toFixed(1)}px`); el.style.setProperty('--h', `${ch.toFixed(1)}px`); el.style.setProperty('--top', `${top.toFixed(0)}px`); if (shown) fit(title);
+    ch = Math.max(80, Math.min((h - head) * .62, w * 1.1, h - head - foot + 24)); cw = ch / 1.397; top = head + Math.max(0, (h - head - foot - ch) * .45); el.style.setProperty('--w', `${cw.toFixed(1)}px`); el.style.setProperty('--h', `${ch.toFixed(1)}px`); el.style.setProperty('--top', `${top.toFixed(0)}px`); if (shown) words();
   }
   // The cards, in their order. first: which one is in the middle, unless the one that was there is still one of them.
   function set(cards, first) {
@@ -41,7 +42,7 @@ export function stage(el, arrived = () => {}) {
     dots.innerHTML = list.map((s, i) => `<button type="button" aria-label="Card ${i + 1}: ${spoken(s.c).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)}"></button>`).join(''); el.classList.toggle('none', !list.length); if (!list.length) { title.innerHTML = sub.textContent = ''; back.style.backgroundImage = ''; } measure(); wake();
   }
   function tell(s) {
-    const first = !shown; shown = s.c.id; const i = list.indexOf(s); title.innerHTML = `<span>${signs(s.c.name)}</span>`; sub.textContent = [s.c.set, s.c.year].filter(Boolean).join(', '); fit(title); play(title, [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 420 }); play(sub, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 80 });
+    const first = !shown; shown = s.c.id; const i = list.indexOf(s); title.innerHTML = `<span>${signs(s.c.name)}</span>`; sub.textContent = [s.c.set, s.c.year].filter(Boolean).join(', '); words(); play(title, [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 420 }); play(sub, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 80 });
     [...dots.children].forEach((b, n) => { if (n === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); arrows[0].setAttribute('aria-disabled', String(!i)); arrows[1].setAttribute('aria-disabled', String(i === list.length - 1)); if (!first) told.textContent = `${spoken(s.c)}. Card ${i + 1} of ${list.length}.`; arrived(i); lit = '';
   }
   let lit = ''; // whose colors are on the wall behind it
@@ -75,6 +76,6 @@ export function stage(el, arrived = () => {}) {
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
   // Two fingers sideways on a trackpad. One push, one card.
   let push = 0, pushed = 0; el.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.ctrlKey || !list.length) return; e.preventDefault(); const now = performance.now(); if (now - pushed < 420) { pushed = Math.max(pushed, now - 260); return; } push += e.deltaX; if (Math.abs(push) > 30) { go(at() + Math.sign(push)); push = 0; pushed = now; } }, { passive: false });
-  new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; listen(seen); wake(); }, { rootMargin: '40px' }).observe(el); document.addEventListener('visibilitychange', wake); rest.with(on => { if (!on) wake(); }); addEventListener('resize', wake); document.fonts?.ready.then(() => { if (shown) fit(title); });
+  new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; listen(seen); wake(); }, { rootMargin: '40px' }).observe(el); document.addEventListener('visibilitychange', wake); rest.with(on => { if (!on) wake(); }); addEventListener('resize', wake); document.fonts?.ready.then(() => { if (shown) words(); });
   return { set, go, at, card: () => list[at()]?.c ?? null, again() { measure(); wake(); } };
 }

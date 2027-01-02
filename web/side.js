@@ -1,7 +1,7 @@
 // Binders side by side, on "The most expensive …" (dearest.js opens it): two to six in columns, and any of them, or all, in four charts. Every chart shows its ten longest bars; the rest is drawn only when asked for.
-import { signs } from './app/base.js';
+import { signs, unsplit } from './app/base.js';
 import { shortMoney } from './calc.js';
-import { cardOf, columnOf } from './columns.js';
+import { cardOf, columnOf, priceOf } from './columns.js';
 import { aim, cover, put, sharpen } from './crop.js';
 import { getJson, read, store } from './pages.js';
 import { keyNow } from './moved.js';
@@ -45,18 +45,18 @@ export async function sideBySide({ box, what, back, picked }) {
     sides ??= getJson('data/sides.json').catch(e => { sides = null; console.warn(e); return {}; }); const have = await sides; if (shown !== keys) return;
     const l = state.pick.map(k => columnOf(byKey.get(k), have[k])), most = i => Math.max(...l.map(c => c.lines[i][1])), dear = Math.max(...l.map(c => c.price)), length = (v, m) => { const i = el('i'); i.style.setProperty('--w', m ? v / m : 0); return i; }; two.style.setProperty('--n', l.length);
     two.replaceChildren(...l.map(c => {
-      const art = el('i', { className: 'art' }), name = el('a', { href: pathOf(c.key), textContent: c.name }), off = el('button', { type: 'button', className: 'off' }), card = el('dd', {}, shortMoney(c.price), length(c.price, dear), starred('small', c.card), ...(c.from ? [el('small', { textContent: c.from })] : [])); off.dataset.out = c.key; off.setAttribute('aria-label', `Take ${c.name} out`);
+      const art = el('i', { className: 'art' }), name = el('a', { href: pathOf(c.key), textContent: c.name }), off = el('button', { type: 'button', className: 'off' }), card = el('dd', {}, priceOf(c.price), length(c.price, dear), starred('small', c.card), ...(c.from ? [el('small', { textContent: c.from })] : [])); off.dataset.out = c.key; off.setAttribute('aria-label', `Take ${c.name} out`);
       const col = el('section', {}, art, off, el('h2', {}, name), el('dl', {}, ...c.lines.map(([t, v, say], i) => el('div', {}, el('dt', { textContent: t }), el('dd', {}, say(v), length(v, most(i))))), el('div', {}, el('dt', { textContent: 'Most expensive card' }), card))); col.style.setProperty('--c', c.a); col.style.setProperty('--d', c.b); art.src = c.pic; return col;
     }));
-    const arts = $$('.two .art'); for (const a of arts) if (a.src) { const p = a.src.split(','); a.seen = true; put(a, { src: p[0], at: cover(p.slice(1).map(Number), a.clientWidth / a.clientHeight || 1.7) }); } sharpen(arts);
+    $$('.two h2').forEach(unsplit); const arts = $$('.two .art'); for (const a of arts) if (a.src) { const p = a.src.split(','); a.seen = true; put(a, { src: p[0], at: cover(p.slice(1).map(Number), a.clientWidth / a.clientHeight || 1.7) }); } sharpen(arts);
     if (fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches) for (const [i, c] of [...two.children].entries()) c.animate([{ opacity: 0, translate: '0 26px' }, { opacity: 1, translate: '0 0' }], { duration: 420, delay: i * 80, fill: 'backwards', easing: 'cubic-bezier(.16,.9,.24,1)' });
   }
 
   // ── charts ── One bar per binder. parts: [[class, value]], left to right; tip: lines for the pointer and for screen readers.
-  function ticks(max, want) { const raw = (max || 1) / want, power = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(n => n * power).find(s => s >= raw); return Array.from({ length: Math.ceil((max || 1) / step) + 1 }, (_, i) => i * step); }
+  function ticks(max, want, whole) { if (!max) return [0]; const raw = Math.max(max / want, whole ? 1 : 0), power = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(n => n * power).find(s => s >= raw); return Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => +(i * step).toPrecision(9)); } // 3 × 0.2 is 0.6000000000000001
   function chart(box, list, { sort, parts, value, tick, tip, max }) {
     const all = [...list].sort(sort); let shown = Math.min(TOP, all.length);
-    const most = max ?? Math.max(0, ...all.slice(0, 1).map(r => parts(r).reduce((a, p) => a + p[1], 0))), marks = ticks(most, box.clientWidth < 520 ? 3 : 6), end = marks.at(-1), at = v => `${v / end * 100}%`;
+    const most = max ?? Math.max(0, ...all.slice(0, 1).map(r => parts(r).reduce((a, p) => a + p[1], 0))), marks = ticks(most, box.clientWidth < 520 ? 3 : 6, tick === count), end = marks.at(-1) || 1, at = v => `${v / end * 100}%`;
     const note = el('div', { className: 'note', hidden: true }), body = el('div', { className: 'rows' }), foot = el('div', { className: 'more' });
     const line = v => { const i = el('i'); i.style.left = at(v); return i; };
     const show = (row, r, x) => {
@@ -91,13 +91,13 @@ export async function sideBySide({ box, what, back, picked }) {
     $('#picked').replaceChildren(...(two ? [] : state.pick.map(k => { const b = el('button', { type: 'button', textContent: byKey.get(k).name, title: 'Remove' }); b.dataset.out = k; return b; })), ...(state.pick.length && !two ? [el('button', { type: 'button', id: 'clear', className: 'clear', textContent: 'Clear' })] : []));
     $('#empty').hidden = list.length > 0; $('#charts').hidden = !list.length; toAddress(); if (state.pick.length) picked(state.pick); if (!list.length) { $('#takeaway').textContent = ''; return; }
     const dear = list.reduce((a, r) => cost(r) > cost(a) ? r : a), big = list.reduce((a, r) => r.versions > a.versions ? r : a), top = list.reduce((a, r) => r.topPrice > a.topPrice ? r : a), b = t => el('b', { textContent: t }), [card, set] = cardOf(top.top);
-    $('#takeaway').replaceChildren('Worth the most: ', b(dear.name), ` with ${shortMoney(cost(dear))} for ${all}. Most versions: `, b(big.name), ` with ${count(big.versions)}. Most expensive card: `, starred('b', `${card} from ${set}`), `, ${shortMoney(top.topPrice)}.`);
-    chart($('#cost'), list, { sort: (x, y) => cost(y) - cost(x), parts: r => { const t = Math.min(r.topPrice, cost(r)); return [['s1', cost(r) - t], ['s4', t]]; }, value: r => shortMoney(cost(r)), tick: v => v >= 1e6 ? `$${v / 1e6}M` : v >= 1000 ? `$${v / 1000}K` : `$${v}`,
+    $('#takeaway').replaceChildren(...(cost(dear) ? ['Worth the most: ', b(dear.name), ` with ${shortMoney(cost(dear))} for ${all}. `] : []), 'Most versions: ', b(big.name), ` with ${count(big.versions)}.`, ...(top.topPrice ? [' Most expensive card: ', starred('b', `${card} from ${set}`), `, ${shortMoney(top.topPrice)}.`] : []));
+    chart($('#cost'), list, { sort: (x, y) => cost(y) - cost(x), parts: r => { const t = Math.min(r.topPrice, cost(r)); return [['s1', cost(r) - t], ['s4', t]]; }, value: r => priceOf(cost(r)), tick: v => v >= 1e6 ? `$${v / 1e6}M` : v >= 1000 ? `$${v / 1000}K` : `$${v}`,
       tip: r => [`${shortMoney(r.all)} for all ${count(r.versions)} versions`, `${shortMoney(r.one)} for one of each of the ${count(r.cards)} cards`, `Most expensive: ${r.top}, ${shortMoney(r.topPrice)}`] });
     chart($('#size'), list, { sort: (x, y) => y.versions - x.versions, parts: r => [['s4', r.cards], ['s1', r.versions - r.cards]], value: r => count(r.versions), tick: count, tip: r => [`${count(r.cards)} cards in ${count(r.versions)} versions`, `From ${r.from} to ${r.to}`] });
     const priced = r => sum(r.bands) || 1, dearShare = r => (r.bands[3] + r.bands[4]) / priced(r), some = list.filter(r => r.versions >= 5 || state.pick.length);
     const each = r => r.all / priced(r); // cards without a price don't count
-    chart($('#avg'), some, { sort: (x, y) => each(y) - each(x), parts: r => [['s3', each(r)]], value: r => shortMoney(each(r)), tick: v => shortMoney(v).replace('.00', ''), tip: r => [`${shortMoney(r.all)} for ${count(r.versions)} versions`, `Most expensive: ${r.top}, ${shortMoney(r.topPrice)}`] });
+    chart($('#avg'), some, { sort: (x, y) => each(y) - each(x), parts: r => [['s3', each(r)]], value: r => priceOf(each(r)), tick: v => shortMoney(v).replace('.00', ''), tip: r => [`${shortMoney(r.all)} for ${count(r.versions)} versions`, `Most expensive: ${r.top}, ${shortMoney(r.topPrice)}`] });
     chart($('#mix'), some, { sort: (x, y) => dearShare(y) - dearShare(x) || y.versions - x.versions, max: 1, parts: r => r.bands.map((n, i) => [`s${i + 1}`, n / priced(r)]), tick: v => `${Math.round(v * 100)}%`, tip: r => [`Under $1: ${count(r.bands[0])} · $1–10: ${count(r.bands[1])}`, `$10–100: ${count(r.bands[2])} · $100–1,000: ${count(r.bands[3])} · more: ${count(r.bands[4])}`] });
   }
 
@@ -124,6 +124,6 @@ export async function sideBySide({ box, what, back, picked }) {
 
   for (const b of $$('[data-of]')) b.hidden = b.dataset.of === 'mine' ? !pins().length : b.dataset.of !== 'all' && !rows.some(r => r.type === b.dataset.of);
   $('#asof').textContent = `Market prices from TCGplayer, ${new Date(asOf).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}.`;
-  let width = innerWidth; addEventListener('resize', () => { if (innerWidth !== width && !box.hidden) { width = innerWidth; draw(); for (const a of $$('.two .art')) if (a.put) aim(a, cover(a.src.split(',').slice(1).map(Number), a.clientWidth / a.clientHeight)); } });
+  let width = innerWidth; addEventListener('resize', () => { if (innerWidth !== width && !box.hidden) { width = innerWidth; draw(); $$('.two h2').forEach(unsplit); for (const a of $$('.two .art')) if (a.put) aim(a, cover(a.src.split(',').slice(1).map(Number), a.clientWidth / a.clientHeight)); } });
   return { show(moved) { fromAddress(); draw(); if (moved) $('h1').focus({ preventScroll: true }); if (!told) { told = true; window.visit?.('/compare'); } } };
 }

@@ -38,7 +38,8 @@ h3{margin:0;font:600 18px/1.3 var(--text)}
 @keyframes draw{from{stroke-dashoffset:100}}
 .tile b{align-self:end;font-size:17px;line-height:1.25;overflow-wrap:anywhere}.tile small{align-self:start;font-size:15px;line-height:1.35;color:var(--dim)}
 
-:is(#want,#extra) a{color:#fff;text-decoration:none;font-size:15px;line-height:1.3}:is(#want,#extra) img,:is(#want,#extra) .no{display:block;width:100%;aspect-ratio:63/88;border-radius:4.6%/3.3%;margin-bottom:9px;background:#ffffff1a}:is(#want,#extra) b{display:block;font-weight:600}:is(#want,#extra) span{color:var(--dim)}
+:is(#want,#extra) a{color:#fff;text-decoration:none;font-size:15px;line-height:1.3}:is(#want,#extra) img,:is(#want,#extra) .no{display:block;width:100%;aspect-ratio:63/88;border-radius:4.6%/3.3%;margin-bottom:9px;background:#ffffff1a}:is(#want,#extra) b{display:block;font-weight:600}@media(max-width:389px){:is(#want,#extra) b{font-size:13.6px;letter-spacing:-.02em;hyphens:auto}}@media(max-width:339px){:is(#want,#extra) b{font-size:12.8px;letter-spacing:-.025em}}
+:is(#want,#extra) span{color:var(--dim)}
 #which{justify-self:start}
 #eras{display:grid;gap:9px}
 .era{display:grid;grid-template-columns:minmax(120px,190px) 1fr;align-items:center;gap:14px;font-size:16px}

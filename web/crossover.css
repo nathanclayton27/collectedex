@@ -10,6 +10,8 @@
   & .soft{min-height:44px;padding:0 16px;border-radius:99px;background:#ffffff26;font-weight:600;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;&:disabled{opacity:.4;cursor:default}& svg{width:20px;height:20px}}
   & .lack::before{content:'';position:absolute;z-index:1;inset:2.6%;border:2px dashed #fffffff0;border-radius:calc(var(--w)*.03);filter:drop-shadow(0 0 1px #000);pointer-events:none}
   & .nopic{position:absolute;inset:0;display:grid;place-content:center;gap:4px;padding:10%;text-align:center;font-size:14px;line-height:1.25;border-radius:inherit;background:#171b22;overflow:hidden;overflow-wrap:anywhere}}
+/* the star of a name, drawn (signs in app/base.js) */
+.over .sign{display:inline-block;width:.8em;height:.8em;vertical-align:-.04em}
 @media(hover:hover){.over .over-x:hover{rotate:90deg}.over .soft:not(:disabled):hover{background:#ffffff3d}}
 .over-back{position:absolute;inset:0;z-index:-1;background:var(--ink);&::after{content:'';position:absolute;inset:0}& canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}}
 @media(prefers-reduced-motion:reduce){.over,.over *,.over *::before,.over *::after{transition:none!important;animation:none!important}}

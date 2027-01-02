@@ -3,7 +3,7 @@
 // The X goes to the same cards as a binder: the front page with &binder in the address (index.html brings everybody else here).
 import { lazy } from './get.js';
 import { getJson, have, lost, SESSION, store as raw, wish } from './pages.js';
-import { $, $$, calm, clamp, copyText, count, esc, ownSwipe, picture, play, signs, store } from './app/base.js';
+import { $, $$, calm, clamp, copyText, count, esc, ownSwipe, picture, play, signs, store, unsplit } from './app/base.js';
 import { fewCards } from './app/data.js';
 import { forget, remember } from './copies.js';
 import { alongFan, between, cell, fan, fanned, FEW, fit, fromLink, grid, isNew, isOwn, linkOf, MOST, nameIn, RATIO, SIZE, story, viewOf, wall, whose, zones } from './visitplan.js';
@@ -83,7 +83,7 @@ const SAY = {
 const unsaved = () => have.kept() ? '' : 'This browser isn’t saving your cards. They’ll be gone when you close this page.';
 function tell(moves = true) {
   const [title, line] = look ? [signs(look.name), `${esc([look.set, look.no].filter(Boolean).join(' '))}, ${look.year}`] : SAY[now](), key = `${title}|${line}`; if (words.now === key) return; words.now = key;
-  $('h1', words).innerHTML = `<span>${title}</span>`; $('p', words).innerHTML = line; if (moves) [...words.children].forEach((x, i) => play(x, [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 520, delay: 160 + i * 90 }));
+  $('h1', words).innerHTML = `<span>${title}</span>`; unsplit($('h1', words)); $('p', words).innerHTML = line; if (moves) [...words.children].forEach((x, i) => play(x, [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 520, delay: 160 + i * 90 }));
 }
 const share = !!navigator.share && matchMedia('(pointer:coarse)').matches;
 function label() {
@@ -168,7 +168,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) wake
 
 function size() {
   const w = root.clientWidth, h = root.clientHeight; if (!w || w === W && h === H) return; W = w; H = h; v = viewOf(W, H); root.classList.toggle('wide', v.wide); root.classList.toggle('low', v.low); root.classList.toggle('typing', document.activeElement === who && H < 480 && !v.low);
-  root.classList.toggle('far', now === 'years' && farther()); root.classList.toggle('beside', beside()); lay(0); if (hero) landed = 0; wake();
+  root.classList.toggle('far', now === 'years' && farther()); root.classList.toggle('beside', beside()); unsplit($('h1', words)); lay(0); if (hero) landed = 0; wake();
 }
 function stop(title, line, text, f) { broken = f; $('h1', words).innerHTML = `<span>${esc(title)}</span>`; $('p', words).textContent = words.now = line; go.textContent = text; go.disabled = false; for (const el of slots) el.remove(); slots = []; segs.hidden = back.hidden = more.hidden = run.hidden = out.hidden = true; close.setAttribute('aria-label', 'All binders'); }
 

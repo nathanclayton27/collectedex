@@ -110,11 +110,14 @@ const plateName = b => { const text = titleOf(b), f = plateFit(text, b.logo && t
 const pinTop = b => { const on = pinned(b); return `<button type="button" class="pin-top" data-pin aria-pressed="${on}" aria-label="${on ? 'Unpin' : 'Pin to the front page'}">${pinIcon}<span class="sr">${on ? 'Pinned' : 'Pin'}</span></button>`; };
 const setFit = (el, f) => { el.style.fontSize = f.size.toFixed(1) + 'px'; el.style.fontStretch = f.axis.toFixed(1) + '%'; };
 
+// fit() is an estimate. Here the letters on the page are measured, in fractions of a pixel: one too many is enough for dots, or for a last letter without color. They get narrower until they're inside.
+const tooWide = h => { const line = document.createRange(); line.selectNodeContents(h); return () => line.getBoundingClientRect().width > h.getBoundingClientRect().width - .2; };
+function narrow(h, least) { const over = tooWide(h); for (let axis = parseFloat(h.style.fontStretch); over() && (axis -= 1.5) > least;) h.style.fontStretch = axis.toFixed(1) + '%'; return over; }
 function fitBar(view = $('.view.binder', app)) {
   const h = view && $('.bar h1', view); if (!h) return;
   h.classList.remove('long'); h.style.fontStretch = h.style.fontSize = h.style.width = ''; const size = parseFloat(getComputedStyle(h).fontSize), own = parseFloat(getComputedStyle(h).fontStretch), room = h.clientWidth;
-  if (h.scrollWidth > room) h.style.fontStretch = Math.min(own, fit(h.textContent, room * .97, size).axis).toFixed(1) + '%';
-  if (h.scrollWidth > room + 1 || (phone.matches || app.clientWidth > 859) && parseFloat(h.style.fontStretch) < 72) { h.style.fontStretch = ''; h.classList.add('long'); if (h.scrollHeight > h.clientHeight + 2) Object.assign(h.style, { fontSize: '14px', fontStretch: '78%' }); } // “Scarlet & Violet Base Set special illustration rares” on the smallest phones
+  if (tooWide(h)()) { h.style.fontStretch = Math.min(own, fit(h.textContent, room * .97, size).axis).toFixed(1) + '%'; narrow(h, 60); }
+  if (h.scrollWidth > room + 1 || (phone.matches || app.clientWidth > 859) && parseFloat(h.style.fontStretch) < 72) { h.style.fontStretch = ''; h.classList.add('long'); for (let axis = 78; h.scrollHeight > h.clientHeight + 2 && axis > 52; axis -= 5) Object.assign(h.style, { fontSize: '14px', fontStretch: `${axis}%` }); } // “Scarlet & Violet Base Set special illustration rares” on the smallest phones
   if (phone.matches) { const r = document.createRange(); r.selectNodeContents(h); h.style.setProperty('--name', Math.ceil(r.getBoundingClientRect().width) + 'px'); } // the colors run over the name, however short
   h.fitted = h.clientWidth;
 }
@@ -585,8 +588,9 @@ function fitPane() {
     const half = text.split(' ').reduce((a, x) => { a[a[0].length + x.length < text.length * .58 ? 0 : 1] += ' ' + x; return a; }, ['', '']).sort((p, q) => q.length - p.length)[0].trim();
     f = fit(half, w * .95, big * .66);
   }
-  setFit(n, f); n.style.whiteSpace = one ? 'nowrap' : '';
+  setFit(n, f); n.style.whiteSpace = one ? 'nowrap' : ''; fitLetters(n);
 }
+function fitLetters(n) { const over = narrow(n, 58); for (let size = parseFloat(n.style.fontSize); over() && (size -= 1) > 14;) n.style.fontSize = size.toFixed(1) + 'px'; }
 // The name at the top of the sheet: two lines beside the price, in smaller letters if it's too long for that.
 function fitHead() {
   const s = $('.more h3 span', dlg); if (!s) return;
@@ -596,7 +600,7 @@ function fitHead() {
 function fitShort(n) {
   const text = nameNow().replace(/[★◇]/g, 'M'), w = n.clientWidth; if (!w) return; let f = fit(text, w * .98, 44), one = f.axis >= 58 && f.size > 40;
   if (!one) { const words = text.split(' '); let best = null; for (let i = 1; i < words.length; i++) { const l = [words.slice(0, i).join(' '), words.slice(i).join(' ')], t = ems(l[0])[2] > ems(l[1])[2] ? l[0] : l[1], g = fit(t, w * .96, 26); if (!best || g.size > best.size || g.size === best.size && g.axis > best.axis) best = g; } f = best ?? fit(text, w * .98, 34); one = !best; }
-  setFit(n, one && f.axis > 112 ? { ...f, axis: 112 } : f); n.style.whiteSpace = one ? 'nowrap' : '';
+  setFit(n, one && f.axis > 112 ? { ...f, axis: 112 } : f); n.style.whiteSpace = one ? 'nowrap' : ''; fitLetters(n);
   // The card gets what text and buttons leave it. With very large text, or in a very low window, that's too little: then everything scrolls.
   const reach = $('.reach', dlg), pane = $('.pane', dlg); if (!reach) return; const tall = reach.offsetHeight; dlg.style.setProperty('--reach', tall + 'px'); dlg.classList.toggle('low', dlg.clientHeight - tall - pane.offsetHeight < 226);
 }
