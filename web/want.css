@@ -29,3 +29,5 @@ header{padding-bottom:10px}#lead{font-size:clamp(18px,1.7vw,21px);color:#ffffffe
   .tick i,.tick[aria-pressed=true] i{width:22px;height:22px;border:2px solid #000;background:none;box-shadow:none}.tick i::after{width:11px;height:6px;margin-top:-4px;border-color:#000}
 }
 @media(min-width:560px){header{padding-top:clamp(14px,2.4vh,26px)}} /* the way back is at the bottom there (places.css) */
+/* no blank tile */
+:is(.see) i.no:empty{display:grid;place-content:center;padding:4px;text-align:center}:is(.see) i.no:empty::after{content:'No picture';font:600 12px/1.2 var(--text);font-style:normal;color:color-mix(in srgb,currentColor 70%,transparent)}

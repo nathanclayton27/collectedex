@@ -32,14 +32,16 @@ function lines(t, size, weight, face, room) {
 }
 function parts(c, look, { page, at }) {
   const out = [], box = (x, y, w, h, o) => out.push({ x, y, w, h, r: 0, fill: '#fff', ...o }), text = (t, x, y, size, weight, face, room, o) => { if (t) out.push({ t: short(t, size, weight, face, room), x, y, size, weight, face, fill: '#000', ...o }); };
-  const no = c.no.split('/')[0], name = c.name, fit = (t, most, least, weight, room) => Math.max(least, Math.min(most, most * room / wide(t || ' ', most, weight, FACE)));
-  const foot = (x, y, room) => { text([c.set, no].filter(Boolean).join(' '), x, y + 3.85, 2.75, 700, TEXT, room); text(`Placeholder, page ${page + 1}, pocket ${at + 1}`, x, y + 6.65, 2.15, 400, TEXT, room); };
+  const no = c.no.split('/')[0], name = c.name, fit = (t, most, least, weight, room) => Math.max(least, Math.min(most, most * .997 * room / wide(t || ' ', most, weight, FACE)));
+  // A name in one line, or in the two that come out most alike when it would get small. y: where its one line stands.
+  const title = (x, y, most, least, room) => { const w = name.split(' '), s = fit(name, most, least, 650, room), two = s >= most * .74 || w.length < 2 ? [name] : w.slice(1).map((_, i) => [w.slice(0, i + 1).join(' '), w.slice(i + 1).join(' ')]).sort((a, b) => Math.max(...a.map(t => wide(t, 1, 650, FACE))) - Math.max(...b.map(t => wide(t, 1, 650, FACE))))[0], z = two[1] ? Math.min(...two.map(t => fit(t, most * .86, least * .5, 650, room))) : s; two.forEach((t, i) => text(t, x, y(z, two.length) + z * 1.16 * i, z, 650, FACE, room)); };
+  const foot = (x, y, room) => { const t = [c.set, no].filter(Boolean).join(' '); text(t, x, y + 3.85, Math.max(1.7, Math.min(2.75, 2.75 * room / wide(t, 2.75, 700, TEXT) * .995)), 700, TEXT, room); text(`Placeholder, page ${page + 1}, pocket ${at + 1}`, x, y + 6.65, 2.15, 400, TEXT, room); };
   // The version, white on black. bottom: its lower edge; right: its right edge instead of its left one.
   const tag = (x, bottom, right) => { if (!S.prints || !c.variant) return; const l2 = lines(c.variant, 2.9, 700, TEXT, 52), w = Math.max(...l2.map(t => wide(t, 2.9, 700, TEXT))) + 4, h = 5.3 + 3.6 * (l2.length - 1), l = right ? x - w : x; box(l, bottom - h, w, h, { r: 1, fill: '#000' }); l2.forEach((t, i) => text(t, l + 2, bottom - 1.75 - 3.6 * (l2.length - 1 - i), 2.9, 700, TEXT, 60, { fill: '#fff' })); };
   if (look === 'color' || look === 'gray') { box(0, 79.2, W, 8.8); box(0, 79.2, W, .25, { fill: '#000' }); foot(2.6, 79.6, 57.8); tag(2.6, 76.8); }
   if (look === 'faded') { out.push({ dash: true, x: 1.6, y: 1.6, w: W - 3.2, h: H - 3.2, r: 2.6 }); box(3.4, 75.7, W - 6.8, 8.9, { r: 1.4 }); foot(6, 76.1, 51); tag(3.4, 74); }
-  if (look === 'number') { const n = no || name, s = fit(n, 17, 5, 750, 56.2); text(n, 3.4, 54.4 + s * .74, s, 750, FACE, 57); if (no) text(name, 3.4, 73.4, fit(name, 4, 2.9, 650, 56.2), 650, FACE, 56.2); foot(3.4, 79.6, 56.2); tag(59.6, 49.3, true); }
-  if (look === 'text') { const s = fit(name, 6.2, 3.4, 650, 55), n = fit(no, 22, 6, 750, 55); text(name, 4, 5 + s * .82, s, 650, FACE, 55); text(no, 4, 27 + n * .74, n, 750, FACE, 56); box(4, 79.2, 55, .25, { fill: '#000' }); foot(4, 79.6, 55); tag(4, 75); }
+  if (look === 'number') { const n = no || name, s = fit(n, 17, 5, 750, 56.2); text(n, 3.4, 54.4 + s * .74, s, 750, FACE, 57); if (no) title(3.4, (z, n) => n > 1 ? 76.3 - z * 1.16 : 73.4, 4, 2.9, 56.2); foot(3.4, 79.6, 56.2); tag(59.6, 49.3, true); }
+  if (look === 'text') { const n = fit(no, 22, 6, 750, 55); title(4, z => 5 + z * .82, 6.2, 3.4, 55); text(no, 4, 27 + n * .74, n, 750, FACE, 56); box(4, 79.2, 55, .25, { fill: '#000' }); foot(4, 79.6, 55); tag(4, 75); }
   return out;
 }
 // The card's picture the way this look has it: gray, pale, or only its upper part.
@@ -63,7 +65,7 @@ function paint(x, c, look, spot, img, k, left = 0, top = 0) {
 // The same as an SVG over the picture, so the texts are sharp on any printer.
 const svg = list => `<svg viewBox="0 0 ${W} ${H}">${list.map(p => p.t ? `<text x="${p.x.toFixed(2)}" y="${p.y.toFixed(2)}" font-size="${p.size.toFixed(2)}" font-weight="${p.weight}" font-family="${p.face}" fill="${p.fill}">${esc(p.t)}</text>` : `<rect x="${p.x.toFixed(2)}" y="${p.y}" width="${p.w.toFixed(2)}" height="${p.h}" rx="${p.r}" ${p.dash ? 'fill="none" stroke="#000" stroke-width=".55" stroke-dasharray="1.7 1.2"' : `fill="${p.fill}"`}/>`).join('')}</svg>`;
 const urlOf = async (cv, type) => { const b = await new Promise(r => cv.toBlob(r, type, .9)); cv.width = cv.height = 0; return URL.createObjectURL(b); }; // phones count canvases until they're empty
-const fonts = () => Promise.race([Promise.all([`750 20px ${FACE}`, `650 20px ${FACE}`, `400 20px ${TEXT}`, `700 20px ${TEXT}`].map(f => document.fonts.load(f))).catch(() => {}), limit(1500)]);
+const fonts = (most = 1500) => Promise.race([Promise.all([`750 20px ${FACE}`, `650 20px ${FACE}`, `400 20px ${TEXT}`, `700 20px ${TEXT}`].map(f => document.fonts.load(f))).catch(() => {}), limit(most)]);
 
 // ── in the binder ── A paper card's key says how it's drawn; its picture is made once and kept for a while.
 const made = new Map(), later = f => setTimeout(f, 5000); // pictures on their way out of the page may still need their address
@@ -155,7 +157,7 @@ const at = (x, y) => `left:${x.toFixed(2)}mm;top:${y.toFixed(2)}mm`;
 async function go() {
   const button = $('.go-print', panel); if (button.dataset.busy) return; clear(); const mine = ++run, r = plan(), list = r.sheets.slice(from, from + MOST), look = set.look, last = from + MOST >= r.sheets.length, cells = list.flatMap(s => s.cells).filter(q => !q.blank), own = urls, pics = new Map();
   button.dataset.busy = '1'; let n = 0; const tellHow = () => { button.textContent = `Getting pictures: ${n} of ${cells.length}`; }; if (look !== 'text') { tellHow(); $('[role=status]', panel).textContent = 'Getting the pictures.'; } const anyway = lost > 0; let away = 0;
-  await fonts();
+  await fonts(8000);
   if (look !== 'text') await each(cells, 6, async q => {
     if (mine !== run) return; const c = q.card, img = c.img && ((c.big && await find(c.big)) ?? await picture(c.img));
     if (img && mine === run) { const u = await urlOf(photo(img, look, clamp(img.naturalWidth, 240, 744)), 'image/jpeg'); if (mine !== run) { URL.revokeObjectURL(u); return; } own.push(u); pics.set(c, u); } else if (c.img && !img) away++; n++; if (mine === run) tellHow(); });

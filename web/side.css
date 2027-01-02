@@ -22,9 +22,9 @@
 #charts{display:grid;gap:52px;padding-top:12px}#charts>section{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:22px}#charts h2{font:650 clamp(21px,2.4vw,28px)/1.05 var(--face);font-stretch:112%}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim)}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:7px;vertical-align:-1px}
 .s1{background:var(--s1)}.s2{background:var(--s2)}.s3{background:var(--s3)}.s4{background:var(--s4)}.s5{background:var(--s5)}
-.chart{position:relative;--lab:clamp(186px,19vw,250px);--val:78px;font-size:15px}.chart.full{--val:8px}.plotbox{position:relative}
+.chart{position:relative;--lab:clamp(206px,30vw,250px);--val:78px;font-size:15px}.chart.full{--val:8px}.plotbox{position:relative}
 .chart .more{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 0 var(--lab)}.chart .more:empty{display:none}.chart .more button{min-height:44px;padding:0 17px;border-radius:22px;background:#ffffff26;font-weight:600;font-size:15px}.chart .more button:hover{background:#ffffff42}
-.chart .bar{color:inherit;text-decoration:none;display:grid;grid-template-columns:var(--lab) minmax(0,1fr);align-items:center;height:30px;border-radius:6px}.chart .bar:hover{background:#ffffff14}.bar .lab{color:var(--dim);text-align:end;padding-inline-end:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart .bar{color:inherit;text-decoration:none;display:grid;grid-template-columns:var(--lab) minmax(0,1fr);align-items:center;height:30px;border-radius:6px}.chart .bar:hover{background:#ffffff14}.bar .lab{color:var(--dim);text-align:end;padding-inline-end:10px;line-height:15px;text-wrap:balance}
 .plot{position:relative;height:18px;margin-inline-end:var(--val)}.segs{display:flex;gap:2px;height:100%}.segs i:last-child{border-radius:0 4px 4px 0}.plot .val{position:absolute;top:50%;translate:7px -50%;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chart .grid{position:absolute;inset:0 var(--val) 0 var(--lab);pointer-events:none}.chart .grid i{position:absolute;top:0;bottom:0;width:1px;background:#ffffff1c}.chart .rows{position:relative}
 .axis{position:relative;height:26px;margin:0 var(--val) 0 var(--lab);color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}.axis span{position:absolute;top:5px;translate:-50% 0}.axis span:first-child{translate:0 0}
@@ -34,7 +34,7 @@
   &>.wrap{grid-template-columns:minmax(0,1fr);gap:12px}.pick{grid-column:1}&>.wrap>h1{font-size:clamp(24px,8vw,32px)}
   /* more than two of them move sideways in their own row */
   .two{grid-template-columns:repeat(var(--n),minmax(148px,1fr));overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}.two::-webkit-scrollbar{display:none}.two dl{padding-inline:12px}.two h2{margin-inline:12px;font-size:18px}
-  .chart{--lab:0px;--val:68px}.chart .bar{grid-template-columns:minmax(0,1fr);height:48px;align-content:center}.bar .lab{text-align:start;padding:0 0 3px}.axis{font-size:13px}.chart.full{--val:4px}.chart .more{padding-left:0}#charts{gap:42px}
+  .chart{--lab:0px;--val:68px}.chart .bar{grid-template-columns:minmax(0,1fr);height:48px;align-content:center}.bar .lab{text-align:start;padding:0 0 3px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.axis{font-size:13px}.chart.full{--val:4px}.chart .more{padding-left:0}#charts{gap:42px}
 }
 /* Windows contrast themes take away backgrounds: bars, their legend and what's chosen get lines and the theme's colors. */
 @media(forced-colors:active){[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}.segs i,.key i,.two dd>i{forced-color-adjust:none;border:1px solid CanvasText}.chart .more button,#found{border:1px solid ButtonText}.two .off::before,.two .off::after{background:ButtonText}}

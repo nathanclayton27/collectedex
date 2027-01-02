@@ -15,7 +15,7 @@ const say = (text, ms = Math.max(3200, text.length * 65)) => { const p = $('#say
 
 // A picture as the site shows it: with the stamp of this version, if it has one.
 function pictures(box) { for (const i of $$('img[data-v]', box)) { const src = i.dataset.v; delete i.dataset.v; picture(src).then(p => { if (p && i.isConnected) i.src = p.src; }); } }
-const img = (c, lazy = '') => c?.img ? `<img crossorigin="anonymous" ${lazy} src="${esc(c.img.split('#')[0])}"${c.img.includes('#') ? ` data-v="${esc(c.img)}"` : ''} alt="" draggable="false">` : `<b>${esc(nameOf(c))}</b>`;
+const img = (c, lazy = '') => c?.img ? `<img crossorigin="anonymous" ${lazy} src="${esc(c.img.split('#')[0])}"${c.img.includes('#') ? ` data-v="${esc(c.img)}"` : ''} alt="" draggable="false">` : `<b><i class="nm" style="--n:${Math.max(...nameOf(c).split(/[\s-]+/).map(w => w.length))}">${esc(nameOf(c))}</i></b>`;
 
 // ── what changes the binder ──
 // Every change goes through here: it's kept, it can be undone, and the page follows.

@@ -68,7 +68,7 @@ export function badgePicture(keys) {
   return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * 3}" height="96" viewBox="0 0 ${w} 32"><defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9ed0"/><stop offset=".34" stop-color="#ffe48f"/><stop offset=".58" stop-color="#a6f5d4"/><stop offset=".8" stop-color="#94c8ff"/><stop offset="1" stop-color="#cdb0ff"/></linearGradient></defs>${keys.map(one).join('')}</svg>`);
 }
 // The version in words, with its symbols: for the list and the opened card.
-export const spelled = variant => variant ? `<span class="ver">${symbolsOf(variant).map(k => `<i class="s-${k}">${drawing(k)}</i>`).join('')}${esc(variant)}</span>` : '';
+export const spelled = variant => variant ? `<span class="ver">${symbolsOf(variant).map(k => `<i class="s-${k}">${drawing(k)}</i>`).join('')}${esc(variant).replaceAll(' · ', '\u00a0· ')}</span>` : '';
 // How to recognize a version on the card itself.
 const MEANS = {
   first: 'From the first print run. It has a small “Edition 1” stamp, on most old cards left below the picture.',

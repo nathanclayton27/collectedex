@@ -17,7 +17,7 @@ html[data-room=numbers] .places[data-at=mine]:not(.up){--at:2;& [data-place=mine
 .darken{position:fixed;inset:0;z-index:28;background:#05060a;opacity:0;pointer-events:none;transition:opacity .22s}.darken.on{opacity:.6}.darken.on.shuts{pointer-events:auto}.darken.far{background:#07090ee8;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}.darken.on.far{opacity:1}html.bare .darken.on{opacity:0}
 @media(hover:hover){.places>:not([aria-current]):hover{background:#ffffff1f}}
 /* the strip for the 3D pages (glass.js, 46px) stands under the page for those who need it, and pushes it up: the bar and what it opens go with it */
-#fx~.places{margin-bottom:46px}@media(min-width:560px){#fx~:is(#seek,#quick):not(.keys){margin-bottom:46px}#fx~#quick:not(.keys){max-height:min(600px,100vh - 170px);max-height:min(600px,100dvh - 170px)}}@media(min-width:560px) and (max-height:520px){#fx~dialog#seek .search{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}}
+#fx~.places{margin-bottom:46px}@media(min-width:560px){#fx~:is(#seek,#quick):not(.keys){margin-bottom:46px}#fx~:is(#seek,#quick):not(.keys){--strip:46px}#fx~#quick:not(.keys){max-height:min(600px,100vh - 170px);max-height:min(600px,100dvh - 170px)}}@media(min-width:560px) and (max-height:520px){#fx~dialog#seek .search{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}}
 @media(scripting:none){.places{display:none}}@media(max-width:559px){.goback,.places.corner{display:none}}
 
 @media(min-width:560px){
@@ -36,6 +36,7 @@ html[data-room=numbers] .places[data-at=mine]:not(.up){--at:2;& [data-place=mine
   .goback{position:fixed;z-index:30;left:calc(3.4vw - 10px);top:9px;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:#fff;view-transition-name:goback;transition:background .2s;& svg{width:28px;height:28px;stroke-width:1.5;transition:transform .3s cubic-bezier(.2,.9,.3,1.3)}& b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}&.over{background:#171b26d9;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px #ffffff2e,0 10px 30px -8px #000c}&:focus-visible{outline:2px solid #fff;outline-offset:-2px}@media(hover:hover){&:hover svg{transform:translateX(-5px)}}
     @media(max-width:1099px){top:6px}@media(max-width:859px){left:4px}}
   html:is([data-room=home],.guest) .goback{display:none}
+  @media(max-height:719px){html:has(dialog#seek[open]) .goback{visibility:hidden}}
   body:has(>.goback){& a.back{visibility:hidden}& a.back[href='./']>b{visibility:visible}& .wrap>a.back[href='./']>b{margin-left:calc(-1*clamp(0px,(100vw - 1560px)/2,42px))}}
   /* the front page's first screen: what one can go on to stands beside the bar */
   #app[data-look=art] .home{
@@ -53,13 +54,13 @@ html[data-room=numbers] .places[data-at=mine]:not(.up){--at:2;& [data-place=mine
 }
 @media(min-width:560px) and (max-width:699px){#app[data-look=art] .home .more{gap:0;& .brief{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}& svg{margin:10px}}}
 /* low windows: the names of the binders stand between the two figures, in one line (pinned ones are moved there) */
-@media(min-width:560px) and (max-height:700px){#app[data-look=art] .home{& .index{left:calc(3.4cqw + 176px);right:calc(3.4cqw + 264px);bottom:calc(var(--places) + 1px);height:44px;border:0;gap:22px}& .figs{bottom:calc(var(--places) + 8px)}& .huge{--foot:calc(var(--places) + 58px)}}}
+@media(min-width:560px) and (max-height:700px){#app[data-look=art] .home{& .figs :is(.yours,.sort){display:none}& .index{left:calc(3.4cqw + 190px);right:calc(3.4cqw + 264px);bottom:calc(var(--places) + 1px);height:44px;border:0;gap:22px}& .figs{bottom:calc(var(--places) + 8px)}& .huge{--foot:calc(var(--places) + 58px)}}}
 @media(min-width:560px) and (max-width:899px) and (max-height:700px){#app[data-look=art] .home{& .index{inset-inline:3.4cqw}& .figs{display:none}}}
 @media(min-width:560px) and (max-height:520px){#app[data-look=art] .home{& .first .tourist{display:none}& .figs{display:flex;bottom:calc(var(--places) + 2px)}& .huge{--foot:calc(var(--places) + 34px)}}}
 @media(min-width:560px) and (min-height:521px) and (max-height:700px),(min-width:560px) and (max-width:699px) and (max-height:700px){#app[data-look=art] .home .figs>:nth-child(2){visibility:hidden}}
 @media(min-width:560px) and (max-width:679px){#app[data-look=art] .home .first .tourist{font-size:0;& b{font-size:15px}}}
 /* the search isn't at the top anymore, so the name can stand there at every width, beside the cards and not on them */
-@media(min-width:560px) and (max-width:859px){#app[data-look=art] .home .top .sign-on{top:20px;left:0;right:0;justify-content:flex-start;gap:0 18px;&:has(.again){top:14px}}}
+@media(min-width:560px) and (max-width:859px){#app[data-look=art] .home .top .sign-on{top:20px;left:0;right:0;justify-content:flex-start;gap:0 18px;&:has(.again){top:14px}& .again{height:auto;min-height:36px;line-height:19px;text-align:left;text-wrap:balance;white-space:normal;text-underline-offset:3px}}}
 @media(min-width:560px) and (max-height:520px){#app[data-look=art] .home .top .sign-on{display:flex;& :is(.again,.what){display:none}}}
 /* The way in at the top right of the front page (app/look.js): "Sign in", or the circle of whoever is. --in: the room it takes. What stood there moves over. */
 #app[data-look=art] .home:has(.me-in){--in:128px;& .top :is(.me-in,.me-o){position:absolute;right:0;top:26px;pointer-events:auto}& .top .me-o{top:25px}html:not([data-me]) & .top .me-o{display:none}& .daily{right:calc(3.4cqw + var(--in))}
@@ -94,7 +95,7 @@ html[data-me] #app[data-look=art] .home:has(.me-in){--in:62px;@media(max-width:5
 /* lower still (a window at 200 %, a phone on its side), everything stands beside the page (app.css): the bar is at the bottom of what's on the left, and makes room while cards are marked */
 @media(min-width:560px) and (max-width:1099px) and (max-height:600px){:is(#app[data-view=binder]:not([data-mode=list])~.places,.places.corner){width:198px}}
 @media(min-width:560px) and (max-width:1099px) and (max-height:600px){#app[data-view=binder]:not([data-mode=list])~.places{bottom:8px}#app[data-view=binder]:has(.marker)~.places{opacity:0;visibility:hidden}}
-@media(min-width:560px) and (max-width:1099px) and (max-height:520px){#app[data-view=binder]:not([data-mode=list])~dialog#seek{bottom:70px;& .search{max-height:calc(100dvh - 82px)}}}
+@media(min-width:560px) and (max-width:1099px) and (max-height:520px){#app[data-view=binder]:not([data-mode=list])~dialog#seek{bottom:70px;& .search{max-height:calc(100dvh - 82px - var(--strip,0px))}}}
 @media(min-width:560px) and (max-width:1099px) and (max-height:600px){
   #app[data-look=art][data-view=binder][data-mode=list] :is(.binder,.binder:has(.filters)):not(.marking) .list{min-height:0;max-height:calc(100cqh - var(--top) - 6px - var(--places))}
   #app[data-look=art][data-view=binder][data-mode=list] .binder.binder.marking{& .foot{padding-bottom:8px}& .list{min-height:0;max-height:calc(100cqh - var(--top) - 68px)}}}
@@ -152,8 +153,8 @@ dialog#seek .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));ga
   dialog#seek .doors{grid-template-columns:repeat(6,minmax(0,1fr));& button{height:84px}& span:not(.noimg){left:8px;font-size:13.5px}}
   dialog#seek .doors button:hover img{scale:1.06}dialog#seek .doors img{transition:scale .3s}dialog#seek .chips button:hover{background:#ffffff30}
   /* in a binder the bar is in the corner, so what it opens stands there too */
-  :is(#app[data-view=binder]:not([data-mode=list]),.corner)~dialog#seek{left:max(14px,3.4vw - 6px);bottom:112px;& .search{max-height:min(600px,100dvh - 124px)}}
-  @media(min-width:1100px){:is(#app[data-view=binder]:not([data-mode=list]),.corner)~dialog#seek{bottom:70px;& .search{max-height:calc(100dvh - 82px)}}}
+  :is(#app[data-view=binder]:not([data-mode=list]),.corner)~dialog#seek{left:max(14px,3.4vw - 6px);bottom:112px;& .search{max-height:min(600px,100dvh - 124px - var(--strip,0px))}}
+  @media(min-width:1100px){:is(#app[data-view=binder]:not([data-mode=list]),.corner)~dialog#seek{bottom:70px;& .search{max-height:calc(100dvh - 82px - var(--strip,0px))}}}
   /* a keyboard on the screen takes the place of the bar */
   dialog#seek.keys{bottom:calc(var(--k,0px) + 10px)!important;& .search{max-height:calc(var(--h) - 20px)}}
 }
@@ -175,7 +176,7 @@ html:has(dialog#seek[open]){overflow:hidden}
   & .top{inset-inline:18px;height:56px;gap:12px}
   & .top .my,& .index{display:none}
   & .top .sign-on{position:static;flex:1;height:56px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:14px;overflow:visible;& h1{flex:none;font-size:16px;line-height:24px;overflow:visible}& .crest{width:22px;height:22px;margin-right:9px;vertical-align:-.36em}
-    & .again{flex:0 1 auto;max-width:none;height:44px;font-size:15px}
+    & .again{flex:0 1 auto;max-width:none;height:auto;min-height:44px;max-height:56px;font-size:15px;line-height:18px;text-align:left;text-wrap:balance;text-underline-offset:3px;white-space:normal;overflow-wrap:anywhere}
     & .what{position:absolute;left:0;top:54px;font-size:15px;line-height:20px;@media(max-height:619px){display:none}}}
   & .fan{--fan-y:33.5%}@media(max-height:700px){& .fan{--fan-y:32%}}
   & .more{bottom:calc(var(--places) - 8px);font-size:15px;gap:7px;& svg{width:18px;height:18px}}
