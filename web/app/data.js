@@ -44,7 +44,7 @@ export const familyOf = members => familyName(members, values);
 // ── the index ──
 export async function loadIndex() {
   const [home, { pokemon }, shelves] = await Promise.all(['data/home.json', 'data/pokemon.json', 'data/shelves.json'].map(u => getJson(u)));
-  Object.assign(index, { ready: true, home, pokemon, ...shelves, stale: Date.now() - Date.parse(home.asOf) > 4 * 24 * 3_600_000, day: new Date(home.asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) });
+  Object.assign(index, { ready: true, home, pokemon, ...shelves, stale: Date.now() - Date.parse(home.asOf) > 4 * 24 * 3_600_000, day: new Date(home.asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) /* the day of the prices, as on every other page */ });
   values = new Map(pokemon.map(p => [p.slug, p.total]));
   tagNames = new Map(shelves.kinds.map(k => [k.slug, k.name]));
   searchIn = { pokemon, ...shelves }; // the search itself is made when it's first used
