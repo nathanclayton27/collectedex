@@ -638,7 +638,8 @@ async function closeCard(popped) {
 dlg.addEventListener('close', () => listen(false));
 dlg.addEventListener('close', () => { if (!S.card || dlg.open) return; S.card = null; more = false; dlg.classList.remove('pulled'); S.busy = false; for (const p of $$('.away')) p.classList.remove('away'); goBack(ours); refresh(); look.settled?.(); if (due) setTimeout(moment, 160); });
 function stepCard(dir) {
-  const list = cardsNow(), from = placeOf(list, byId.get(S.card));
+  const c = byId.get(S.card); if (!c || !dlg.open) return; // closed while the finger was still on it
+  const list = cardsNow(), from = placeOf(list, c);
   return turnTo(list[(Math.max(from, dir < 0 ? 0 : -1) + dir + list.length) % list.length], dir);
 }
 // The binder behind follows, so the card goes back to the right page.
