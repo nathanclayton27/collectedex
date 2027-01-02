@@ -107,6 +107,7 @@ test('a scale has round numbers around the line, and starts at zero once it’s 
   }
   assert.equal(scaleOf(3, 98).min, 0); assert.equal(scaleOf(24100, 35200).min, 20000);
   assert.deepEqual(datesFor(['2026-06-25', '2026-12-27'], d => weekOf(d) * 20, 58).map(x => x[1]), ['Aug', 'Sep', 'Oct', 'Nov', 'Dec']); assert.deepEqual(datesFor(['2025-10-02', '2026-12-27'], d => weekOf(d) * 8, 58).map(x => x[1]), ['Nov', '2026', 'Mar', 'May', 'Jul', 'Sep', 'Nov']);
+  assert.deepEqual(datesFor(['2026-06-25', '2026-12-27'], d => weekOf(d) * 20, 58, 106).map(x => x[1]), ['Aug', 'Sep', 'Oct', 'Nov'], 'a longer last date needs more room');
   assert.deepEqual(datesFor(['2026-11-26', '2026-12-03', '2026-12-10', '2026-12-17', '2026-12-24', '2026-12-27'], d => Date.parse(d) / 864e5 * 12, 58).map(x => x[1]), ['Nov 26', 'Dec 3', 'Dec 10', 'Dec 17'], 'a month: the days that have a price');
 });
 

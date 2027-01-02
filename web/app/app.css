@@ -483,7 +483,8 @@ button.sw{flex:none;white-space:nowrap;font-size:15px;& i{order:-1}}
   .browse{position:relative;z-index:1;min-height:100cqh;padding:26px 3.4cqw 90px}
   .tabs{display:flex;gap:clamp(18px,2.6cqw,44px);padding-right:6px;overflow-x:auto;scrollbar-width:none;
     & button{flex:none;height:64px;font:650 clamp(22px,2.4cqw,36px)/1 var(--face);font-stretch:108%;color:rgb(255 255 255/.58);transition:color .25s;&:hover{color:#fff}&[aria-selected=true]{color:#fff;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:11px}}}
-  .narrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:12px 20px;margin:16px 0 20px}
+  /* from the right: in one row the buttons are at its end, in two they come first */
+  .narrow{display:flex;flex-flow:row-reverse wrap;align-items:center;justify-content:flex-end;gap:12px 20px;margin:16px 0 20px}.choose{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;min-width:0;max-width:100%}
   .chips{display:flex;gap:4px 8px;overflow-x:auto;scrollbar-width:none;margin-left:-14px;
     & button{flex:none;min-height:48px;padding:4px 14px;border-radius:24px;font-weight:600;line-height:1.15;color:rgb(255 255 255/.86);& small{display:block;font-size:13px;font-weight:400;color:inherit;opacity:.85}&:hover{background:rgb(255 255 255/.12)}&[aria-pressed=true]{background:#fff;color:#0a0c11}}}
   .pick select{appearance:none;height:44px;max-width:100%;padding:0 38px 0 16px;border:1px solid rgb(255 255 255/.5);border-radius:22px;color:#fff;font:500 16px/1.4 var(--text);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500L6 6l4.500-4.500'/%3E%3C/svg%3E") right 15px center/12px no-repeat rgb(var(--night)/.45);cursor:pointer;& option,& optgroup{background:#14171d;color:#fff}}
@@ -563,7 +564,7 @@ button.sw{flex:none;white-space:nowrap;font-size:15px;& i{order:-1}}
   .marking{--more:66px} .marker{gap:7px;& p{flex:0 0 100%;margin:0;text-align:center;font-size:15px}& :is(button,a){padding:0 12px;height:38px}}
   @container app (max-width:479px){.marker:has(a){& p{flex:1 1 calc(100% - 90px);order:-2;text-align:left}& .done{order:-1}}} &[data-mode=list] .marking .list{max-height:calc(100cqh - 280px)}
   .legend{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;max-width:100%;scrollbar-width:none;white-space:nowrap}
-  .grid-tiles{gap:20px 14px} .narrow{gap:10px;& .chips{flex:0 0 calc(100% + 14px);padding-left:14px;scroll-padding-left:14px}& .pick{flex:0 1 auto}} .filters{flex-wrap:nowrap;justify-content:flex-start;padding-inline:14px;overflow-x:auto;scrollbar-width:none;& > *{flex:none} & select{max-width:60cqw}}
+  .grid-tiles{gap:20px 14px} .narrow,.choose{gap:10px}.narrow{& .chips{flex:0 0 calc(100% + 14px);padding-left:14px;scroll-padding-left:14px}& .pick{flex:0 1 auto}} .filters{flex-wrap:nowrap;justify-content:flex-start;padding-inline:14px;overflow-x:auto;scrollbar-width:none;& > *{flex:none} & select{max-width:60cqw}}
   .book{--chrome:236px} .binder:has(.filters) .book{--chrome:290px}
 }}
 
@@ -701,7 +702,7 @@ body:has(.marker) #say{bottom:84px}
 @container app (min-width:560px){#app[data-look=art] .figs{display:grid;grid-template-columns:1fr auto 1fr;& > :nth-child(2){justify-self:center}& > :last-child{justify-self:end;text-align:right}}}
 /* F19 phones: order and Surprise me in one row */
 /* On phones the buttons are a row of icons, all of one size, the gold one first. */
-@container app (max-width:559px){#app[data-look=art] .narrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 8px;& :is(.chips,.lanes,.pick:only-of-type){grid-column:1/-1}& .pick select{width:100%}& .lanes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}& .ends{display:contents}
+@container app (max-width:559px){#app[data-look=art] .narrow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;& .choose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 8px}& :is(.chips,.pick:only-of-type){grid-column:1/-1}& .pick select{width:100%}& .lanes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}& .ends{display:contents}
   & .versus{height:74px;flex-direction:column;justify-content:center;gap:5px;padding:0 2px;border-radius:16px;font-size:14px;line-height:1.1;text-align:center;letter-spacing:-.01em;& svg{display:block;width:23px;height:23px;margin:0}}& .dear{order:-1}& .full{display:none}& .brief{display:block}}}
 /* F20 the arrow beside its word */
 .list th button{white-space:nowrap}.list th.tk button{padding-inline:0;justify-content:center;width:100%}.list .tk{width:66px}@container app (max-width:700px){.list .tk{width:56px}}

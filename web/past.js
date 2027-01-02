@@ -76,11 +76,11 @@ export function changed({ first, last, change, share }, today, from = WHOLE) {
   return change === 0 ? `The same as on ${dated(first.day, today)}` : `${change > 0 ? 'Up' : 'Down'} ${money(Math.abs(change), Math.min(first.v, last.v) >= from)} (${part < .1 ? 'under 0.1' : part < 10 ? +part.toFixed(1) : Math.round(part).toLocaleString('en-US')}%) ${since}`;
 }
 // Dates under the line, not closer together than there's room for: its own days if they're few, else months. all: the line's days. x: day → pixels
-export function datesFor(all, x, room = 58) {
+export function datesFor(all, x, room = 58, end = room) { // end: as much is left free before the last day, which has its own words
   const first = all[0], last = all.at(-1), days = between(first, last), out = [], few = days <= 50;
   if (few) out.push(...all.map(d => [d, say(d, { month: 'short', day: 'numeric' })]));
   else { const months = [1, 2, 3, 6, 12].find(m => (x(last) - x(first)) / (days / 30.4) * m >= room) ?? 12; for (let [y, m] = first.split('-').map(Number); ;) { m++; if (m > 12) { m = 1; y++; } const d = `${y}-${String(m).padStart(2, '0')}-01`; if (d > last) break; if ((m - 1) % months === 0) out.push([d, m === 1 ? String(y) : say(d, { month: 'short' })]); } }
-  const kept = []; for (const o of out) if (x(o[0]) <= x(last) - room && (few || x(o[0]) >= x(first) + 14) && (!kept.length || x(o[0]) - x(kept.at(-1)[0]) >= room)) kept.push(o);
+  const kept = []; for (const o of out) if (x(o[0]) <= x(last) - end && (few || x(o[0]) >= x(first) + 14) && (!kept.length || x(o[0]) - x(kept.at(-1)[0]) >= room)) kept.push(o);
   return kept;
 }
 
@@ -111,7 +111,7 @@ function chart(box, { title, what, today, length, from = WHOLE, get }) {
     on = i; for (const x of [hair, spot, tip]) x.hidden = i < 0; const n = i < 0 ? real.length - 1 : i; if (n < 0) return;
     plot.setAttribute('aria-valuenow', n); plot.setAttribute('aria-valuetext', words(n)); if (i < 0) return;
     const [x, y] = spots[i]; tip.replaceChildren(make('b', '', cash(real[i].v)), make('span', '', real[i].day === today ? 'Today' : dated(real[i].day, today)));
-    hair.style.transform = `translateX(${x}px)`; spot.style.transform = `translate(${x}px,${y}px)`; const w = tip.offsetWidth; tip.style.transform = `translate(${Math.max(0, Math.min(width - w, x - w / 2))}px,${y > 84 ? 0 : y + 22}px)`;
+    hair.style.transform = `translateX(${x}px)`; spot.style.transform = `translate(${x}px,${y}px)`; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.transform = `translate(${Math.max(0, Math.min(width - w, x - w / 2))}px,${y > h + 7 ? 0 : Math.min(y + 22, plot.clientHeight - 26 - h)}px)`; /* above the point where there's room, or else under it, but never over the months */
   }
   const near = e => { const x = e.clientX - plot.getBoundingClientRect().left; let best = 0; spots.forEach((s, i) => { if (Math.abs(s[0] - x) < Math.abs(spots[best][0] - x)) best = i; }); return best; };
   let later; const hide = () => { clearTimeout(later); if (plot.matches(':focus-visible')) return; point(-1); };
@@ -131,8 +131,9 @@ function chart(box, { title, what, today, length, from = WHOLE, get }) {
     const t0 = at(first.day), t1 = at(last.day), X = day => left + (at(day) - t0) / (t1 - t0 || 1) * (width - left - right), Y = v => top + (scale.max - v) / (scale.max - scale.min) * (foot - top), px = n => n.toFixed(1);
     for (const s of [back, front]) { s.setAttribute('viewBox', `0 0 ${width} ${H + 26}`); s.replaceChildren(); }
     scale.ticks.forEach((v, i) => back.append(draw('path', { d: `M${px(left)} ${px(Y(v))}H${width}` }), draw('text', { x: px(left - 10), y: px(Y(v) + 4.5), 'text-anchor': 'end' }, labels[i])));
-    for (const [d, word] of datesFor(real.map(p => p.day), X)) back.append(draw('text', { x: px(X(d)), y: H + 21, 'text-anchor': 'middle' }, word));
-    back.append(draw('text', { x: width, y: H + 21, 'text-anchor': 'end' }, last.day === today ? 'Today' : dated(last.day, today)));
+    const close = last.day === today ? 'Today' : dated(last.day, today);
+    for (const [d, word] of datesFor(real.map(p => p.day), X, 58, Math.max(58, close.length * 7.2 + 20))) back.append(draw('text', { x: px(X(d)), y: H + 21, 'text-anchor': 'middle' }, word));
+    back.append(draw('text', { x: width, y: H + 21, 'text-anchor': 'end' }, close));
 
     // A week without a price leaves a gap in the line.
     const runs = [[]]; for (const p of points) if (p.v === null) runs.push([]); else runs.at(-1).push([X(p.day), Y(p.v)]);
