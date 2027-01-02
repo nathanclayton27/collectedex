@@ -53,7 +53,7 @@ function draw() {
   pictures(book); $('[data-go="-1"]').disabled = !spread; $('[data-go="1"]').disabled = spread >= Math.ceil(n / sides()) - 1;
   const cards = filled(), worth = cards.reduce((a, id) => a + (byId.get(id)?.price ?? 0), 0); $('#sum').textContent = cards.length ? `${count(cards.length)} ${cards.length === 1 ? 'card' : 'cards'}, ${total(worth)}` : 'No cards yet';
   $('#undo').disabled = !undo.length; $('#share').disabled = !cards.length; const v = $('#view'); if (cards.length) { v.href = `./?made=${b.id}`; v.removeAttribute('aria-disabled'); } else { v.removeAttribute('href'); v.setAttribute('aria-disabled', 'true'); } $('#drop').hidden = fresh; if (fresh) $('#sure').hidden = true;
-  if (document.activeElement !== $('#name')) $('#name').value = b.name || nameless; $('#size').value = [...$('#size').options].some(o => o.value === b.size) ? b.size : other(b.size); document.title = `${b.name || nameless} · ${$('meta[name=site]')?.content ?? 'CollecteDex'}`;
+  if (document.activeElement !== $('#name')) $('#name').value = b.name || nameless; fitName(); $('#size').value = [...$('#size').options].some(o => o.value === b.size) ? b.size : other(b.size); document.title = `${b.name || nameless} · ${$('meta[name=site]')?.content ?? 'CollecteDex'}`;
   $('#more').hidden = !!$('.newpage', book); mark(); if (focus !== undefined) $(`[data-at="${focus}"]`, book)?.focus({ preventScroll: true }); used();
 }
 // A size from another page of the site, such as 4×4.
@@ -122,6 +122,13 @@ addEventListener('keydown', e => {
 });
 function back() { const u = undo.pop(); if (!u) return; b = { ...b, ...u }; save(); at = nextEmpty(); $('#name').value = b.name || nameless; draw(); }
 $('#undo').addEventListener('click', back); for (const a of $$('[data-go]')) a.addEventListener('click', () => go(+a.dataset.go)); $('#more').addEventListener('click', more);
+// 16 px at least: below that an iPhone zooms in when the field is tapped.
+function fitName() {
+  const n = $('#name'); n.style.fontStretch = n.style.fontSize = ''; if (document.activeElement === n) return;
+  for (const [stretch, size] of [[92], [74], [58], [54, 19], [50, 17], [50, 16]]) { if (n.scrollWidth <= n.clientWidth) return; n.style.fontStretch = `${stretch}%`; if (size) n.style.fontSize = `${size}px`; }
+}
+for (const e of ['focus', 'blur']) $('#name').addEventListener(e, fitName);
+addEventListener('resize', fitName); document.fonts?.ready.then(fitName);
 $('#name').addEventListener('change', e => { const name = e.target.value.replace(/\s+/g, ' ').trim(); if (name && name !== (b.name || nameless)) change({ name }); e.target.value = b.name || nameless; }); $('#name').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $('#name').addEventListener('focus', e => { if (!b.name) e.target.select(); });
 $('#size').addEventListener('change', e => { const size = e.target.value, first = b.slots.slice(open()[0] * per()).find(Boolean); at = null; change({ size, slots: resize(b.slots, b.size, size) }, staysApart(b.slots, b.size, size) ? '' : `Pages were put together so all ${count(filled().length)} cards fit.`); if (first) show(b.slots.indexOf(first)); at = nextEmpty(); draw(); });
 $('#drop').addEventListener('click', () => { $('#sure').hidden = false; $('#drop').hidden = true; $('#no').focus(); }); $('#no').addEventListener('click', () => { $('#sure').hidden = true; $('#drop').hidden = false; $('#drop').focus(); });
