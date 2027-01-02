@@ -577,7 +577,7 @@ function sheet({ book, from, to, dir, ready, along }) {
 const nameNow = () => $('.nm', dlg).dataset.name;
 function fitPane() {
   const n = $('.nm', dlg), box = $('.pane', dlg); if (!n || !box || !S.card) return;
-  if (slim.matches) return fitShort(n);
+  if (slim.matches) { fitHead(); return fitShort(n); }
   const text = n.textContent.trim() && nameNow().replace(/[★◇]/g, 'M'), w = n.clientWidth || box.clientWidth, big = clamp(w * .23, 58, 116);
   let f = fit(text, w * .97, big), one = true;
   if (f.axis < 62 || f.size < big * .9) { // too long for one line
@@ -586,6 +586,11 @@ function fitPane() {
     f = fit(half, w * .95, big * .66);
   }
   setFit(n, f); n.style.whiteSpace = one ? 'nowrap' : '';
+}
+// The name at the top of the sheet: two lines beside the price, in smaller letters if it's too long for that.
+function fitHead() {
+  const s = $('.more h3 span', dlg); if (!s) return;
+  for (const size of ['', 'long', 'longer']) { s.className = size; if (s.scrollHeight <= s.clientHeight + 2 && s.scrollWidth <= s.clientWidth + 1) break; }
 }
 // On a phone the name stands beside the price: one line as long as its letters don't get too narrow, else two smaller ones.
 function fitShort(n) {
